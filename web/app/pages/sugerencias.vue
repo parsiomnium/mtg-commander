@@ -46,7 +46,7 @@ const blockedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) =
     <div v-else class="layout">
       <section class="stack" aria-label="Lista de sugerencias">
         <button v-for="s in list" :key="s.id" type="button" class="item" :class="{ on: sel?.id === s.id }" @click="selId = s.id; msg = ''; err = ''">
-          <span class="between"><strong>{{ s.card }}</strong><span class="gain num">{{ fmtNum(s.gain, true) }}</span></span>
+          <span class="between"><span class="row" style="flex-wrap: nowrap; gap: 8px"><img v-if="s.cardInfo?.oracleId" :src="`/img/art_crop/${s.cardInfo.oracleId}`" alt="" class="art" loading="lazy"><strong>{{ s.card }}</strong></span><span class="gain num">{{ fmtNum(s.gain, true) }}</span></span>
           <span class="small muted">→ {{ s.deck }} · {{ s.out ? `sale ${s.out.name}` : 'llena un hueco' }}</span>
           <span class="row"><span class="chip">{{ s.role_label }}</span><span class="chip" :class="{ ac: s.source.status === 'copia_libre' }">{{ s.source.status === 'copia_libre' ? 'tienes copia libre' : s.donors.length ? `copia en ${s.donors[0].deck}` : 'no la tienes' }}</span></span>
         </button>
@@ -61,6 +61,15 @@ const blockedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) =
           <div class="box accent"><span class="small muted">Entra a</span><b>{{ sel.deck }}</b><span class="small muted">encaje {{ n(sel.in.fit) }}</span></div>
           <div class="box"><span class="small muted">Sale</span><b>{{ sel.out?.name ?? 'Nada' }}</b><span class="small muted">{{ sel.out ? `encaje ${n(sel.out.terms.fit)} · queda como copia libre` : 'llena un hueco del mazo' }}</span></div>
           <div class="box"><span class="small muted">Tus copias de {{ sel.card }}</span><b>{{ sel.donors.length ? sel.donors.map((d: any) => d.deck).join(', ') : 'Ningún mazo' }}</b><span class="small muted">{{ sel.source.status === 'copia_libre' ? `${sel.source.free_qty} libre(s)` : sel.source.status === 'sin_copia' ? 'sin copias libres' : 'copias libres: sin datos' }}</span></div>
+        </div>
+
+        <div class="pair">
+          <CardTile :name="sel.card" :oracle-id="sel.cardInfo?.oracleId" :text="sel.cardInfo?.text" :type="sel.cardInfo?.type" size="normal">
+            <span class="chip ac">Entra</span><PctBar :value="sel.in.inclusion" label="Inclusión en EDHREC" /><SynergyChip :value="sel.in.synergy" />
+          </CardTile>
+          <CardTile v-if="sel.out" :name="sel.out.name" :oracle-id="sel.outInfo?.oracleId" :text="sel.outInfo?.text" :type="sel.outInfo?.type" size="normal">
+            <span class="chip warn">Sale</span><PctBar :value="sel.out.terms.inclusion" label="Inclusión en EDHREC" /><SynergyChip :value="sel.out.terms.synergy" />
+          </CardTile>
         </div>
 
         <section class="stack">
@@ -146,6 +155,7 @@ const blockedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) =
 .detail { flex: 999 1 560px; gap: 22px; padding: 24px; }
 .item { text-align: left; padding: 14px; border-radius: 12px; border: 1px solid var(--ln); background: var(--sf); display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
 .item.on { border: 2px solid var(--ac); }
+.art { width: 44px; height: 32px; object-fit: cover; border-radius: 4px; flex: none; }
 .gain { font-family: var(--display); font-weight: 700; color: var(--gd); }
 .title { font-family: var(--display); font-size: 26px; margin-top: 4px; }
 .boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
@@ -159,4 +169,5 @@ const blockedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) =
 .actions { padding-top: 10px; border-top: 1px solid var(--ln); }
 .reason { flex: 1 1 200px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ln); background: var(--sf); }
 .r { text-align: right; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
 </style>

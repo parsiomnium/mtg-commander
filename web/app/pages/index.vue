@@ -45,10 +45,10 @@ const groups = computed(() => [
           <div class="row" style="flex-wrap: nowrap">
             <ManaPips :identity="d.identity" />
             <strong class="name">{{ d.name }}</strong>
-            <span class="num small" :style="{ color: d.building ? 'var(--wn)' : 'var(--mu)' }">{{ d.total }}/100</span>
+            <span class="num small" :style="{ color: d.total !== 100 ? 'var(--wn)' : 'var(--mu)' }">{{ d.total }} cartas</span>
           </div>
           <div class="row small muted">
-            <span>Bracket {{ d.bracket ?? '—' }}{{ d.bracketManual ? ' (tuyo)' : '' }}</span>
+            <span>Bracket {{ d.bracket ?? "—" }}{{ d.playsAs && d.playsAs !== d.bracket ? ` · lo juegas en ${d.playsAs}` : "" }}</span>
             <span>·</span>
             <span>{{ d.gameChangers ?? '—' }} Game Changers</span>
             <span>·</span>
@@ -56,6 +56,7 @@ const groups = computed(() => [
           </div>
           <div class="row small">
             <span v-if="d.building" class="chip warn">En construcción</span>
+            <span v-if="d.total > 100" class="chip warn">Sobran {{ d.total - 100 }}</span>
             <span v-if="d.suggestions" class="chip ac">{{ d.suggestions }} sugerencia{{ d.suggestions > 1 ? 's' : '' }}</span>
             <span class="muted">Actualizado {{ fmtDate(d.updatedAt) }}</span>
           </div>

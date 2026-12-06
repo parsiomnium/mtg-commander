@@ -6,7 +6,8 @@ def card(name, ci, cmc, type_line, mana_cost="", produced="", gc=False):
     return {"oracle_id": "oid-" + name.lower().replace(" ", "-").replace(",", ""), "name": name,
             "mana_cost": mana_cost, "cmc": cmc, "type_line": type_line, "color_identity": ci,
             "produced_mana": produced, "is_land": 1 if "Land" in type_line else 0, "game_changer": 1 if gc else 0,
-            "legal_commander": 1, "image_url": None, "scryfall_uri": None, "usd": 1.0, "aliases": []}
+            "legal_commander": 1, "image_url": None, "scryfall_uri": None, "usd": 1.0, "aliases": [],
+            "oracle_text": f"Texto de {name}."}
 
 
 CARDS = {c["name"]: c for c in [
@@ -65,6 +66,9 @@ class FakeSources:
 
     def tag_members(self, tag):
         return TAGS.get(tag, set())
+
+    def search_names(self, query):
+        return {"Demonic Tutor"} if query == "is:gamechanger" else set()
 
     def edhrec_commander(self, slug):
         return EDHREC.get(slug)

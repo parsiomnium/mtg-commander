@@ -57,7 +57,11 @@ def normalize(raw: dict) -> dict:
         aliases.append(raw["name"].replace(" // ", "/"))
     if raw.get("_asked_as") and raw["_asked_as"] != raw["name"]:
         aliases.append(raw["_asked_as"])
+    text = raw.get("oracle_text")
+    if text is None and faces:
+        text = "\n—\n".join(f.get("oracle_text", "") for f in faces)
     return {
+        "oracle_text": text or "",
         "oracle_id": oracle_id,
         "name": raw["name"],
         "mana_cost": mana_cost or "",
@@ -85,7 +89,11 @@ def _price(raw: dict):
 
 def tag_members(tag: str) -> set[str]:
     """Nombres de todas las cartas legales en Commander con la etiqueta `otag:<tag>`."""
-    q = urllib.parse.quote(f"otag:{tag} legal:commander")
+    return search_names(f"otag:{tag} legal:commander")
+
+
+def search_names(query: str) -> set[str]:
+    q = urllib.parse.quote(query)
     url = f"{API}/cards/search?q={q}&unique=cards&order=name"
     names: set[str] = set()
     while url:

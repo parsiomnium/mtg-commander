@@ -11,6 +11,8 @@ export interface CardData {
   game_changer: number
   roles: string
   roles_override: string | null
+  oracle_id?: string
+  oracle_text?: string | null
 }
 
 export interface DeckCard { name: string, quantity: number, section: string, card: CardData | null }

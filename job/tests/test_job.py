@@ -31,6 +31,10 @@ class DecklistTest(unittest.TestCase):
             "oloro-ageless-ascetic.txt": ("Oloro, Ageless Ascetic", 100, 0),
             "sidisi-brood-tyrant.txt": ("Sidisi, Brood Tyrant", 82, 0),
             "the-scarab-god.txt": ("The Scarab God", 100, 6),
+            "ingris-stingerquill.txt": ("Ingris Stingerquill", 110, 0),
+            "aloy-savior-of-meridian.txt": ("Aloy, Savior of Meridian", 100, 0),
+            "giada-font-of-hope.txt": ("Giada, Font of Hope", 100, 0),
+            "captain-america-team-leader.txt": ("Captain America, Team Leader", 100, 0),
         }
         for f, (cmd, total, ignored) in expected.items():
             d = parse((DECKS / f).read_text())
@@ -155,6 +159,23 @@ class PipelineTest(unittest.TestCase):
                 for donor in s["detail"]["donors"]:
                     self.assertFalse(donor["allowed"])
 
+    def test_insights(self):
+        self.assertTrue(self.pipe.run(), "\n".join(self.pipe.messages))
+        kwia = self.db.query("SELECT id FROM decks WHERE slug='kwia-vigorbloom'")[0]["id"]
+        rows = {r["kind"]: json.loads(r["data"]) for r in self.db.query("SELECT * FROM deck_insights WHERE deck_id=?", [kwia])}
+        # Kwia de prueba tiene 101 cartas: sobra 1 y se recomienda exactamente una.
+        self.assertEqual(rows["cuts"]["excess"], 1)
+        self.assertEqual(sum(c["recommended"] for c in rows["cuts"]["candidates"]), 1)
+        plan = rows["bracket_plan"]
+        self.assertEqual(plan["official"], 2)
+        self.assertIn("3", plan["targets"])
+        self.assertEqual(plan["targets"]["3"]["gc_slots"], 3)
+        lathril = self.db.query("SELECT id FROM decks WHERE slug='lathril-blade-of-the-elves'")[0]["id"]
+        lp = json.loads(self.db.query("SELECT data FROM deck_insights WHERE deck_id=? AND kind='bracket_plan'", [lathril])[0]["data"])
+        self.assertEqual(lp["targets"]["2"]["remove"]["game_changers"], ["Demonic Tutor"])
+        self.assertIsNone(json.loads(self.db.query("SELECT data FROM deck_insights WHERE deck_id=? AND kind='cuts'", [lathril])[0]["data"]))
+        self.assertTrue(self.db.query("SELECT oracle_text FROM cards WHERE name='Cultivate'")[0]["oracle_text"])
+
     def test_inventory_changes_source(self):
         self.db.execute("INSERT INTO inventory (card_name, free_qty, known, source, updated_at) "
                         "VALUES ('Cultivate', 1, 1, 'respuesta', 'x')")
@@ -181,7 +202,7 @@ class PipelineTest(unittest.TestCase):
     def test_seed_real_decks(self):
         db = fresh_db()
         out = seed(db, sorted(str(p) for p in DECKS.glob("*.txt")), ["kwia-vigorbloom"])
-        self.assertEqual(len(out), 5)
+        self.assertEqual(len(out), 9)
         tiers = {r["slug"]: r["tier"] for r in db.query("SELECT slug, tier FROM decks")}
         self.assertEqual(tiers["kwia-vigorbloom"], "principal")
         self.assertEqual(tiers["the-scarab-god"], "secundario")

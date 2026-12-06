@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
   if (!deck) throw createError({ statusCode: 404, statusMessage: 'Mazo no encontrado' })
   const commanders = parseJSON<string[]>(deck.commanders, [])
   const slug = commanders[0] ? slugify(commanders[0]) : ''
-  const [cards, fx, bracketRow, edh, combos, versions, changes, journal] = await Promise.all([
+  const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows] = await Promise.all([
     deckCards(event, id),
     latestFx(event),
     first<any>(event, 'SELECT * FROM bracket WHERE deck_id = ?', id),
@@ -14,7 +14,9 @@ export default defineEventHandler(async (event) => {
     all<any>(event, 'SELECT id, note, created_at FROM deck_versions WHERE deck_id = ? ORDER BY id DESC', id),
     all<any>(event, 'SELECT * FROM changes WHERE deck_id = ? ORDER BY id DESC', id),
     all<any>(event, 'SELECT * FROM journal WHERE deck_id = ? ORDER BY id DESC', id),
+    all<any>(event, 'SELECT kind, data, computed_at FROM deck_insights WHERE deck_id = ?', id),
   ])
+  const insights = Object.fromEntries(insightRows.map(r => [r.kind, parseJSON<any>(r.data, null)]))
   const roleAvgs = parseJSON<Record<string, number>>(edh?.role_avgs, {})
   const inDeck = new Set(cards.map(c => c.card?.name ?? c.name))
   const edhCards = slug ? await all<any>(event, `
@@ -22,6 +24,16 @@ export default defineEventHandler(async (event) => {
     FROM edhrec_cards e LEFT JOIN prices p ON p.card_name = e.card_name
     WHERE e.slug = ? ORDER BY e.inclusion DESC`, slug) : []
   const byName = new Map(edhCards.map(e => [e.card_name, e]))
+  // Imagen y texto para las cartas que muestran las listas de EDHREC, recortes y plan de bracket.
+  const planNames: string[] = []
+  const plan = insights.bracket_plan
+  if (plan) for (const t of Object.values<any>(plan.targets ?? {})) {
+    for (const list of Object.values<any>(t.add ?? {})) planNames.push(...list.map((c: any) => c.name))
+    for (const list of Object.values<any>(t.remove ?? {})) planNames.push(...list.filter((n: any) => typeof n === 'string' && !n.includes(' + ')))
+  }
+  const cutNames = (insights.cuts?.candidates ?? []).map((c: any) => c.name)
+  const info = await cardsByName(event, [...edhCards.slice(0, 30).map(e => e.card_name), ...planNames, ...cutNames])
+  const withInfo = <T extends { name: string }>(o: T) => ({ ...o, oracleId: info.get(o.name)?.oracle_id ?? null, text: info.get(o.name)?.oracle_text ?? null, type: info.get(o.name)?.type_line ?? null })
   const clp = (usd: number | null | undefined) => (usd && fx ? Math.round(usd * fx.clp_per_usd) : null)
 
   const mainCards = cards.filter(c => c.section === 'main')
@@ -40,7 +52,7 @@ export default defineEventHandler(async (event) => {
       name: c.name, quantity: c.quantity, section: c.section,
       type: c.card?.type_line ?? null, cmc: c.card?.cmc ?? null, manaCost: c.card?.mana_cost ?? null,
       roles: cardRoles(c.card), rolesOverride: c.card?.roles_override != null, gameChanger: !!c.card?.game_changer,
-      image: (c.card as any)?.image_url ?? null, usd: (c.card as any)?.usd ?? null, clp: clp((c.card as any)?.usd),
+      oracleId: (c.card as any)?.oracle_id ?? null, text: (c.card as any)?.oracle_text ?? null, usd: (c.card as any)?.usd ?? null, clp: clp((c.card as any)?.usd),
       priceSource: (c.card as any)?.price_source ?? null, missingData: !c.card,
       inclusion: byName.get(c.card?.name ?? c.name)?.inclusion ?? null,
       synergy: byName.get(c.card?.name ?? c.name)?.synergy ?? null,
@@ -54,9 +66,20 @@ export default defineEventHandler(async (event) => {
     edhrec: edh ? {
       slug, numDecks: edh.num_decks, fetchedAt: edh.fetched_at, smallSample: edh.num_decks < 50,
       popularMissing: edhCards.filter(e => !inDeck.has(e.card_name)).slice(0, 15)
-        .map(e => ({ name: e.card_name, inclusion: e.inclusion, synergy: e.synergy, usd: e.usd, clp: clp(e.usd) })),
-      leastPlayed: nonBasic.map(c => ({ name: c.name, inclusion: byName.get(c.card?.name ?? c.name)?.inclusion ?? 0 }))
-        .sort((a, b) => a.inclusion - b.inclusion).slice(0, 15),
+        .map(e => withInfo({ name: e.card_name, inclusion: e.inclusion, synergy: e.synergy, usd: e.usd, clp: clp(e.usd) })),
+      leastPlayed: nonBasic.filter(c => !c.card?.is_land).map(c => ({
+        name: c.name, inclusion: byName.get(c.card?.name ?? c.name)?.inclusion ?? 0, synergy: byName.get(c.card?.name ?? c.name)?.synergy ?? null,
+        oracleId: c.card?.oracle_id ?? null, text: c.card?.oracle_text ?? null, type: c.card?.type_line ?? null,
+      })).sort((a, b) => a.inclusion - b.inclusion).slice(0, 15),
+    } : null,
+    cuts: insights.cuts ? { ...insights.cuts, candidates: insights.cuts.candidates.map((c: any) => withInfo(c)) } : null,
+    bracketPlan: plan ? {
+      ...plan,
+      targets: Object.fromEntries(Object.entries<any>(plan.targets).map(([k, t]) => [k, {
+        ...t,
+        add: Object.fromEntries(Object.entries<any>(t.add ?? {}).map(([kk, list]) => [kk, list.map((c: any) => ({ ...withInfo(c), clp: clp(c.usd) }))])),
+        remove: Object.fromEntries(Object.entries<any>(t.remove ?? {}).map(([kk, list]) => [kk, list.map((n: string) => withInfo({ name: n }))])),
+      }])),
     } : null,
     combos: combos.map(c => ({ id: c.combo_id, kind: c.kind, cards: parseJSON<string[]>(c.cards, []), missing: parseJSON<string[]>(c.missing, []), produces: c.produces })),
     history: versions.map(v => ({ ...v, changes: changes.filter(ch => ch.version_id === v.id) })),

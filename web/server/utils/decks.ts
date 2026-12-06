@@ -7,7 +7,7 @@ export interface DeckRow {
 }
 
 const CARD_COLS = `c.oracle_id, c.mana_cost, c.cmc, c.type_line, c.color_identity, c.produced_mana, c.is_land,
-  c.game_changer, c.roles, c.roles_override, c.image_url, c.scryfall_uri`
+  c.game_changer, c.roles, c.roles_override, c.image_url, c.scryfall_uri, c.oracle_text`
 
 /** Cartas de la versión actual de un mazo, con sus datos (null si aún no están en D1). */
 export async function deckCards(event: H3Event, deckId: number): Promise<DeckCard[]> {
@@ -98,4 +98,21 @@ export async function saveDeckVersion(event: H3Event, input: SaveInput) {
   stmts.push({ sql: 'UPDATE decks SET current_version_id = ?, color_identity = COALESCE(NULLIF(?, \'\'), color_identity), updated_at = ? WHERE id = ?', params: [vid, identity, ts, deck.id] })
   await batch(event, stmts)
   return { deckId: deck.id, status: Object.keys(old).length ? 'actualizado' : 'creado', added: changes.added, removed: changes.removed, notFound }
+}
+
+/** Datos de cartas por nombre (incluye nombres alternativos), para enriquecer listas. */
+export async function cardsByName(event: H3Event, names: string[]): Promise<Map<string, { oracle_id: string, oracle_text: string | null, type_line: string }>> {
+  const out = new Map<string, { oracle_id: string, oracle_text: string | null, type_line: string }>()
+  const unique = [...new Set(names)]
+  for (let i = 0; i < unique.length; i += 45) {
+    const part = unique.slice(i, i + 45)
+    const ph = part.map(() => '?').join(',')
+    const rows = await all<any>(event, `
+      SELECT c.name AS key, c.oracle_id, c.oracle_text, c.type_line FROM cards c WHERE c.name IN (${ph})
+      UNION ALL
+      SELECT cn.name AS key, c.oracle_id, c.oracle_text, c.type_line FROM card_names cn JOIN cards c ON c.oracle_id = cn.oracle_id WHERE cn.name IN (${ph})`,
+    ...part, ...part)
+    for (const r of rows) out.set(r.key, { oracle_id: r.oracle_id, oracle_text: r.oracle_text, type_line: r.type_line })
+  }
+  return out
 }

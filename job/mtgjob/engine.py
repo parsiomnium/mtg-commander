@@ -94,6 +94,9 @@ class Engine:
     def _completes_two_card_combo(self, name: str, deck: Deck) -> bool:
         return any(c["missing"] == [name] and len(c["cards"]) == 2 for c in deck.combos_almost)
 
+    def _gc_count(self, deck: Deck) -> int:
+        return sum(1 for n in deck.cards if (self.ctx.cards.get(n) or {}).get("game_changer"))
+
     # --- sugerencias -----------------------------------------------------------
     def owned_names(self) -> set[str]:
         commanders = {c for d in self.decks for c in d.commanders}
@@ -131,7 +134,10 @@ class Engine:
                     continue
                 if card.get("is_land"):
                     continue
-                if target.bracket <= 2 and (card.get("game_changer") or self._completes_two_card_combo(name, target)):
+                # Respeta el bracket en que se juega el mazo y no completa combos (no es su estilo).
+                if card.get("game_changer") and (target.bracket <= 2 or (target.bracket == 3 and self._gc_count(target) >= 3)):
+                    continue
+                if target.bracket <= 3 and self._completes_two_card_combo(name, target):
                     continue
                 t_in = self.terms(name, target)
                 if not t_in["edhrec"]:

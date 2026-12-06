@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
       return {
         id: d.id, slug: d.slug, name: d.name, commanders: parseJSON<string[]>(d.commanders, []),
         identity: d.color_identity, tier: d.tier, total: d.total, building: d.total < 100,
-        bracket: d.bracket_override ?? d.bracket ?? null, bracketManual: d.bracket_override != null,
+        bracket: d.bracket ?? null, playsAs: d.bracket_override ?? null,
         gameChangers: gc, usd: Math.round(d.usd * 100) / 100,
         clp: fx ? Math.round(d.usd * fx.clp_per_usd) : null, suggestions: d.suggestions, updatedAt: d.updated_at,
       }

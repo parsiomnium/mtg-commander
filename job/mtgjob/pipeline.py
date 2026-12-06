@@ -24,6 +24,10 @@ class RealSources:
         from .sources import scryfall
         return scryfall.tag_members(tag)
 
+    def search_names(self, query):
+        from .sources import scryfall
+        return scryfall.search_names(query)
+
     def edhrec_commander(self, slug):
         from .sources import edhrec
         return edhrec.fetch_commander(slug)
@@ -95,14 +99,7 @@ class Pipeline:
             names |= set(d["main"]) | set(d["commander_list"])
         names |= {r["card_name"] for r in self.db.query("SELECT card_name FROM inventory")}
         names -= BASIC_LANDS
-        known = self.card_rows()
-        todo = sorted(n for n in names if n not in known)
-        if todo:
-            cards, missing = self.src.fetch_cards(todo)
-            self.store_cards(cards)
-            if missing:
-                self.say(f"Scryfall no encontró: {', '.join(missing)}")
-            self.say(f"Cartas nuevas desde Scryfall: {len(cards)}")
+        self.fetch_missing(names)
         # Une las cartas de cada versión con su oracle_id y fija la identidad de color de cada mazo.
         rows = self.card_rows()
         for name, card in rows.items():
@@ -117,10 +114,22 @@ class Pipeline:
                 self.db.execute("UPDATE decks SET color_identity = ? WHERE id = ?", [value, d["id"]])
                 d["color_identity"] = value
 
+    def fetch_missing(self, names: set[str]) -> None:
+        """Trae de Scryfall las cartas que no están o que aún no tienen su texto."""
+        known = self.card_rows()
+        todo = sorted(n for n in names - BASIC_LANDS if n not in known or known[n].get("oracle_text") is None)
+        if not todo:
+            return
+        cards, missing = self.src.fetch_cards(todo)
+        self.store_cards(cards)
+        if missing:
+            self.say(f"Scryfall no encontró: {', '.join(missing)}")
+        self.say(f"Cartas desde Scryfall: {len(cards)}")
+
     def store_cards(self, cards: list[dict]) -> None:
         ts = now()
         cols = ["oracle_id", "name", "mana_cost", "cmc", "type_line", "color_identity", "produced_mana",
-                "is_land", "game_changer", "legal_commander", "image_url", "scryfall_uri", "updated_at"]
+                "is_land", "game_changer", "legal_commander", "image_url", "scryfall_uri", "oracle_text", "updated_at"]
         self.db.upsert("cards", cols, [tuple(c.get(k) for k in cols[:-1]) + (ts,) for c in cards if c.get("oracle_id")],
                        conflict="oracle_id")
         aliases = [(a, c["oracle_id"]) for c in cards for a in c.get("aliases", [])]
@@ -139,10 +148,26 @@ class Pipeline:
                     self.say(f"La etiqueta otag:{tag} no devolvió cartas: revisar config.ROLE_TAGS")
                 names |= got
             members[role] = names
-        for card in self.db.query("SELECT oracle_id, name FROM cards"):
-            roles = sorted(r for r in ROLE_TAGS if card["name"] in members[r])
-            self.db.execute("UPDATE cards SET roles = ? WHERE oracle_id = ?", [json.dumps(roles), card["oracle_id"]])
+        members["game_changers"] = self.src.search_names("is:gamechanger")
+        self.apply_roles(members)
         return members
+
+    def apply_roles(self, members: dict[str, set[str]]) -> None:
+        for card in self.db.query("SELECT oracle_id, name, roles FROM cards"):
+            roles = json.dumps(sorted(r for r in ROLE_TAGS if card["name"] in members[r]))
+            if roles != card["roles"]:
+                self.db.execute("UPDATE cards SET roles = ? WHERE oracle_id = ?", [roles, card["oracle_id"]])
+
+    def sync_extra_cards(self, members: dict[str, set[str]]) -> None:
+        """Cartas de EDHREC que la web muestra con imagen y texto: las más jugadas, Game Changers, tutores y turnos extra."""
+        names: set[str] = set()
+        interesting = members.get("game_changers", set()) | members.get("tutores", set()) | members.get("turnos_extra", set())
+        for slug in {r["slug"] for r in self.db.query("SELECT slug FROM edhrec_commander")}:
+            rows = self.db.query("SELECT card_name FROM edhrec_cards WHERE slug = ? ORDER BY inclusion DESC", [slug])
+            names |= {r["card_name"] for r in rows[:60]}
+            names |= {r["card_name"] for r in rows if r["card_name"] in interesting}
+        self.fetch_missing(names)
+        self.apply_roles(members)
 
     def sync_edhrec(self, decks: list[dict], members: dict[str, set[str]]) -> None:
         for slug in sorted({slugify(d["commander_list"][0]) for d in decks if d["commander_list"]}):
@@ -257,6 +282,22 @@ class Pipeline:
             if key not in seen and old["status"] in ("nueva", "pospuesta"):
                 self.db.execute("UPDATE suggestions SET status='vencida', updated_at=? WHERE id=?", [ts, old["id"]])
 
+    def store_insights(self, engine: Engine, decks: list[dict], members: dict[str, set[str]]) -> None:
+        from . import insights
+        owned: dict[str, list[str]] = {}
+        for d in engine.decks:
+            for n in d.cards:
+                owned.setdefault(n, []).append(d.name)
+        brackets = {r["deck_id"]: json.loads(r["criteria"]) for r in self.db.query("SELECT deck_id, criteria FROM bracket")}
+        ts = now()
+        rows = []
+        for d in engine.decks:
+            cut = insights.cuts(engine, d)
+            rows.append((d.id, "cuts", json.dumps(cut, ensure_ascii=False), ts))
+            plan = insights.bracket_plan(engine, d, brackets.get(d.id, {}), members, owned)
+            rows.append((d.id, "bracket_plan", json.dumps(plan, ensure_ascii=False), ts))
+        self.db.upsert("deck_insights", ["deck_id", "kind", "data", "computed_at"], rows, conflict="deck_id,kind")
+
     # --- orquestación ----------------------------------------------------------
     def run(self) -> bool:
         run = self.db.query("INSERT INTO job_runs (started_at) VALUES (?) RETURNING id", [now()])
@@ -270,8 +311,11 @@ class Pipeline:
             self.sync_edhrec(decks, members)
             self.sync_prices()
             extra = self.sync_combos_and_bracket(decks, members)
-            suggestions = self.build_engine(decks, extra).suggest()
+            self.sync_extra_cards(members)
+            engine = self.build_engine(decks, extra)
+            suggestions = engine.suggest()
             self.store_suggestions(suggestions)
+            self.store_insights(engine, decks, members)
             self.say(f"Sugerencias: {len(suggestions)}")
         except Exception:  # noqa: BLE001
             ok = False
