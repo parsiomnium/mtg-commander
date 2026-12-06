@@ -27,12 +27,16 @@ def _walk(node, key):
 
 def parse_commander_page(data: dict) -> dict:
     cards: dict[str, dict] = {}
+    new: set[str] = set()
     for cardlists in _walk(data, "cardlists"):
         for cl in cardlists or []:
+            is_new = cl.get("tag") == "newcards"
             for cv in cl.get("cardviews", []) or []:
                 name = cv.get("name")
                 if not name:
                     continue
+                if is_new:
+                    new.add(name)
                 num = int(cv.get("num_decks") or cv.get("inclusion") or 0)
                 pot = int(cv.get("potential_decks") or 0)
                 inclusion = 100.0 * num / pot if pot else 0.0
@@ -47,6 +51,8 @@ def parse_commander_page(data: dict) -> dict:
             num_decks = max(num_decks, int(v))
     if not num_decks:
         num_decks = max((c["potential_decks"] for c in cards.values()), default=0)
+    for c in cards.values():
+        c["is_new"] = c["name"] in new
     return {"num_decks": num_decks, "cards": list(cards.values()), "themes": parse_themes(data)}
 
 
@@ -94,6 +100,34 @@ def fetch_theme(slug: str, theme: str) -> dict | None:
     return parse_commander_page(data) if data else None
 
 
-def fetch_average_deck(slug: str) -> dict[str, int]:
-    data = request_json(f"{BASE}/average-decks/{slug}.json", min_interval=1.0)
+def fetch_average_deck(slug: str, theme: str | None = None) -> dict[str, int]:
+    path = f"{slug}/{theme}" if theme else slug
+    data = request_json(f"{BASE}/average-decks/{path}.json", min_interval=1.0)
     return parse_average_deck(data) if data else {}
+
+
+def parse_salt(data: dict) -> tuple[dict[str, float], bool]:
+    """Página de top/salt: {carta: sal} y si hay más páginas."""
+    out: dict[str, float] = {}
+    for cardlists in _walk(data, "cardlists"):
+        for cl in cardlists or []:
+            for cv in cl.get("cardviews", []) or []:
+                if cv.get("name") and isinstance(cv.get("salt"), (int, float)):
+                    out[cv["name"]] = round(float(cv["salt"]), 3)
+    more = bool(next(iter(_walk(data, "more")), None))
+    return out, more
+
+
+def fetch_salt(max_pages: int = 20, min_salt: float = 0.5) -> dict[str, float]:
+    """Cartas con sal desde la más salada; se detiene cuando la sal baja de min_salt."""
+    out: dict[str, float] = {}
+    for page in range(max_pages):
+        name = "salt" if page == 0 else f"salt--{page}"
+        data = request_json(f"{BASE}/top/{name}.json", min_interval=1.0)
+        if not data:
+            break
+        got, more = parse_salt(data)
+        out.update(got)
+        if not got or not more or min(got.values()) < min_salt:
+            break
+    return out

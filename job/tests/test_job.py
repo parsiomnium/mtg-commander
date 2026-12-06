@@ -78,6 +78,12 @@ class ParsersTest(unittest.TestCase):
         themes = edhrec.parse_themes({"panels": {"piechart": {}, "taglinks": [
             {"count": 275, "slug": "tokens", "value": "Tokens"}, {"count": 648, "slug": "lifegain", "value": "Lifegain"}]}})
         self.assertEqual(themes[0], {"theme": "lifegain", "name": "Lifegain", "num_decks": 648})
+        salt, more = edhrec.parse_salt({"container": {"json_dict": {"cardlists": [{"cardviews": [
+            {"name": "Stasis", "salt": 3.0530035335689045}]}]}}, "more": "top/salt--1.json"})
+        self.assertEqual((salt, more), ({"Stasis": 3.053}, True))
+        page = edhrec.parse_commander_page({"cardlists": [{"tag": "newcards", "cardviews": [
+            {"name": "Nueva", "num_decks": 3, "potential_decks": 100, "synergy": 0.1}]}]})
+        self.assertTrue(page["cards"][0]["is_new"])
 
     def test_spellbook(self):
         res = {"results": {"included": [{"id": 1, "uses": [{"card": {"name": "A"}}, {"card": {"name": "B"}}],
@@ -180,6 +186,13 @@ class PipelineTest(unittest.TestCase):
         self.assertFalse(any(s["card_name"] == "Beast Within" for s in sugg))
         cult = next(s for s in sugg if s["card_name"] == "Cultivate" and s["deck_id"] == kwia["id"])
         self.assertEqual(cult["detail"]["themes"][0]["inclusion"], 45)
+        # Mazo promedio de la estrategia: 1 de ramp (Cultivate) y 1 de robo (Horn of Greed).
+        ra = json.loads(themes[0]["role_avgs"])
+        self.assertEqual((ra["ramp"], ra["robo"]), (1, 1))
+        # Cartas nuevas: se guardan aunque tengan poca inclusión.
+        new = self.db.query("SELECT card_name FROM edhrec_theme_cards WHERE is_new = 1")
+        self.assertEqual([r["card_name"] for r in new], ["Rampant Growth"])
+        self.assertEqual(self.db.query("SELECT salt FROM card_salt WHERE card_name='Demonic Tutor'")[0]["salt"], 1.9)
 
     def test_insights(self):
         self.assertTrue(self.pipe.run(), "\n".join(self.pipe.messages))

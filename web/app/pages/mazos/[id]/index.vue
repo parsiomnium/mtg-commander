@@ -5,7 +5,7 @@ const { data, refresh, error: loadError } = await useFetch(() => `/api/decks/${i
 const { data: me } = useMe()
 useHead(() => ({ title: data.value?.deck.name ?? 'Mazo' }))
 
-const TABS = [['analisis', 'Análisis'], ['estrategia', 'Estrategia'], ['edhrec', 'EDHREC'], ['cartas', 'Cartas'], ['bitacora', 'Bitácora'], ['historial', 'Historial']] as const
+const TABS = [['analisis', 'Análisis'], ['estrategia', 'Estrategia'], ['partidas', 'Partidas'], ['edhrec', 'EDHREC'], ['cartas', 'Cartas'], ['bitacora', 'Bitácora'], ['historial', 'Historial']] as const
 const tab = computed(() => (route.query.tab as string) || 'analisis')
 const ROLE_OPTIONS = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wipes', 'Wipes'], ['proteccion', 'Protección'], ['tutores', 'Tutores'], ['counters', 'Counters']]
 const ROLE_LABEL: Record<string, string> = Object.fromEntries(ROLE_OPTIONS)
@@ -38,7 +38,7 @@ const plan = computed(() => data.value?.bracketPlan?.targets?.[target.value] ?? 
 const removeLists = computed(() => Object.entries<any>(plan.value?.remove ?? {}).filter(([, l]) => l.length))
 const addLists = computed(() => Object.entries<any>(plan.value?.add ?? {}).filter(([, l]) => l.length))
 
-const maxRole = computed(() => Math.max(1, ...(data.value?.analysis.roles ?? []).map((r: any) => Math.max(r.have, r.avg ?? 0))))
+const maxRole = computed(() => Math.max(1, ...(data.value?.analysis.roles ?? []).map((r: any) => Math.max(r.have, r.avg ?? 0, r.hi ?? 0))))
 const maxCurve = computed(() => Math.max(1, ...(data.value?.analysis.curve.buckets ?? [1])))
 const view = useCookie<'galeria' | 'lista'>('vista_cartas', { default: () => 'galeria' })
 const TYPE_ORDER = ['Commander', 'Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Battle', 'Land']
@@ -55,6 +55,12 @@ const colors = computed(() => deckColors(data.value?.deck.identity))
 const heroBg = computed(() => data.value?.deck.commanderOid ? `url(/img/art_crop/${data.value.deck.commanderOid}), ${colors.value.art}` : colors.value.art)
 const ROLE_WHAT: Record<string, string> = { ramp: 'acelerar tu maná', robo: 'robar más cartas', removal: 'sacar una amenaza', wipes: 'limpiar la mesa', proteccion: 'cuidar lo tuyo', tutores: 'buscar una carta', counters: 'anular un hechizo' }
 function verdict(r: any) {
+  // Con rango (mazo promedio general + estrategias de EDHREC): bajo el mínimo = te faltan; sobre el máximo = sobran.
+  if (r.rangeSources >= 2 && r.hi > 0) {
+    if (r.have < r.lo) return { text: `Te faltan ${r.lo - r.have}`, short: true, none: false }
+    if (r.have > r.hi) return { text: `+${r.have - r.hi} sobre el rango`, short: false, none: false }
+    return { text: 'Dentro del rango', short: false, none: false }
+  }
   if (r.avg == null) return { text: `${r.have} · sin promedio`, short: false, none: true }
   const diff = r.have - r.avg
   if (r.avg === 0) return { text: r.have ? `${r.have} · no es común` : 'No se usa', short: false, none: true }
@@ -62,6 +68,42 @@ function verdict(r: any) {
   if (diff === 0) return { text: 'Justo lo normal', short: false, none: false }
   return { text: `+${diff} sobre lo normal`, short: false, none: false }
 }
+
+// Probabilidades (exactas)
+const library = computed(() => Math.max(1, (data.value?.deck.total ?? 100) - (data.value?.deck.commanders.length ?? 1)))
+const pct = (p: number) => `${Math.round(p * 100)}%`
+const probRows = computed(() => {
+  const d = data.value
+  if (!d) return []
+  const rows: { label: string, hand: string, t4: string }[] = []
+  const lands = d.analysis.manaBase.lands
+  rows.push({ label: `3 o más tierras (de ${lands})`, hand: pct(probAtLeast(library.value, lands, 7, 3)), t4: '—' })
+  const ramp = d.analysis.roles.find((r: any) => r.key === 'ramp')
+  if (ramp?.split?.a) rows.push({ label: `Un ramp barato (≤2) (de ${ramp.split.a})`, hand: pct(probAtLeast(library.value, ramp.split.a, 7)), t4: pct(probAtLeast(library.value, ramp.split.a, 11)) })
+  for (const r of d.analysis.roles) {
+    if (!r.have || r.key === 'counters') continue
+    rows.push({ label: `Una carta de ${r.label.toLowerCase()} (de ${r.have})`, hand: pct(probAtLeast(library.value, r.have, 7)), t4: pct(probAtLeast(library.value, r.have, 11)) })
+  }
+  return rows
+})
+const pick = ref<string[]>([])
+const pickInput = ref('')
+function addPick() {
+  const v = pickInput.value.trim()
+  if (v && data.value?.cards.some((c: any) => c.name === v) && !pick.value.includes(v)) pick.value = [...pick.value, v]
+  pickInput.value = ''
+}
+
+// Partidas
+const gameForm = reactive({ playedOn: new Date().toISOString().slice(0, 10), players: 4, place: null as number | null, turn: null as number | null, how: '', note: '', cards: '' })
+const saveGame = () => {
+  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: route.fullPath } })
+  return act(async () => {
+    await adminCall('/api/admin/games', { body: { deckId: Number(id.value), ...gameForm, cards: gameForm.cards.split(/[,\n]/).map(x => x.trim()).filter(Boolean) } })
+    Object.assign(gameForm, { place: null, turn: null, how: '', note: '', cards: '' })
+  }, 'Partida anotada.')
+}
+const delGame = (gid: number) => act(() => adminCall(`/api/admin/games/${gid}`, { method: 'DELETE' }), 'Partida borrada.')
 
 // Función abierta en la tabla (muestra opciones para esa función)
 const openRole = ref<string | null>(null)
@@ -171,23 +213,24 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <section class="card wide">
           <div class="between"><h2>Funciones</h2><span class="code muted">{{ data.edhrec ? `vs ${data.edhrec.numDecks.toLocaleString('es-CL')} mazos · EDHREC` : 'EDHREC aún sin datos' }}</span></div>
           <div class="scroll"><table class="ftable">
-            <thead><tr><th class="w-i" /><th>Tarea</th><th>Tienes</th><th>Barra · la raya negra es lo normal</th><th>Veredicto · toca para ver opciones</th></tr></thead>
+            <thead><tr><th class="w-i" /><th>Tarea</th><th>Tienes</th><th>Caja gris = rango normal · raya = típico · barra = tú</th><th>Bajo · típ · alto</th><th>Veredicto · toca para ver opciones</th></tr></thead>
             <tbody>
               <template v-for="r in data.analysis.roles" :key="r.key">
               <tr class="frow" :class="{ open: openRole === r.key }" tabindex="0" role="button" :aria-expanded="openRole === r.key" @click="toggleRole(r.key)" @keydown.enter.prevent="toggleRole(r.key)" @keydown.space.prevent="toggleRole(r.key)">
                 <td><PixelIcon :name="r.key" /></td>
-                <td><b>{{ r.label }}</b><span class="small muted fwhat">{{ ROLE_WHAT[r.key] }}</span></td>
+                <td><b>{{ r.label }}</b><span class="small muted fwhat">{{ r.split ? `${r.split.a} ${r.split.aLabel} · ${r.split.b} ${r.split.bLabel}` : ROLE_WHAT[r.key] }}</span></td>
                 <td class="num fnum">{{ r.have }}<span class="muted">/{{ r.avg ?? '—' }}</span></td>
-                <td class="fbarcell"><span class="bar"><i :style="{ width: (r.have / maxRole * 100) + '%', background: verdict(r).short ? 'var(--wn)' : 'var(--d-accent)' }" /><em v-if="r.avg" :style="{ left: `calc(${r.avg / maxRole * 100}% - 1px)` }" /></span></td>
+                <td class="fbarcell"><span class="bar rbar"><b v-if="r.rangeSources >= 2 && r.hi > 0" class="rbox" :style="{ left: (r.lo / maxRole * 100) + '%', width: (Math.max(r.hi - r.lo, 0.15) / maxRole * 100) + '%' }" /><i :style="{ width: (r.have / maxRole * 100) + '%', background: verdict(r).short ? 'var(--wn)' : 'var(--d-accent)' }" /><em v-if="r.avg" :style="{ left: `calc(${r.avg / maxRole * 100}% - 1px)` }" /></span></td>
+                <td class="num small rng">{{ r.rangeSources >= 2 ? `${r.lo} · ${r.avg ?? '—'} · ${r.hi}` : (r.avg ?? '—') }}</td>
                 <td class="code" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }} <span class="chev">{{ openRole === r.key ? '▾' : '▸' }}</span></td>
               </tr>
               <tr v-if="openRole === r.key" class="fopen">
-                <td colspan="5"><RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" /></td>
+                <td colspan="6"><RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" /></td>
               </tr>
               </template>
             </tbody>
           </table></div>
-          <p class="small muted">Naranjo = te faltan cartas para esa tarea. Puedes corregir las funciones de una carta en Cartas.</p>
+          <p class="small muted">Rango = mínimo y máximo entre el mazo promedio de EDHREC del comandante y los de sus estrategias más jugadas; típico = el general. Naranjo = bajo el rango. Puedes corregir las funciones de una carta en Cartas.</p>
         </section>
         <section class="card">
           <h2>Curva de maná</h2>
@@ -199,13 +242,45 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               <span class="small muted">{{ i === 7 ? '7+' : i }}</span>
             </div>
           </div>
-          <h3>Fuentes de color frente a símbolos de coste</h3>
-          <div v-for="c in data.analysis.colors" :key="c.color" class="role">
-            <span>{{ MANA[c.color] }}</span>
-            <span class="stack" style="gap: 3px"><span class="bar" style="height: 8px"><i :style="{ width: c.sourcesPct + '%', background: `var(--mana-${c.color})` }" /></span><span class="bar" style="height: 8px"><i :style="{ width: c.symbolsPct + '%', background: `var(--mana-${c.color})`, opacity: 0.45 }" /></span></span>
-            <span class="num r">{{ c.sourcesPct }} % · {{ c.symbolsPct }} %</span>
+        </section>
+        <section class="card">
+          <h2>Base de maná</h2>
+          <div class="scroll"><table>
+            <thead><tr><th>Color</th><th class="r">Fuentes</th><th class="r">Necesitas</th><th>Por</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr v-for="c in data.analysis.manaBase.colors" :key="c.color">
+                <td><ManaPips :identity="c.color" :size="12" /> {{ MANA[c.color] }}</td>
+                <td class="num r">{{ c.sources }}<span v-if="c.rocks" class="muted"> +{{ c.rocks }}</span></td>
+                <td class="num r">{{ c.need || '—' }}</td>
+                <td class="small muted">{{ c.card ? `${c.card} (${c.pips} ${c.color}, turno ${c.turn})` : '—' }}</td>
+                <td class="code" :style="{ color: c.sources >= c.need ? colors.accent : 'var(--wn)' }">{{ !c.need ? '—' : c.sources >= c.need ? 'OK' : `Faltan ${c.need - c.sources}` }}</td>
+              </tr>
+              <tr>
+                <td class="code muted">Tierras</td>
+                <td class="num r">{{ data.analysis.manaBase.lands }}</td>
+                <td class="num r">{{ data.analysis.manaBase.suggestedLands - 1 }}–{{ data.analysis.manaBase.suggestedLands + 1 }}</td>
+                <td class="small muted">coste medio {{ fmtNum(data.analysis.manaBase.avgMv) }} · {{ data.analysis.manaBase.cheap }} ramp/robo baratos</td>
+                <td class="code" :style="{ color: Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? colors.accent : 'var(--wn)' }">{{ Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? 'OK' : data.analysis.manaBase.lands < data.analysis.manaBase.suggestedLands ? 'Pocas' : 'Muchas' }}</td>
+              </tr>
+            </tbody>
+          </table></div>
+          <p class="small muted">Fuentes = tierras que dan ese color (+ fuentes que no son tierra de coste 2 o menos). «Necesitas» = fuentes para lanzar a tiempo, el 90 % de las veces, tu carta más exigente de ese color (probabilidad exacta, sin contar mulligan ni ramp). Tierras: fórmula de Frank Karsten para 99 cartas.</p>
+        </section>
+        <section class="card">
+          <h2>Probabilidades</h2>
+          <div class="scroll"><table>
+            <thead><tr><th>¿Qué tan seguido…</th><th class="r">Mano inicial</th><th class="r">Turno 4</th></tr></thead>
+            <tbody>
+              <tr v-for="p in probRows" :key="p.label"><td>{{ p.label }}</td><td class="num r">{{ p.hand }}</td><td class="num r">{{ p.t4 }}</td></tr>
+              <tr v-if="pick.length"><td><b>Veo al menos 1 de:</b> {{ pick.join(', ') }}</td><td class="num r">{{ pct(probAtLeast(library, pick.length, 7)) }}</td><td class="num r">{{ pct(probAtLeast(library, pick.length, 11)) }}</td></tr>
+            </tbody>
+          </table></div>
+          <div class="row">
+            <input v-model="pickInput" list="deck-card-names" class="pick" placeholder="Elige cartas del mazo para calcular" aria-label="Carta para calcular" @change="addPick">
+            <datalist id="deck-card-names"><option v-for="c in data.cards.filter((x: any) => x.section === 'main')" :key="c.name" :value="c.name" /></datalist>
+            <button v-if="pick.length" type="button" class="btn link code" @click="pick = []">Limpiar</button>
           </div>
-          <p class="small muted">Barra llena = tierras que dan ese color · barra clara = símbolos de coste.</p>
+          <p class="small muted">Probabilidad exacta en {{ library }} cartas. Turno 4 = 11 cartas vistas (7 + 1 por turno; en mesa multijugador se roba desde el turno 1). Sin mulligan.</p>
         </section>
         <section class="card">
           <h2>Bracket oficial {{ official ?? '—' }}</h2>
@@ -216,6 +291,11 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <span v-if="c.cards.length" class="small muted">{{ c.cards.join(', ') }}</span>
           </div>
           <p v-for="r in data.bracket?.reasons ?? []" :key="r" class="small muted">· {{ r }}</p>
+          <div class="line">
+            <div class="between"><span>Sal del mazo <span class="small muted">(EDHREC, no cambia el bracket)</span></span><b class="num">{{ data.salt.counted ? fmtNum(data.salt.total) : '—' }}</b></div>
+            <span v-if="data.salt.cards.length" class="small muted">{{ data.salt.cards.slice(0, 5).map((c: any) => `${c.name} ${fmtNum(c.salt)}`).join(' · ') }}</span>
+            <span v-else class="small muted">Ninguna carta del mazo está en la lista de sal (o aún no se descarga).</span>
+          </div>
         </section>
       </div>
 
@@ -260,6 +340,49 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </div>
       </section>
     </template>
+
+    <!-- Partidas -->
+    <section v-else-if="tab === 'partidas'" class="stack">
+      <section class="card">
+        <h2>Cómo rinde en la mesa</h2>
+        <div class="gstats">
+          <div><p class="code muted">Partidas</p><p class="h big">{{ data.games.played }}</p></div>
+          <div><p class="code muted">Ganadas</p><p class="h big" :style="{ color: colors.accent }">{{ data.games.won }}</p></div>
+          <div><p class="code muted">% victorias</p><p class="h big">{{ data.games.winRate == null ? '—' : data.games.winRate + '%' }}</p><p v-if="data.games.expected" class="code muted">Esperable ~{{ data.games.expected }}% con tus mesas</p></div>
+          <div><p class="code muted">Gana en</p><p class="h big">{{ data.games.avgWinTurn ? 'T' + fmtNum(data.games.avgWinTurn) : '—' }}</p><p class="code muted">Turno promedio</p></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Anotar partida</h2>
+        <div class="gform">
+          <label class="field">Fecha<input v-model="gameForm.playedOn" type="date"></label>
+          <div class="field">Jugadores<span class="seg"><button v-for="n in [2, 3, 4, 5, 6]" :key="n" type="button" :class="{ on: gameForm.players === n }" @click="gameForm.players = n">{{ n }}</button></span></div>
+          <div class="field">Lugar<span class="seg"><button v-for="n in gameForm.players" :key="n" type="button" :class="{ on: gameForm.place === n }" @click="gameForm.place = gameForm.place === n ? null : n">{{ n === 1 ? '1º ganó' : n + 'º' }}</button></span></div>
+          <label class="field">Turno en que terminó<input v-model.number="gameForm.turn" type="number" min="1" max="40" placeholder="Opcional"></label>
+          <label class="field">Cómo ganó<input v-model="gameForm.how" maxlength="120" placeholder="Combate, veneno, comandante… (opcional)"></label>
+          <label class="field">Cartas destacadas<input v-model="gameForm.cards" list="deck-card-names-g" placeholder="Separadas por coma (opcional)"></label>
+          <datalist id="deck-card-names-g"><option v-for="c in data.cards" :key="c.name" :value="c.name" /></datalist>
+        </div>
+        <label class="field">Nota (también queda en la bitácora)<textarea v-model="gameForm.note" rows="2" maxlength="1000" style="font-family: var(--font); font-size: 16px; min-height: 70px" /></label>
+        <button type="button" class="btn primary" style="align-self: flex-start" @click="saveGame">Guardar partida</button>
+      </section>
+      <section class="card">
+        <h2>Historial de partidas</h2>
+        <p v-if="!data.games.list.length" class="small muted">Sin partidas anotadas todavía.</p>
+        <div v-else class="scroll"><table>
+          <thead><tr><th>Fecha</th><th class="r">Jug.</th><th class="r">Lugar</th><th class="r">Turno</th><th>Cómo</th><th>Nota</th><th /></tr></thead>
+          <tbody>
+            <tr v-for="g in data.games.list" :key="g.id">
+              <td class="num muted">{{ fmtDate(g.played_on) }}</td><td class="num r">{{ g.players }}</td>
+              <td class="num r" :style="{ color: g.place === 1 ? colors.accent : undefined }">{{ g.place ? g.place + 'º' : '—' }}</td>
+              <td class="num r">{{ g.turn ?? '—' }}</td><td class="small">{{ g.how ?? '—' }}</td>
+              <td class="small muted">{{ g.note ?? '' }}<template v-if="g.cards.length"> · {{ g.cards.join(', ') }}</template></td>
+              <td><button v-if="me?.admin" type="button" class="btn link code" @click="delGame(g.id)">Borrar</button></td>
+            </tr>
+          </tbody>
+        </table></div>
+      </section>
+    </section>
 
     <!-- Estrategia -->
     <section v-else-if="tab === 'estrategia'" class="stack">
@@ -417,12 +540,20 @@ details[open] .lnk { visibility: hidden; }
 .chev { color: var(--mu); }
 .fopen > td { padding-top: 0; border-bottom: 1px solid var(--ink); }
 .trow { cursor: pointer; }
+.rbar { overflow: visible; }
+.rbar .rbox { position: absolute; top: -3px; bottom: -3px; background: transparent; outline: 1px solid var(--ink); z-index: 1; }
+.rng { white-space: nowrap; width: 110px; }
+.pick { flex: 1 1 220px; min-height: 40px; padding: 0 10px; border: 1px solid var(--ink); background: var(--sf); }
+.gstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+.gstats .big { font-size: 40px; }
+.gform { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; }
+.gform .seg { flex-wrap: wrap; }
 .trow:hover td { background: var(--chg); }
 .w-i { width: 30px; }
 .fwhat { display: block; }
 .fnum { font-size: 15px; width: 70px; }
 .fbarcell { min-width: 160px; }
-.ftable td:last-child { width: 190px; }
+.ftable td:last-child { width: 200px; }
 @media (max-width: 900px) {
   .tri { grid-template-columns: 1fr; gap: 0; }
   .side { position: relative; top: 0; max-height: none; }
@@ -430,6 +561,7 @@ details[open] .lnk { visibility: hidden; }
   .tri-main { padding-top: 8px; }
   .fbarcell { display: none; }
   .ftable th:nth-child(4) { display: none; }
+  .rng, .ftable th:nth-child(5) { display: none; }
 }
 .inline { flex-direction: row; align-items: center; }
 .three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }

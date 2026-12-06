@@ -11,8 +11,8 @@ export default defineEventHandler(async (event) => {
       const reason = body.via === 'copia' ? 'Con copia libre' : body.via === 'comprar' ? 'Comprar' : body.via === 'mover' ? 'Mover desde otro mazo' : null
       await run(event, "UPDATE suggestions SET status = 'aplicada', status_reason = ?, updated_at = ? WHERE id = ?", reason, ts, id)
       if (body.via === 'comprar') {
-        await run(event, 'INSERT INTO wishlist (card_name, deck_id, note, created_at) VALUES (?,?,?,?) ON CONFLICT(card_name) DO NOTHING',
-          s.card_name, s.deck_id, 'Desde una sugerencia', ts)
+        await run(event, 'INSERT INTO wishlist (card_name, deck_id, note, created_at, base_usd) VALUES (?,?,?,?,(SELECT usd FROM prices WHERE card_name = ?)) ON CONFLICT(card_name) DO NOTHING',
+          s.card_name, s.deck_id, 'Desde una sugerencia', ts, s.card_name)
       }
       return { ok: true, reminder: 'Pon la carta física en el mazo y actualiza la lista (Moxfield y aquí).' }
     }

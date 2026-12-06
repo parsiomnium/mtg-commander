@@ -2,6 +2,7 @@
 useHead({ title: 'Mis mazos' })
 const { data } = await useFetch('/api/decks', { default: () => ({ fx: null, decks: [] as any[] }) })
 const q = ref('')
+const { data: news } = await useFetch('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) })
 const { data: found } = await useFetch('/api/collection', { query: { q }, watch: [q], default: () => ({ results: [] as any[] }) })
 const main = computed(() => data.value.decks.filter((d: any) => d.tier === 'principal'))
 const rest = computed(() => data.value.decks.filter((d: any) => d.tier !== 'principal'))
@@ -34,6 +35,10 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
       <button type="button" class="value code muted" :aria-expanded="showSplit" @click="showSplit = !showSplit">
         {{ data.decks.length }} mazos · {{ cards.toLocaleString('es-CL') }} cartas · {{ fmtClp(total) }} <span class="lnk">{{ showSplit ? 'ocultar' : 'detalle' }}</span>
       </button>
+    </div>
+    <div v-if="news.newCards.length || news.drops.length" class="newsline">
+      <NuxtLink v-if="news.newCards.length" to="/compras#nuevas" class="code"><span style="color: var(--ac)">● {{ news.newCards.length }} cartas nuevas</span> para tus comandantes ›</NuxtLink>
+      <NuxtLink v-if="news.drops.length" to="/compras" class="code"><span style="color: var(--gd)">↓ {{ news.drops.length }} bajaron de precio</span> en tu lista de compras ›</NuxtLink>
     </div>
     <div v-if="showSplit" class="card split">
       <p class="code muted">Card Kingdom, impresión más barata · dólar {{ data.fx ? `$${fmtNum(data.fx.clp_per_usd)} (${fmtDate(data.fx.date)})` : 'sin datos' }}</p>
@@ -134,6 +139,9 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
 .value { background: none; border: 0; padding: 0; cursor: pointer; text-align: right; }
 .lnk { color: var(--ac); text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
 .split { gap: 6px; }
+.newsline { display: flex; gap: 10px 28px; flex-wrap: wrap; margin-top: -8px; }
+.newsline a { color: var(--ink); text-decoration: none; }
+.newsline a:hover { text-decoration: underline; }
 .srow { display: grid; grid-template-columns: 160px minmax(0, 1fr) 110px; gap: 10px; align-items: center; }
 .sec { border-top: 1px solid var(--ink); padding-top: 8px; }
 .sec-line { border-top: 1px solid var(--ink); padding-top: 8px; align-items: center; }

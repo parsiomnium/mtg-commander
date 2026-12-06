@@ -84,11 +84,17 @@ class FakeSources:
                 {"name": "Crashing Drawbridge", "inclusion": 70, "synergy": 30, "num_decks": 84, "potential_decks": 120},
                 {"name": "Horn of Greed", "inclusion": 50, "synergy": 20, "num_decks": 60, "potential_decks": 120},
                 {"name": "Cultivate", "inclusion": 45, "synergy": 2, "num_decks": 54, "potential_decks": 120},
+                {"name": "Rampant Growth", "inclusion": 5, "synergy": 0, "num_decks": 6, "potential_decks": 120, "is_new": True},
             ]}
         return None
 
-    def edhrec_average(self, slug):
+    def edhrec_average(self, slug, theme=None):
+        if theme:
+            return {"Crashing Drawbridge": 1, "Horn of Greed": 1, "Cultivate": 1, "Plains": 40} if theme == "lifegain" else {}
         return AVERAGE.get(slug, {})
+
+    def edhrec_salt(self):
+        return {"Demonic Tutor": 1.9, "Cultivate": 0.6}
 
     def ck_prices(self):
         return {"Cultivate": 0.79, "Beast Within": 1.49}

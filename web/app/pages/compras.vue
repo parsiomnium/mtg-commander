@@ -2,6 +2,18 @@
 useHead({ title: 'Compras' })
 const { data, refresh } = await useFetch('/api/shopping', { default: () => ({ items: [] as any[], totalClp: 0, totalUsd: 0, withoutPrice: 0, building: [] as any[], fx: null }) })
 const { data: me } = useMe()
+const { data: news, refresh: refreshNews } = await useFetch('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) })
+async function addNew(name: string, deckId: number) {
+  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/compras' } })
+  err.value = ''
+  try { await adminCall('/api/admin/wishlist', { body: { card: name, deckId, note: 'Carta nueva' } }); await Promise.all([refresh(), refreshNews()]) } catch (e: any) { err.value = e.message }
+}
+async function dislikeNew(name: string) {
+  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/compras' } })
+  err.value = ''
+  try { await adminCall('/api/admin/prefs', { method: 'PUT', body: { card: name, pref: 'no_me_gusta' } }); await refreshNews() } catch (e: any) { err.value = e.message }
+}
+const inList = computed(() => new Set(data.value.items.map((i: any) => i.name)))
 const card = ref(''), err = ref('')
 async function add() {
   err.value = ''
@@ -14,7 +26,7 @@ async function remove(name: string) {
 </script>
 
 <template>
-  <main class="wrap" style="max-width: 860px">
+  <main class="wrap" style="max-width: 980px">
     <h1>Compras</h1>
     <div class="row">
       <div class="tile"><span class="small muted">Total estimado</span><b class="num">{{ fmtClp(data.totalClp) }}</b></div>
@@ -30,13 +42,37 @@ async function remove(name: string) {
     <section class="card">
       <p v-if="!data.items.length" class="muted small">La lista está vacía. Las sugerencias que decidas comprar llegan aquí.</p>
       <div class="scroll"><table v-if="data.items.length">
-        <thead><tr><th>Carta</th><th>Para</th><th class="r">Precio</th><th /></tr></thead>
+        <thead><tr><th>Carta</th><th>Para</th><th class="r">Precio</th><th class="r">Desde que la agregaste</th><th /></tr></thead>
         <tbody>
           <tr v-for="i in data.items" :key="i.name">
             <td>{{ i.name }}<span v-if="i.source === 'scryfall'" class="small muted"> · precio de respaldo</span></td>
             <td class="small muted">{{ i.deck ?? '—' }}</td>
             <td class="r num">{{ fmtClp(i.clp) }}</td>
+            <td class="r num" :style="{ color: i.change == null ? 'var(--mu)' : i.change <= -10 ? 'var(--gd)' : i.change >= 10 ? 'var(--wn)' : 'var(--mu)' }">{{ i.change == null ? '—' : (i.change > 0 ? '+' : '') + i.change + '%' }}</td>
             <td class="r"><button v-if="me?.admin" class="btn link small" type="button" @click="remove(i.name)">Quitar</button></td>
+          </tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section id="nuevas" class="card">
+      <h2>Cartas nuevas para tus comandantes</h2>
+      <p class="small muted">Lista «New Cards» de EDHREC para cada comandante y para las estrategias que elegiste, sin las que ya tienes en ese mazo. Se actualiza cada día.</p>
+      <p v-if="!news.newCards.length" class="small muted">Nada nuevo por ahora.</p>
+      <div v-else class="scroll"><table>
+        <thead><tr><th /><th>Carta</th><th>Mazo</th><th>Estrategia</th><th class="r">Se juega</th><th class="r">Precio</th><th /></tr></thead>
+        <tbody>
+          <tr v-for="c in news.newCards" :key="c.deckId + c.name">
+            <td style="width: 44px"><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" width="36" height="50" loading="lazy" style="display: block; width: 36px; height: 50px; object-fit: cover; border-radius: 2px"></td>
+            <td><b>{{ c.name }}</b></td>
+            <td class="code"><NuxtLink :to="`/mazos/${c.deckId}`" style="color: var(--ink)">{{ c.deck }}</NuxtLink></td>
+            <td class="small muted">{{ c.theme ?? 'general' }}</td>
+            <td class="r num">{{ fmtPct(c.inclusion) }}</td>
+            <td class="r num">{{ fmtClp(c.clp) }}</td>
+            <td class="r" style="white-space: nowrap">
+              <button v-if="!inList.has(c.name)" type="button" class="btn link code" @click="addNew(c.name, c.deckId)">+ Compras</button>
+              <span v-else class="code muted">En lista</span>
+              <button type="button" class="btn link code" style="color: var(--mu); margin-left: 10px" title="No me gusta" @click="dislikeNew(c.name)">✕</button>
+            </td>
           </tr>
         </tbody>
       </table></div>

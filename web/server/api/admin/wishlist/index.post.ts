@@ -8,8 +8,10 @@ export default defineEventHandler(async (event) => {
     return { ok: true }
   }
   await ensureCards(event, [body.card.trim()])
-  await run(event, `INSERT INTO wishlist (card_name, deck_id, note, created_at) VALUES (?,?,?,?)
+  // base_usd: precio de hoy, para avisar si baja
+  await run(event, `INSERT INTO wishlist (card_name, deck_id, note, created_at, base_usd)
+    VALUES (?,?,?,?,(SELECT usd FROM prices WHERE card_name = ?))
     ON CONFLICT(card_name) DO UPDATE SET deck_id = excluded.deck_id, note = excluded.note`,
-  body.card.trim(), body.deckId ?? null, body.note ?? null, nowIso())
+  body.card.trim(), body.deckId ?? null, body.note ?? null, nowIso(), body.card.trim())
   return { ok: true }
 })

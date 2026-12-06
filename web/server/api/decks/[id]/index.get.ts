@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
   if (!deck) throw createError({ statusCode: 404, statusMessage: 'Mazo no encontrado' })
   const commanders = parseJSON<string[]>(deck.commanders, [])
   const slug = commanders[0] ? slugify(commanders[0]) : ''
-  const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows, themeList, chosen] = await Promise.all([
+  const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows, themeList, chosen, games, saltRows] = await Promise.all([
     deckCards(event, id),
     latestFx(event),
     first<any>(event, 'SELECT * FROM bracket WHERE deck_id = ?', id),
@@ -15,8 +15,11 @@ export default defineEventHandler(async (event) => {
     all<any>(event, 'SELECT * FROM changes WHERE deck_id = ? ORDER BY id DESC', id),
     all<any>(event, 'SELECT * FROM journal WHERE deck_id = ? ORDER BY id DESC', id),
     all<any>(event, 'SELECT kind, data, computed_at FROM deck_insights WHERE deck_id = ?', id),
-    all<any>(event, 'SELECT theme, name, num_decks, fetched_at FROM edhrec_themes WHERE slug = ? ORDER BY num_decks DESC', slug),
+    all<any>(event, 'SELECT theme, name, num_decks, fetched_at, role_avgs FROM edhrec_themes WHERE slug = ? ORDER BY num_decks DESC', slug),
     all<any>(event, 'SELECT theme FROM deck_themes WHERE deck_id = ?', id),
+    all<any>(event, 'SELECT * FROM games WHERE deck_id = ? ORDER BY played_on DESC, id DESC', id),
+    all<any>(event, `SELECT s.card_name, s.salt FROM card_salt s JOIN decks d ON d.id = ?
+      JOIN deck_cards dc ON dc.version_id = d.current_version_id AND dc.name = s.card_name ORDER BY s.salt DESC`, id),
   ])
   const insights = Object.fromEntries(insightRows.map(r => [r.kind, parseJSON<any>(r.data, null)]))
   const roleAvgs = parseJSON<Record<string, number>>(edh?.role_avgs, {})
@@ -75,8 +78,27 @@ export default defineEventHandler(async (event) => {
     analysis: {
       curve: computeCurve(mainCards),
       colors: computeColors(cards, deck.color_identity),
-      roles: computeRoles(mainCards, roleAvgs),
+      roles: computeRoles(mainCards, roleAvgs, roleRanges(roleAvgs,
+        themeList.map(t => parseJSON<Record<string, number> | null>(t.role_avgs, null)).filter((x): x is Record<string, number> => !!x))),
+      manaBase: computeManaBase(cards, deck.color_identity),
     },
+    salt: {
+      total: Math.round(saltRows.reduce((a, r) => a + r.salt, 0) * 10) / 10,
+      cards: saltRows.slice(0, 8).map(r => ({ name: r.card_name, salt: r.salt })),
+      counted: saltRows.length,
+    },
+    games: (() => {
+      const list = games.map(g => ({ ...g, cards: parseJSON<string[]>(g.cards, []) }))
+      const won = list.filter(g => g.place === 1)
+      const turns = won.map(g => g.turn).filter((t): t is number => !!t)
+      const avgPlayers = list.length ? list.reduce((a, g) => a + g.players, 0) / list.length : 0
+      return {
+        list, played: list.length, won: won.length,
+        winRate: list.length ? Math.round(won.length / list.length * 100) : null,
+        expected: avgPlayers ? Math.round(100 / avgPlayers) : null,
+        avgWinTurn: turns.length ? Math.round(turns.reduce((a, b) => a + b, 0) / turns.length * 10) / 10 : null,
+      }
+    })(),
     bracket: bracketRow ? { computed: bracketRow.computed, ...parseJSON<any>(bracketRow.criteria, {}), at: bracketRow.computed_at } : null,
     edhrec: edh ? {
       slug, numDecks: edh.num_decks, fetchedAt: edh.fetched_at, smallSample: edh.num_decks < 50,
