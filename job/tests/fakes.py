@@ -71,7 +71,21 @@ class FakeSources:
         return {"Demonic Tutor"} if query == "is:gamechanger" else set()
 
     def edhrec_commander(self, slug):
-        return EDHREC.get(slug)
+        page = EDHREC.get(slug)
+        if page and slug == "kwia-vigorbloom":
+            page = {**page, "themes": [{"theme": "lifegain", "name": "Lifegain", "num_decks": 120},
+                                       {"theme": "tokens", "name": "Tokens", "num_decks": 3}]}
+        return page
+
+    def edhrec_theme(self, slug, theme):
+        self.calls.append(("theme", slug, theme))
+        if (slug, theme) == ("kwia-vigorbloom", "lifegain"):
+            return {"num_decks": 120, "cards": [
+                {"name": "Crashing Drawbridge", "inclusion": 70, "synergy": 30, "num_decks": 84, "potential_decks": 120},
+                {"name": "Horn of Greed", "inclusion": 50, "synergy": 20, "num_decks": 60, "potential_decks": 120},
+                {"name": "Cultivate", "inclusion": 45, "synergy": 2, "num_decks": 54, "potential_decks": 120},
+            ]}
+        return None
 
     def edhrec_average(self, slug):
         return AVERAGE.get(slug, {})

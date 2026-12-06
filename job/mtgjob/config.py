@@ -38,6 +38,11 @@ DEFAULT_SETTINGS = {
 # Una muestra de EDHREC menor a esto se marca como poco confiable en la web.
 SMALL_SAMPLE = 50
 
+# Estrategias de EDHREC: cuántas bajar por comandante para comparar (más las que elija la usuaria).
+THEMES_PER_COMMANDER = 6
+MIN_THEME_DECKS = 10
+MIN_THEME_INCLUSION = 10  # % mínimo para traer la carta de una estrategia a la base
+
 
 def env(name: str, default: str | None = None) -> str:
     value = os.environ.get(name, default)

@@ -6,7 +6,8 @@ import json
 import traceback
 
 from . import analysis
-from .config import BRACKET_TAGS, DEFAULT_SETTINGS, ROLE_TAGS
+from .config import (BRACKET_TAGS, DEFAULT_SETTINGS, MIN_THEME_DECKS, MIN_THEME_INCLUSION, ROLE_TAGS,
+                     THEMES_PER_COMMANDER)
 from .db import Database
 from .decklist import BASIC_LANDS, slugify
 from .engine import Context, Deck, Engine
@@ -31,6 +32,10 @@ class RealSources:
     def edhrec_commander(self, slug):
         from .sources import edhrec
         return edhrec.fetch_commander(slug)
+
+    def edhrec_theme(self, slug, theme):
+        from .sources import edhrec
+        return edhrec.fetch_theme(slug, theme)
 
     def edhrec_average(self, slug):
         from .sources import edhrec
@@ -153,19 +158,28 @@ class Pipeline:
         return members
 
     def apply_roles(self, members: dict[str, set[str]]) -> None:
+        # Agrupa por valor para hacer pocas consultas aunque cambien miles de cartas.
+        changed: dict[str, list[str]] = {}
         for card in self.db.query("SELECT oracle_id, name, roles FROM cards"):
             roles = json.dumps(sorted(r for r in ROLE_TAGS if card["name"] in members[r]))
             if roles != card["roles"]:
-                self.db.execute("UPDATE cards SET roles = ? WHERE oracle_id = ?", [roles, card["oracle_id"]])
+                changed.setdefault(roles, []).append(card["oracle_id"])
+        for roles, oids in changed.items():
+            for i in range(0, len(oids), 90):
+                part = oids[i:i + 90]
+                self.db.execute(f"UPDATE cards SET roles = ? WHERE oracle_id IN ({','.join('?' * len(part))})",
+                                [roles, *part])
 
     def sync_extra_cards(self, members: dict[str, set[str]]) -> None:
-        """Cartas de EDHREC que la web muestra con imagen y texto: las más jugadas, Game Changers, tutores y turnos extra."""
+        """Cartas de EDHREC (generales y de estrategias) con imagen, texto y funciones para la web."""
         names: set[str] = set()
-        interesting = members.get("game_changers", set()) | members.get("tutores", set()) | members.get("turnos_extra", set())
         for slug in {r["slug"] for r in self.db.query("SELECT slug FROM edhrec_commander")}:
             rows = self.db.query("SELECT card_name FROM edhrec_cards WHERE slug = ? ORDER BY inclusion DESC", [slug])
-            names |= {r["card_name"] for r in rows[:60]}
-            names |= {r["card_name"] for r in rows if r["card_name"] in interesting}
+            # Todas las de EDHREC: así cada una tiene sus funciones para las opciones por función.
+            names |= {r["card_name"] for r in rows}
+        names |= {r["card_name"] for r in self.db.query(
+            "SELECT tc.card_name FROM edhrec_theme_cards tc JOIN edhrec_themes t ON t.slug = tc.slug AND t.theme = tc.theme "
+            "WHERE tc.inclusion >= ?", [MIN_THEME_INCLUSION])}
         self.fetch_missing(names)
         self.apply_roles(members)
 
@@ -185,10 +199,47 @@ class Pipeline:
             self.db.upsert("edhrec_cards", ["slug", "card_name", "inclusion", "synergy", "num_decks", "potential_decks"],
                            [(slug, c["name"], c["inclusion"], c["synergy"], c["num_decks"], c["potential_decks"])
                             for c in page["cards"]])
-            self.say(f"EDHREC {slug}: {len(page['cards'])} cartas, {page['num_decks']} mazos")
+            themes = page.get("themes") or []
+            self.db.upsert("edhrec_themes", ["slug", "theme", "name", "num_decks"],
+                           [(slug, t["theme"], t["name"], t["num_decks"]) for t in themes], conflict="slug,theme")
+            self.say(f"EDHREC {slug}: {len(page['cards'])} cartas, {page['num_decks']} mazos, {len(themes)} estrategias")
+
+    def sync_themes(self, decks: list[dict], top: int = THEMES_PER_COMMANDER) -> None:
+        """Cartas de las estrategias: las elegidas en cada mazo y las más jugadas de cada comandante (para comparar)."""
+        chosen: dict[str, set[str]] = {}
+        for r in self.db.query("SELECT dt.theme, d.commanders FROM deck_themes dt JOIN decks d ON d.id = dt.deck_id"):
+            cmd = json.loads(r["commanders"] or "[]")
+            if cmd:
+                chosen.setdefault(slugify(cmd[0]), set()).add(r["theme"])
+        slugs = sorted({slugify(d["commander_list"][0]) for d in decks if d["commander_list"]})
+        for slug in slugs:
+            listed = self.db.query("SELECT theme, num_decks, fetched_at FROM edhrec_themes WHERE slug = ? "
+                                   "ORDER BY num_decks DESC", [slug])
+            mine = chosen.get(slug, set())
+            week_ago = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            # Las elegidas se actualizan cada día; las demás (solo para comparar), una vez por semana.
+            wanted = [t["theme"] for t in listed if t["num_decks"] >= MIN_THEME_DECKS][:top]
+            wanted = [t for t in wanted if t in mine or not next((x["fetched_at"] for x in listed if x["theme"] == t), None)
+                      or next(x["fetched_at"] for x in listed if x["theme"] == t) < week_ago]
+            wanted += sorted(mine - set(wanted))
+            for theme in wanted:
+                page = self.src.edhrec_theme(slug, theme)
+                if not page or not page["cards"]:
+                    self.say(f"EDHREC sin datos para la estrategia {slug}/{theme}")
+                    continue
+                self.db.execute("DELETE FROM edhrec_theme_cards WHERE slug = ? AND theme = ?", [slug, theme])
+                self.db.upsert("edhrec_theme_cards",
+                               ["slug", "theme", "card_name", "inclusion", "synergy", "num_decks", "potential_decks"],
+                               [(slug, theme, c["name"], c["inclusion"], c["synergy"], c["num_decks"], c["potential_decks"])
+                                for c in page["cards"]])
+                self.db.execute("UPDATE edhrec_themes SET fetched_at = ? WHERE slug = ? AND theme = ?", [now(), slug, theme])
+            if wanted:
+                self.say(f"Estrategias {slug}: {len(wanted)}")
 
     def sync_prices(self) -> None:
         names = {r["card_name"] for r in self.db.query("SELECT DISTINCT card_name FROM edhrec_cards")}
+        names |= {r["card_name"] for r in self.db.query(
+            "SELECT DISTINCT card_name FROM edhrec_theme_cards WHERE inclusion >= ?", [MIN_THEME_INCLUSION])}
         names |= {r["name"] for r in self.db.query("SELECT name FROM cards")}
         try:
             ck = self.src.ck_prices()
@@ -242,16 +293,27 @@ class Pipeline:
         inventory = {r["card_name"]: r for r in self.db.query("SELECT * FROM inventory")}
         prices = {r["card_name"]: {"usd": r["usd"], "source": r["source"]}
                   for r in self.db.query("SELECT * FROM prices")}
+        disliked = {r["card_name"] for r in self.db.query("SELECT card_name FROM card_prefs WHERE pref = 'no_me_gusta'")}
+        theme_names = {(r["slug"], r["theme"]): r["name"] for r in self.db.query("SELECT slug, theme, name FROM edhrec_themes")}
+        deck_themes: dict[int, list[str]] = {}
+        for r in self.db.query("SELECT deck_id, theme FROM deck_themes"):
+            deck_themes.setdefault(r["deck_id"], []).append(r["theme"])
+        theme_cards: dict[tuple[str, str], dict[str, dict]] = {}
+        for r in self.db.query("SELECT slug, theme, card_name, inclusion, synergy FROM edhrec_theme_cards"):
+            theme_cards.setdefault((r["slug"], r["theme"]), {})[r["card_name"]] = r
         objs = []
         for d in decks:
             if not d["commander_list"]:
                 continue
             level = d["bracket_override"] or extra.get(d["id"], {}).get("bracket", 2)
+            slug = slugify(d["commander_list"][0])
+            themes = [{"theme": t, "name": theme_names.get((slug, t), t), "cards": theme_cards.get((slug, t), {})}
+                      for t in sorted(deck_themes.get(d["id"], []))]
             objs.append(Deck(id=d["id"], name=d["name"], tier=d["tier"], commanders=d["commander_list"],
                              identity=d["color_identity"], cards=d["main"],
-                             slug=slugify(d["commander_list"][0]), bracket=level,
+                             slug=slug, bracket=level, themes=themes,
                              combos_almost=extra.get(d["id"], {}).get("almost", [])))
-        return Engine(objs, Context(cards, edhrec, meta, inventory, prices, self.settings()))
+        return Engine(objs, Context(cards, edhrec, meta, inventory, prices, self.settings(), disliked))
 
     def store_suggestions(self, suggestions: list[dict]) -> None:
         ts = now()
@@ -296,7 +358,28 @@ class Pipeline:
             rows.append((d.id, "cuts", json.dumps(cut, ensure_ascii=False), ts))
             plan = insights.bracket_plan(engine, d, brackets.get(d.id, {}), members, owned)
             rows.append((d.id, "bracket_plan", json.dumps(plan, ensure_ascii=False), ts))
+            rows.append((d.id, "themes", json.dumps(self.theme_match(d), ensure_ascii=False), ts))
         self.db.upsert("deck_insights", ["deck_id", "kind", "data", "computed_at"], rows, conflict="deck_id,kind")
+
+    def theme_match(self, deck) -> list[dict]:
+        """Parecido del mazo con cada estrategia: cuántas de sus cartas características (las que se juegan
+        al menos 15 puntos más que en el comandante en general) ya están en el mazo."""
+        general = {r["card_name"]: r["inclusion"] for r in
+                   self.db.query("SELECT card_name, inclusion FROM edhrec_cards WHERE slug = ?", [deck.slug])}
+        out = []
+        for t in self.db.query("SELECT theme, name, num_decks FROM edhrec_themes WHERE slug = ? AND fetched_at IS NOT NULL "
+                               "ORDER BY num_decks DESC", [deck.slug]):
+            rows = self.db.query("SELECT card_name, inclusion FROM edhrec_theme_cards WHERE slug = ? AND theme = ?",
+                                 [deck.slug, t["theme"]])
+            key = [r["card_name"] for r in rows
+                   if r["inclusion"] >= 30 and r["inclusion"] - general.get(r["card_name"], 0) >= 15
+                   and r["card_name"] not in BASIC_LANDS][:40]
+            have = [n for n in key if n in deck.cards]
+            out.append({"theme": t["theme"], "name": t["name"], "num_decks": t["num_decks"], "key": len(key),
+                        "have": len(have), "match": round(100 * len(have) / len(key)) if key else None,
+                        "cards": have[:12]})
+        out.sort(key=lambda x: -(x["match"] or -1))
+        return out
 
     # --- orquestación ----------------------------------------------------------
     def run(self) -> bool:
@@ -309,6 +392,7 @@ class Pipeline:
             self.sync_cards(decks)
             members = self.sync_roles()
             self.sync_edhrec(decks, members)
+            self.sync_themes(decks)
             self.sync_prices()
             extra = self.sync_combos_and_bracket(decks, members)
             self.sync_extra_cards(members)

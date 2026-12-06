@@ -41,6 +41,7 @@ const setCopy = (qty: number | null) => act(() => adminCall('/api/admin/inventor
 const apply = (via: string) => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'aplicar', via } }), via === 'comprar' ? 'Agregada a la lista de compras.' : 'Aplicada.')
 const discard = () => act(async () => { await adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'descartar', reason: reason.value } }); reason.value = '' }, 'Descartada: no vuelve mientras sus números no cambien.')
 const later = () => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'posponer', days: 7 } }), 'Pospuesta 7 días.')
+const dislike = () => act(() => adminCall('/api/admin/prefs', { method: 'PUT', body: { card: sel.value.card, pref: 'no_me_gusta', reason: reason.value } }), `No me gusta: ${sel.value.card} no vuelve a aparecer en ningún mazo (se deshace en Ajustes).`)
 const reopen = () => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'reabrir' } }), 'Reabierta.')
 const n = (v: number | null | undefined) => fmtNum(v)
 const allowedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) => d.allowed))
@@ -107,6 +108,7 @@ const ink = (identity: string) => deckColors(identity).accent
           <thead><tr><th>Por qué</th><th class="r">{{ sel.card }}</th><th v-if="sel.out" class="r">{{ sel.out.name }}</th><th>Fuente</th></tr></thead>
           <tbody>
             <tr><td>Inclusión en mazos del comandante</td><td class="r num">{{ fmtPct(sel.in.inclusion) }}</td><td v-if="sel.out" class="r num">{{ fmtPct(sel.out.terms.inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
+            <tr v-for="t in sel.themes ?? []" :key="t.theme"><td>Inclusión en mazos <b>{{ t.name }}</b> (tu estrategia)</td><td class="r num">{{ t.inclusion == null ? '—' : fmtPct(t.inclusion) }}</td><td v-if="sel.out" class="r num">{{ t.out_inclusion == null ? '—' : fmtPct(t.out_inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
             <tr><td>Sinergia</td><td class="r num">{{ fmtNum(sel.in.synergy, true) }}</td><td v-if="sel.out" class="r num">{{ fmtNum(sel.out.terms.synergy, true) }}</td><td><span class="chip">EDHREC</span></td></tr>
             <tr><td>Déficit de función</td><td class="r num">{{ n(sel.in.deficit.value) }}</td><td v-if="sel.out" class="r num">{{ n(sel.out.terms.deficit.value) }}</td><td><span class="chip">Scryfall</span></td></tr>
             <tr><td><b>Encaje</b></td><td class="r num"><b>{{ n(sel.in.fit) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.fit) }}</b></td><td><span class="chip">Motor</span></td></tr>
@@ -139,6 +141,7 @@ const ink = (identity: string) => deckColors(identity).accent
         <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
           <input v-model="reason" class="reason" placeholder="Motivo para descartar (opcional)" aria-label="Motivo para descartar">
           <div class="two"><button class="btn" type="button" @click="later">Posponer 7d</button><button class="btn" type="button" @click="discard">Descartar</button></div>
+          <button class="btn" type="button" title="No volver a sugerir esta carta en ningún mazo" @click="dislike">No me gusta esta carta</button>
         </div>
         <div v-else class="actions"><span class="small muted">Estado: {{ sel.status }}{{ sel.statusReason ? ` · ${sel.statusReason}` : '' }}</span><button class="btn" type="button" @click="reopen">Reabrir</button></div>
         <p v-if="!me?.admin" class="small muted">Al tocar un botón te pide tu clave de edición una vez y vuelves aquí.</p>

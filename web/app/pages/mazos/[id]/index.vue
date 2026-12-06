@@ -5,7 +5,7 @@ const { data, refresh, error: loadError } = await useFetch(() => `/api/decks/${i
 const { data: me } = useMe()
 useHead(() => ({ title: data.value?.deck.name ?? 'Mazo' }))
 
-const TABS = [['analisis', 'Análisis'], ['edhrec', 'EDHREC'], ['cartas', 'Cartas'], ['bitacora', 'Bitácora'], ['historial', 'Historial']] as const
+const TABS = [['analisis', 'Análisis'], ['estrategia', 'Estrategia'], ['edhrec', 'EDHREC'], ['cartas', 'Cartas'], ['bitacora', 'Bitácora'], ['historial', 'Historial']] as const
 const tab = computed(() => (route.query.tab as string) || 'analisis')
 const ROLE_OPTIONS = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wipes', 'Wipes'], ['proteccion', 'Protección'], ['tutores', 'Tutores'], ['counters', 'Counters']]
 const ROLE_LABEL: Record<string, string> = Object.fromEntries(ROLE_OPTIONS)
@@ -62,7 +62,39 @@ function verdict(r: any) {
   if (diff === 0) return { text: 'Justo lo normal', short: false, none: false }
   return { text: `+${diff} sobre lo normal`, short: false, none: false }
 }
-const TAB_ICON: Record<string, string> = { analisis: 'analisis', edhrec: 'edhrec', cartas: 'cartas', bitacora: 'bitacora', historial: 'historial' }
+
+// Función abierta en la tabla (muestra opciones para esa función)
+const openRole = ref<string | null>(null)
+const toggleRole = (k: string) => { openRole.value = openRole.value === k ? null : k }
+
+// Tamaño del mazo: siempre una línea en Avisos, con las cartas para sacar desplegables
+const size = computed(() => {
+  const t = data.value?.deck.total ?? 100
+  return t === 100 ? { text: '100 cartas', ok: true } : t > 100 ? { text: `${t} cartas · sobran ${t - 100}`, ok: false } : { text: `${t} cartas · faltan ${100 - t}`, ok: false }
+})
+
+// Estrategia
+const chosenThemes = computed(() => data.value?.themes.chosen ?? [])
+const draftThemes = ref<string[]>([])
+const draftNote = ref('')
+const showAllThemes = ref(false)
+watch(() => data.value?.themes, (t) => { draftThemes.value = (t?.chosen ?? []).map((c: any) => c.theme) }, { immediate: true })
+watch(() => data.value?.deck.strategyNote, (n) => { draftNote.value = n ?? '' }, { immediate: true })
+const themeRows = computed(() => {
+  const list = data.value?.themes.list ?? []
+  const withMatch = list.filter((t: any) => t.match != null || t.chosen)
+  const rest = list.filter((t: any) => t.match == null && !t.chosen)
+  return showAllThemes.value ? [...withMatch, ...rest] : withMatch.length ? withMatch : rest.slice(0, 12)
+})
+const hiddenThemes = computed(() => (data.value?.themes.list.length ?? 0) - themeRows.value.length)
+function toggleTheme(t: string) {
+  draftThemes.value = draftThemes.value.includes(t) ? draftThemes.value.filter(x => x !== t) : [...draftThemes.value, t]
+}
+const saveStrategy = () => {
+  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: route.fullPath } })
+  return act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { themes: draftThemes.value, strategyNote: draftNote.value } }),
+    'Estrategia guardada. Si elegiste una nueva, sus datos llegan con la próxima actualización diaria.')
+}
 const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: string) => d.split(',')[0]).join(', ')}`] : []), ...(c.free ? [`${c.free} libre(s)`] : [])].join(' · ')
 </script>
 
@@ -73,6 +105,12 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       <div class="sart" :style="{ backgroundImage: heroBg }" />
       <p class="code" :style="{ color: colors.accent }">{{ deckCode(data.deck) }} / {{ TIER_LABEL[data.deck.tier] }}</p>
       <h1 class="dname">{{ data.deck.name }}</h1>
+      <NuxtLink :to="{ query: { tab: 'estrategia' } }" class="strat" replace>
+        <span class="code muted">Estrategia</span>
+        <span v-if="chosenThemes.length" class="code" :style="{ color: colors.accent }">{{ chosenThemes.map((t: any) => t.name).join(' + ') }}</span>
+        <span v-else class="code muted">Sin elegir · elegir ▸</span>
+        <span v-if="data.deck.strategyNote" class="small snote">«{{ data.deck.strategyNote }}»</span>
+      </NuxtLink>
       <table class="spec">
         <tbody>
           <tr><td class="code muted">Cartas</td><td class="num big" :style="{ color: data.deck.total !== 100 ? 'var(--wn)' : undefined }">{{ data.deck.total }}</td></tr>
@@ -97,25 +135,6 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
     <p v-if="err" class="note err" role="alert">{{ err }}</p>
 
-    <!-- Recortes para mazos sobre 100 -->
-    <section v-if="data.cuts" class="card cuts">
-      <div class="between">
-        <h2>Sobran {{ data.cuts.excess }} carta{{ data.cuts.excess > 1 ? 's' : '' }} para llegar a 100</h2>
-        <span class="small muted">Tu lista se respeta tal cual; esto es solo una sugerencia.</span>
-      </div>
-      <p class="small muted">Candidatas con menor encaje con el comandante. Pesa a favor de sacarlas que su función ya esté sobre el promedio de EDHREC, y en contra que el mazo esté corto en ella.</p>
-      <p v-if="data.cuts.tied" class="note warn">{{ data.cuts.tied }} cartas empatan{{ data.cuts.no_edhrec_data ? ' sin datos en EDHREC para este comandante' : '' }}: los datos no permiten elegir entre ellas, así que eliges tú {{ data.cuts.tie_slots }}{{ data.cuts.recommended ? ` (además de las ${data.cuts.recommended} sugeridas)` : '' }}.</p>
-      <div class="cards-grid">
-        <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type" :dim="!c.recommended && !c.tied">
-          <span v-if="c.recommended" class="chip warn">Sugerida para salir</span>
-          <span v-else-if="c.tied" class="chip">Empatada · decides tú</span>
-          <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
-          <SynergyChip :value="c.synergy" />
-          <span v-for="s in c.surplus" :key="s.role" class="small" style="color: var(--gd)">{{ ROLE_LABEL[s.role] }}: tienes {{ s.have }}, promedio {{ s.avg }}</span>
-          <span v-for="s in c.needed" :key="s.role" class="small" style="color: var(--wn)">{{ ROLE_LABEL[s.role] }}: tienes {{ s.have }}, promedio {{ s.avg }}</span>
-        </CardTile>
-      </div>
-    </section>
 
     <nav class="ptabs" aria-label="Secciones del mazo">
       <NuxtLink v-for="[k, l] in TABS" :key="k" :to="{ query: { tab: k } }" :class="{ on: tab === k }" replace>{{ l }}</NuxtLink>
@@ -123,19 +142,48 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Análisis -->
     <template v-if="tab === 'analisis'">
+      <section class="card avisos">
+        <h2>Avisos</h2>
+        <details v-if="data.cuts && !size.ok" class="aviso">
+          <summary><span class="code" style="color: var(--wn)">{{ size.text }}</span><span class="code lnk">Ver cuáles sacar ▸</span></summary>
+          <div class="stack" style="padding-top: 8px">
+            <p class="small muted">Tu lista se respeta tal cual; esto es solo información. Candidatas con menor encaje con el comandante: pesa a favor de sacarlas que su función ya esté sobre lo normal, y en contra que el mazo esté corto en ella.</p>
+            <p v-if="data.cuts.tied" class="note warn">{{ data.cuts.tied }} cartas empatan{{ data.cuts.no_edhrec_data ? ' sin datos en EDHREC para este comandante' : '' }}: los datos no permiten elegir entre ellas, así que eliges tú {{ data.cuts.tie_slots }}{{ data.cuts.recommended ? ` (además de las ${data.cuts.recommended} con menos encaje)` : '' }}.</p>
+            <div class="cards-grid">
+              <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type" :dim="!c.recommended && !c.tied">
+                <span v-if="c.recommended" class="chip warn">Menor encaje</span>
+                <span v-else-if="c.tied" class="chip">Empatada · decides tú</span>
+                <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
+                <SynergyChip :value="c.synergy" />
+                <span v-for="x in c.surplus" :key="x.role" class="small" style="color: var(--gd)">{{ ROLE_LABEL[x.role] }}: tienes {{ x.have }}, lo normal {{ x.avg }}</span>
+                <span v-for="x in c.needed" :key="x.role" class="small" style="color: var(--wn)">{{ ROLE_LABEL[x.role] }}: tienes {{ x.have }}, lo normal {{ x.avg }}</span>
+              </CardTile>
+            </div>
+          </div>
+        </details>
+        <p v-else class="aviso code" :style="{ color: size.ok ? colors.accent : 'var(--wn)' }">{{ size.text }}{{ size.ok ? ' ✓' : '' }}</p>
+        <p v-for="t in chosenThemes.filter((x: any) => !x.ready)" :key="t.theme" class="aviso code muted">Estrategia {{ t.name }}: sus datos llegan con la próxima actualización diaria</p>
+        <p v-if="!data.edhrec" class="aviso code muted">EDHREC aún sin datos para este comandante</p>
+      </section>
+
       <div class="grid three">
         <section class="card wide">
           <div class="between"><h2>Funciones</h2><span class="code muted">{{ data.edhrec ? `vs ${data.edhrec.numDecks.toLocaleString('es-CL')} mazos · EDHREC` : 'EDHREC aún sin datos' }}</span></div>
           <div class="scroll"><table class="ftable">
-            <thead><tr><th class="w-i" /><th>Tarea</th><th>Tienes</th><th>Barra · la raya negra es lo normal</th><th>Veredicto</th></tr></thead>
+            <thead><tr><th class="w-i" /><th>Tarea</th><th>Tienes</th><th>Barra · la raya negra es lo normal</th><th>Veredicto · toca para ver opciones</th></tr></thead>
             <tbody>
-              <tr v-for="r in data.analysis.roles" :key="r.key">
+              <template v-for="r in data.analysis.roles" :key="r.key">
+              <tr class="frow" :class="{ open: openRole === r.key }" tabindex="0" role="button" :aria-expanded="openRole === r.key" @click="toggleRole(r.key)" @keydown.enter.prevent="toggleRole(r.key)" @keydown.space.prevent="toggleRole(r.key)">
                 <td><PixelIcon :name="r.key" /></td>
                 <td><b>{{ r.label }}</b><span class="small muted fwhat">{{ ROLE_WHAT[r.key] }}</span></td>
                 <td class="num fnum">{{ r.have }}<span class="muted">/{{ r.avg ?? '—' }}</span></td>
                 <td class="fbarcell"><span class="bar"><i :style="{ width: (r.have / maxRole * 100) + '%', background: verdict(r).short ? 'var(--wn)' : 'var(--d-accent)' }" /><em v-if="r.avg" :style="{ left: `calc(${r.avg / maxRole * 100}% - 1px)` }" /></span></td>
-                <td class="code" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }}</td>
+                <td class="code" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }} <span class="chev">{{ openRole === r.key ? '▾' : '▸' }}</span></td>
               </tr>
+              <tr v-if="openRole === r.key" class="fopen">
+                <td colspan="5"><RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" /></td>
+              </tr>
+              </template>
             </tbody>
           </table></div>
           <p class="small muted">Naranjo = te faltan cartas para esa tarea. Puedes corregir las funciones de una carta en Cartas.</p>
@@ -211,6 +259,36 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </div>
       </section>
     </template>
+
+    <!-- Estrategia -->
+    <section v-else-if="tab === 'estrategia'" class="stack">
+      <section class="card">
+        <h2>Tu estrategia</h2>
+        <p class="small muted">Las estrategias son los temas de EDHREC para este comandante. Al elegir una, sus números aparecen como columna aparte (al lado de los generales) en las opciones por función y en las sugerencias. No cambian ningún puntaje: solo te dan el dato.</p>
+        <label class="field">En tus palabras (opcional)
+          <textarea v-model="draftNote" rows="2" maxlength="500" placeholder="Ej.: gano vidas para generar maná y bajar criaturas enormes" style="font-family: var(--font); font-size: 16px; min-height: 70px" />
+        </label>
+      </section>
+      <section class="card">
+        <div class="between"><h2>Parecido de tu mazo con cada estrategia</h2><span class="code muted">EDHREC · {{ data.themes.list.length }} estrategias</span></div>
+        <p class="small muted">Parecido = cuántas de las cartas características de esa estrategia (las que se juegan bastante más ahí que en el comandante en general) ya están en tu mazo. Se calcula para las estrategias más jugadas y las que elijas.</p>
+        <p v-if="!data.themes.list.length" class="note warn">Las estrategias se descargan en la próxima actualización diaria.</p>
+        <div v-else class="scroll"><table>
+          <thead><tr><th class="w-i" /><th>Estrategia</th><th class="r">Mazos</th><th>Parecido con tu mazo</th><th>Tus cartas características</th></tr></thead>
+          <tbody>
+            <tr v-for="t in themeRows" :key="t.theme" class="trow" @click="toggleTheme(t.theme)">
+              <td><input type="checkbox" :checked="draftThemes.includes(t.theme)" :aria-label="`Elegir ${t.name}`" @click.stop="toggleTheme(t.theme)"></td>
+              <td><b>{{ t.name }}</b></td>
+              <td class="num r">{{ t.numDecks.toLocaleString('es-CL') }}</td>
+              <td><span v-if="t.match != null" class="row" style="gap: 8px; flex-wrap: nowrap"><PctBar :value="t.match" label="Parecido" /><span class="small muted">{{ t.have }} de {{ t.key }}</span></span><span v-else class="small muted">{{ t.chosen ? 'llega con la próxima actualización' : '—' }}</span></td>
+              <td class="small muted">{{ t.cards.slice(0, 4).join(', ') }}{{ t.cards.length > 4 ? '…' : '' }}</td>
+            </tr>
+          </tbody>
+        </table></div>
+        <button v-if="hiddenThemes > 0" type="button" class="btn link code" style="align-self: flex-start" @click="showAllThemes = true">Ver las {{ hiddenThemes }} restantes ▸</button>
+        <div class="row"><button type="button" class="btn primary" @click="saveStrategy">Guardar estrategia</button><span class="small muted">{{ draftThemes.length ? `Elegidas: ${draftThemes.length}` : 'Ninguna elegida' }}</span></div>
+      </section>
+    </section>
 
     <!-- EDHREC -->
     <template v-else-if="tab === 'edhrec'">
@@ -323,6 +401,22 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 .spec .big { font-size: 15px; }
 .tri-main { max-width: none; margin: 0; padding: 22px 0 96px; }
 .wide { grid-column: 1 / -1; }
+.strat { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink); border-left: 3px solid var(--d-accent); padding: 2px 0 2px 10px; }
+.strat:hover .code { text-decoration: underline; }
+.snote { color: var(--ink); }
+.avisos { gap: 6px; }
+.aviso { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--ln); }
+.aviso summary { cursor: pointer; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; list-style: none; }
+.aviso summary::-webkit-details-marker { display: none; }
+.lnk { color: var(--ac); }
+details[open] .lnk { visibility: hidden; }
+.frow { cursor: pointer; }
+.frow:hover td, .frow.open td { background: var(--chg); }
+.frow:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
+.chev { color: var(--mu); }
+.fopen > td { padding-top: 0; border-bottom: 1px solid var(--ink); }
+.trow { cursor: pointer; }
+.trow:hover td { background: var(--chg); }
 .w-i { width: 30px; }
 .fwhat { display: block; }
 .fnum { font-size: 15px; width: 70px; }
@@ -344,7 +438,6 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
 .colbar { width: 100%; background: var(--d-accent); min-height: 2px; }
 .line { padding: 8px 0; border-bottom: 1px solid var(--ln); font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
-.cuts { border-top: 3px solid var(--wn); }
 .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 28px; }
 .combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0 28px; }
 .combo { padding: 10px 0; border-bottom: 1px solid var(--ln); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }

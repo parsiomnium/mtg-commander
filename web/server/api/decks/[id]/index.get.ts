@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
   if (!deck) throw createError({ statusCode: 404, statusMessage: 'Mazo no encontrado' })
   const commanders = parseJSON<string[]>(deck.commanders, [])
   const slug = commanders[0] ? slugify(commanders[0]) : ''
-  const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows] = await Promise.all([
+  const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows, themeList, chosen] = await Promise.all([
     deckCards(event, id),
     latestFx(event),
     first<any>(event, 'SELECT * FROM bracket WHERE deck_id = ?', id),
@@ -15,6 +15,8 @@ export default defineEventHandler(async (event) => {
     all<any>(event, 'SELECT * FROM changes WHERE deck_id = ? ORDER BY id DESC', id),
     all<any>(event, 'SELECT * FROM journal WHERE deck_id = ? ORDER BY id DESC', id),
     all<any>(event, 'SELECT kind, data, computed_at FROM deck_insights WHERE deck_id = ?', id),
+    all<any>(event, 'SELECT theme, name, num_decks, fetched_at FROM edhrec_themes WHERE slug = ? ORDER BY num_decks DESC', slug),
+    all<any>(event, 'SELECT theme FROM deck_themes WHERE deck_id = ?', id),
   ])
   const insights = Object.fromEntries(insightRows.map(r => [r.kind, parseJSON<any>(r.data, null)]))
   const roleAvgs = parseJSON<Record<string, number>>(edh?.role_avgs, {})
@@ -47,7 +49,19 @@ export default defineEventHandler(async (event) => {
       total, building: total < 100, updatedAt: deck.updated_at, bracketOverride: deck.bracket_override,
       usd: Math.round(usd * 100) / 100, clp: clp(usd),
       commanderOid: (cards.find(c => c.section === 'commander')?.card as any)?.oracle_id ?? null,
+      strategyNote: deck.strategy_note ?? '',
     },
+    // Estrategias de EDHREC para este comandante, con el parecido calculado por el job y las elegidas.
+    themes: (() => {
+      const match = new Map<string, any>((insights.themes ?? []).map((t: any) => [t.theme, t]))
+      const mine = new Set(chosen.map(c => c.theme))
+      return {
+        chosen: [...mine].map(t => ({ theme: t, name: themeList.find(x => x.theme === t)?.name ?? t, ready: !!themeList.find(x => x.theme === t)?.fetched_at })),
+        list: themeList.map(t => ({ theme: t.theme, name: t.name, numDecks: t.num_decks, chosen: mine.has(t.theme),
+          match: match.get(t.theme)?.match ?? null, have: match.get(t.theme)?.have ?? null, key: match.get(t.theme)?.key ?? null,
+          cards: match.get(t.theme)?.cards ?? [] })),
+      }
+    })(),
     fx,
     cards: cards.map(c => ({
       name: c.name, quantity: c.quantity, section: c.section,

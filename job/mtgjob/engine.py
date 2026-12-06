@@ -27,6 +27,7 @@ class Deck:
     slug: str | None = None               # slug EDHREC del comandante
     bracket: int = 2
     combos_almost: list[dict] = field(default_factory=list)
+    themes: list[dict] = field(default_factory=list)   # estrategias elegidas: {theme, name, cards: nombre -> stats}
 
     @property
     def total(self) -> int:
@@ -45,6 +46,7 @@ class Context:
     inventory: dict[str, dict]                     # nombre -> {known, free_qty}
     prices: dict[str, dict]                        # nombre -> {usd, source}
     settings: dict[str, float]
+    disliked: set[str] = field(default_factory=set)   # cartas que no le gustan: nunca se sugieren
 
 
 def _legal(card: dict | None, deck: Deck) -> bool:
@@ -130,6 +132,8 @@ class Engine:
             found = []
             for name in owned:
                 card = self.ctx.cards.get(name)
+                if name in self.ctx.disliked:
+                    continue
                 if name in target.cards or name in target.commanders or not _legal(card, target):
                     continue
                 if card.get("is_land"):
@@ -180,6 +184,14 @@ class Engine:
                            "back": back, "x_back": x_back, "net": round(gain - loss + back, 2)})
         donors.sort(key=lambda d: (-d["allowed"], -d["net"]))
         meta = self.ctx.edhrec_meta.get(target.slug, {})
+        # Datos de las estrategias elegidas, al lado de los generales (no cambian el puntaje).
+        themes = []
+        for t in target.themes:
+            st = t["cards"].get(name)
+            st_out = t["cards"].get(x) if x else None
+            themes.append({"theme": t["theme"], "name": t["name"],
+                           "inclusion": st["inclusion"] if st else None, "synergy": st["synergy"] if st else None,
+                           "out_inclusion": st_out["inclusion"] if st_out else None})
         num = meta.get("num_decks", 0)
         role = t_in["deficit"]["role"] or next(iter(card_roles(self.ctx.cards.get(name))), None)
         detail = {
@@ -191,7 +203,7 @@ class Engine:
             "calc": f"{w_b:g} × ({t_in['fit']:g} − {(t_out['fit'] if t_out else 0):g})",
             "weights": {"inclusion": self.a, "synergy": self.b, "deficit": self.g},
             "sample": {"num_decks": num, "small": num < SMALL_SAMPLE},
-            "source": source, "buy": self.ctx.prices.get(name), "donors": donors,
+            "source": source, "buy": self.ctx.prices.get(name), "donors": donors, "themes": themes,
         }
         fp = json.dumps([name, target.id, x, gain, [d["net"] for d in donors]], sort_keys=True)
         detail["fingerprint"] = hashlib.sha1(fp.encode()).hexdigest()[:16]

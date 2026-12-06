@@ -47,7 +47,17 @@ def parse_commander_page(data: dict) -> dict:
             num_decks = max(num_decks, int(v))
     if not num_decks:
         num_decks = max((c["potential_decks"] for c in cards.values()), default=0)
-    return {"num_decks": num_decks, "cards": list(cards.values())}
+    return {"num_decks": num_decks, "cards": list(cards.values()), "themes": parse_themes(data)}
+
+
+def parse_themes(data: dict) -> list[dict]:
+    """Estrategias del comandante (panels.taglinks): [{theme, name, num_decks}], de más a menos mazos."""
+    out: dict[str, dict] = {}
+    for links in _walk(data, "taglinks"):
+        for t in links or []:
+            if isinstance(t, dict) and t.get("slug") and t.get("value"):
+                out[t["slug"]] = {"theme": t["slug"], "name": t["value"], "num_decks": int(t.get("count") or 0)}
+    return sorted(out.values(), key=lambda t: -t["num_decks"])
 
 
 def parse_average_deck(data: dict) -> dict[str, int]:
@@ -76,6 +86,11 @@ def parse_average_deck(data: dict) -> dict[str, int]:
 
 def fetch_commander(slug: str) -> dict | None:
     data = request_json(f"{BASE}/commanders/{slug}.json", min_interval=1.0)
+    return parse_commander_page(data) if data else None
+
+
+def fetch_theme(slug: str, theme: str) -> dict | None:
+    data = request_json(f"{BASE}/commanders/{slug}/{theme}.json", min_interval=1.0)
     return parse_commander_page(data) if data else None
 
 

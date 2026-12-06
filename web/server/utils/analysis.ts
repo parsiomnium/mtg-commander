@@ -45,7 +45,8 @@ export function computeCurve(cards: DeckCard[]) {
   const buckets = [0, 0, 0, 0, 0, 0, 0, 0]
   let total = 0, n = 0, lands = 0
   for (const c of cards) {
-    if (!c.card) continue
+    // Las tierras básicas no se descargan de Scryfall: se cuentan por nombre.
+    if (!c.card) { if (BASIC_PRODUCES[c.name] !== undefined) lands += c.quantity; continue }
     if (c.card.is_land) { lands += c.quantity; continue }
     const cmc = Math.floor(c.card.cmc || 0)
     buckets[Math.min(cmc, 7)]! += c.quantity
@@ -55,13 +56,22 @@ export function computeCurve(cards: DeckCard[]) {
   return { buckets, spells: n, lands, avg: n ? Math.round((total / n) * 100) / 100 : 0 }
 }
 
+const BASIC_PRODUCES: Record<string, string> = {
+  Plains: 'W', Island: 'U', Swamp: 'B', Mountain: 'R', Forest: 'G', Wastes: 'C',
+  'Snow-Covered Plains': 'W', 'Snow-Covered Island': 'U', 'Snow-Covered Swamp': 'B', 'Snow-Covered Mountain': 'R', 'Snow-Covered Forest': 'G',
+}
+
 /** Fuentes de color (tierras que producen cada color) frente a símbolos de coste, en %. */
 export function computeColors(cards: DeckCard[], identity: string) {
   const colors = WUBRG.filter(c => identity.includes(c))
   const sources: Record<string, number> = {}
   const symbols: Record<string, number> = {}
   for (const c of cards) {
-    if (!c.card) continue
+    if (!c.card) {
+      const col = BASIC_PRODUCES[c.name]
+      if (col && colors.includes(col as any)) sources[col] = (sources[col] ?? 0) + c.quantity
+      continue
+    }
     if (c.card.is_land) {
       for (const col of colors) if (c.card.produced_mana.includes(col)) sources[col] = (sources[col] ?? 0) + c.quantity
     } else if (c.section !== 'commander') {

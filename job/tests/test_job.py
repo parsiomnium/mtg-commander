@@ -74,6 +74,10 @@ class ParsersTest(unittest.TestCase):
         avg = edhrec.parse_average_deck({"deck": {"commander": ["Kwia Vigorbloom"], "cards": {
             "Sorcery": [["Cultivate", 1]], "Land": [["Forest", 9], ["Blossoming Sands", 1]]}}})
         self.assertEqual(avg, {"Cultivate": 1, "Forest": 9, "Blossoming Sands": 1})
+        # Formato real de panels.taglinks
+        themes = edhrec.parse_themes({"panels": {"piechart": {}, "taglinks": [
+            {"count": 275, "slug": "tokens", "value": "Tokens"}, {"count": 648, "slug": "lifegain", "value": "Lifegain"}]}})
+        self.assertEqual(themes[0], {"theme": "lifegain", "name": "Lifegain", "num_decks": 648})
 
     def test_spellbook(self):
         res = {"results": {"included": [{"id": 1, "uses": [{"card": {"name": "A"}}, {"card": {"name": "B"}}],
@@ -158,6 +162,24 @@ class PipelineTest(unittest.TestCase):
             if s["deck_id"] == lathril["id"]:
                 for donor in s["detail"]["donors"]:
                     self.assertFalse(donor["allowed"])
+
+    def test_themes_and_dislikes(self):
+        kwia = self.db.query("SELECT * FROM decks WHERE slug='kwia-vigorbloom'")[0]
+        self.db.execute("INSERT INTO deck_themes (deck_id, theme) VALUES (?, 'lifegain')", [kwia["id"]])
+        self.db.execute("INSERT INTO card_prefs (card_name, pref, created_at) VALUES ('Beast Within', 'no_me_gusta', 'x')")
+        self.assertTrue(self.pipe.run(), "\n".join(self.pipe.messages))
+        themes = self.db.query("SELECT * FROM edhrec_themes WHERE slug='kwia-vigorbloom' ORDER BY num_decks DESC")
+        self.assertEqual([t["theme"] for t in themes], ["lifegain", "tokens"])
+        # Tokens tiene 3 mazos: no se baja (mínimo 10).
+        self.assertNotIn(("theme", "kwia-vigorbloom", "tokens"), self.pipe.src.calls)
+        self.assertIsNotNone(themes[0]["fetched_at"])
+        match = json.loads(self.db.query("SELECT data FROM deck_insights WHERE deck_id=? AND kind='themes'", [kwia["id"]])[0]["data"])
+        # Cartas características de Lifegain: Drawbridge (70 vs 20) y Horn (50 vs 8); Cultivate no (45 vs 41). Kwia tiene las dos.
+        self.assertEqual((match[0]["theme"], match[0]["key"], match[0]["have"], match[0]["match"]), ("lifegain", 2, 2, 100))
+        sugg = self.suggestions()
+        self.assertFalse(any(s["card_name"] == "Beast Within" for s in sugg))
+        cult = next(s for s in sugg if s["card_name"] == "Cultivate" and s["deck_id"] == kwia["id"])
+        self.assertEqual(cult["detail"]["themes"][0]["inclusion"], 45)
 
     def test_insights(self):
         self.assertTrue(self.pipe.run(), "\n".join(self.pipe.messages))

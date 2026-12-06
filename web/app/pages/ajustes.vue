@@ -12,6 +12,12 @@ const FIELDS = [
 const form = reactive<Record<string, number>>({})
 watchEffect(() => { for (const [k] of FIELDS) form[k] = (me.value?.settings as any)?.[k] ?? form[k] })
 const msg = ref(''), err = ref('')
+const { data: prefs, refresh: refreshPrefs } = await useFetch('/api/prefs', { default: () => ({ prefs: [] as any[] }) })
+async function undo(card: string) {
+  msg.value = ''; err.value = ''
+  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/ajustes' } })
+  try { await adminCall('/api/admin/prefs', { method: 'PUT', body: { card, pref: null } }); await refreshPrefs() } catch (e: any) { err.value = e.message }
+}
 async function save() {
   msg.value = ''; err.value = ''
   try { await adminCall('/api/admin/settings', { method: 'PUT', body: { ...form } }); msg.value = 'Guardado. Rige desde el próximo job diario.'; await refresh() } catch (e: any) { err.value = e.message }
@@ -32,6 +38,20 @@ async function save() {
       <p v-else class="small muted"><a href="/editar">Entra para editar</a> para cambiar estos valores.</p>
       <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
       <p v-if="err" class="note err" role="alert">{{ err }}</p>
+    </section>
+    <section class="card">
+      <h2>Cartas que no te gustan</h2>
+      <p class="small muted">No se sugieren ni aparecen como opción en ningún mazo. Si te arrepientes, deshazlo aquí.</p>
+      <p v-if="!prefs.prefs.length" class="small muted">Ninguna por ahora. Se marcan con «No me gusta» en Sugerencias o con ✕ en las opciones de una función.</p>
+      <table v-else>
+        <tbody>
+          <tr v-for="p in prefs.prefs" :key="p.card_name">
+            <td><b>{{ p.card_name }}</b><span v-if="p.reason" class="small muted"> · {{ p.reason }}</span></td>
+            <td class="num muted">{{ fmtDate(p.created_at) }}</td>
+            <td style="text-align: right"><button type="button" class="btn link code" @click="undo(p.card_name)">Deshacer</button></td>
+          </tr>
+        </tbody>
+      </table>
     </section>
     <section class="card">
       <h2>Último job diario</h2>
