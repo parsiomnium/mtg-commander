@@ -1,0 +1,34 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  job-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pruebas del job y del motor
+        working-directory: job
+        run: python -m unittest discover -s tests -v
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pruebas del parser y del análisis
+        working-directory: web
+        run: npm test
+      - name: Instalar dependencias
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Compilar la web
+        working-directory: web
+        run: npm run build

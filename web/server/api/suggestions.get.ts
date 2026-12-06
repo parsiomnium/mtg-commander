@@ -1,0 +1,34 @@
+// Sugerencias del job diario. ?status=nueva (por defecto) | descartada | pospuesta | aplicada | todas
+export default defineEventHandler(async (event) => {
+  const status = String(getQuery(event).status ?? 'nueva')
+  const rows = status === 'todas'
+    ? await all<any>(event, 'SELECT * FROM suggestions ORDER BY gain DESC LIMIT 200')
+    : await all<any>(event, 'SELECT * FROM suggestions WHERE status = ? ORDER BY gain DESC LIMIT 200', status)
+  const fx = await latestFx(event)
+  const counts = await all<{ status: string, n: number }>(event, 'SELECT status, COUNT(*) AS n FROM suggestions GROUP BY status')
+  const names = [...new Set(rows.flatMap(r => [r.card_name, r.out_name].filter(Boolean)))]
+  const history = names.length ? await all<any>(event, `
+    SELECT ch.card_name, ch.direction, ch.reason, ch.created_at, d.name AS deck
+    FROM changes ch JOIN decks d ON d.id = ch.deck_id
+    WHERE ch.card_name IN (${names.map(() => '?').join(',')}) ORDER BY ch.id DESC LIMIT 300`, ...names) : []
+  const notes = names.length ? await all<any>(event, `
+    SELECT j.id, j.body, j.cards, j.created_at, d.name AS deck FROM journal j JOIN decks d ON d.id = j.deck_id
+    ORDER BY j.id DESC LIMIT 500`) : []
+  const lastRun = await first<any>(event, 'SELECT started_at, finished_at, ok FROM job_runs ORDER BY id DESC LIMIT 1')
+  return {
+    fx, lastRun,
+    counts: Object.fromEntries(counts.map(c => [c.status, c.n])),
+    suggestions: rows.map(r => {
+      const detail = parseJSON<any>(r.detail, {})
+      const related = [r.card_name, r.out_name].filter(Boolean)
+      return {
+        id: r.id, status: r.status, statusReason: r.status_reason, snoozeUntil: r.snooze_until,
+        gain: r.gain, createdAt: r.created_at, updatedAt: r.updated_at, ...detail,
+        buyClp: detail.buy?.usd && fx ? Math.round(detail.buy.usd * fx.clp_per_usd) : null,
+        history: history.filter(h => related.includes(h.card_name)).slice(0, 10),
+        notes: notes.filter(n => parseJSON<string[]>(n.cards, []).some(c => related.includes(c))).slice(0, 10)
+          .map(n => ({ id: n.id, body: n.body, deck: n.deck, created_at: n.created_at })),
+      }
+    }),
+  }
+})

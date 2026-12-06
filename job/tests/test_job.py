@@ -1,0 +1,188 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "job"))
+
+from mtgjob import analysis  # noqa: E402
+from mtgjob.db import LocalDB  # noqa: E402
+from mtgjob.decklist import diff, normalize_name, parse, slugify  # noqa: E402
+from mtgjob.pipeline import Pipeline  # noqa: E402
+from mtgjob.seed import import_deck, seed  # noqa: E402
+from mtgjob.sources import edhrec, prices, spellbook  # noqa: E402
+
+from fakes import KWIA, LATHRIL, FakeSources  # noqa: E402
+
+MIGRATIONS = ROOT / "db" / "migrations"
+DECKS = ROOT / "data" / "decks"
+
+
+def fresh_db():
+    return LocalDB(":memory:", MIGRATIONS)
+
+
+class DecklistTest(unittest.TestCase):
+    def test_real_exports(self):
+        expected = {
+            "kwia-vigorbloom.txt": ("Kwia Vigorbloom", 100, 0),
+            "lathril-blade-of-the-elves.txt": ("Lathril, Blade of the Elves", 100, 0),
+            "oloro-ageless-ascetic.txt": ("Oloro, Ageless Ascetic", 100, 0),
+            "sidisi-brood-tyrant.txt": ("Sidisi, Brood Tyrant", 82, 0),
+            "the-scarab-god.txt": ("The Scarab God", 100, 6),
+        }
+        for f, (cmd, total, ignored) in expected.items():
+            d = parse((DECKS / f).read_text())
+            self.assertEqual(d.commanders, [cmd], f)
+            self.assertEqual(d.total, total, f)
+            self.assertEqual(sum(d.ignored.values()), ignored, f)
+
+    def test_names_and_headers(self):
+        self.assertEqual(normalize_name("Never/Return"), "Never // Return")
+        self.assertEqual(normalize_name("Sol Ring (C21) 263 *F*"), "Sol Ring")
+        d = parse("Commander\n1 Kwia Vigorbloom\n\nDeck\n1 Sol Ring\n10 Forest\n")
+        self.assertEqual(d.commanders, ["Kwia Vigorbloom"])
+        self.assertEqual(d.main, {"Sol Ring": 1, "Forest": 10})
+
+    def test_diff(self):
+        r = diff({"A": 1, "B": 1, "Forest": 10}, {"A": 1, "C": 1, "Forest": 9})
+        self.assertEqual(r.added, {"C": 1})
+        self.assertEqual(r.removed, {"B": 1, "Forest": 1})
+
+    def test_slug(self):
+        self.assertEqual(slugify("Lathril, Blade of the Elves"), "lathril-blade-of-the-elves")
+        self.assertEqual(slugify("Haldir, Lórien Lieutenant"), "haldir-lorien-lieutenant")
+        self.assertEqual(slugify("Never // Return"), "never")
+
+
+class ParsersTest(unittest.TestCase):
+    def test_edhrec(self):
+        data = {"container": {"json_dict": {"cardlists": [{"header": "High Synergy", "cardviews": [
+            {"name": "Cultivate", "num_decks": 128, "potential_decks": 312, "synergy": 0.06}]}]}},
+            "num_decks_avg": 312}
+        page = edhrec.parse_commander_page(data)
+        self.assertEqual(page["num_decks"], 312)
+        self.assertAlmostEqual(page["cards"][0]["inclusion"], 41.03, places=2)
+        self.assertAlmostEqual(page["cards"][0]["synergy"], 6.0)
+        avg = edhrec.parse_average_deck({"deck": ["1 Cultivate", "35 Forest"]})
+        self.assertEqual(avg, {"Cultivate": 1, "Forest": 35})
+
+    def test_spellbook(self):
+        res = {"results": {"included": [{"id": 1, "uses": [{"card": {"name": "A"}}, {"card": {"name": "B"}}],
+                                          "produces": [{"feature": {"name": "Infinite mana"}}]}],
+                           "almost_included": [{"id": 2, "uses": [{"card": {"name": "A"}}, {"card": {"name": "C"}}],
+                                                "produces": []}]}}
+        out = spellbook.parse(res, {"A", "B"})
+        self.assertEqual(out["included"][0]["cards"], ["A", "B"])
+        self.assertEqual(out["almost"][0]["missing"], ["C"])
+
+    def test_prices(self):
+        ck = prices.parse_ck({"data": [
+            {"name": "Sol Ring", "is_foil": "false", "price_retail": "1.99", "qty_retail": 5},
+            {"name": "Sol Ring", "is_foil": "false", "price_retail": "0.99", "qty_retail": 0},
+            {"name": "Sol Ring", "is_foil": "true", "price_retail": "0.50", "qty_retail": 9},
+        ]})
+        self.assertEqual(ck["Sol Ring"], 1.99)  # prefiere la impresión con stock
+        self.assertEqual(prices.parse_fx({"serie": [{"fecha": "2026-12-05T03:00:00.000Z", "valor": 940.5}]}),
+                         ("2026-12-05", 940.5))
+
+
+class AnalysisTest(unittest.TestCase):
+    def test_pips_and_curve(self):
+        self.assertEqual(analysis.pips("{2}{G}{G/W}"), {"G": 1.5, "W": 0.5})
+        c = analysis.curve([("A", 1, {"cmc": 2, "is_land": 0}), ("B", 2, {"cmc": 9, "is_land": 0}),
+                            ("L", 30, {"cmc": 0, "is_land": 1})])
+        self.assertEqual(c["buckets"][2], 1)
+        self.assertEqual(c["buckets"][7], 2)
+        self.assertEqual(c["spells"], 3)
+
+    def test_bracket(self):
+        cards = [("Demonic Tutor", 1, {"game_changer": 1, "roles": '["tutores"]'}), ("X", 1, {"game_changer": 0})]
+        b = analysis.bracket(cards, [], {})
+        self.assertEqual(b["level"], 3)
+        b2 = analysis.bracket([("X", 1, {"game_changer": 0})], [{"cards": ["X", "Y"]}], {})
+        self.assertEqual(b2["level"], 3)
+        self.assertEqual(analysis.bracket([("X", 1, {})], [], {})["level"], 2)
+
+
+class PipelineTest(unittest.TestCase):
+    def setUp(self):
+        self.db = fresh_db()
+        import_deck(self.db, KWIA, tier="principal")
+        import_deck(self.db, LATHRIL, tier="secundario")
+        self.pipe = Pipeline(self.db, FakeSources(), log=lambda m: None)
+
+    def suggestions(self):
+        rows = self.db.query("SELECT * FROM suggestions ORDER BY gain DESC")
+        for r in rows:
+            r["detail"] = json.loads(r["detail"])
+        return rows
+
+    def test_full_run(self):
+        self.assertTrue(self.pipe.run(), "\n".join(self.pipe.messages))
+        kwia = self.db.query("SELECT * FROM decks WHERE slug='kwia-vigorbloom'")[0]
+        self.assertEqual(kwia["color_identity"], "WG")
+        lathril = self.db.query("SELECT * FROM decks WHERE slug='lathril-blade-of-the-elves'")[0]
+        self.assertEqual(self.db.query("SELECT computed FROM bracket WHERE deck_id=?", [lathril["id"]])[0]["computed"], 3)
+        self.assertEqual(self.db.query("SELECT clp_per_usd FROM fx_rates")[0]["clp_per_usd"], 940.5)
+        price = self.db.query("SELECT * FROM prices WHERE card_name='Cultivate'")[0]
+        self.assertEqual((price["usd"], price["source"]), (0.79, "cardkingdom"))
+
+        sugg = self.suggestions()
+        by_card = {(s["card_name"], s["deck_id"]): s for s in sugg}
+        s = by_card[("Cultivate", kwia["id"])]
+        d = s["detail"]
+        # Kwia tiene 2 de ramp; el mazo promedio, 3 -> déficit 1/3.
+        self.assertAlmostEqual(d["in"]["deficit"]["value"], 0.333, places=3)
+        # Sale la carta de ramp con menor encaje: Llanowar Elves.
+        self.assertEqual(d["out"]["name"], "Llanowar Elves")
+        expected_in = 0.5 * 41 + 0.5 * 6 + 20 * 0.333
+        self.assertAlmostEqual(d["in"]["fit"], round(expected_in, 2), places=2)
+        self.assertEqual(d["source"]["status"], "preguntar")
+        donor = d["donors"][0]
+        self.assertEqual(donor["deck"], "Lathril, Blade of the Elves")
+        self.assertTrue(donor["allowed"])
+        self.assertAlmostEqual(donor["net"], round(d["gain"] - donor["loss"] + donor["back"], 2), places=2)
+        # Demonic Tutor es negro: nunca se sugiere para Kwia (verde-blanco).
+        self.assertNotIn(("Demonic Tutor", kwia["id"]), by_card)
+        # Las cartas de un mazo Principal no se ofrecen a uno Secundario.
+        for s in sugg:
+            if s["deck_id"] == lathril["id"]:
+                for donor in s["detail"]["donors"]:
+                    self.assertFalse(donor["allowed"])
+
+    def test_inventory_changes_source(self):
+        self.db.execute("INSERT INTO inventory (card_name, free_qty, known, source, updated_at) "
+                        "VALUES ('Cultivate', 1, 1, 'respuesta', 'x')")
+        self.assertTrue(self.pipe.run())
+        kwia_id = self.db.query("SELECT id FROM decks WHERE slug='kwia-vigorbloom'")[0]["id"]
+        s = [r for r in self.suggestions() if r["card_name"] == "Cultivate" and r["deck_id"] == kwia_id][0]
+        self.assertEqual(s["detail"]["source"], {"status": "copia_libre", "free_qty": 1})
+
+    def test_discarded_stays_discarded(self):
+        self.assertTrue(self.pipe.run())
+        first = self.suggestions()[0]
+        self.db.execute("UPDATE suggestions SET status='descartada', status_reason='no me gusta' WHERE id=?", [first["id"]])
+        self.assertTrue(self.pipe.run())
+        again = self.db.query("SELECT status, status_reason FROM suggestions WHERE id=?", [first["id"]])[0]
+        self.assertEqual(again["status"], "descartada")
+
+    def test_new_version_records_changes(self):
+        res = import_deck(self.db, KWIA.replace("1 Horn of Greed\n", "1 Cultivate\n"))
+        self.assertEqual(res["status"], "actualizado")
+        rows = self.db.query("SELECT card_name, direction FROM changes ORDER BY card_name")
+        self.assertEqual([(r["card_name"], r["direction"]) for r in rows], [("Cultivate", "in"), ("Horn of Greed", "out")])
+        self.assertEqual(import_deck(self.db, KWIA.replace("1 Horn of Greed\n", "1 Cultivate\n"))["status"], "sin cambios")
+
+    def test_seed_real_decks(self):
+        db = fresh_db()
+        out = seed(db, sorted(str(p) for p in DECKS.glob("*.txt")), ["kwia-vigorbloom"])
+        self.assertEqual(len(out), 5)
+        tiers = {r["slug"]: r["tier"] for r in db.query("SELECT slug, tier FROM decks")}
+        self.assertEqual(tiers["kwia-vigorbloom"], "principal")
+        self.assertEqual(tiers["the-scarab-god"], "secundario")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,9 @@
+[project]
+name = "mtgjob"
+version = "1.0.0"
+description = "Job diario del analizador de mazos Commander: datos externos, bracket y sugerencias"
+requires-python = ">=3.11"
+dependencies = []  # solo biblioteca estándar
+
+[tool.setuptools]
+packages = ["mtgjob", "mtgjob.sources"]

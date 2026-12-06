@@ -1,0 +1,24 @@
+{
+  // El workflow de deploy reemplaza REEMPLAZAR_D1_DATABASE_ID con la variable de GitHub D1_DATABASE_ID
+  // y pasa ACCESS_TEAM_DOMAIN, ACCESS_AUD y ALLOWED_EMAIL con --var. No hace falta editar este archivo.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mtg-commander",
+  "main": "./.output/server/index.mjs",
+  "compatibility_date": "2025-07-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "directory": "./.output/public/" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mtg",
+      "database_id": "REEMPLAZAR_D1_DATABASE_ID",
+      "migrations_dir": "../db/migrations"
+    }
+  ],
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "ALLOWED_EMAIL": ""
+  }
+}

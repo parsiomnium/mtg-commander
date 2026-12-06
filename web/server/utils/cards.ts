@@ -1,0 +1,76 @@
+import type { H3Event } from 'h3'
+
+// Completa en D1 las cartas que aún no están, consultando Scryfall desde el Worker.
+// Las funciones (roles) llegan con el job diario.
+
+const UA = 'mtg-commander-analyzer/1.0 (+https://github.com/parsiomnium/mtg-commander)'
+const ORDER = 'WUBRG'
+const ordered = (arr: string[] | undefined) => ORDER.split('').filter(c => (arr ?? []).includes(c)).join('')
+
+interface ScryCard {
+  oracle_id?: string, name: string, mana_cost?: string, cmc?: number, type_line?: string,
+  color_identity?: string[], produced_mana?: string[], game_changer?: boolean,
+  legalities?: Record<string, string>, image_uris?: { normal?: string }, scryfall_uri?: string,
+  card_faces?: { oracle_id?: string, mana_cost?: string, type_line?: string, image_uris?: { normal?: string } }[]
+  prices?: { usd?: string | null }
+}
+
+export async function resolveNames(event: H3Event, names: string[]): Promise<Map<string, string>> {
+  const map = new Map<string, string>()
+  const unique = [...new Set(names)]
+  for (let i = 0; i < unique.length; i += 90) {
+    const part = unique.slice(i, i + 90)
+    const ph = part.map(() => '?').join(',')
+    const rows = await all<{ name: string, oracle_id: string }>(event,
+      `SELECT name, oracle_id FROM cards WHERE name IN (${ph}) UNION ALL SELECT name, oracle_id FROM card_names WHERE name IN (${ph})`,
+      ...part, ...part)
+    for (const r of rows) map.set(r.name, r.oracle_id)
+  }
+  return map
+}
+
+/** Busca en Scryfall los nombres que faltan y los guarda. Devuelve los no encontrados. */
+export async function ensureCards(event: H3Event, names: string[]): Promise<string[]> {
+  const known = await resolveNames(event, names)
+  const todo = [...new Set(names)].filter(n => !known.has(n) && !BASIC_LANDS.has(n))
+  const notFound: string[] = []
+  const ts = nowIso()
+  for (let i = 0; i < todo.length; i += 75) {
+    const chunk = todo.slice(i, i + 75)
+    const res = await fetch('https://api.scryfall.com/cards/collection', {
+      method: 'POST',
+      headers: { 'User-Agent': UA, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifiers: chunk.map(name => ({ name })) }),
+    })
+    if (!res.ok) throw createError({ statusCode: 502, statusMessage: `Scryfall respondió ${res.status}` })
+    const body = await res.json() as { data: ScryCard[], not_found: { name?: string }[] }
+    for (const nf of body.not_found ?? []) if (nf.name) notFound.push(nf.name)
+    const stmts: { sql: string, params: unknown[] }[] = []
+    for (const c of body.data ?? []) {
+      const front = c.card_faces?.[0]
+      const oid = c.oracle_id ?? front?.oracle_id
+      if (!oid) continue
+      const frontType = front?.type_line ?? c.type_line ?? ''
+      stmts.push({
+        sql: `INSERT INTO cards (oracle_id, name, mana_cost, cmc, type_line, color_identity, produced_mana, is_land,
+              game_changer, legal_commander, image_url, scryfall_uri, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+              ON CONFLICT(oracle_id) DO NOTHING`,
+        params: [oid, c.name, c.mana_cost ?? (c.card_faces ?? []).map(f => f.mana_cost ?? '').join(' // '), c.cmc ?? 0,
+          c.type_line ?? '', ordered(c.color_identity), ordered(c.produced_mana), frontType.split('—')[0]!.includes('Land') ? 1 : 0,
+          c.game_changer ? 1 : 0, ['legal', 'restricted'].includes(c.legalities?.commander ?? '') ? 1 : 0,
+          c.image_uris?.normal ?? front?.image_uris?.normal ?? null, c.scryfall_uri ?? null, ts],
+      })
+      if (c.name.includes(' // ')) {
+        for (const alias of [c.name.split(' // ')[0]!, c.name.replace(' // ', '/')]) {
+          stmts.push({ sql: 'INSERT INTO card_names (name, oracle_id) VALUES (?, ?) ON CONFLICT(name) DO NOTHING', params: [alias, oid] })
+        }
+      }
+      const usd = Number(c.prices?.usd)
+      if (usd > 0) {
+        stmts.push({ sql: 'INSERT INTO prices (card_name, usd, source, updated_at) VALUES (?,?,?,?) ON CONFLICT(card_name) DO NOTHING', params: [c.name, usd, 'scryfall', ts] })
+      }
+    }
+    await batch(event, stmts)
+  }
+  return notFound
+}

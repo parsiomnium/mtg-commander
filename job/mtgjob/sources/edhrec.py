@@ -1,0 +1,73 @@
+"""EDHREC: estadísticas por comandante.
+
+EDHREC no documenta oficialmente estos JSON; por eso el parseo es defensivo y el
+job sigue funcionando (con lo último guardado) si el formato cambia.
+"""
+from __future__ import annotations
+
+import re
+
+from ..http import request_json
+
+BASE = "https://json.edhrec.com/pages"
+_LINE = re.compile(r"^\s*(\d+)\s+(.+?)\s*$")
+
+
+def _walk(node, key):
+    """Encuentra todas las listas bajo `key` en cualquier nivel."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == key:
+                yield v
+            yield from _walk(v, key)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk(v, key)
+
+
+def parse_commander_page(data: dict) -> dict:
+    cards: dict[str, dict] = {}
+    for cardlists in _walk(data, "cardlists"):
+        for cl in cardlists or []:
+            for cv in cl.get("cardviews", []) or []:
+                name = cv.get("name")
+                if not name:
+                    continue
+                num = int(cv.get("num_decks") or cv.get("inclusion") or 0)
+                pot = int(cv.get("potential_decks") or 0)
+                inclusion = 100.0 * num / pot if pot else 0.0
+                syn = float(cv.get("synergy") or 0)
+                # EDHREC entrega la sinergia como fracción (0.45 = +45 %).
+                synergy = syn * 100 if -1.5 <= syn <= 1.5 else syn
+                cards[name] = {"name": name, "inclusion": round(inclusion, 2), "synergy": round(synergy, 2),
+                               "num_decks": num, "potential_decks": pot}
+    num_decks = 0
+    for v in _walk(data, "num_decks_avg"):
+        if isinstance(v, (int, float)):
+            num_decks = max(num_decks, int(v))
+    if not num_decks:
+        num_decks = max((c["potential_decks"] for c in cards.values()), default=0)
+    return {"num_decks": num_decks, "cards": list(cards.values())}
+
+
+def parse_average_deck(data: dict) -> dict[str, int]:
+    deck: dict[str, int] = {}
+    for lines in _walk(data, "deck"):
+        if isinstance(lines, list) and lines and isinstance(lines[0], str):
+            for line in lines:
+                m = _LINE.match(line)
+                if m:
+                    deck[m.group(2)] = deck.get(m.group(2), 0) + int(m.group(1))
+            if deck:
+                return deck
+    return deck
+
+
+def fetch_commander(slug: str) -> dict | None:
+    data = request_json(f"{BASE}/commanders/{slug}.json", min_interval=1.0)
+    return parse_commander_page(data) if data else None
+
+
+def fetch_average_deck(slug: str) -> dict[str, int]:
+    data = request_json(f"{BASE}/average-decks/{slug}.json", min_interval=1.0)
+    return parse_average_deck(data) if data else {}

@@ -1,0 +1,39 @@
+name: Job diario
+
+# Descarga Scryfall, EDHREC, Commander Spellbook, Card Kingdom y el dólar; calcula bracket y sugerencias.
+# Corre todos los días a las 09:00 UTC (06:00 en Chile con horario de verano) y a pedido.
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Cargar antes los mazos de data/decks (la primera vez)'
+        type: boolean
+        default: false
+      principal:
+        description: 'Slugs de mazos Principal para la carga inicial, separados por espacio'
+        type: string
+        default: 'kwia-vigorbloom'
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Carga inicial de mazos
+        if: ${{ inputs.seed }}
+        working-directory: job
+        run: python -m mtgjob seed ../data/decks/*.txt --principal ${{ inputs.principal }}
+      - name: Job diario
+        working-directory: job
+        run: python -m mtgjob run

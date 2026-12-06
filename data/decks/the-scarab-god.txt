@@ -1,0 +1,92 @@
+1 Accursed Duneyard
+1 Arcane Signet
+1 Army of the Damned
+1 Ayara, First of Locthwain
+1 Bender's Waterskin
+1 Bojuka Bog
+1 Bontu's Monument
+1 Carrion Feeder
+1 Castle Locthwain
+1 Cemetery Reaper
+1 Cemetery Recruitment
+1 Champion of the Perished
+1 Command Tower
+1 Counterspell
+1 Deadly Dispute
+1 Death Baron
+1 Diabolic Tutor
+1 Dimir Signet
+1 Diregraf Colossus
+1 Dread Summons
+1 Drowned Catacomb
+1 Eternal Skylord
+1 Evolving Wilds
+1 Exotic Orchard
+1 Explorer's Scope
+1 Fetid Pools
+1 Fleshbag Marauder
+1 Frantic Search
+1 Geier Reach Sanitarium
+1 Gempalm Polluter
+1 Geralf, Visionary Stitcher
+1 Gleaming Overseer
+1 Go for the Throat
+1 God-Eternal Bontu
+1 Grave Defiler
+1 Grave Titan
+1 Gravecrawler
+1 Gray Merchant of Asphodel
+1 Headless Rider
+7 Island
+1 Josu Vess, Lich Knight
+1 Kalitas, Traitor of Ghet
+1 Liliana, Death's Majesty
+1 Liliana's Reaver
+1 Lord of the Accursed
+1 Lord of the Undead
+1 Memorial to Folly
+1 Mind Stone
+1 Mindcrank
+1 Never/Return
+1 Night's Whisper
+1 Oversold Cemetery
+1 Patchwork Banner
+1 Path of Ancestry
+1 Phyrexian Arena
+1 Plague Belcher
+1 Prophet of the Scarab
+1 Refute
+1 Rot Hulk
+1 Sign in Blood
+1 Skull Skaab
+1 Skullclamp
+1 Sol Ring
+1 Soulless One
+1 Spider-Sense
+1 Sunken Hollow
+12 Swamp
+1 Talisman of Dominance
+1 Temple of Deceit
+1 Temporal Mastery
+1 Terramorphic Expanse
+1 The Master of Lake-town
+1 Tree of Perdition
+1 Undead Butler
+1 Undead Warchief
+1 Underground River
+1 Unholy Grotto
+1 Vengeful Dead
+1 Vile Entomber
+1 Wight of Precinct Six
+1 Witch's Cottage
+1 Zul Ashur, Lich Lord
+
+SIDEBOARD:
+1 Consider
+1 Desert of the Glorified
+1 Desert of the Mindful
+1 Gisa's Bidding
+1 Liliana's Mastery
+1 Tarrian's Soulcleaver
+
+1 The Scarab God

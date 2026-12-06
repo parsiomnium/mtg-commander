@@ -1,0 +1,85 @@
+"""Scryfall: datos de cartas y etiquetas de función (Tagger).
+
+Documentación: https://scryfall.com/docs/api — exige User-Agent y Accept propios
+y pide menos de 10 llamadas por segundo (ver http.py).
+"""
+from __future__ import annotations
+
+import urllib.parse
+
+from ..http import request_json
+
+API = "https://api.scryfall.com"
+WUBRG = "WUBRG"
+
+
+def _order(colors) -> str:
+    return "".join(c for c in WUBRG if c in (colors or []))
+
+
+def fetch_cards(names: list[str]) -> tuple[list[dict], list[str]]:
+    """Datos de cartas por nombre exacto, 75 por llamada (/cards/collection)."""
+    found, missing = [], []
+    unique = list(dict.fromkeys(names))
+    for i in range(0, len(unique), 75):
+        chunk = unique[i:i + 75]
+        res = request_json(f"{API}/cards/collection", method="POST",
+                           body={"identifiers": [{"name": n} for n in chunk]})
+        found.extend(res.get("data", []))
+        for nf in res.get("not_found", []):
+            missing.append(nf.get("name", "?"))
+    return found, missing
+
+
+def normalize(raw: dict) -> dict:
+    faces = raw.get("card_faces") or []
+    front = faces[0] if faces else raw
+    oracle_id = raw.get("oracle_id") or front.get("oracle_id")
+    mana_cost = raw.get("mana_cost")
+    if mana_cost is None and faces:
+        mana_cost = " // ".join(f.get("mana_cost", "") for f in faces)
+    image = (raw.get("image_uris") or front.get("image_uris") or {}).get("normal")
+    front_type = front.get("type_line", raw.get("type_line", ""))
+    produced = raw.get("produced_mana") or []
+    aliases = []
+    if " // " in raw["name"]:
+        aliases.append(raw["name"].split(" // ")[0])
+        aliases.append(raw["name"].replace(" // ", "/"))
+    return {
+        "oracle_id": oracle_id,
+        "name": raw["name"],
+        "mana_cost": mana_cost or "",
+        "cmc": float(raw.get("cmc") or 0),
+        "type_line": raw.get("type_line", ""),
+        "color_identity": _order(raw.get("color_identity")),
+        "produced_mana": _order(produced),
+        "is_land": 1 if "Land" in front_type.split("—")[0] else 0,
+        "game_changer": 1 if raw.get("game_changer") else 0,
+        "legal_commander": 1 if (raw.get("legalities") or {}).get("commander") in ("legal", "restricted") else 0,
+        "image_url": image,
+        "scryfall_uri": raw.get("scryfall_uri"),
+        "usd": _price(raw),
+        "aliases": aliases,
+    }
+
+
+def _price(raw: dict):
+    p = (raw.get("prices") or {}).get("usd")
+    try:
+        return float(p) if p else None
+    except ValueError:
+        return None
+
+
+def tag_members(tag: str) -> set[str]:
+    """Nombres de todas las cartas legales en Commander con la etiqueta `otag:<tag>`."""
+    q = urllib.parse.quote(f"otag:{tag} legal:commander")
+    url = f"{API}/cards/search?q={q}&unique=cards&order=name"
+    names: set[str] = set()
+    while url:
+        res = request_json(url)
+        if res is None:  # 404 = búsqueda sin resultados
+            break
+        names.update(c["name"] for c in res.get("data", []))
+        url = res.get("next_page") if res.get("has_more") else None
+    return names
