@@ -24,10 +24,20 @@ def fetch_cards(names: list[str]) -> tuple[list[dict], list[str]]:
     for i in range(0, len(unique), 75):
         chunk = unique[i:i + 75]
         res = request_json(f"{API}/cards/collection", method="POST",
-                           body={"identifiers": [{"name": n} for n in chunk]})
+                           body={"identifiers": [{"name": n} for n in chunk]}, min_interval=0.6)
         found.extend(res.get("data", []))
         for nf in res.get("not_found", []):
             missing.append(nf.get("name", "?"))
+    # Cartas partidas o de dos caras: reintenta con el nombre de la primera cara.
+    retry = {n.split(" // ")[0]: n for n in missing if " // " in n}
+    if retry:
+        res = request_json(f"{API}/cards/collection", method="POST",
+                           body={"identifiers": [{"name": n} for n in retry]}, min_interval=0.6)
+        for card in res.get("data", []):
+            card["_asked_as"] = retry.get(card["name"].split(" // ")[0])
+            found.append(card)
+        got = {retry.get(c["name"].split(" // ")[0]) for c in res.get("data", [])}
+        missing = [n for n in missing if n not in got]
     return found, missing
 
 
@@ -45,6 +55,8 @@ def normalize(raw: dict) -> dict:
     if " // " in raw["name"]:
         aliases.append(raw["name"].split(" // ")[0])
         aliases.append(raw["name"].replace(" // ", "/"))
+    if raw.get("_asked_as") and raw["_asked_as"] != raw["name"]:
+        aliases.append(raw["_asked_as"])
     return {
         "oracle_id": oracle_id,
         "name": raw["name"],
@@ -77,7 +89,7 @@ def tag_members(tag: str) -> set[str]:
     url = f"{API}/cards/search?q={q}&unique=cards&order=name"
     names: set[str] = set()
     while url:
-        res = request_json(url)
+        res = request_json(url, min_interval=0.6)  # Scryfall limita más las búsquedas
         if res is None:  # 404 = búsqueda sin resultados
             break
         names.update(c["name"] for c in res.get("data", []))

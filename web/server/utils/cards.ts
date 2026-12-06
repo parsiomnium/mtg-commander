@@ -35,6 +35,23 @@ export async function ensureCards(event: H3Event, names: string[]): Promise<stri
   const todo = [...new Set(names)].filter(n => !known.has(n) && !BASIC_LANDS.has(n))
   const notFound: string[] = []
   const ts = nowIso()
+  const firstPass = await storeBatch(event, todo, ts)
+  // Cartas partidas o de dos caras: reintenta con la primera cara y guarda el nombre original como alias.
+  const split = firstPass.filter(n => n.includes(' // '))
+  notFound.push(...firstPass.filter(n => !n.includes(' // ')))
+  if (split.length) {
+    const second = await storeBatch(event, split.map(n => n.split(' // ')[0]!), ts)
+    const ids = await resolveNames(event, split.map(n => n.split(' // ')[0]!))
+    const aliases = split.filter(n => ids.has(n.split(' // ')[0]!))
+    await batch(event, aliases.map(n => ({ sql: 'INSERT INTO card_names (name, oracle_id) VALUES (?, ?) ON CONFLICT(name) DO NOTHING', params: [n, ids.get(n.split(' // ')[0]!)] })))
+    notFound.push(...split.filter(n => !ids.has(n.split(' // ')[0]!)))
+    void second
+  }
+  return notFound
+}
+
+async function storeBatch(event: H3Event, todo: string[], ts: string): Promise<string[]> {
+  const notFound: string[] = []
   for (let i = 0; i < todo.length; i += 75) {
     const chunk = todo.slice(i, i + 75)
     const res = await fetch('https://api.scryfall.com/cards/collection', {

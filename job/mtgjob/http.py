@@ -22,7 +22,7 @@ def _throttle(host: str, min_interval: float) -> None:
 
 
 def request_json(url: str, *, method: str = "GET", body=None, headers: dict | None = None,
-                 min_interval: float = 0.12, retries: int = 3, timeout: float = 60):
+                 min_interval: float = 0.12, retries: int = 5, timeout: float = 60):
     host = url.split("/")[2]
     data = None
     hdrs = {"User-Agent": USER_AGENT, "Accept": ACCEPT, "Accept-Encoding": "gzip"}
@@ -46,7 +46,12 @@ def request_json(url: str, *, method: str = "GET", body=None, headers: dict | No
                 return None
             last_err = e
             if e.code in (429, 500, 502, 503, 504):
-                time.sleep(2 ** attempt)
+                retry_after = e.headers.get("Retry-After") if e.headers else None
+                try:
+                    wait = float(retry_after) if retry_after else 0
+                except ValueError:
+                    wait = 0
+                time.sleep(max(wait, 3 * (attempt + 1)))
                 continue
             detail = e.read()[:500].decode(errors="replace")
             raise RuntimeError(f"{method} {url} -> HTTP {e.code}: {detail}") from e
