@@ -1,0 +1,88 @@
+1 Aetherize
+1 Agent Phil Coulson
+1 Amazing Acrobatics
+1 Ant-Man, Elusive Avenger
+1 Arcane Denial
+1 Arcane Signet
+1 Avengers Assemble!
+1 Avengers Tower
+1 Bastion Protector
+1 Battlefield Forge
+1 Black Widow, Agile Avenger
+1 Captain America, Living Legend
+1 Captain America, Unbowed
+1 Captain America's Shield
+1 Captain Marvel, Apex Avenger
+1 Champions from Beyond
+1 Clifftop Retreat
+1 Command Tower
+1 Destroy Evil
+1 Director Nick Fury
+1 Dismantling Wave
+1 Door of Destinies
+1 Echo, Perceptive Prodigy
+1 Exotic Orchard
+1 Fellwar Stone
+1 Folk Hero
+1 Frostboil Snarl
+1 Furycalm Snarl
+1 Gift of Immortality
+1 Glacial Fortress
+1 Grand Crescendo
+1 Hawkeye, Trick Shot
+1 Herald's Horn
+1 Hercules, Olympian Hero
+1 Heroic Sacrifice
+1 Invisible Woman, Sue Storm
+1 Iron Lad, Diverging Destiny
+1 Iron Man, Armored Avenger
+1 Irrigated Farmland
+5 Island
+1 Jarvis, Earth's Mightiest Butler
+1 Jocasta, Automaton Avenger
+1 Justice, Vance Astrovik
+1 Kid Loki
+1 Kindred Discovery
+1 Make Your Move
+1 Metallic Mimic
+5 Mountain
+1 Mystic Monastery
+1 Path of Ancestry
+1 Patriot, Shield Wielder
+1 Photon, Mighty Marvel
+6 Plains
+1 Plaza of Heroes
+1 Port Town
+1 Prairie Stream
+1 Professor Hulk
+1 Quicksilver, Speedster
+1 Radiant Summit
+1 Raise the Palisade
+1 Relic of Legends
+1 Rescue, Pepper Potts
+1 Resourceful Defense
+1 Scarlet Witch, Chaotic Avenger
+1 Scavenger Grounds
+1 Scorched Geyser
+1 Secluded Courtyard
+1 Shang-Chi and the Ten Rings
+1 She-Hulk, Wallbreaker
+1 Shivan Reef
+1 Sol Ring
+1 SP//dr, Piloted by Peni
+1 Spectator Seating
+1 Spider-Byte, Web Warden
+1 Sulfur Falls
+1 Swords to Plowshares
+1 Take Up the Shield
+1 Talisman of Conviction
+1 Talisman of Creativity
+1 Talisman of Progress
+1 The Wasp, Winsome Avenger
+1 Thor, Asgard's Avenger
+1 Thought Vessel
+1 Unclaimed Territory
+1 War Machine, Avenging Arsenal
+1 Winter Soldier, Reborn Avenger
+
+1 Captain America, Team Leader

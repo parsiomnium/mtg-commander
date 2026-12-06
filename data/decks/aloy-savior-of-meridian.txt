@@ -1,0 +1,79 @@
+1 Access Tunnel
+1 Aetherjacket
+1 Alloy Myr
+1 Arcane Signet
+1 Basilisk Collar
+1 Blightsteel Colossus
+1 Buried Ruin
+1 Call Damage Control
+1 Chief of the Foundry
+1 Chimil, the Inner Sun
+1 Cloud Key
+1 Command Tower
+1 Coretapper
+1 Counterspell
+1 Cyberdrive Awakener
+1 Darksteel Citadel
+1 Darksteel Colossus
+1 Darksteel Reactor
+1 Dauntless Scrapbot
+1 Deepglow Skate
+1 Diamond Weapon
+1 Emry, Lurker of the Loch
+1 Etherium Sculptor
+1 Everflowing Chalice
+1 Evolving Wilds
+1 Exotic Orchard
+1 Explorer's Scope
+1 Farseek
+1 Fateful Discovery
+1 Fishing Gear
+12 Forest
+1 Foundry Inspector
+1 Growth Spiral
+1 Haunted Cloak
+1 Hero's Heirloom
+1 Iron Giant
+1 Iron Man, Futurist Paragon
+12 Island
+1 Kaldra Compleat
+1 Kappa Cannoneer
+1 Karn's Bastion
+1 Lightning Greaves
+1 Memnarch, the Warden
+1 Meteor Golem
+1 Myr Retriever
+1 Negate
+1 Padeem, Consul of Innovation
+1 Palladium Myr
+1 Phyrexian Metamorph
+1 Ponder
+1 Pongify
+1 Power Depot
+1 Restore with Empathy
+1 Ripples of Potential
+1 Royal Treatment
+1 Rumble Arena
+1 Sai, Master Thopterist
+1 Seat of the Synod
+1 Shared Roots
+1 Skullclamp
+1 Sol Ring
+1 Spider-Bot
+1 Spire of Industry
+1 Spirit Water Revival
+1 Steel Overseer
+1 Stock Up
+1 Surge Conductor
+1 Tarrian's Soulcleaver
+1 Terisian Mindbreaker
+1 The Mycosynth Gardens
+1 Thopter Spy Network
+1 Traxos, Scourge Eternal
+1 Tree of Tales
+1 Ultron, Machine Overlord
+1 Unstoppable Plan
+1 Waxen Shapethief
+1 Whispersilk Cloak
+
+1 Aloy, Savior of Meridian

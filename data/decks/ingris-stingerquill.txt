@@ -1,0 +1,89 @@
+1 Arcane Signet
+1 Ares, God of War
+1 Ayara, Widow of the Realm
+1 Bedevil
+1 Blasphemous Act
+1 Blightstep Pathway
+1 Blood Crypt
+1 Chaos Warp
+1 Command Tower
+1 Contagion Clasp
+1 Corpse Cur
+1 Crashing Drawbridge
+1 Curse of Opulence
+1 Cursed Mirror
+1 Diabolic Intent
+1 Diabolic Tutor
+1 Dismember
+1 Dragonskull Summit
+1 Drown in Ichor
+1 Elder Auntie
+1 Embrace Oblivion
+1 End of the Hunt
+1 Exotic Orchard
+1 Faithless Looting
+1 Fanatical Firebrand
+1 Far Fortune, End Boss
+1 Flare of Malice
+1 Footlight Fiend
+1 Foreboding Fruit
+1 Frenzied Goblin
+1 Go for the Throat
+1 Goblin Traprunner
+1 Grave Researcher
+1 Hallway Heckler
+1 Hand of the Praetors
+1 Haunted Ridge
+1 Ichorclaw Myr
+1 Infectious Inquiry
+1 Kher Keep
+1 Kinzu of the Bleak Coven
+1 Krenko, Mob Boss
+1 Krenko's Command
+1 Lasting Tarfire
+1 Mind Stone
+10 Mountain
+1 My Precious
+1 Organic Avulsion Unit
+1 Phyrexian Crusader
+1 Phyrexian Vatmother
+1 Plague Myr
+1 Pompous Battlemage
+1 Raging Redcap
+1 Raise Dead
+1 Rakdos Charm
+1 Rakdos Firewheeler
+1 Rakdos Signet
+1 Raphael, Tough Turtle
+1 Razor Swine
+1 Resistance Is Futile
+1 Samut, Hazoret's Champion
+1 Savvy Profiteer
+1 Scourge Servant
+1 Scuzzback Scrounger
+1 Septic Rats
+1 Shadowblood Ridge
+1 Skithiryx, the Blight Dragon
+1 Smoldering Marsh
+1 Sol Ring
+1 Soul Immolation
+1 Sourbread Auntie
+1 Stingerquill Charm
+1 Sulfurous Springs
+14 Swamp
+1 Swiftfoot Boots
+1 Tal Shiar Analyst
+1 Talisman of Indulgence
+1 Test of Identity
+1 Throne of Geth
+1 Thunderdrum Soloist
+1 Tomik, Izzet Sparkmage
+1 Toxic Nim
+1 Turbulent Crater
+1 Victimize
+1 Village Pillagers
+1 Vraska, Betrayal's Sting
+1 Vraska's Fall
+1 Young Pyromancer
+
+1 Ingris Stingerquill
