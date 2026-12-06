@@ -18,7 +18,7 @@ ROLE_TAGS: dict[str, list[str]] = {
 # Etiquetas para criterios de bracket (no son "funciones" del mazo).
 BRACKET_TAGS: dict[str, list[str]] = {
     "turnos_extra": ["extra-turn"],
-    "destruccion_tierras": ["mass-land-destruction"],
+    "destruccion_tierras": ["mass-land-denial"],
 }
 
 ROLE_LABELS = {

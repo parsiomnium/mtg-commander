@@ -52,6 +52,17 @@ def parse_commander_page(data: dict) -> dict:
 
 def parse_average_deck(data: dict) -> dict[str, int]:
     deck: dict[str, int] = {}
+    # Formato actual: {"deck": {"cards": {"Creature": [["Nombre", 1], ...], ...}}}
+    for node in _walk(data, "deck"):
+        if isinstance(node, dict) and isinstance(node.get("cards"), dict):
+            for entries in node["cards"].values():
+                for e in entries or []:
+                    if isinstance(e, list) and e and isinstance(e[0], str):
+                        qty = int(e[1]) if len(e) > 1 and isinstance(e[1], (int, float)) else 1
+                        deck[e[0]] = deck.get(e[0], 0) + qty
+            if deck:
+                return deck
+    # Formato antiguo: {"deck": ["1 Nombre", ...]}
     for lines in _walk(data, "deck"):
         if isinstance(lines, list) and lines and isinstance(lines[0], str):
             for line in lines:

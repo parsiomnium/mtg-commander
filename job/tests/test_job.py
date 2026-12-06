@@ -67,6 +67,9 @@ class ParsersTest(unittest.TestCase):
         self.assertAlmostEqual(page["cards"][0]["synergy"], 6.0)
         avg = edhrec.parse_average_deck({"deck": ["1 Cultivate", "35 Forest"]})
         self.assertEqual(avg, {"Cultivate": 1, "Forest": 35})
+        avg = edhrec.parse_average_deck({"deck": {"commander": ["Kwia Vigorbloom"], "cards": {
+            "Sorcery": [["Cultivate", 1]], "Land": [["Forest", 9], ["Blossoming Sands", 1]]}}})
+        self.assertEqual(avg, {"Cultivate": 1, "Forest": 9, "Blossoming Sands": 1})
 
     def test_spellbook(self):
         res = {"results": {"included": [{"id": 1, "uses": [{"card": {"name": "A"}}, {"card": {"name": "B"}}],
