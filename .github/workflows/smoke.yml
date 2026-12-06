@@ -42,3 +42,28 @@ jobs:
                     '| origen', d['source']['status'], '| donantes', [(x['deck'], x['net'], x['allowed']) for x in d['donors']])
           print(q('SELECT log FROM job_runs ORDER BY id DESC LIMIT 1')[0]['log'])
           EOF
+      - name: Diagnóstico de formatos
+        if: always()
+        working-directory: job
+        run: |
+          python - <<'EOF2'
+          import json, urllib.parse
+          from mtgjob.http import request_json
+          d = request_json('https://json.edhrec.com/pages/average-decks/kwia-vigorbloom.json')
+          def show(node, path='', depth=0):
+              if depth > 4: return
+              if isinstance(node, dict):
+                  for k, v in node.items():
+                      t = type(v).__name__
+                      extra = f' len={len(v)}' if isinstance(v, (list, dict)) else f' = {str(v)[:60]!r}'
+                      print('  ' * depth + f'{path}{k}: {t}{extra}')
+                      show(v, '', depth + 1)
+              elif isinstance(node, list) and node:
+                  print('  ' * depth + 'primer elemento:', json.dumps(node[0])[:200])
+                  if isinstance(node[0], dict): show(node[0], '', depth + 1)
+          show(d)
+          for tag in ['mass-land-destruction', 'land-destruction', 'mass-land-denial', 'armageddon', 'sweeper-land', 'extra-turn']:
+              q = urllib.parse.quote(f'otag:{tag} legal:commander')
+              r = request_json(f'https://api.scryfall.com/cards/search?q={q}&unique=cards', min_interval=0.6)
+              print('otag', tag, '->', (r or {}).get('total_cards', 0), [c['name'] for c in (r or {}).get('data', [])[:5]])
+          EOF2
