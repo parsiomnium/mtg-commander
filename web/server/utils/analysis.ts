@@ -128,9 +128,10 @@ export function roleRanges(general: Record<string, number>, themes: Record<strin
 }
 
 /**
- * Base de maná. Fuentes = tierras (y básicas) que dan el color. «Necesitas» = fuentes para lanzar a tiempo, el 90 % de
- * las veces, la carta más exigente de ese color: probabilidad exacta de ver tantas fuentes como símbolos entre las
- * 7 + T cartas vistas en el turno T (= su coste; en mesa multijugador se roba desde el turno 1). Sin contar mulligan ni ramp.
+ * Base de maná. Fuentes = tierras (y básicas) que dan el color + fuentes que no son tierra de coste ≤2.
+ * Para cada color: probabilidad exacta de tener a tiempo los símbolos de la carta más difícil de lanzar en su turno
+ * (T = su coste; se ven 7 + T cartas porque en mesa multijugador se roba desde el turno 1) y cuántas fuentes harían
+ * falta para el 90 %. Sin contar mulligan ni el ramp que busca tierras.
  * Tierras sugeridas: fórmula de Frank Karsten para 99 cartas (31,42 + 3,13 × coste medio − 0,28 × ramp/robo baratos).
  */
 export function computeManaBase(cards: DeckCard[], identity: string) {
@@ -162,16 +163,24 @@ export function computeManaBase(cards: DeckCard[], identity: string) {
     return lib
   }
   const perColor = colors.map((col) => {
-    let need = 0, card: string | null = null, pipsN = 0, turn = 0
+    // Fuentes = tierras + fuentes baratas que no son tierra (piedras y elfos de coste ≤2)
+    const have = (sources[col] ?? 0) + (rocks[col] ?? 0)
+    let worst: { card: string, pips: number, turn: number, p: number } | null = null
     for (const c of cards) {
       if (!c.card || c.card.is_land) continue
-      const p = pips(c.card.mana_cost)[col] ?? 0
+      const p = Math.ceil(pips(c.card.mana_cost)[col] ?? 0)
       if (!p) continue
       const t = Math.min(7, Math.max(1, Math.round(c.card.cmc ?? 1)))
-      const n = needFor(Math.ceil(p), t)
-      if (n > need) { need = n; card = c.card.name ?? c.name; pipsN = Math.ceil(p); turn = t }
+      const prob = probAtLeast(lib, have, 7 + t, p)
+      if (!worst || prob < worst.p) worst = { card: c.card.name ?? c.name, pips: p, turn: t, p: prob }
     }
-    return { color: col, sources: sources[col] ?? 0, rocks: rocks[col] ?? 0, need, card, pips: pipsN, turn }
+    return {
+      color: col, sources: sources[col] ?? 0, rocks: rocks[col] ?? 0,
+      // Probabilidad de tener a tiempo los símbolos de un hechizo de 1 símbolo en turno 2, y de la carta más exigente
+      oneByT2: probAtLeast(lib, have, 9, 1),
+      card: worst?.card ?? null, pips: worst?.pips ?? 0, turn: worst?.turn ?? 0, onTime: worst?.p ?? null,
+      need: worst ? needFor(worst.pips, worst.turn) : 0,
+    }
   })
   const avgMv = nonland ? mvSum / nonland : 0
   const suggested = 31.42 + 3.13 * avgMv - 0.28 * cheap

@@ -87,6 +87,7 @@ test('rangos, robo/ramp separados y base de maná', () => {
   const w = mb.colors.find(c => c.color === 'W')!
   assert.equal(w.sources, 10)
   assert.equal(w.card, 'Phyrexian Arena')
-  // WW en turno 3 (10 cartas vistas de 33) necesita bastantes fuentes
+  assert.ok(Math.abs(w.onTime! - probAtLeast(33, 10, 10, 2)) < 1e-9)
+  // «need» = mínimo de fuentes para el 90 %
   assert.ok(probAtLeast(33, w.need, 10, 2) >= 0.9 && probAtLeast(33, w.need - 1, 10, 2) < 0.9)
 })

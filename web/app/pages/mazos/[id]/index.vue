@@ -246,25 +246,25 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <section class="card">
           <h2>Base de maná</h2>
           <div class="scroll"><table>
-            <thead><tr><th>Color</th><th class="r">Fuentes</th><th class="r">Necesitas</th><th>Por</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Color</th><th class="r">Fuentes</th><th>Carta más difícil a tiempo</th><th class="r">A tiempo</th><th class="r">Para 90 %</th></tr></thead>
             <tbody>
               <tr v-for="c in data.analysis.manaBase.colors" :key="c.color">
                 <td><ManaPips :identity="c.color" :size="12" /> {{ MANA[c.color] }}</td>
-                <td class="num r">{{ c.sources }}<span v-if="c.rocks" class="muted"> +{{ c.rocks }}</span></td>
-                <td class="num r">{{ c.need || '—' }}</td>
-                <td class="small muted">{{ c.card ? `${c.card} (${c.pips} ${c.color}, turno ${c.turn})` : '—' }}</td>
-                <td class="code" :style="{ color: c.sources >= c.need ? colors.accent : 'var(--wn)' }">{{ !c.need ? '—' : c.sources >= c.need ? 'OK' : `Faltan ${c.need - c.sources}` }}</td>
+                <td class="num r">{{ c.sources + c.rocks }}<span v-if="c.rocks" class="muted small"> ({{ c.rocks }} no tierra)</span></td>
+                <td class="small">{{ c.card ? `${c.card} · ${c.pips} símbolo${c.pips > 1 ? 's' : ''} en turno ${c.turn}` : '—' }}</td>
+                <td class="num r" :style="{ color: c.onTime == null ? undefined : c.onTime >= 0.9 ? colors.accent : c.onTime < 0.6 ? 'var(--wn)' : undefined }">{{ c.onTime == null ? '—' : pct(c.onTime) }}</td>
+                <td class="num r muted">{{ c.need ? `${c.need} fuentes` : '—' }}</td>
               </tr>
               <tr>
                 <td class="code muted">Tierras</td>
                 <td class="num r">{{ data.analysis.manaBase.lands }}</td>
-                <td class="num r">{{ data.analysis.manaBase.suggestedLands - 1 }}–{{ data.analysis.manaBase.suggestedLands + 1 }}</td>
-                <td class="small muted">coste medio {{ fmtNum(data.analysis.manaBase.avgMv) }} · {{ data.analysis.manaBase.cheap }} ramp/robo baratos</td>
-                <td class="code" :style="{ color: Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? colors.accent : 'var(--wn)' }">{{ Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? 'OK' : data.analysis.manaBase.lands < data.analysis.manaBase.suggestedLands ? 'Pocas' : 'Muchas' }}</td>
+                <td class="small muted">Sugeridas {{ data.analysis.manaBase.suggestedLands - 1 }}–{{ data.analysis.manaBase.suggestedLands + 1 }} · coste medio {{ fmtNum(data.analysis.manaBase.avgMv) }} · {{ data.analysis.manaBase.cheap }} ramp/robo baratos</td>
+                <td class="code r" :style="{ color: Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? colors.accent : 'var(--wn)' }">{{ Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? 'OK' : data.analysis.manaBase.lands < data.analysis.manaBase.suggestedLands ? 'Pocas' : 'Muchas' }}</td>
+                <td />
               </tr>
             </tbody>
           </table></div>
-          <p class="small muted">Fuentes = tierras que dan ese color (+ fuentes que no son tierra de coste 2 o menos). «Necesitas» = fuentes para lanzar a tiempo, el 90 % de las veces, tu carta más exigente de ese color (probabilidad exacta, sin contar mulligan ni ramp). Tierras: fórmula de Frank Karsten para 99 cartas.</p>
+          <p class="small muted">Fuentes = tierras que dan ese color + fuentes de coste 2 o menos que no son tierra. «A tiempo» = probabilidad exacta de tener los símbolos de esa carta en su turno (su coste), sin mulligan ni ramp que busca tierras. Las cartas con muchos símbolos casi nunca salen a tiempo: el dato sirve para saber cuáles se atrasan. Tierras sugeridas: fórmula de Frank Karsten para 99 cartas.</p>
         </section>
         <section class="card">
           <h2>Probabilidades</h2>
