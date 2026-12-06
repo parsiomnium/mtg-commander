@@ -79,7 +79,7 @@ th, td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--ln); vertical-a
 td.r, th.r { text-align: right; }
 .scroll { overflow-x: auto; }
 
-.bar { position: relative; height: 10px; background: var(--ln2); }
+.bar { display: block; position: relative; height: 10px; background: var(--ln2); }
 .bar > i { position: absolute; inset: 0 auto 0 0; }
 .bar > em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
 

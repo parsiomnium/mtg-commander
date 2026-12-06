@@ -318,7 +318,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 .side { position: sticky; top: 62px; max-height: calc(100vh - 62px); overflow: auto; padding: 22px 0 28px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
 .back { color: var(--ink); }
 .sart { aspect-ratio: 626 / 457; background-size: cover; background-position: center 25%; border-top: 6px solid var(--d-accent); }
-.dname { font-size: clamp(32px, 3.6vw, 48px); }
+.dname { font-size: clamp(26px, 2.7vw, 42px); overflow-wrap: anywhere; }
 .spec td { padding: 7px 10px 7px 0; }
 .spec .big { font-size: 15px; }
 .tri-main { max-width: none; margin: 0; padding: 22px 0 96px; }
