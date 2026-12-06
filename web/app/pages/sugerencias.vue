@@ -33,6 +33,8 @@ const msg = ref(''), err = ref(''), reason = ref('')
 const FILTERS = [['nueva', 'Nuevas'], ['pospuesta', 'Pospuestas'], ['descartada', 'Descartadas'], ['aplicada', 'Aplicadas']]
 async function act(fn: () => Promise<any>, ok: string) {
   msg.value = ''; err.value = ''
+  // Sin sesión de edición, el botón lleva a entrar y luego vuelve aquí
+  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/sugerencias' } })
   try { const r = await fn(); msg.value = r?.reminder ? `${ok} ${r.reminder}` : ok; await refresh() } catch (e: any) { err.value = e.message }
 }
 const setCopy = (qty: number | null) => act(() => adminCall('/api/admin/inventory', { method: 'PUT', body: { card: sel.value.card, freeQty: qty } }), 'Respuesta guardada para esta carta.')
@@ -92,7 +94,7 @@ const ink = (identity: string) => deckColors(identity).accent
     <!-- Una a la vez -->
     <div v-else-if="sel" class="stage">
       <div class="pic-col">
-        <div class="pic" :style="{ backgroundImage: sel.cardInfo?.oracleId ? `url(/img/normal/${sel.cardInfo.oracleId})` : deckColors(sel.deck_identity ?? '').art }" role="img" :aria-label="sel.card" />
+        <div class="pic" :style="{ backgroundImage: sel.cardInfo?.oracleId ? `url(/img/large/${sel.cardInfo.oracleId})` : deckColors(sel.deck_identity ?? '').art }" role="img" :aria-label="sel.card" />
         <p class="code muted">SUG-{{ String(sel.id).padStart(4, '0') }}</p>
       </div>
 
@@ -122,24 +124,24 @@ const ink = (identity: string) => deckColors(identity).accent
         <p class="code muted">¿De dónde la sacas?</p>
         <div v-if="sel.source.status === 'preguntar'" class="ask">
           <span>¿Tienes otra copia libre de <b>{{ sel.card }}</b>? Se recuerda.</span>
-          <span class="row"><button class="btn soft" type="button" :disabled="!me?.admin" @click="setCopy(1)">Sí, tengo</button><button class="btn" type="button" :disabled="!me?.admin" @click="setCopy(0)">No tengo</button></span>
+          <span class="row"><button class="btn soft" type="button" @click="setCopy(1)">Sí, tengo</button><button class="btn" type="button" @click="setCopy(0)">No tengo</button></span>
         </div>
         <div v-else-if="sel.source.status === 'copia_libre'" class="opts">
-          <button type="button" class="opt" :disabled="!me?.admin" @click="apply('copia')"><b>Tengo otra copia</b><span class="small muted">nadie pierde nada · aplicar</span></button>
-          <button class="btn link" type="button" :disabled="!me?.admin" @click="setCopy(null)">Cambiar respuesta</button>
+          <button type="button" class="opt" @click="apply('copia')"><b>Tengo otra copia</b><span class="small muted">nadie pierde nada · aplicar</span></button>
+          <button class="btn link" type="button" @click="setCopy(null)">Cambiar respuesta</button>
         </div>
         <div v-else class="opts">
-          <button type="button" class="opt" :disabled="!me?.admin" @click="apply('comprar')"><b>Comprar <span class="num">{{ fmtClp(sel.buyClp) }}</span></b><span class="small muted">Card Kingdom · nadie pierde nada</span></button>
-          <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" :disabled="!me?.admin" @click="apply('mover')"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: d.net > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(d.net, true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span></button>
+          <button type="button" class="opt" @click="apply('comprar')"><b>Comprar <span class="num">{{ fmtClp(sel.buyClp) }}</span></b><span class="small muted">Card Kingdom · nadie pierde nada</span></button>
+          <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" @click="apply('mover')"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: d.net > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(d.net, true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span></button>
         </div>
         <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck }}: es Principal y {{ sel.deck }} es Secundario.</p>
 
         <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
           <input v-model="reason" class="reason" placeholder="Motivo para descartar (opcional)" aria-label="Motivo para descartar">
-          <div class="two"><button class="btn" type="button" :disabled="!me?.admin" @click="later">Posponer 7 días</button><button class="btn" type="button" :disabled="!me?.admin" @click="discard">Descartar</button></div>
+          <div class="two"><button class="btn" type="button" @click="later">Posponer 7d</button><button class="btn" type="button" @click="discard">Descartar</button></div>
         </div>
-        <div v-else class="actions"><span class="small muted">Estado: {{ sel.status }}{{ sel.statusReason ? ` · ${sel.statusReason}` : '' }}</span><button class="btn" type="button" :disabled="!me?.admin" @click="reopen">Reabrir</button></div>
-        <p v-if="!me?.admin" class="small muted">Para responder o aplicar, <NuxtLink to="/editar">entra para editar</NuxtLink>.</p>
+        <div v-else class="actions"><span class="small muted">Estado: {{ sel.status }}{{ sel.statusReason ? ` · ${sel.statusReason}` : '' }}</span><button class="btn" type="button" @click="reopen">Reabrir</button></div>
+        <p v-if="!me?.admin" class="small muted">Al tocar un botón te pide tu clave de edición una vez y vuelves aquí.</p>
 
         <div class="between navrow">
           <button type="button" class="code navb" :disabled="idx === 0" @click="go(-1)">← Anterior</button>
@@ -188,6 +190,7 @@ const ink = (identity: string) => deckColors(identity).accent
 .ask { border-top: 1px solid var(--ink); border-left: 3px solid var(--ac); padding: 10px 0 10px 12px; display: flex; flex-direction: column; gap: 10px; }
 .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two .btn { padding: 0 10px; white-space: nowrap; }
 .reason { min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: var(--sf); }
 .navrow { margin-top: 10px; }
 .navb { background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }

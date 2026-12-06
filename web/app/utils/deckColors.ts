@@ -15,7 +15,8 @@ export function deckColors(identity: string | null | undefined) {
     accent: INK[main] ?? '#141414',
     hex: hex(main),
     soft: hex(main) + '1F',
-    art: `${glows}, #1A1A1D`,
+    // La capa final debe ser una imagen (un color suelto invalida toda la propiedad background-image)
+    art: `${glows}, linear-gradient(#1A1A1D, #1A1A1D)`,
     stripe: hex(main),
   }
 }

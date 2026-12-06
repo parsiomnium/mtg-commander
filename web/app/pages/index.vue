@@ -139,7 +139,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
 .sec-line { border-top: 1px solid var(--ink); padding-top: 8px; align-items: center; }
 .main-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 28px 44px; }
 .hero { display: grid; grid-template-columns: minmax(160px, 260px) minmax(0, 1fr); gap: 22px; color: var(--ink); text-decoration: none; }
-.hart { aspect-ratio: 1; background-size: cover; background-position: center 30%; border-top: 6px solid var(--hex-d); }
+.hart { aspect-ratio: 4 / 3; align-self: start; background-size: cover; background-position: center 30%; border-top: 6px solid var(--hex-d); }
 .hbody { display: flex; flex-direction: column; gap: 8px; }
 .hname { font-size: clamp(26px, 2.8vw, 36px); display: block; }
 .hero:hover .hname { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--hex-d); }

@@ -251,7 +251,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <h2>{{ g.label }} <span class="muted small">· {{ g.count }}</span></h2>
           <div class="gallery">
             <figure v-for="c in g.cards" :key="c.section + c.name" class="gcard">
-              <img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" :alt="c.name" loading="lazy" decoding="async" width="146" height="204">
+              <img v-if="c.oracleId" :src="`/img/normal/${c.oracleId}`" :alt="c.name" loading="lazy" decoding="async" width="146" height="204">
               <div v-else class="gph">{{ c.name }}</div>
               <figcaption class="small">{{ c.quantity > 1 ? `${c.quantity} × ` : '' }}{{ c.name }}<span v-if="c.gameChanger" class="chip warn">GC</span></figcaption>
             </figure>
@@ -317,7 +317,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 .tri { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 44px; align-items: start; max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3.4vw, 44px); }
 .side { position: sticky; top: 62px; max-height: calc(100vh - 62px); overflow: auto; padding: 22px 0 28px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
 .back { color: var(--ink); }
-.sart { aspect-ratio: 4 / 5; max-height: 52vh; background-size: cover; background-position: center 25%; border-top: 6px solid var(--d-accent); }
+.sart { aspect-ratio: 626 / 457; background-size: cover; background-position: center 25%; border-top: 6px solid var(--d-accent); }
 .dname { font-size: clamp(32px, 3.6vw, 48px); }
 .spec td { padding: 7px 10px 7px 0; }
 .spec .big { font-size: 15px; }

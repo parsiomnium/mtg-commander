@@ -1,6 +1,8 @@
 <script setup lang="ts">
 useHead({ title: 'Entrar para editar' })
 const { data: me, refresh } = useMe()
+const route = useRoute()
+const volver = computed(() => { const v = String(route.query.volver ?? ''); return v.startsWith('/') && !v.startsWith('//') ? v : '/' })
 const password = ref(''), err = ref(''), busy = ref(false)
 async function login() {
   err.value = ''; busy.value = true
@@ -8,7 +10,7 @@ async function login() {
     await $fetch('/api/login', { method: 'POST', body: { password: password.value, create: !me.value?.hasPassword } })
     password.value = ''
     await refresh()
-    await navigateTo('/')
+    await navigateTo(volver.value)
   } catch (e: any) { err.value = e?.data?.statusMessage || 'Clave incorrecta.' } finally { busy.value = false }
 }
 async function logout() {
