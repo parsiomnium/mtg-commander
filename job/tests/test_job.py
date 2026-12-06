@@ -165,7 +165,8 @@ class PipelineTest(unittest.TestCase):
         rows = {r["kind"]: json.loads(r["data"]) for r in self.db.query("SELECT * FROM deck_insights WHERE deck_id=?", [kwia])}
         # Kwia de prueba tiene 101 cartas: sobra 1 y se recomienda exactamente una.
         self.assertEqual(rows["cuts"]["excess"], 1)
-        self.assertEqual(sum(c["recommended"] for c in rows["cuts"]["candidates"]), 1)
+        cuts = rows["cuts"]
+        self.assertEqual(sum(c["recommended"] for c in cuts["candidates"]) + cuts["tie_slots"], 1)
         plan = rows["bracket_plan"]
         self.assertEqual(plan["official"], 2)
         self.assertIn("3", plan["targets"])
@@ -175,6 +176,21 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(lp["targets"]["2"]["remove"]["game_changers"], ["Demonic Tutor"])
         self.assertIsNone(json.loads(self.db.query("SELECT data FROM deck_insights WHERE deck_id=? AND kind='cuts'", [lathril])[0]["data"]))
         self.assertTrue(self.db.query("SELECT oracle_text FROM cards WHERE name='Cultivate'")[0]["oracle_text"])
+
+    def test_cuts_tie_is_not_resolved_alphabetically(self):
+        from mtgjob.engine import Context, Deck, Engine
+        from mtgjob.insights import cuts
+        cards = {n: {"name": n, "is_land": 0, "roles": "[]", "color_identity": "B", "legal_commander": 1}
+                 for n in ["A", "B", "C", "D"]}
+        ctx = Context(cards, {"x": {"A": {"inclusion": 50, "synergy": 0}}}, {"x": {"num_decks": 100, "role_avgs": {}}},
+                      {}, {}, {"weight_inclusion": .5, "weight_synergy": .5, "weight_deficit": 20,
+                               "tier_weight_principal": 3, "tier_weight_secundario": 1, "min_gain": 5})
+        deck = Deck(1, "X", "principal", ["Cmd"], "B", {"A": 1, "B": 1, "C": 1, "D": 1, "Swamp": 96}, slug="x")
+        r = cuts(Engine([deck], ctx), deck)  # 101 cartas: sobra 1 y B, C, D empatan en 0
+        self.assertEqual(r["excess"], 1)
+        self.assertEqual(r["recommended"], 0)
+        self.assertEqual(r["tied"], 3)
+        self.assertEqual(r["tie_slots"], 1)
 
     def test_inventory_changes_source(self):
         self.db.execute("INSERT INTO inventory (card_name, free_qty, known, source, updated_at) "

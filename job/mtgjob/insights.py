@@ -38,9 +38,21 @@ def cuts(engine: Engine, deck: Deck) -> dict | None:
                      "surplus": [{"role": r, "have": have.get(r, 0), "avg": avgs[r]} for r in surplus],
                      "needed": [{"role": r, "have": have.get(r, 0), "avg": avgs[r]} for r in needed]})
     rows.sort(key=lambda r: (r["score"], r["name"]))
+    # Si el corte cae dentro de un grupo empatado (típico: cartas sin datos en EDHREC), no se elige
+    # al azar ni por orden alfabético: el grupo completo queda marcado como empate.
+    boundary = rows[excess - 1]["score"] if 0 < excess <= len(rows) else None
+    after = rows[excess]["score"] if excess < len(rows) else None
+    tie_score = boundary if boundary is not None and boundary == after else None
     for i, r in enumerate(rows):
-        r["recommended"] = i < excess
-    return {"total": deck.total, "excess": excess, "candidates": rows[:excess + 6],
+        r["tied"] = tie_score is not None and r["score"] == tie_score
+        r["recommended"] = i < excess and not r["tied"]
+    tied = [r for r in rows if r["tied"]]
+    shown = [r for r in rows if r["recommended"] or r["tied"]] or rows[:excess]
+    extra = [r for r in rows if r not in shown][:6]
+    no_data = sum(1 for r in rows if r["inclusion"] == 0)
+    return {"total": deck.total, "excess": excess, "candidates": shown + extra,
+            "recommended": sum(r["recommended"] for r in rows), "tied": len(tied),
+            "tie_slots": excess - sum(r["recommended"] for r in rows), "no_edhrec_data": no_data,
             "lands": sum(q for n, q in deck.cards.items() if (engine.ctx.cards.get(n) or {}).get("is_land") or n in BASIC_LANDS)}
 
 

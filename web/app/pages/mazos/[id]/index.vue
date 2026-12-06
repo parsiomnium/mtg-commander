@@ -91,9 +91,11 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <span class="small muted">Tu lista se respeta tal cual; esto es solo una sugerencia.</span>
       </div>
       <p class="small muted">Candidatas con menor encaje con el comandante. Pesa a favor de sacarlas que su función ya esté sobre el promedio de EDHREC, y en contra que el mazo esté corto en ella.</p>
+      <p v-if="data.cuts.tied" class="note warn">{{ data.cuts.tied }} cartas empatan{{ data.cuts.no_edhrec_data ? ' sin datos en EDHREC para este comandante' : '' }}: los datos no permiten elegir entre ellas, así que eliges tú {{ data.cuts.tie_slots }}{{ data.cuts.recommended ? ` (además de las ${data.cuts.recommended} sugeridas)` : '' }}.</p>
       <div class="cards-grid">
-        <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type" :dim="!c.recommended">
+        <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type" :dim="!c.recommended && !c.tied">
           <span v-if="c.recommended" class="chip warn">Sugerida para salir</span>
+          <span v-else-if="c.tied" class="chip">Empatada · decides tú</span>
           <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
           <SynergyChip :value="c.synergy" />
           <span v-for="s in c.surplus" :key="s.role" class="small" style="color: var(--gd)">{{ ROLE_LABEL[s.role] }}: tienes {{ s.have }}, promedio {{ s.avg }}</span>
