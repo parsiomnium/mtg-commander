@@ -26,6 +26,14 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}  # opcional: si falta, se busca la base 'mtg'
     steps:
+      - name: Detectar la cuenta de Cloudflare
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::Falta el secret CLOUDFLARE_API_TOKEN (ver README)"; exit 1; fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            ACC=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts?per_page=5" | python3 -c "import json,sys; r=json.load(sys.stdin).get('result') or []; print(r[0]['id'] if len(r)==1 else '')")
+            if [ -z "$ACC" ]; then echo "::error::El token ve 0 o varias cuentas: agrega el secret CLOUDFLARE_ACCOUNT_ID"; exit 1; fi
+            echo "CLOUDFLARE_ACCOUNT_ID=$ACC" >> "$GITHUB_ENV"
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:

@@ -28,16 +28,14 @@ web/               Nuxt 4 en Cloudflare Workers + D1
 
 ## Puesta en marcha (una vez)
 
-1. **Cloudflare:** crea una cuenta gratis en [dash.cloudflare.com](https://dash.cloudflare.com). Luego My Profile → API Tokens → *Create Token* → plantilla **Edit Cloudflare Workers** → agrega el permiso **D1: Edit** → crea el token. Copia también tu **Account ID** (Workers & Pages, panel derecho).
-2. **GitHub:** en el repositorio, Settings → Secrets and variables → Actions → *New repository secret*, tres veces:
-   - `CLOUDFLARE_API_TOKEN`: el token
-   - `CLOUDFLARE_ACCOUNT_ID`: el Account ID
-   - `CLAVE_EDICION`: una clave que inventes para poder editar desde la web
-3. **Publicar:** Actions → **Publicar web** → *Run workflow*. La base D1 se crea sola. Luego Actions → **Job diario** → *Run workflow* con **seed** marcado (carga los mazos de `data/decks`).
+1. **Token de Cloudflare:** dash.cloudflare.com → My Profile → API Tokens → *Create Token* → plantilla **Edit Cloudflare Workers** → agrega el permiso **D1: Edit** → crea el token.
+2. **GitHub:** en el repositorio, Settings → Secrets and variables → Actions → *New repository secret* → nombre `CLOUDFLARE_API_TOKEN`, valor: el token.
+3. Actions → **Publicar web** → *Run workflow*; después Actions → **Job diario** → *Run workflow* con **seed** marcado. La base D1 se crea sola.
+4. Abre la web (`https://mtg-commander.<tu-subdominio>.workers.dev`) → **Entrar para editar** → crea tu clave (solo se puede crear una vez).
 
-La web queda en `https://mtg-commander.<tu-subdominio>.workers.dev`. Para editar: **Entrar para editar** → tu clave (se recuerda un año en ese dispositivo).
+Si tu token ve varias cuentas de Cloudflare, agrega también el secret `CLOUDFLARE_ACCOUNT_ID`.
 
-**Opcional, Cloudflare Access en vez de clave:** crea una aplicación self-hosted para las rutas `editar` y `api/admin/*` del dominio de la web, y define las variables `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` y `ALLOWED_EMAIL`. Las dos formas pueden convivir.
+**Opcional, Cloudflare Access en vez de clave:** crea una aplicación self-hosted para las rutas `editar` y `api/admin/*` del dominio de la web, y define las variables `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` y `ALLOWED_EMAIL`.
 
 ## Uso diario
 

@@ -42,15 +42,41 @@ function sameText(a: string, b: string): boolean {
   return diff === 0
 }
 
-/** Valor de la cookie de edición derivado de la clave (la clave nunca viaja en la cookie). */
-export async function passwordToken(event: H3Event): Promise<string | null> {
+// La clave se crea en la primera visita a /editar y se guarda como hash con sal en la tabla settings.
+// También puede venir del secreto EDIT_PASSWORD del Worker (tiene prioridad).
+async function storedHash(event: H3Event): Promise<{ salt: string, hash: string } | null> {
   const pass = envVar(event, 'EDIT_PASSWORD')
-  return pass ? sha256Hex('mtg-commander:' + pass) : null
+  if (pass) return { salt: 'env', hash: await sha256Hex('env:' + pass) }
+  const rows = await all<{ key: string, value: string }>(event, "SELECT key, value FROM settings WHERE key IN ('edit_salt', 'edit_hash')")
+  const m = Object.fromEntries(rows.map(r => [r.key, r.value]))
+  return m.edit_salt && m.edit_hash ? { salt: m.edit_salt, hash: m.edit_hash } : null
+}
+
+export async function hasPassword(event: H3Event): Promise<boolean> {
+  return (await storedHash(event)) !== null
+}
+
+/** Valor de la cookie de edición (derivado del hash; la clave nunca viaja en la cookie). */
+export async function passwordToken(event: H3Event): Promise<string | null> {
+  const h = await storedHash(event)
+  return h ? sha256Hex('cookie:' + h.hash) : null
 }
 
 export async function checkPassword(event: H3Event, attempt: string): Promise<boolean> {
-  const pass = envVar(event, 'EDIT_PASSWORD')
-  return !!pass && sameText(await sha256Hex(attempt), await sha256Hex(pass))
+  const h = await storedHash(event)
+  return !!h && sameText(await sha256Hex(h.salt + ':' + attempt), h.hash)
+}
+
+/** Crea la clave solo si todavía no existe ninguna. */
+export async function createPassword(event: H3Event, password: string): Promise<boolean> {
+  if (await hasPassword(event)) return false
+  const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
+  const hash = await sha256Hex(salt + ':' + password)
+  await batch(event, [
+    { sql: "INSERT INTO settings (key, value) VALUES ('edit_salt', ?) ON CONFLICT(key) DO NOTHING", params: [salt] },
+    { sql: "INSERT INTO settings (key, value) VALUES ('edit_hash', ?) ON CONFLICT(key) DO NOTHING", params: [hash] },
+  ])
+  return true
 }
 
 export function setEditCookie(event: H3Event, token: string | null) {

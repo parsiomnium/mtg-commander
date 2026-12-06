@@ -5,11 +5,11 @@ const password = ref(''), err = ref(''), busy = ref(false)
 async function login() {
   err.value = ''; busy.value = true
   try {
-    await $fetch('/api/login', { method: 'POST', body: { password: password.value } })
+    await $fetch('/api/login', { method: 'POST', body: { password: password.value, create: !me.value?.hasPassword } })
     password.value = ''
     await refresh()
     await navigateTo('/')
-  } catch { err.value = 'Clave incorrecta.' } finally { busy.value = false }
+  } catch (e: any) { err.value = e?.data?.statusMessage || 'Clave incorrecta.' } finally { busy.value = false }
 }
 async function logout() {
   await $fetch('/api/login', { method: 'POST', body: { logout: true } })
@@ -28,10 +28,11 @@ async function logout() {
       </div>
     </template>
     <form v-else class="card" @submit.prevent="login">
-      <label class="field">Clave de edición<input v-model="password" type="password" autocomplete="current-password" required></label>
+      <p v-if="!me?.hasPassword" class="note warn">Primera vez: crea tu clave de edición (mínimo 8 caracteres). Solo se puede crear una vez.</p>
+      <label class="field">{{ me?.hasPassword ? 'Clave de edición' : 'Nueva clave de edición' }}<input v-model="password" type="password" :autocomplete="me?.hasPassword ? 'current-password' : 'new-password'" required></label>
       <p v-if="err" class="note err" role="alert">{{ err }}</p>
-      <button class="btn primary" type="submit" :disabled="busy || !password">Entrar</button>
-      <p class="small muted">Es la clave que guardaste como CLAVE_EDICION en GitHub. Se recuerda en este dispositivo por un año.</p>
+      <button class="btn primary" type="submit" :disabled="busy || !password">{{ me?.hasPassword ? 'Entrar' : 'Crear clave y entrar' }}</button>
+      <p class="small muted">Se recuerda en este dispositivo por un año.</p>
     </form>
   </main>
 </template>

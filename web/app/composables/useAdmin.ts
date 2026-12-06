@@ -1,6 +1,6 @@
 // Sesión de edición (Cloudflare Access) y llamadas de escritura con mensajes claros.
 export function useMe() {
-  return useFetch('/api/me', { key: 'me', default: () => ({ admin: false, email: null, settings: {}, lastRun: null }) })
+  return useFetch('/api/me', { key: 'me', default: () => ({ admin: false, email: null, hasPassword: true, settings: {}, lastRun: null }) })
 }
 
 export async function adminCall<T = any>(url: string, opts: { method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: unknown } = {}): Promise<T> {
