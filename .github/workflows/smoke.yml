@@ -1,0 +1,44 @@
+name: Probar fuentes
+
+# Corre el job completo contra una base SQLite temporal (sin Cloudflare) con los mazos de data/decks.
+# Sirve para revisar que Scryfall, EDHREC, Spellbook, Card Kingdom y mindicador.cl respondan como se espera.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cargar mazos y correr el job
+        working-directory: job
+        run: |
+          python -m mtgjob --local /tmp/smoke.sqlite seed ../data/decks/*.txt --principal kwia-vigorbloom
+          python -m mtgjob --local /tmp/smoke.sqlite run
+      - name: Resumen
+        if: always()
+        working-directory: job
+        run: |
+          python - <<'EOF'
+          import json, sqlite3
+          c = sqlite3.connect('/tmp/smoke.sqlite'); c.row_factory = sqlite3.Row
+          q = lambda s: [dict(r) for r in c.execute(s)]
+          print('cartas:', q('SELECT COUNT(*) n FROM cards')[0]['n'])
+          print('funciones:', q("SELECT roles, COUNT(*) n FROM cards GROUP BY roles ORDER BY n DESC LIMIT 12"))
+          print('edhrec:', q('SELECT slug, num_decks, role_avgs FROM edhrec_commander'))
+          print('edhrec cartas por comandante:', q('SELECT slug, COUNT(*) n FROM edhrec_cards GROUP BY slug'))
+          print('precios:', q('SELECT source, COUNT(*) n FROM prices GROUP BY source'))
+          print('dolar:', q('SELECT * FROM fx_rates'))
+          print('combos:', q('SELECT deck_id, kind, COUNT(*) n FROM combos GROUP BY deck_id, kind'))
+          print('bracket:', q('SELECT d.name, b.computed FROM bracket b JOIN decks d ON d.id=b.deck_id'))
+          for s in q('SELECT detail FROM suggestions ORDER BY gain DESC LIMIT 8'):
+              d = json.loads(s['detail'])
+              print('SUGERENCIA', d['card'], '->', d['deck'], '| sale', (d['out'] or {}).get('name'), '| ganancia', d['gain'],
+                    '| origen', d['source']['status'], '| donantes', [(x['deck'], x['net'], x['allowed']) for x in d['donors']])
+          print(q('SELECT log FROM job_runs ORDER BY id DESC LIMIT 1')[0]['log'])
+          EOF
