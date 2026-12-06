@@ -15,6 +15,7 @@ export default defineEventHandler(async (event) => {
     SELECT j.id, j.body, j.cards, j.created_at, d.name AS deck FROM journal j JOIN decks d ON d.id = j.deck_id
     ORDER BY j.id DESC LIMIT 500`) : []
   const info = await cardsByName(event, names)
+  const identities = Object.fromEntries((await all<{ id: number, color_identity: string }>(event, 'SELECT id, color_identity FROM decks')).map(d => [d.id, d.color_identity]))
   const lastRun = await first<any>(event, 'SELECT started_at, finished_at, ok FROM job_runs ORDER BY id DESC LIMIT 1')
   return {
     fx, lastRun,
@@ -25,6 +26,7 @@ export default defineEventHandler(async (event) => {
       return {
         id: r.id, status: r.status, statusReason: r.status_reason, snoozeUntil: r.snooze_until,
         gain: r.gain, createdAt: r.created_at, updatedAt: r.updated_at, ...detail,
+        deck_identity: identities[r.deck_id] ?? '',
         cardInfo: { oracleId: info.get(r.card_name)?.oracle_id ?? null, text: info.get(r.card_name)?.oracle_text ?? null, type: info.get(r.card_name)?.type_line ?? null },
         outInfo: r.out_name ? { oracleId: info.get(r.out_name)?.oracle_id ?? null, text: info.get(r.out_name)?.oracle_text ?? null, type: info.get(r.out_name)?.type_line ?? null } : null,
         buyClp: detail.buy?.usd && fx ? Math.round(detail.buy.usd * fx.clp_per_usd) : null,

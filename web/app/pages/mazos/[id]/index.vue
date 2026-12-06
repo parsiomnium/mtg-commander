@@ -51,35 +51,47 @@ const groups = computed(() => {
   }
   return [...TYPE_ORDER, 'Other'].filter(k => g[k]?.length).map(k => ({ key: k, label: TYPE_LABEL[k], cards: g[k]!.sort((a, b) => (a.cmc ?? 0) - (b.cmc ?? 0) || a.name.localeCompare(b.name)), count: g[k]!.reduce((a, c) => a + c.quantity, 0) }))
 })
+const colors = computed(() => deckColors(data.value?.deck.identity))
+const heroBg = computed(() => data.value?.deck.commanderOid ? `linear-gradient(180deg, rgba(10,10,14,.15), rgba(10,10,14,.78)), url(/img/art_crop/${data.value.deck.commanderOid}), ${colors.value.art}` : colors.value.art)
+const ROLE_WHAT: Record<string, string> = { ramp: 'acelerar tu maná', robo: 'robar más cartas', removal: 'sacar una amenaza', wipes: 'limpiar la mesa', proteccion: 'cuidar lo tuyo', tutores: 'buscar una carta', counters: 'anular un hechizo' }
+function verdict(r: any) {
+  if (r.avg == null) return { text: `${r.have} (sin promedio)`, short: false }
+  const diff = r.have - r.avg
+  if (r.avg === 0) return { text: r.have ? `${r.have} (no es común)` : 'No se usa', short: false }
+  if (diff < 0) return { text: `Te faltan ${-diff} (${r.have} de ${r.avg})`, short: true }
+  if (diff === 0) return { text: `Justo lo normal (${r.have})`, short: false }
+  return { text: `${diff} más de lo normal (${r.have})`, short: false }
+}
+const TAB_ICON: Record<string, string> = { analisis: 'analisis', edhrec: 'edhrec', cartas: 'cartas', bitacora: 'bitacora', historial: 'historial' }
 const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: string) => d.split(',')[0]).join(', ')}`] : []), ...(c.free ? [`${c.free} libre(s)`] : [])].join(' · ')
 </script>
 
 <template>
-  <main v-if="data" class="wrap">
-    <NuxtLink to="/" class="small">‹ Mis mazos</NuxtLink>
-    <div class="between" style="align-items: flex-end">
-      <div class="stack" style="gap: 6px">
-        <ManaPips :identity="data.deck.identity" :size="24" />
-        <h1>{{ data.deck.name }}</h1>
-        <p class="muted">{{ TIER_LABEL[data.deck.tier] }} · <span :style="{ color: data.deck.total !== 100 ? 'var(--wn)' : undefined }">{{ data.deck.total }} cartas</span> · actualizado {{ fmtDate(data.deck.updatedAt) }}</p>
+  <div v-if="data" class="tri" :style="{ '--d-accent': colors.accent, '--d-soft': colors.soft }">
+    <aside class="side" :style="{ backgroundImage: heroBg }">
+      <NuxtLink to="/" class="back">‹ Mis mazos</NuxtLink>
+      <div class="side-bottom">
+        <ManaPips :identity="data.deck.identity" :size="30" />
+        <h1 class="dname">{{ data.deck.name }}</h1>
+        <p class="dmeta">{{ TIER_LABEL[data.deck.tier] }} · actualizado {{ fmtDate(data.deck.updatedAt) }}</p>
+        <div class="stats">
+          <div class="stat"><span>Bracket oficial</span><b>{{ official ?? '—' }}</b></div>
+          <div class="stat solid"><span>Lo juegas en</span><b :style="{ color: colors.accent }">{{ playsAs ?? '—' }}</b></div>
+          <div class="stat"><span>Cartas</span><b :style="{ color: data.deck.total !== 100 ? '#FFD59A' : undefined }">{{ data.deck.total }}</b></div>
+          <div class="stat"><span>Vale</span><b class="num small-b">{{ fmtClp(data.deck.clp) }}</b></div>
+        </div>
+        <NuxtLink :to="`/mazos/${id}/actualizar`" class="upd">Actualizar lista</NuxtLink>
       </div>
-      <div class="row">
-        <div class="tile"><span class="small muted">Bracket oficial</span><b>{{ official ?? '—' }}</b></div>
-        <div class="tile"><span class="small muted">Lo juegas en</span><b>{{ playsAs ?? '—' }}</b></div>
-        <div class="tile"><span class="small muted">Precio Card Kingdom</span><b class="num">{{ fmtClp(data.deck.clp) }}</b></div>
-      </div>
-    </div>
+    </aside>
 
-    <div class="row">
-      <NuxtLink :to="`/mazos/${id}/actualizar`" class="btn primary">Actualizar lista</NuxtLink>
-      <template v-if="me?.admin">
-        <label class="field inline">Nivel
-          <select :value="data.deck.tier" @change="setTier(($event.target as HTMLSelectElement).value)"><option value="principal">Principal</option><option value="secundario">Secundario</option></select>
-        </label>
-        <label class="field inline">Lo juego en bracket
-          <select :value="playsAs ?? ''" @change="setPlaysAs(($event.target as HTMLSelectElement).value)"><option value="">Igual al oficial</option><option v-for="b in [1, 2, 3, 4, 5]" :key="b" :value="b">{{ b }}</option></select>
-        </label>
-      </template>
+  <main class="wrap tri-main">
+    <div v-if="me?.admin" class="row">
+      <label class="field inline">Nivel
+        <select :value="data.deck.tier" @change="setTier(($event.target as HTMLSelectElement).value)"><option value="principal">Principal</option><option value="secundario">Secundario</option></select>
+      </label>
+      <label class="field inline">Lo juego en bracket
+        <select :value="playsAs ?? ''" @change="setPlaysAs(($event.target as HTMLSelectElement).value)"><option value="">Igual al oficial</option><option v-for="b in [1, 2, 3, 4, 5]" :key="b" :value="b">{{ b }}</option></select>
+      </label>
     </div>
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
     <p v-if="err" class="note err" role="alert">{{ err }}</p>
@@ -104,22 +116,28 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       </div>
     </section>
 
-    <nav class="tabs" aria-label="Secciones del mazo">
-      <NuxtLink v-for="[k, l] in TABS" :key="k" :to="{ query: { tab: k } }" :class="{ on: tab === k }" replace>{{ l }}</NuxtLink>
+    <nav class="ptabs" aria-label="Secciones del mazo">
+      <NuxtLink v-for="[k, l] in TABS" :key="k" :to="{ query: { tab: k } }" :class="{ on: tab === k }" replace><Icon :name="TAB_ICON[k]!" />{{ l }}</NuxtLink>
     </nav>
 
     <!-- Análisis -->
     <template v-if="tab === 'analisis'">
       <div class="grid three">
-        <section class="card">
-          <h2>Funciones frente al promedio de EDHREC</h2>
-          <p class="small muted">Barra = tu mazo · línea = mazo promedio de {{ data.edhrec ? `${data.edhrec.numDecks.toLocaleString('es-CL')} mazos` : 'EDHREC (aún sin datos)' }}</p>
-          <div v-for="r in data.analysis.roles" :key="r.key" class="role">
-            <span>{{ r.label }}</span>
-            <span class="bar"><i :style="{ width: (r.have / maxRole * 100) + '%', background: r.deficit ? 'var(--wn)' : 'var(--gd)' }" /><em v-if="r.avg != null" :style="{ left: `calc(${r.avg / maxRole * 100}% - 1px)` }" /></span>
-            <span class="num r">{{ r.have }} / {{ r.avg ?? '—' }}</span>
+        <section class="card wide">
+          <h2>¿Cuántas cartas tienes para cada tarea?</h2>
+          <p class="small muted">Comparado con <b style="color: var(--ink)">lo que llevan normalmente los mazos de este comandante</b>{{ data.edhrec ? ` (mazo promedio de ${data.edhrec.numDecks.toLocaleString('es-CL')} listas en EDHREC)` : ' (EDHREC aún sin datos)' }}.</p>
+          <div class="fgrid">
+            <span /><span class="small muted">Tarea</span>
+            <span class="small muted legend"><span><i class="lg-bar" />tus cartas</span><span><i class="lg-mark" />lo normal</span></span>
+            <span class="small muted">Lectura</span>
+            <template v-for="r in data.analysis.roles" :key="r.key">
+              <span class="ficon" :style="{ background: verdict(r).short ? 'var(--wns)' : 'var(--gds)', color: verdict(r).short ? 'var(--wn)' : 'var(--gd)' }"><Icon :name="r.key" /></span>
+              <span><b>{{ r.label }}</b><span class="small muted fwhat">{{ ROLE_WHAT[r.key] }}</span></span>
+              <span class="bar fbar"><i :style="{ width: (r.have / maxRole * 100) + '%', background: verdict(r).short ? 'var(--wn)' : 'var(--gd)' }" /><em v-if="r.avg != null" :style="{ left: `calc(${r.avg / maxRole * 100}% - 1px)` }" /></span>
+              <b class="small" :style="{ color: verdict(r).short ? 'var(--wn)' : 'var(--gd)' }">{{ verdict(r).text }}</b>
+            </template>
           </div>
-          <p class="small muted">En naranjo, funciones bajo el promedio. Puedes corregir las funciones de una carta en la pestaña Cartas.</p>
+          <p class="small muted">Verde = en lo normal o sobre; naranjo = te faltan cartas para esa tarea. Puedes corregir las funciones de una carta en Cartas.</p>
         </section>
         <section class="card">
           <h2>Curva de maná</h2>
@@ -290,10 +308,44 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       </article>
     </section>
   </main>
+  </div>
   <main v-else class="wrap"><p class="note err">{{ loadError?.statusMessage || 'No se pudo cargar el mazo.' }}</p></main>
 </template>
 
 <style scoped>
+.tri { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); align-items: start; }
+.side { position: sticky; top: 61px; height: calc(100vh - 61px); background-size: cover; background-position: center 25%; color: #fff; padding: 28px 64px 32px 32px; display: flex; flex-direction: column; justify-content: space-between; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); }
+.back { color: rgba(255, 255, 255, .9); text-decoration: none; font-size: 14px; }
+.side-bottom { display: flex; flex-direction: column; gap: 14px; }
+.dname { font-family: var(--display); font-size: clamp(36px, 4vw, 56px); line-height: .98; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
+.dmeta { font-size: 14px; opacity: .9; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25); backdrop-filter: blur(4px); }
+.stat span { font-size: 12px; opacity: .85; }
+.stat b { display: block; font-family: var(--display); font-size: 28px; }
+.stat b.small-b { font-size: 19px; white-space: nowrap; }
+.stat.solid { background: rgba(255, 255, 255, .94); color: var(--ink); }
+.stat.solid span { color: var(--mu); opacity: 1; }
+.upd { align-self: flex-start; padding: 12px 18px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; }
+.tri-main { max-width: none; margin: 0; padding-left: 8px; }
+.ptabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.ptabs a { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--sf); border: 1px solid var(--ln); color: var(--mu); text-decoration: none; }
+.ptabs a.on { background: var(--d-accent); border-color: var(--d-accent); color: #fff; font-weight: 600; }
+.wide { grid-column: 1 / -1; }
+.fgrid { display: grid; grid-template-columns: 30px minmax(120px, 170px) minmax(0, 1fr) minmax(130px, 190px); gap: 10px 14px; align-items: center; font-size: 14px; }
+.ficon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; }
+.fwhat { display: block; }
+.fbar { height: 14px; }
+.legend { display: flex; gap: 14px; }
+.lg-bar { display: inline-block; width: 12px; height: 8px; border-radius: 2px; background: var(--gd); margin-right: 5px; }
+.lg-mark { display: inline-block; width: 2px; height: 12px; background: var(--ink); margin-right: 5px; vertical-align: middle; }
+@media (max-width: 900px) {
+  .tri { grid-template-columns: 1fr; }
+  .side { position: relative; top: 0; height: auto; min-height: 420px; clip-path: none; padding: 20px; }
+  .tri-main { padding-left: clamp(16px, 3vw, 32px); }
+  .fgrid { grid-template-columns: 30px minmax(0, 1fr) 120px; }
+  .fgrid > .fbar, .fgrid > .legend { display: none; }
+}
 .inline { flex-direction: row; align-items: center; }
 .three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .role { display: grid; grid-template-columns: 96px minmax(0, 1fr) 88px; gap: 10px; align-items: center; font-size: 14px; }

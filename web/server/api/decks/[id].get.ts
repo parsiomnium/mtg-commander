@@ -46,6 +46,7 @@ export default defineEventHandler(async (event) => {
       id: deck.id, slug: deck.slug, name: deck.name, commanders, identity: deck.color_identity, tier: deck.tier,
       total, building: total < 100, updatedAt: deck.updated_at, bracketOverride: deck.bracket_override,
       usd: Math.round(usd * 100) / 100, clp: clp(usd),
+      commanderOid: (cards.find(c => c.section === 'commander')?.card as any)?.oracle_id ?? null,
     },
     fx,
     cards: cards.map(c => ({
