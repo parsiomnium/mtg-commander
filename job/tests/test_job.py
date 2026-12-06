@@ -194,6 +194,14 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual([r["card_name"] for r in new], ["Rampant Growth"])
         self.assertEqual(self.db.query("SELECT salt FROM card_salt WHERE card_name='Demonic Tutor'")[0]["salt"], 1.9)
 
+    def test_second_run_writes_only_changes(self):
+        self.assertTrue(self.pipe.run())
+        self.pipe.messages.clear()
+        self.assertTrue(self.pipe.run(), "\n".join(self.pipe.messages))
+        log = "\n".join(self.pipe.messages)
+        self.assertIn("(0 cambios)", log)
+        self.assertIn("(0 cambiaron)", log)
+
     def test_insights(self):
         self.assertTrue(self.pipe.run(), "\n".join(self.pipe.messages))
         kwia = self.db.query("SELECT id FROM decks WHERE slug='kwia-vigorbloom'")[0]["id"]

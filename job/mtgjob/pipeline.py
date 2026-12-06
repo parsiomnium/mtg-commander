@@ -102,6 +102,40 @@ class Pipeline:
                 by_name.setdefault(alias["name"], by_oid[alias["oracle_id"]])
         return by_name
 
+    # --- escritura mínima ------------------------------------------------------
+    def write_diff(self, table: str, keys: list[str], cols: list[str], rows: list[tuple], where: str = "",
+                   params: list | None = None, close=None, delete: bool = True) -> int:
+        """Escribe solo lo que cambió (D1 gratis permite 100.000 filas escritas al día).
+
+        rows: tuplas en el orden keys + cols. `where` acota las filas existentes a comparar (y a borrar si ya no vienen).
+        `close(old, new)` decide si dos valores son iguales (tolerancia para números que cambian un poco cada día)."""
+        existing = {tuple(r[k] for k in keys): r for r in
+                    self.db.query(f"SELECT {', '.join(keys + cols)} FROM {table}" + (f" WHERE {where}" if where else ""),
+                                  params or [])}
+        same = close or (lambda c, a, b: a == b)
+        changed, seen = [], set()
+        for row in rows:
+            k = tuple(row[:len(keys)])
+            seen.add(k)
+            old = existing.get(k)
+            if old is None or any(not same(c, old[c], v) for c, v in zip(cols, row[len(keys):])):
+                changed.append(row)
+        self.db.upsert(table, keys + cols, changed, conflict=",".join(keys))
+        gone = [k for k in existing if k not in seen] if delete else []
+        for k in gone:
+            self.db.execute(f"DELETE FROM {table} WHERE " + " AND ".join(f"{c} = ?" for c in keys), list(k))
+        return len(changed) + len(gone)
+
+    @staticmethod
+    def close_stats(col, old, new) -> bool:
+        """Inclusión y sinergia: solo se reescriben si cambian al menos 1 punto; num_decks y similares no fuerzan escritura."""
+        if col in ("num_decks", "potential_decks", "updated_at", "fetched_at"):
+            return True
+        if isinstance(old, (int, float)) and isinstance(new, (int, float)) and col in ("inclusion", "synergy", "salt", "usd"):
+            tol = {"inclusion": 1.0, "synergy": 1.0, "salt": 0.05, "usd": 0.01}[col]
+            return abs(old - new) < tol
+        return old == new
+
     # --- pasos ---------------------------------------------------------------
     def sync_cards(self, decks: list[dict]) -> None:
         names = set()
@@ -112,9 +146,12 @@ class Pipeline:
         self.fetch_missing(names)
         # Une las cartas de cada versión con su oracle_id y fija la identidad de color de cada mazo.
         rows = self.card_rows()
-        for name, card in rows.items():
-            self.db.execute("UPDATE deck_cards SET oracle_id = ? WHERE name = ? AND oracle_id IS NULL",
-                            [card["oracle_id"], name])
+        # Solo las que aún no tienen oracle_id (cada UPDATE recorre la tabla: cuidado con el límite de lecturas de D1).
+        for r in self.db.query("SELECT DISTINCT name FROM deck_cards WHERE oracle_id IS NULL"):
+            card = rows.get(r["name"])
+            if card:
+                self.db.execute("UPDATE deck_cards SET oracle_id = ? WHERE name = ? AND oracle_id IS NULL",
+                                [card["oracle_id"], r["name"]])
         for d in decks:
             ident = set()
             for c in d["commander_list"]:
@@ -201,14 +238,17 @@ class Pipeline:
             role_avgs = {r: sum(q for n, q in avg_deck.items() if n in members.get(r, set())) for r in ROLE_TAGS}
             self.db.upsert("edhrec_commander", ["slug", "num_decks", "role_avgs", "fetched_at"],
                            [(slug, page["num_decks"], json.dumps(role_avgs), now())], conflict="slug")
-            self.db.execute("DELETE FROM edhrec_cards WHERE slug = ?", [slug])
-            self.db.upsert("edhrec_cards", ["slug", "card_name", "inclusion", "synergy", "num_decks", "potential_decks", "is_new"],
-                           [(slug, c["name"], c["inclusion"], c["synergy"], c["num_decks"], c["potential_decks"],
-                             int(bool(c.get("is_new")))) for c in page["cards"]])
+            n = self.write_diff("edhrec_cards", ["slug", "card_name"], ["inclusion", "synergy", "num_decks", "potential_decks", "is_new"],
+                                [(slug, c["name"], c["inclusion"], c["synergy"], c["num_decks"], c["potential_decks"],
+                                  int(bool(c.get("is_new")))) for c in page["cards"]],
+                                where="slug = ?", params=[slug], close=self.close_stats)
             themes = page.get("themes") or []
-            self.db.upsert("edhrec_themes", ["slug", "theme", "name", "num_decks"],
-                           [(slug, t["theme"], t["name"], t["num_decks"]) for t in themes], conflict="slug,theme")
-            self.say(f"EDHREC {slug}: {len(page['cards'])} cartas, {page['num_decks']} mazos, {len(themes)} estrategias")
+            # El listado de estrategias solo se reescribe si cambia el nombre o el número de mazos cambia más de 10 %.
+            self.write_diff("edhrec_themes", ["slug", "theme"], ["name", "num_decks"],
+                            [(slug, t["theme"], t["name"], t["num_decks"]) for t in themes], where="slug = ?", params=[slug],
+                            close=lambda c, a, b: a == b if c == "name" else abs((a or 0) - (b or 0)) <= max(5, 0.1 * (a or 0)),
+                            delete=False)
+            self.say(f"EDHREC {slug}: {len(page['cards'])} cartas ({n} cambios), {page['num_decks']} mazos, {len(themes)} estrategias")
 
     def sync_themes(self, decks: list[dict], top: int = THEMES_PER_COMMANDER) -> None:
         """Cartas de las estrategias: las elegidas en cada mazo y las más jugadas de cada comandante (para comparar)."""
@@ -223,30 +263,37 @@ class Pipeline:
                                    "ORDER BY num_decks DESC", [slug])
             mine = chosen.get(slug, set())
             week_ago = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-            # Las elegidas se actualizan cada día; las demás (solo para comparar), una vez por semana.
             wanted = [t["theme"] for t in listed if t["num_decks"] >= MIN_THEME_DECKS][:top]
             info = {x["theme"]: x for x in listed}
-            wanted = [t for t in wanted if t in mine or not info[t]["fetched_at"] or info[t]["fetched_at"] < week_ago
-                      or info[t]["role_avgs"] is None]
-            wanted += sorted(mine - set(wanted))
+            # Una vez por semana (o si nunca se bajó): las estrategias cambian lento y cada bajada escribe filas.
+            stale = lambda t: t not in info or not info[t]["fetched_at"] or info[t]["fetched_at"] < week_ago
+            wanted = [t for t in wanted if stale(t)]
+            wanted += sorted(t for t in mine - set(wanted) if stale(t))
             for theme in wanted:
                 page = self.src.edhrec_theme(slug, theme)
                 if not page or not page["cards"]:
                     self.say(f"EDHREC sin datos para la estrategia {slug}/{theme}")
                     continue
-                self.db.execute("DELETE FROM edhrec_theme_cards WHERE slug = ? AND theme = ?", [slug, theme])
-                self.db.upsert("edhrec_theme_cards",
-                               ["slug", "theme", "card_name", "inclusion", "synergy", "num_decks", "potential_decks", "is_new"],
-                               [(slug, theme, c["name"], c["inclusion"], c["synergy"], c["num_decks"], c["potential_decks"],
-                                 int(bool(c.get("is_new"))))
-                                for c in page["cards"] if c["inclusion"] >= MIN_THEME_INCLUSION or c.get("is_new")])
+                self.write_diff("edhrec_theme_cards", ["slug", "theme", "card_name"],
+                                ["inclusion", "synergy", "num_decks", "potential_decks", "is_new"],
+                                [(slug, theme, c["name"], c["inclusion"], c["synergy"], c["num_decks"], c["potential_decks"],
+                                  int(bool(c.get("is_new"))))
+                                 for c in page["cards"] if c["inclusion"] >= MIN_THEME_INCLUSION or c.get("is_new")],
+                                where="slug = ? AND theme = ?", params=[slug, theme], close=self.close_stats)
                 # Cuántas cartas de cada función lleva el mazo promedio de la estrategia (para los rangos).
                 avg = self.src.edhrec_average(slug, theme) or {}
                 role_avgs = {r: sum(q for n, q in avg.items() if n in self.members.get(r, set())) for r in ROLE_TAGS} if avg else None
                 self.db.execute("UPDATE edhrec_themes SET fetched_at = ?, role_avgs = ? WHERE slug = ? AND theme = ?",
-                                [now(), json.dumps(role_avgs) if role_avgs else None, slug, theme])
+                                [now(), json.dumps(role_avgs or {}), slug, theme])
+            # Estrategias ya bajadas sin conteo por función (mazo promedio): solo se completa eso, sin reescribir cartas.
+            for t in listed:
+                if t["fetched_at"] and t["role_avgs"] is None and t["theme"] not in wanted:
+                    avg = self.src.edhrec_average(slug, t["theme"]) or {}
+                    ra = {r: sum(q for n, q in avg.items() if n in self.members.get(r, set())) for r in ROLE_TAGS} if avg else {}
+                    self.db.execute("UPDATE edhrec_themes SET role_avgs = ? WHERE slug = ? AND theme = ?",
+                                    [json.dumps(ra), slug, t["theme"]])
             if wanted:
-                self.say(f"Estrategias {slug}: {len(wanted)}")
+                self.say(f"Estrategias {slug}: {len(wanted)} actualizadas")
 
     def sync_prices(self) -> None:
         names = {r["card_name"] for r in self.db.query("SELECT DISTINCT card_name FROM edhrec_cards")}
@@ -264,8 +311,8 @@ class Pipeline:
             price = ck.get(n) or ck.get(n.split(" // ")[0])
             if price:
                 rows.append((n, price, "cardkingdom", ts))
-        self.db.upsert("prices", ["card_name", "usd", "source", "updated_at"], rows, conflict="card_name")
-        self.say(f"Precios Card Kingdom: {len(rows)} cartas")
+        n = self.write_diff("prices", ["card_name"], ["usd", "source", "updated_at"], rows, close=self.close_stats, delete=False)
+        self.say(f"Precios Card Kingdom: {len(rows)} cartas ({n} cambiaron)")
         fx = self.src.fx()
         if fx:
             self.db.upsert("fx_rates", ["date", "clp_per_usd"], [fx], conflict="date")
@@ -386,8 +433,10 @@ class Pipeline:
             return
         if salt:
             ts = now()
-            self.db.upsert("card_salt", ["card_name", "salt", "updated_at"], [(n, v, ts) for n, v in salt.items()],
-                           conflict="card_name")
+            self.write_diff("card_salt", ["card_name"], ["salt", "updated_at"], [(n, v, ts) for n, v in salt.items()],
+                            close=self.close_stats, delete=False)
+            # marca la semana aunque no cambie nada
+            self.db.execute("UPDATE card_salt SET updated_at = ? WHERE card_name = (SELECT card_name FROM card_salt LIMIT 1)", [ts])
             self.say(f"Sal EDHREC: {len(salt)} cartas")
 
     def sync_wishlist_base(self) -> None:
