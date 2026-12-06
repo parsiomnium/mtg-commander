@@ -218,7 +218,7 @@ class PipelineTest(unittest.TestCase):
     def test_seed_real_decks(self):
         db = fresh_db()
         out = seed(db, sorted(str(p) for p in DECKS.glob("*.txt")), ["kwia-vigorbloom"])
-        self.assertEqual(len(out), 9)
+        self.assertEqual(len(out), len(list(DECKS.glob("*.txt"))))
         tiers = {r["slug"]: r["tier"] for r in db.query("SELECT slug, tier FROM decks")}
         self.assertEqual(tiers["kwia-vigorbloom"], "principal")
         self.assertEqual(tiers["the-scarab-god"], "secundario")
