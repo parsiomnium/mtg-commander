@@ -378,7 +378,7 @@ class Pipeline:
             out.append({"theme": t["theme"], "name": t["name"], "num_decks": t["num_decks"], "key": len(key),
                         "have": len(have), "match": round(100 * len(have) / len(key)) if key else None,
                         "cards": have[:12]})
-        out.sort(key=lambda x: -(x["match"] or -1))
+        out.sort(key=lambda x: (-x["have"], -(x["match"] or 0)))
         return out
 
     # --- orquestación ----------------------------------------------------------

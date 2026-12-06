@@ -82,7 +82,8 @@ watch(() => data.value?.themes, (t) => { draftThemes.value = (t?.chosen ?? []).m
 watch(() => data.value?.deck.strategyNote, (n) => { draftNote.value = n ?? '' }, { immediate: true })
 const themeRows = computed(() => {
   const list = data.value?.themes.list ?? []
-  const withMatch = list.filter((t: any) => t.match != null || t.chosen)
+  // Primero las que más cartas características comparten con tu mazo (un % sobre pocas cartas engaña)
+  const withMatch = list.filter((t: any) => t.match != null || t.chosen).sort((a: any, b: any) => (b.have ?? -1) - (a.have ?? -1) || (b.match ?? 0) - (a.match ?? 0))
   const rest = list.filter((t: any) => t.match == null && !t.chosen)
   return showAllThemes.value ? [...withMatch, ...rest] : withMatch.length ? withMatch : rest.slice(0, 12)
 })
