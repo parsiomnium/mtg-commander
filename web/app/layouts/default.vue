@@ -19,7 +19,7 @@ const active = (to: string) => (to === '/' ? route.path === '/' || route.path.st
         <NuxtLink v-for="l in links" :key="l.to" :to="l.to" :class="{ on: active(l.to) }">{{ l.label }}</NuxtLink>
       </nav>
       <div class="row">
-        <NuxtLink v-if="!me?.admin" to="/editar" external class="btn small-btn">Entrar para editar</NuxtLink>
+        <NuxtLink v-if="!me?.admin" to="/editar" class="btn small-btn">Entrar para editar</NuxtLink>
         <NuxtLink to="/ajustes" class="btn small-btn" aria-label="Ajustes">Ajustes</NuxtLink>
         <button class="btn small-btn" type="button" :aria-label="`Tema: ${label}. Cambiar`" @click="cycle">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>

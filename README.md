@@ -28,45 +28,16 @@ web/               Nuxt 4 en Cloudflare Workers + D1
 
 ## Puesta en marcha (una vez)
 
-Todo se hace desde el navegador; no necesitas instalar nada.
+1. **Cloudflare:** crea una cuenta gratis en [dash.cloudflare.com](https://dash.cloudflare.com). Luego My Profile → API Tokens → *Create Token* → plantilla **Edit Cloudflare Workers** → agrega el permiso **D1: Edit** → crea el token. Copia también tu **Account ID** (Workers & Pages, panel derecho).
+2. **GitHub:** en el repositorio, Settings → Secrets and variables → Actions → *New repository secret*, tres veces:
+   - `CLOUDFLARE_API_TOKEN`: el token
+   - `CLOUDFLARE_ACCOUNT_ID`: el Account ID
+   - `CLAVE_EDICION`: una clave que inventes para poder editar desde la web
+3. **Publicar:** Actions → **Publicar web** → *Run workflow*. La base D1 se crea sola. Luego Actions → **Job diario** → *Run workflow* con **seed** marcado (carga los mazos de `data/decks`).
 
-### 1. Cloudflare
+La web queda en `https://mtg-commander.<tu-subdominio>.workers.dev`. Para editar: **Entrar para editar** → tu clave (se recuerda un año en ese dispositivo).
 
-1. Crea una cuenta gratis en [dash.cloudflare.com](https://dash.cloudflare.com).
-2. **Base de datos:** Storage & Databases → D1 → *Create database* → nombre `mtg`. Copia el **Database ID**.
-3. **Account ID:** aparece en la página de inicio de tu cuenta (Workers & Pages → panel derecho).
-4. **API token:** My Profile → API Tokens → *Create Token* → plantilla **Edit Cloudflare Workers** → agrega el permiso de cuenta **D1: Edit** → crea el token. Copia el token. **No lo pegues en ningún chat.**
-
-### 2. GitHub
-
-En el repositorio: Settings → Secrets and variables → Actions.
-
-| Tipo | Nombre | Valor |
-| --- | --- | --- |
-| Secret | `CLOUDFLARE_API_TOKEN` | el token del paso 1.4 |
-| Secret | `CLOUDFLARE_ACCOUNT_ID` | el Account ID |
-| Variable | `D1_DATABASE_ID` | el Database ID |
-| Variable | `ALLOWED_EMAIL` | tu correo (el único que podrá editar) |
-| Variable | `ACCESS_TEAM_DOMAIN` | se completa en el paso 4 |
-| Variable | `ACCESS_AUD` | se completa en el paso 4 |
-
-### 3. Primera publicación y carga de mazos
-
-1. Actions → **Publicar web** → *Run workflow*. Al terminar, la web queda en `https://mtg-commander.<tu-subdominio>.workers.dev` (Workers & Pages → mtg-commander muestra la dirección).
-2. Actions → **Job diario** → *Run workflow* con **seed** marcado. Carga los 5 mazos de `data/decks/` (Kwia como Principal) y descarga todos los datos. Tarda unos minutos.
-
-### 4. Cloudflare Access (solo tú editas)
-
-1. Zero Trust (en el menú de Cloudflare) → la primera vez elige un nombre de equipo, por ejemplo `tunombre`. Tu **team domain** es `tunombre.cloudflareaccess.com` → guárdalo en la variable `ACCESS_TEAM_DOMAIN`.
-2. Access → Applications → *Add an application* → **Self-hosted**:
-   - Nombre: `Mazos - edición`
-   - Dominio: `mtg-commander.<tu-subdominio>.workers.dev`, ruta `editar`
-   - Agrega un segundo destino con el mismo dominio y ruta `api/admin/*`
-   - Política: *Allow* → Include → *Emails* → tu correo
-3. Al guardar, copia el **Application Audience (AUD) Tag** → variable `ACCESS_AUD`.
-4. Vuelve a correr **Publicar web** para que tome las variables.
-
-Para editar, abre la web y toca **Entrar para editar**: Access te manda un código a tu correo.
+**Opcional, Cloudflare Access en vez de clave:** crea una aplicación self-hosted para las rutas `editar` y `api/admin/*` del dominio de la web, y define las variables `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` y `ALLOWED_EMAIL`. Las dos formas pueden convivir.
 
 ## Uso diario
 

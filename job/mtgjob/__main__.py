@@ -24,7 +24,18 @@ def open_db(local: str | None):
     if local:
         fresh = not Path(local).exists()
         return LocalDB(local, MIGRATIONS if fresh else None)
-    return D1(env("CLOUDFLARE_ACCOUNT_ID"), env("D1_DATABASE_ID"), env("CLOUDFLARE_API_TOKEN"))
+    import os
+    from .http import request_json
+    account, token = env("CLOUDFLARE_ACCOUNT_ID"), env("CLOUDFLARE_API_TOKEN")
+    db_id = os.environ.get("D1_DATABASE_ID") or ""
+    if not db_id:  # busca la base "mtg" por nombre
+        res = request_json(f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database?name=mtg",
+                           headers={"Authorization": f"Bearer {token}"})
+        found = [d for d in (res or {}).get("result", []) if d.get("name") == "mtg"]
+        if not found:
+            raise SystemExit("No existe la base D1 'mtg': corre primero el workflow Publicar web")
+        db_id = found[0]["uuid"]
+    return D1(account, db_id, token)
 
 
 def main(argv=None) -> int:

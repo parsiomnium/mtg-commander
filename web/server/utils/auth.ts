@@ -28,14 +28,47 @@ function readToken(event: H3Event): string | null {
   return getCookie(event, 'CF_Authorization') ?? null
 }
 
-/** Devuelve el correo si la sesión de Access es válida; si no, null. */
+const COOKIE = 'mtg_edicion'
+
+async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
+}
+
+/** Valor de la cookie de edición derivado de la clave (la clave nunca viaja en la cookie). */
+export async function passwordToken(event: H3Event): Promise<string | null> {
+  const pass = envVar(event, 'EDIT_PASSWORD')
+  return pass ? sha256Hex('mtg-commander:' + pass) : null
+}
+
+export async function checkPassword(event: H3Event, attempt: string): Promise<boolean> {
+  const pass = envVar(event, 'EDIT_PASSWORD')
+  return !!pass && sameText(await sha256Hex(attempt), await sha256Hex(pass))
+}
+
+export function setEditCookie(event: H3Event, token: string | null) {
+  if (token === null) deleteCookie(event, COOKIE, { path: '/' })
+  else setCookie(event, COOKIE, token, { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 365 })
+}
+
+/** Devuelve quién edita: la sesión de Access o la clave de edición; si no hay ninguna válida, null. */
 export async function accessEmail(event: H3Event): Promise<string | null> {
+  const expected = await passwordToken(event)
+  const got = getCookie(event, COOKIE)
+  if (expected && got && sameText(got, expected)) return 'clave de edición'
   const team = envVar(event, 'ACCESS_TEAM_DOMAIN')
   const aud = envVar(event, 'ACCESS_AUD')
   const allowed = envVar(event, 'ALLOWED_EMAIL').toLowerCase()
   if (!team || !aud || !allowed) {
-    // Sin Access configurado solo se permite editar en desarrollo local.
-    return import.meta.dev ? 'dev@local' : null
+    // Sin Access ni clave configurados solo se permite editar en desarrollo local.
+    return import.meta.dev && !expected ? 'dev@local' : null
   }
   const token = readToken(event)
   if (!token) return null
@@ -61,6 +94,6 @@ export async function accessEmail(event: H3Event): Promise<string | null> {
 
 export async function requireAdmin(event: H3Event): Promise<string> {
   const email = await accessEmail(event)
-  if (!email) throw createError({ statusCode: 401, statusMessage: 'Entra con tu cuenta para editar (/editar)' })
+  if (!email) throw createError({ statusCode: 401, statusMessage: 'Entra con tu clave para editar (/editar)' })
   return email
 }
