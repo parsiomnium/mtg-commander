@@ -9,35 +9,43 @@ const total = computed(() => data.value.decks.reduce((a: number, d: any) => a + 
 const cards = computed(() => data.value.decks.reduce((a: number, d: any) => a + (d.total ?? 0), 0))
 const showSplit = ref(false)
 const split = computed(() => [...data.value.decks].filter((d: any) => d.clp).sort((a: any, b: any) => b.clp - a.clp)
-  .map((d: any) => ({ ...d, color: deckColors(d.identity).accent, pct: total.value ? d.clp / total.value * 100 : 0 })))
+  .map((d: any) => ({ ...d, color: deckColors(d.identity).hex, pct: total.value ? d.clp / total.value * 100 : 0 })))
 const art = (d: any) => (d.commanderOid ? `url(/img/art_crop/${d.commanderOid}), ${deckColors(d.identity).art}` : deckColors(d.identity).art)
-const meta = (d: any) => [
-  d.total === 100 ? null : d.total < 100 ? `${d.total}/100` : `Sobran ${d.total - 100}`,
-  `oficial ${d.bracket ?? '—'}`, d.playsAs && d.playsAs !== d.bracket ? `lo juegas en ${d.playsAs}` : null,
-].filter(Boolean).join(' · ')
+const short = (n: string) => n.split(',')[0]
+const sizeNote = (d: any) => (d.total === 100 ? '' : d.total < 100 ? `faltan ${100 - d.total}` : `sobran ${d.total - 100}`)
+
+// Tabla de secundarios ordenable
+const view = useCookie<'tabla' | 'galeria'>('vista_mazos', { default: () => 'tabla' })
+const sortKey = ref<'name' | 'total' | 'bracket' | 'clp' | 'suggestions'>('name')
+const sortDir = ref(1)
+function sortBy(k: typeof sortKey.value) { if (sortKey.value === k) sortDir.value *= -1; else { sortKey.value = k; sortDir.value = k === 'name' ? 1 : -1 } }
+const sorted = computed(() => [...rest.value].sort((a: any, b: any) => {
+  const va = a[sortKey.value] ?? -1, vb = b[sortKey.value] ?? -1
+  return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * sortDir.value
+}))
+const COLS = [['name', 'Mazo'], ['total', 'Cartas'], ['bracket', 'Bracket'], ['clp', 'Valor'], ['suggestions', 'Sug.']] as const
+const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' : ' ↓') : '')
 </script>
 
 <template>
   <main class="wrap">
     <div class="between" style="align-items: flex-end">
-      <h1>Mis mazos</h1>
-      <button type="button" class="value" :aria-expanded="showSplit" @click="showSplit = !showSplit">
-        <span>Colección <b class="num">{{ fmtClp(total) }}</b> · {{ data.decks.length }} mazos · {{ cards.toLocaleString('es-CL') }} cartas</span>
-        <span class="mini" aria-hidden="true"><i v-for="d in split" :key="d.id" :style="{ flex: d.clp, background: d.color }" /></span>
-        <span class="link">{{ showSplit ? 'Ocultar' : 'Detalle' }}</span>
+      <h1>Mazos</h1>
+      <button type="button" class="value code muted" :aria-expanded="showSplit" @click="showSplit = !showSplit">
+        {{ data.decks.length }} mazos · {{ cards.toLocaleString('es-CL') }} cartas · {{ fmtClp(total) }} <span class="lnk">{{ showSplit ? 'ocultar' : 'detalle' }}</span>
       </button>
     </div>
     <div v-if="showSplit" class="card split">
-      <p class="small muted">Card Kingdom, impresión más barata · dólar {{ data.fx ? `$${fmtNum(data.fx.clp_per_usd)} (${fmtDate(data.fx.date)})` : 'sin datos' }}</p>
+      <p class="code muted">Card Kingdom, impresión más barata · dólar {{ data.fx ? `$${fmtNum(data.fx.clp_per_usd)} (${fmtDate(data.fx.date)})` : 'sin datos' }}</p>
       <div v-for="d in split" :key="d.id" class="srow">
-        <span class="small">{{ d.name.split(',')[0] }}</span>
+        <span class="small">{{ short(d.name) }}</span>
         <span class="bar"><i :style="{ width: d.pct + '%', background: d.color }" /></span>
-        <span class="small num">{{ fmtClp(d.clp) }}</span>
+        <span class="num small" style="text-align: right">{{ fmtClp(d.clp) }}</span>
       </div>
     </div>
 
     <label class="field search">
-      <span class="row"><Icon name="coleccion" /> ¿Dónde está una carta?</span>
+      <span>¿Dónde está una carta?</span>
       <input v-model.lazy="q" type="search" placeholder="Escribe el nombre y presiona Enter" autocomplete="off">
     </label>
     <div v-if="q && found.results.length" class="card">
@@ -49,18 +57,24 @@ const meta = (d: any) => [
     <p v-else-if="q" class="muted small">No está en ningún mazo ni en tus copias libres registradas.</p>
 
     <section v-if="main.length" class="stack">
-      <h2>Principales</h2>
+      <p class="code muted sec">A · Principales</p>
       <div class="main-grid">
-        <NuxtLink v-for="d in main" :key="d.id" :to="`/mazos/${d.id}`" class="hero" :style="{ backgroundImage: art(d) }">
-          <div class="shade">
-            <div>
-              <ManaPips :identity="d.identity" :size="22" />
-              <b class="hname">{{ d.name }}</b>
-              <span class="small">{{ meta(d) }}</span>
-            </div>
-            <div class="right">
-              <span class="hval num">{{ fmtClp(d.clp) }}</span>
-              <span v-if="d.suggestions" class="tag">{{ d.suggestions }} sugerencias</span>
+        <NuxtLink v-for="d in main" :key="d.id" :to="`/mazos/${d.id}`" class="hero" :style="{ '--ink-d': deckColors(d.identity).accent, '--hex-d': deckColors(d.identity).hex }">
+          <div class="hart" :style="{ backgroundImage: art(d) }" />
+          <div class="hbody">
+            <p class="code" style="color: var(--ink-d)">{{ deckCode(d) }}</p>
+            <b class="h hname">{{ short(d.name) }}</b>
+            <ManaPips :identity="d.identity" />
+            <table class="spec">
+              <tbody>
+                <tr><td class="code muted">Cartas</td><td class="num">{{ d.total }} <span v-if="sizeNote(d)" style="color: var(--wn)">({{ sizeNote(d) }})</span></td></tr>
+                <tr><td class="code muted">Bracket of. / juegas</td><td class="num">B{{ d.bracket ?? '—' }} / B{{ d.playsAs ?? d.bracket ?? '—' }}</td></tr>
+                <tr><td class="code muted">Valor</td><td class="num">{{ fmtClp(d.clp) }}</td></tr>
+              </tbody>
+            </table>
+            <div class="hfoot">
+              <span class="code" style="color: var(--ac)">{{ d.suggestions }} sugerencias →</span>
+              <span class="barcode" aria-hidden="true" />
             </div>
           </div>
         </NuxtLink>
@@ -68,15 +82,47 @@ const meta = (d: any) => [
     </section>
 
     <section class="stack">
-      <div class="between"><h2>Secundarios</h2><NuxtLink to="/mazos/nuevo" class="small">+ Agregar mazo</NuxtLink></div>
-      <div class="rest-grid">
-        <NuxtLink v-for="d in rest" :key="d.id" :to="`/mazos/${d.id}`" class="tilecard">
-          <div class="art" :style="{ backgroundImage: art(d) }"><ManaPips :identity="d.identity" :size="18" /></div>
-          <div class="tbody">
-            <b>{{ d.name.split(',')[0] }}</b>
-            <span class="small muted">{{ meta(d) }}</span>
-            <span class="small num">{{ fmtClp(d.clp) }}</span>
-          </div>
+      <div class="between sec-line">
+        <p class="code muted">B · Secundarios</p>
+        <span class="row" style="gap: 18px">
+          <span class="seg" role="radiogroup" aria-label="Vista">
+            <button type="button" role="radio" :aria-checked="view === 'tabla'" :class="{ on: view === 'tabla' }" @click="view = 'tabla'">Tabla</button>
+            <button type="button" role="radio" :aria-checked="view === 'galeria'" :class="{ on: view === 'galeria' }" @click="view = 'galeria'">Galería</button>
+          </span>
+          <NuxtLink to="/mazos/nuevo" class="code">+ Agregar mazo</NuxtLink>
+        </span>
+      </div>
+      <div v-if="view === 'tabla'" class="scroll">
+        <table class="dtable">
+          <thead>
+            <tr>
+              <th class="w-n">Nº</th><th class="w-a" />
+              <th v-for="[k, l] in COLS" :key="k" :class="{ r: k === 'clp' || k === 'suggestions' }" :aria-sort="sortKey === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'">
+                <button type="button" class="sort" @click="sortBy(k)">{{ l }}{{ arrow(k) }}</button>
+              </th>
+              <th>Colores</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="d in sorted" :key="d.id">
+              <td class="code muted">{{ String(d.id).padStart(3, '0') }}</td>
+              <td><NuxtLink :to="`/mazos/${d.id}`" class="thumb" :style="{ backgroundImage: art(d) }" :aria-label="short(d.name)" /></td>
+              <td><NuxtLink :to="`/mazos/${d.id}`" class="dlink"><b>{{ short(d.name) }}</b></NuxtLink></td>
+              <td class="num">{{ d.total }}<span v-if="sizeNote(d)" style="color: var(--wn)"> · {{ sizeNote(d) }}</span></td>
+              <td class="num">B{{ d.bracket ?? '—' }}<span v-if="d.playsAs && d.playsAs !== d.bracket" class="muted"> / B{{ d.playsAs }}</span></td>
+              <td class="num r">{{ fmtClp(d.clp) }}</td>
+              <td class="num r" style="color: var(--ac)">{{ d.suggestions || '—' }}</td>
+              <td><ManaPips :identity="d.identity" :size="12" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-else class="rest-grid">
+        <NuxtLink v-for="d in sorted" :key="d.id" :to="`/mazos/${d.id}`" class="tilecard">
+          <div class="art" :style="{ backgroundImage: art(d) }" />
+          <p class="code" :style="{ color: deckColors(d.identity).accent }">{{ deckCode(d) }}</p>
+          <b>{{ short(d.name) }}</b>
+          <span class="num small">{{ d.total }} · B{{ d.bracket ?? '—' }} · {{ fmtClp(d.clp) }}</span>
         </NuxtLink>
       </div>
     </section>
@@ -85,26 +131,34 @@ const meta = (d: any) => [
 </template>
 
 <style scoped>
-.value { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 12px; background: var(--sf); border: 1px solid var(--ln); font-size: 13px; color: var(--mu); cursor: pointer; flex-wrap: wrap; }
-.value b { color: var(--ink); }
-.mini { display: flex; width: 110px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--ln); }
-.mini i { display: block; height: 100%; }
-.link { color: var(--mana-U); font-weight: 600; }
+.value { background: none; border: 0; padding: 0; cursor: pointer; text-align: right; }
+.lnk { color: var(--ac); text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
 .split { gap: 6px; }
-.srow { display: grid; grid-template-columns: 160px minmax(0, 1fr) 100px; gap: 10px; align-items: center; }
-.srow .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; }
-.search input { font-size: 16px; }
-.main-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
-.hero { height: 250px; border-radius: 22px; overflow: hidden; position: relative; background-size: cover; background-position: center 30%; color: #fff; text-decoration: none; }
-.shade { position: absolute; inset: auto 0 0 0; padding: 20px; background: linear-gradient(0deg, rgba(10, 10, 14, .85), rgba(10, 10, 14, 0)); display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-.hname { display: block; font-family: var(--display); font-size: 28px; line-height: 1.05; margin: 8px 0 2px; }
-.right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.hval { font-size: 18px; font-weight: 700; }
-.tag { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 600; white-space: nowrap; }
-.rest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
-.tilecard { border-radius: 16px; overflow: hidden; background: var(--sf); border: 1px solid var(--ln); display: flex; flex-direction: column; color: var(--ink); text-decoration: none; }
-.tilecard:hover { border-color: var(--ink); }
-.art { height: 110px; background-size: cover; background-position: center 30%; display: flex; align-items: flex-end; padding: 8px 10px; }
-.tbody { padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
-.tbody b { font-size: 14px; line-height: 1.2; }
+.srow { display: grid; grid-template-columns: 160px minmax(0, 1fr) 110px; gap: 10px; align-items: center; }
+.sec { border-top: 1px solid var(--ink); padding-top: 8px; }
+.sec-line { border-top: 1px solid var(--ink); padding-top: 8px; align-items: center; }
+.main-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 28px 44px; }
+.hero { display: grid; grid-template-columns: minmax(160px, 260px) minmax(0, 1fr); gap: 22px; color: var(--ink); text-decoration: none; }
+.hart { aspect-ratio: 1; background-size: cover; background-position: center 30%; border-top: 6px solid var(--hex-d); }
+.hbody { display: flex; flex-direction: column; gap: 8px; }
+.hname { font-size: clamp(26px, 2.8vw, 36px); display: block; }
+.hero:hover .hname { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--hex-d); }
+.spec td { padding: 7px 10px 7px 0; }
+.spec td:first-child { width: 48%; }
+.hfoot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 6px; }
+.w-n { width: 48px; }
+.w-a { width: 62px; }
+.sort { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+.thumb { display: block; width: 48px; height: 32px; background-size: cover; background-position: center 30%; }
+.dlink { color: var(--ink); text-decoration: none; }
+.dlink:hover { text-decoration: underline; }
+.rest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px 18px; }
+.tilecard { display: flex; flex-direction: column; gap: 4px; color: var(--ink); text-decoration: none; }
+.tilecard .art { aspect-ratio: 4 / 3; background-size: cover; background-position: center 30%; margin-bottom: 6px; }
+.tilecard b { font-size: 15px; line-height: 1.2; }
+@media (max-width: 600px) {
+  .hero { grid-template-columns: 1fr; }
+  .hart { aspect-ratio: 16 / 9; }
+  .value { text-align: left; }
+}
 </style>

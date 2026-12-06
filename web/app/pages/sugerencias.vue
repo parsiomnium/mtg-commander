@@ -44,22 +44,30 @@ const n = (v: number | null | undefined) => fmtNum(v)
 const allowedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) => d.allowed))
 const blockedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) => !d.allowed))
 const progress = computed(() => (list.value.length ? ((idx.value + 1) / list.value.length) * 100 : 0))
+const segs = computed(() => Math.min(list.value.length, 60))
+const segOn = computed(() => Math.round(progress.value / 100 * segs.value))
+const pad = (n: number) => String(n).padStart(2, '0')
+const ink = (identity: string) => deckColors(identity).accent
 </script>
 
 <template>
   <main class="wrap">
     <div class="head">
       <h1>Sugerencias</h1>
-      <div v-if="mode === 'una' && list.length" class="prog"><i :style="{ width: progress + '%' }" /></div>
-      <b v-if="mode === 'una' && list.length" class="num">{{ idx + 1 }} de {{ list.length }}</b>
+      <div v-if="mode === 'una' && list.length" class="progbox">
+        <div class="prog" aria-hidden="true"><i v-for="k in segs" :key="k" :class="{ on: k <= segOn }" /></div>
+        <div class="between"><span class="code">{{ pad(idx + 1) }} / {{ pad(list.length) }}</span><span class="code muted keys">← → para moverte</span></div>
+      </div>
       <div class="seg" role="radiogroup" aria-label="Vista">
-        <button type="button" role="radio" :aria-checked="mode === 'una'" :class="{ on: mode === 'una' }" @click="mode = 'una'"><Icon name="tarjeta" /> Una a la vez</button>
-        <button type="button" role="radio" :aria-checked="mode === 'global'" :class="{ on: mode === 'global' }" @click="mode = 'global'"><Icon name="lista" /> Vista global</button>
+        <button type="button" role="radio" :aria-checked="mode === 'una'" :class="{ on: mode === 'una' }" @click="mode = 'una'">Una a la vez</button>
+        <button type="button" role="radio" :aria-checked="mode === 'global'" :class="{ on: mode === 'global' }" @click="mode = 'global'">Vista global</button>
       </div>
     </div>
-    <div class="row">
-      <button v-for="[k, l] in FILTERS" :key="k" type="button" class="chipbtn" :class="{ on: status === k }" @click="status = k; idx = 0">{{ l }} ({{ data.counts[k] ?? 0 }})</button>
-      <select v-model="deckFilter" class="deckf" aria-label="Filtrar por mazo" @change="idx = 0"><option value="">Todos los mazos</option><option v-for="d in decks" :key="d" :value="d">{{ d }}</option></select>
+    <div class="row filters">
+      <span class="seg">
+        <button v-for="[k, l] in FILTERS" :key="k" type="button" :class="{ on: status === k }" @click="status = k; idx = 0">{{ l }} {{ data.counts[k] ?? 0 }}</button>
+      </span>
+      <select v-model="deckFilter" class="deckf code" aria-label="Filtrar por mazo" @change="idx = 0"><option value="">Todos los mazos</option><option v-for="d in decks" :key="d" :value="d">{{ d }}</option></select>
     </div>
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
     <p v-if="err" class="note err" role="alert">{{ err }}</p>
@@ -68,136 +76,138 @@ const progress = computed(() => (list.value.length ? ((idx.value + 1) / list.val
     <!-- Vista global -->
     <div v-else-if="mode === 'global'" class="global">
       <section v-for="g in groups" :key="g.deck" class="card gcol">
-        <h2 class="row" style="gap: 8px"><span class="dot" :style="{ background: deckColors(g.identity).accent }" />{{ g.deck }} <span class="small muted">{{ g.items.length }}</span></h2>
-        <button v-for="{ s, i } in g.items" :key="s.id" type="button" class="gitem" @click="open(i)">
-          <img v-if="s.cardInfo?.oracleId" :src="`/img/art_crop/${s.cardInfo.oracleId}`" alt="" class="art" loading="lazy">
-          <span class="art" v-else />
-          <span class="gtext"><b>{{ s.card }}</b><span class="small muted">{{ s.out ? `sale ${s.out.name}` : 'llena un hueco' }}</span></span>
-          <b class="gain num">{{ fmtNum(s.gain, true) }}</b>
-        </button>
+        <div class="between"><h2>{{ g.deck.split(',')[0] }}</h2><span class="code" :style="{ color: ink(g.identity) }">{{ g.items.length }}</span></div>
+        <table>
+          <tbody>
+            <tr v-for="{ s, i } in g.items" :key="s.id" class="gitem" tabindex="0" @click="open(i)" @keydown.enter="open(i)">
+              <td class="w-art"><img v-if="s.cardInfo?.oracleId" :src="`/img/art_crop/${s.cardInfo.oracleId}`" alt="" class="art" loading="lazy"><span v-else class="art" /></td>
+              <td><b>{{ s.card }}</b><span class="small muted gsub">{{ s.out ? `sale ${s.out.name}` : 'llena un hueco' }}</span></td>
+              <td class="num r" style="color: var(--ac)">{{ fmtNum(s.gain, true) }}</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
     </div>
 
     <!-- Una a la vez -->
     <div v-else-if="sel" class="stage">
-      <button type="button" class="nav" aria-label="Anterior" :disabled="idx === 0" @click="go(-1)"><Icon name="prev" :size="26" /></button>
-      <article class="focus">
-        <div class="pic" :style="{ backgroundImage: sel.cardInfo?.oracleId ? `url(/img/normal/${sel.cardInfo.oracleId})` : 'linear-gradient(165deg, #3FA36C, #17171C)' }">
-          <div class="pic-info">
-            <span class="tagw">{{ sel.role_label }}{{ sel.in.deficit.role ? ` · tienes ${sel.in.deficit.have} de ${sel.in.deficit.avg}` : '' }}</span>
-            <h2 class="ptitle">{{ sel.card }}</h2>
-            <p class="small">para {{ sel.deck }}</p>
-          </div>
+      <div class="pic-col">
+        <div class="pic" :style="{ backgroundImage: sel.cardInfo?.oracleId ? `url(/img/normal/${sel.cardInfo.oracleId})` : deckColors(sel.deck_identity ?? '').art }" role="img" :aria-label="sel.card" />
+        <p class="code muted">SUG-{{ String(sel.id).padStart(4, '0') }}</p>
+      </div>
+
+      <div class="info">
+        <p class="code" :style="{ color: ink(sel.deck_identity ?? '') }">Entra en {{ sel.deck.split(',')[0] }} · {{ sel.role_label }}<template v-if="sel.in.deficit.role"> · tienes {{ sel.in.deficit.have }}/{{ sel.in.deficit.avg }}</template></p>
+        <h2 class="ptitle">{{ sel.card }}</h2>
+        <p class="outline">Sale <b>{{ sel.out?.name ?? 'nada' }}</b>{{ sel.out ? ', que queda como copia libre.' : ` (llena un hueco: ${sel.deck_total}/100).` }}</p>
+        <div class="gainrow"><span class="h gain">{{ fmtNum(sel.gain, true) }}</span><span class="code muted">Ganancia en {{ sel.deck.split(',')[0] }}</span></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Por qué</th><th class="r">{{ sel.card }}</th><th v-if="sel.out" class="r">{{ sel.out.name }}</th><th>Fuente</th></tr></thead>
+          <tbody>
+            <tr><td>Inclusión en mazos del comandante</td><td class="r num">{{ fmtPct(sel.in.inclusion) }}</td><td v-if="sel.out" class="r num">{{ fmtPct(sel.out.terms.inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
+            <tr><td>Sinergia</td><td class="r num">{{ fmtNum(sel.in.synergy, true) }}</td><td v-if="sel.out" class="r num">{{ fmtNum(sel.out.terms.synergy, true) }}</td><td><span class="chip">EDHREC</span></td></tr>
+            <tr><td>Déficit de función</td><td class="r num">{{ n(sel.in.deficit.value) }}</td><td v-if="sel.out" class="r num">{{ n(sel.out.terms.deficit.value) }}</td><td><span class="chip">Scryfall</span></td></tr>
+            <tr><td><b>Encaje</b></td><td class="r num"><b>{{ n(sel.in.fit) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.fit) }}</b></td><td><span class="chip">Motor</span></td></tr>
+          </tbody>
+        </table></div>
+        <p class="small muted">Encaje = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.deficit }} × déficit · {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
+        <div v-if="sel.history.length || sel.notes.length" class="journal">
+          <p class="code muted">Tu bitácora e historial · no cambia el puntaje</p>
+          <p v-for="j in sel.notes" :key="j.id" class="small">«{{ j.body }}» · {{ j.deck }}</p>
+          <p v-for="h in sel.history" :key="h.created_at + h.card_name + h.deck" class="small">{{ h.direction === 'in' ? 'Entró' : 'Salió' }} {{ h.card_name }} · {{ h.deck }} · {{ h.reason || 'sin motivo' }} · {{ fmtDate(h.created_at) }}</p>
         </div>
-        <div class="fbody">
-          <div class="pair">
-            <div class="gbox"><span class="small">Ganancia</span><b>{{ fmtNum(sel.gain, true) }}</b></div>
-            <div class="obox"><span class="small">Sale</span><b>{{ sel.out?.name ?? 'Nada' }}</b><span class="small muted">{{ sel.out ? 'queda como copia libre' : `llena un hueco (${sel.deck_total}/100)` }}</span></div>
-          </div>
+      </div>
 
-          <div class="stack" style="gap: 8px">
-            <b>¿De dónde la sacas?</b>
-            <div v-if="sel.source.status === 'preguntar'" class="ask">
-              <span>¿Tienes otra copia libre de <b>{{ sel.card }}</b>? Se recuerda.</span>
-              <span class="row"><button class="btn soft" type="button" :disabled="!me?.admin" @click="setCopy(1)">Sí, tengo</button><button class="btn" type="button" :disabled="!me?.admin" @click="setCopy(0)">No tengo</button></span>
-            </div>
-            <div v-else-if="sel.source.status === 'copia_libre'" class="note ok row">
-              <span>Usa tu copia libre: nadie pierde nada.</span>
-              <button class="btn primary" type="button" :disabled="!me?.admin" @click="apply('copia')">Aplicar con la copia</button>
-              <button class="btn link" type="button" :disabled="!me?.admin" @click="setCopy(null)">Cambiar respuesta</button>
-            </div>
-            <div v-else class="opts">
-              <button type="button" class="opt" :disabled="!me?.admin" @click="apply('comprar')"><b>Comprar</b><span class="num">{{ fmtClp(sel.buyClp) }}</span><span class="small muted">nadie pierde nada</span></button>
-              <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" :disabled="!me?.admin" @click="apply('mover')"><b>Mover de {{ d.deck.split(',')[0] }}</b><span>Gratis</span><span class="small" :style="{ color: d.net > 0 ? 'var(--gd)' : 'var(--rd)' }">neta {{ fmtNum(d.net, true) }}</span></button>
-            </div>
-            <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck }}: es Principal y {{ sel.deck }} es Secundario.</p>
-          </div>
-
-          <details class="why">
-            <summary>Por qué, con números</summary>
-            <div class="scroll"><table>
-              <thead><tr><th>Dato</th><th class="r">{{ sel.card }}</th><th v-if="sel.out" class="r">{{ sel.out.name }}</th></tr></thead>
-              <tbody>
-                <tr><td>Inclusión en EDHREC</td><td class="r num">{{ fmtPct(sel.in.inclusion) }}</td><td v-if="sel.out" class="r num">{{ fmtPct(sel.out.terms.inclusion) }}</td></tr>
-                <tr><td>Sinergia</td><td class="r num">{{ fmtNum(sel.in.synergy, true) }}</td><td v-if="sel.out" class="r num">{{ fmtNum(sel.out.terms.synergy, true) }}</td></tr>
-                <tr><td>Déficit de función</td><td class="r num">{{ n(sel.in.deficit.value) }}</td><td v-if="sel.out" class="r num">{{ n(sel.out.terms.deficit.value) }}</td></tr>
-                <tr><td><b>Encaje</b></td><td class="r num"><b>{{ n(sel.in.fit) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.fit) }}</b></td></tr>
-              </tbody>
-            </table></div>
-            <p class="small muted">Encaje = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.deficit }} × déficit · {{ sel.deck }}: {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
-          </details>
-          <details v-if="sel.history.length || sel.notes.length" class="why">
-            <summary>Tu historial con estas cartas ({{ sel.history.length + sel.notes.length }})</summary>
-            <p v-for="h in sel.history" :key="h.created_at + h.card_name + h.deck" class="small">{{ h.direction === 'in' ? 'Entró' : 'Salió' }} {{ h.card_name }} · {{ h.deck }} · {{ h.reason || 'sin motivo' }} · {{ fmtDate(h.created_at) }}</p>
-            <p v-for="j in sel.notes" :key="j.id" class="small">Nota · {{ j.deck }}: {{ j.body }}</p>
-          </details>
-
-          <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
-            <button class="btn" type="button" :disabled="!me?.admin" @click="later">Posponer 7 días</button>
-            <input v-model="reason" class="reason" placeholder="Motivo para descartar (opcional)" aria-label="Motivo para descartar">
-            <button class="btn" type="button" :disabled="!me?.admin" @click="discard">Descartar</button>
-          </div>
-          <div v-else class="actions"><span class="small muted">Estado: {{ sel.status }}{{ sel.statusReason ? ` · ${sel.statusReason}` : '' }}</span><button class="btn" type="button" :disabled="!me?.admin" @click="reopen">Reabrir</button></div>
-          <p v-if="!me?.admin" class="small muted">Para responder o aplicar, <NuxtLink to="/editar">entra para editar</NuxtLink>.</p>
+      <div class="side">
+        <p class="code muted">¿De dónde la sacas?</p>
+        <div v-if="sel.source.status === 'preguntar'" class="ask">
+          <span>¿Tienes otra copia libre de <b>{{ sel.card }}</b>? Se recuerda.</span>
+          <span class="row"><button class="btn soft" type="button" :disabled="!me?.admin" @click="setCopy(1)">Sí, tengo</button><button class="btn" type="button" :disabled="!me?.admin" @click="setCopy(0)">No tengo</button></span>
         </div>
-      </article>
-      <button type="button" class="nav next" aria-label="Siguiente" :disabled="idx >= list.length - 1" @click="go(1)"><Icon name="next" :size="26" /></button>
-    </div>
+        <div v-else-if="sel.source.status === 'copia_libre'" class="opts">
+          <button type="button" class="opt" :disabled="!me?.admin" @click="apply('copia')"><b>Tengo otra copia</b><span class="small muted">nadie pierde nada · aplicar</span></button>
+          <button class="btn link" type="button" :disabled="!me?.admin" @click="setCopy(null)">Cambiar respuesta</button>
+        </div>
+        <div v-else class="opts">
+          <button type="button" class="opt" :disabled="!me?.admin" @click="apply('comprar')"><b>Comprar <span class="num">{{ fmtClp(sel.buyClp) }}</span></b><span class="small muted">Card Kingdom · nadie pierde nada</span></button>
+          <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" :disabled="!me?.admin" @click="apply('mover')"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: d.net > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(d.net, true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span></button>
+        </div>
+        <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck }}: es Principal y {{ sel.deck }} es Secundario.</p>
 
-    <div v-if="mode === 'una' && queue.length" class="queue">
-      <span class="small muted">Siguen:</span>
-      <button v-for="(q, k) in queue" :key="q.id" type="button" class="qchip" @click="go(k + 1)"><i class="dot" :style="{ background: deckColors(q.deck_identity ?? '').accent }" />{{ q.card }} → {{ q.deck.split(',')[0] }}</button>
+        <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
+          <input v-model="reason" class="reason" placeholder="Motivo para descartar (opcional)" aria-label="Motivo para descartar">
+          <div class="two"><button class="btn" type="button" :disabled="!me?.admin" @click="later">Posponer 7 días</button><button class="btn" type="button" :disabled="!me?.admin" @click="discard">Descartar</button></div>
+        </div>
+        <div v-else class="actions"><span class="small muted">Estado: {{ sel.status }}{{ sel.statusReason ? ` · ${sel.statusReason}` : '' }}</span><button class="btn" type="button" :disabled="!me?.admin" @click="reopen">Reabrir</button></div>
+        <p v-if="!me?.admin" class="small muted">Para responder o aplicar, <NuxtLink to="/editar">entra para editar</NuxtLink>.</p>
+
+        <div class="between navrow">
+          <button type="button" class="code navb" :disabled="idx === 0" @click="go(-1)">← Anterior</button>
+          <button type="button" class="code navb nx" :disabled="idx >= list.length - 1" @click="go(1)">Siguiente →</button>
+        </div>
+        <template v-if="queue.length">
+          <p class="code muted" style="margin-top: 8px">Siguen</p>
+          <table class="queue">
+            <tbody>
+              <tr v-for="(q, k) in queue.slice(0, 4)" :key="q.id" tabindex="0" @click="go(k + 1)" @keydown.enter="go(k + 1)">
+                <td class="code muted">{{ pad(idx + k + 2) }}</td><td><b>{{ q.card }}</b></td>
+                <td class="code" :style="{ color: ink(q.deck_identity ?? '') }">→ {{ q.deck.split(',')[0] }}</td>
+                <td class="num r" style="color: var(--ac)">{{ fmtNum(q.gain, true) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </template>
+      </div>
     </div>
   </main>
 </template>
 
 <style scoped>
-.head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.prog { flex: 1 1 160px; height: 8px; border-radius: 4px; background: var(--ln); overflow: hidden; }
-.prog i { display: block; height: 100%; background: var(--mana-G); }
-.seg { display: inline-flex; border: 1px solid var(--ln); border-radius: 12px; overflow: hidden; background: var(--sf); }
-.seg button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: var(--mu); cursor: pointer; }
-.seg button.on { background: var(--ink); color: #fff; font-weight: 600; }
-.chipbtn { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ln); background: var(--sf); cursor: pointer; font-size: 14px; }
-.chipbtn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-.deckf { min-height: 36px; border-radius: 999px; border: 1px solid var(--ln); padding: 0 12px; background: var(--sf); }
-.stage { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 14px; align-items: center; }
-.nav { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--ln); background: var(--sf); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
-.nav.next { background: var(--mana-G); border-color: var(--mana-G); color: #fff; }
-.nav:disabled { opacity: .35; cursor: default; }
-.focus { background: var(--sf); border-radius: 28px; box-shadow: 0 24px 60px rgba(20, 40, 30, .12); display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 1fr); overflow: hidden; }
-.pic { background-size: cover; background-position: center top; min-height: 460px; position: relative; }
-.pic-info { position: absolute; inset: auto 0 0 0; padding: 20px; color: #fff; background: linear-gradient(0deg, rgba(10, 10, 14, .85), rgba(10, 10, 14, 0)); }
-.tagw { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fff; color: var(--gd); }
-.ptitle { font-family: var(--display); font-size: 34px; line-height: 1.02; margin-top: 10px; color: #fff; }
-.fbody { padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.gbox { padding: 14px; border-radius: 18px; background: var(--gds); }
-.gbox b { display: block; font-family: var(--display); font-size: 40px; color: var(--gd); }
-.obox { padding: 14px; border-radius: 18px; background: var(--chg); display: flex; flex-direction: column; gap: 4px; }
-.ask { padding: 14px; border-radius: 16px; border: 2px dashed var(--mana-U); background: #EEF3FB; display: flex; flex-direction: column; gap: 10px; }
-.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.opt { padding: 14px; border-radius: 16px; border: 1px solid var(--ln); background: var(--sf); display: flex; flex-direction: column; gap: 3px; text-align: left; cursor: pointer; }
-.opt:hover:not(:disabled) { border-color: var(--ink); }
-.why summary { cursor: pointer; font-weight: 600; }
-.why { font-size: 14px; }
-.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding-top: 10px; border-top: 1px solid var(--ln); margin-top: auto; }
-.reason { flex: 1 1 180px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ln); background: var(--sf); }
-.queue { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.qchip { display: flex; gap: 8px; align-items: center; padding: 7px 12px; border-radius: 999px; background: var(--sf); border: 1px solid var(--ln); font-size: 13px; cursor: pointer; }
-.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
-.global { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
-.gcol { gap: 6px; }
-.gitem { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; border: 0; background: none; text-align: left; cursor: pointer; }
-.gitem:hover { background: var(--chg); }
-.art { width: 44px; height: 32px; border-radius: 5px; object-fit: cover; background: var(--ln); display: block; }
-.gtext { display: flex; flex-direction: column; }
-.gain { color: var(--gd); }
+.head { display: flex; align-items: flex-end; gap: 16px 30px; flex-wrap: wrap; }
+.progbox { flex: 1 1 260px; padding-bottom: 4px; display: flex; flex-direction: column; gap: 6px; }
+.prog { display: flex; gap: 2px; }
+.prog i { flex: 1; height: 6px; background: var(--ln); }
+.prog i.on { background: var(--ink); }
+.filters { border-top: 1px solid var(--ink); padding-top: 10px; justify-content: space-between; }
+.filters .seg { flex-wrap: wrap; }
+.deckf { min-height: 36px; border: 1px solid var(--ink); padding: 0 10px; background: var(--sf); }
+.stage { display: grid; grid-template-columns: minmax(220px, 310px) minmax(0, 1fr) minmax(260px, 320px); gap: 36px; align-items: start; }
+.pic-col { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 80px; }
+.pic { aspect-ratio: 146 / 204; background-size: cover; background-position: center top; border-radius: 10px; }
+.info { display: flex; flex-direction: column; gap: 12px; }
+.ptitle { font-size: clamp(34px, 4.4vw, 58px); }
+.outline { font-size: 16px; }
+.gainrow { display: flex; align-items: baseline; gap: 14px; border-top: 1px solid var(--ink); padding-top: 10px; flex-wrap: wrap; }
+.gain { font-size: clamp(44px, 5vw, 64px); color: var(--ac); }
+.journal { border-left: 3px solid var(--ink); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 4px; }
+.side { display: flex; flex-direction: column; gap: 10px; }
+.opts { display: flex; flex-direction: column; border-top: 1px solid var(--ink); }
+.opt { padding: 12px 0; border: 0; border-bottom: 1px solid var(--ln); background: none; display: flex; flex-direction: column; gap: 2px; text-align: left; cursor: pointer; }
+.opt:hover:not(:disabled) b { color: var(--ac); }
+.opt:disabled { cursor: not-allowed; }
+.ask { border-top: 1px solid var(--ink); border-left: 3px solid var(--ac); padding: 10px 0 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reason { min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: var(--sf); }
+.navrow { margin-top: 10px; }
+.navb { background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+.navb.nx { color: var(--ac); }
+.navb:disabled { opacity: .35; cursor: default; }
+.queue tr, .gitem { cursor: pointer; }
+.queue tr:hover b, .gitem:hover b { color: var(--ac); }
+.global { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 24px 36px; align-items: start; }
+.w-art { width: 56px; }
+.art { width: 48px; height: 32px; object-fit: cover; background: var(--ln); display: block; }
+.gsub { display: block; }
 .r { text-align: right; }
-@media (max-width: 760px) {
-  .stage { grid-template-columns: 1fr; }
-  .stage .nav { display: none; }
-  .focus { grid-template-columns: 1fr; }
-  .pic { min-height: 300px; }
+@media (max-width: 1100px) {
+  .stage { grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); }
+  .side { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .stage { grid-template-columns: 1fr; gap: 20px; }
+  .pic-col { position: static; }
+  .pic { aspect-ratio: 16 / 10; background-position: center 20%; }
+  .keys { display: none; }
 }
 </style>

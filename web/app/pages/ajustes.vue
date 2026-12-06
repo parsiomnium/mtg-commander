@@ -45,5 +45,5 @@ async function save() {
 </template>
 
 <style scoped>
-.log { white-space: pre-wrap; font-size: 12px; max-height: 320px; overflow: auto; background: var(--bg); padding: 12px; border-radius: 8px; margin: 0; }
+.log { white-space: pre-wrap; font: 13px/1.55 var(--code); max-height: 320px; overflow: auto; background: #141414; color: #C6F432; padding: 12px 14px; margin: 0; }
 </style>

@@ -52,36 +52,37 @@ const groups = computed(() => {
   return [...TYPE_ORDER, 'Other'].filter(k => g[k]?.length).map(k => ({ key: k, label: TYPE_LABEL[k], cards: g[k]!.sort((a, b) => (a.cmc ?? 0) - (b.cmc ?? 0) || a.name.localeCompare(b.name)), count: g[k]!.reduce((a, c) => a + c.quantity, 0) }))
 })
 const colors = computed(() => deckColors(data.value?.deck.identity))
-const heroBg = computed(() => data.value?.deck.commanderOid ? `linear-gradient(180deg, rgba(10,10,14,.15), rgba(10,10,14,.78)), url(/img/art_crop/${data.value.deck.commanderOid}), ${colors.value.art}` : colors.value.art)
+const heroBg = computed(() => data.value?.deck.commanderOid ? `url(/img/art_crop/${data.value.deck.commanderOid}), ${colors.value.art}` : colors.value.art)
 const ROLE_WHAT: Record<string, string> = { ramp: 'acelerar tu maná', robo: 'robar más cartas', removal: 'sacar una amenaza', wipes: 'limpiar la mesa', proteccion: 'cuidar lo tuyo', tutores: 'buscar una carta', counters: 'anular un hechizo' }
 function verdict(r: any) {
-  if (r.avg == null) return { text: `${r.have} (sin promedio)`, short: false }
+  if (r.avg == null) return { text: `${r.have} · sin promedio`, short: false, none: true }
   const diff = r.have - r.avg
-  if (r.avg === 0) return { text: r.have ? `${r.have} (no es común)` : 'No se usa', short: false }
-  if (diff < 0) return { text: `Te faltan ${-diff} (${r.have} de ${r.avg})`, short: true }
-  if (diff === 0) return { text: `Justo lo normal (${r.have})`, short: false }
-  return { text: `${diff} más de lo normal (${r.have})`, short: false }
+  if (r.avg === 0) return { text: r.have ? `${r.have} · no es común` : 'No se usa', short: false, none: true }
+  if (diff < 0) return { text: `Te faltan ${-diff}`, short: true, none: false }
+  if (diff === 0) return { text: 'Justo lo normal', short: false, none: false }
+  return { text: `+${diff} sobre lo normal`, short: false, none: false }
 }
 const TAB_ICON: Record<string, string> = { analisis: 'analisis', edhrec: 'edhrec', cartas: 'cartas', bitacora: 'bitacora', historial: 'historial' }
 const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: string) => d.split(',')[0]).join(', ')}`] : []), ...(c.free ? [`${c.free} libre(s)`] : [])].join(' · ')
 </script>
 
 <template>
-  <div v-if="data" class="tri" :style="{ '--d-accent': colors.accent, '--d-soft': colors.soft }">
-    <aside class="side" :style="{ backgroundImage: heroBg }">
-      <NuxtLink to="/" class="back">‹ Mis mazos</NuxtLink>
-      <div class="side-bottom">
-        <ManaPips :identity="data.deck.identity" :size="30" />
-        <h1 class="dname">{{ data.deck.name }}</h1>
-        <p class="dmeta">{{ TIER_LABEL[data.deck.tier] }} · actualizado {{ fmtDate(data.deck.updatedAt) }}</p>
-        <div class="stats">
-          <div class="stat"><span>Bracket oficial</span><b>{{ official ?? '—' }}</b></div>
-          <div class="stat solid"><span>Lo juegas en</span><b :style="{ color: colors.accent }">{{ playsAs ?? '—' }}</b></div>
-          <div class="stat"><span>Cartas</span><b :style="{ color: data.deck.total !== 100 ? '#FFD59A' : undefined }">{{ data.deck.total }}</b></div>
-          <div class="stat"><span>Vale</span><b class="num small-b">{{ fmtClp(data.deck.clp) }}</b></div>
-        </div>
-        <NuxtLink :to="`/mazos/${id}/actualizar`" class="upd">Actualizar lista</NuxtLink>
-      </div>
+  <div v-if="data" class="tri" :style="{ '--d-accent': colors.hex, '--d-soft': colors.soft }">
+    <aside class="side">
+      <NuxtLink to="/" class="back code">← Mazos</NuxtLink>
+      <div class="sart" :style="{ backgroundImage: heroBg }" />
+      <p class="code" :style="{ color: colors.accent }">{{ deckCode(data.deck) }} / {{ TIER_LABEL[data.deck.tier] }}</p>
+      <h1 class="dname">{{ data.deck.name }}</h1>
+      <table class="spec">
+        <tbody>
+          <tr><td class="code muted">Cartas</td><td class="num big" :style="{ color: data.deck.total !== 100 ? 'var(--wn)' : undefined }">{{ data.deck.total }}</td></tr>
+          <tr><td class="code muted">Bracket oficial</td><td class="num big">B{{ official ?? '—' }}</td></tr>
+          <tr><td class="code muted">Lo juegas en</td><td class="num big">B{{ playsAs ?? official ?? '—' }}</td></tr>
+          <tr><td class="code muted">Valor</td><td class="num big">{{ fmtClp(data.deck.clp) }}</td></tr>
+          <tr><td class="code muted">Actualizado</td><td class="num">{{ fmtDate(data.deck.updatedAt) }}</td></tr>
+        </tbody>
+      </table>
+      <div class="between" style="align-items: center"><NuxtLink :to="`/mazos/${id}/actualizar`" class="btn soft">Actualizar lista</NuxtLink><span class="barcode" aria-hidden="true" /></div>
     </aside>
 
   <main class="wrap tri-main">
@@ -117,27 +118,27 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     </section>
 
     <nav class="ptabs" aria-label="Secciones del mazo">
-      <NuxtLink v-for="[k, l] in TABS" :key="k" :to="{ query: { tab: k } }" :class="{ on: tab === k }" replace><Icon :name="TAB_ICON[k]!" />{{ l }}</NuxtLink>
+      <NuxtLink v-for="[k, l] in TABS" :key="k" :to="{ query: { tab: k } }" :class="{ on: tab === k }" replace>{{ l }}</NuxtLink>
     </nav>
 
     <!-- Análisis -->
     <template v-if="tab === 'analisis'">
       <div class="grid three">
         <section class="card wide">
-          <h2>¿Cuántas cartas tienes para cada tarea?</h2>
-          <p class="small muted">Comparado con <b style="color: var(--ink)">lo que llevan normalmente los mazos de este comandante</b>{{ data.edhrec ? ` (mazo promedio de ${data.edhrec.numDecks.toLocaleString('es-CL')} listas en EDHREC)` : ' (EDHREC aún sin datos)' }}.</p>
-          <div class="fgrid">
-            <span /><span class="small muted">Tarea</span>
-            <span class="small muted legend"><span><i class="lg-bar" />tus cartas</span><span><i class="lg-mark" />lo normal</span></span>
-            <span class="small muted">Lectura</span>
-            <template v-for="r in data.analysis.roles" :key="r.key">
-              <span class="ficon" :style="{ background: verdict(r).short ? 'var(--wns)' : 'var(--gds)', color: verdict(r).short ? 'var(--wn)' : 'var(--gd)' }"><Icon :name="r.key" /></span>
-              <span><b>{{ r.label }}</b><span class="small muted fwhat">{{ ROLE_WHAT[r.key] }}</span></span>
-              <span class="bar fbar"><i :style="{ width: (r.have / maxRole * 100) + '%', background: verdict(r).short ? 'var(--wn)' : 'var(--gd)' }" /><em v-if="r.avg != null" :style="{ left: `calc(${r.avg / maxRole * 100}% - 1px)` }" /></span>
-              <b class="small" :style="{ color: verdict(r).short ? 'var(--wn)' : 'var(--gd)' }">{{ verdict(r).text }}</b>
-            </template>
-          </div>
-          <p class="small muted">Verde = en lo normal o sobre; naranjo = te faltan cartas para esa tarea. Puedes corregir las funciones de una carta en Cartas.</p>
+          <div class="between"><h2>Funciones</h2><span class="code muted">{{ data.edhrec ? `vs ${data.edhrec.numDecks.toLocaleString('es-CL')} mazos · EDHREC` : 'EDHREC aún sin datos' }}</span></div>
+          <div class="scroll"><table class="ftable">
+            <thead><tr><th class="w-i" /><th>Tarea</th><th>Tienes</th><th>Barra · la raya negra es lo normal</th><th>Veredicto</th></tr></thead>
+            <tbody>
+              <tr v-for="r in data.analysis.roles" :key="r.key">
+                <td><PixelIcon :name="r.key" /></td>
+                <td><b>{{ r.label }}</b><span class="small muted fwhat">{{ ROLE_WHAT[r.key] }}</span></td>
+                <td class="num fnum">{{ r.have }}<span class="muted">/{{ r.avg ?? '—' }}</span></td>
+                <td class="fbarcell"><span class="bar"><i :style="{ width: (r.have / maxRole * 100) + '%', background: verdict(r).short ? 'var(--wn)' : 'var(--d-accent)' }" /><em v-if="r.avg" :style="{ left: `calc(${r.avg / maxRole * 100}% - 1px)` }" /></span></td>
+                <td class="code" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }}</td>
+              </tr>
+            </tbody>
+          </table></div>
+          <p class="small muted">Naranjo = te faltan cartas para esa tarea. Puedes corregir las funciones de una carta en Cartas.</p>
         </section>
         <section class="card">
           <h2>Curva de maná</h2>
@@ -313,58 +314,44 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 </template>
 
 <style scoped>
-.tri { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); align-items: start; }
-.side { position: sticky; top: 61px; height: calc(100vh - 61px); background-size: cover; background-position: center 25%; color: #fff; padding: 28px 64px 32px 32px; display: flex; flex-direction: column; justify-content: space-between; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); }
-.back { color: rgba(255, 255, 255, .9); text-decoration: none; font-size: 14px; }
-.side-bottom { display: flex; flex-direction: column; gap: 14px; }
-.dname { font-family: var(--display); font-size: clamp(36px, 4vw, 56px); line-height: .98; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
-.dmeta { font-size: 14px; opacity: .9; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.stat { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25); backdrop-filter: blur(4px); }
-.stat span { font-size: 12px; opacity: .85; }
-.stat b { display: block; font-family: var(--display); font-size: 28px; }
-.stat b.small-b { font-size: 19px; white-space: nowrap; }
-.stat.solid { background: rgba(255, 255, 255, .94); color: var(--ink); }
-.stat.solid span { color: var(--mu); opacity: 1; }
-.upd { align-self: flex-start; padding: 12px 18px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; }
-.tri-main { max-width: none; margin: 0; padding-left: 8px; }
-.ptabs { display: flex; gap: 8px; flex-wrap: wrap; }
-.ptabs a { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--sf); border: 1px solid var(--ln); color: var(--mu); text-decoration: none; }
-.ptabs a.on { background: var(--d-accent); border-color: var(--d-accent); color: #fff; font-weight: 600; }
+.tri { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 44px; align-items: start; max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3.4vw, 44px); }
+.side { position: sticky; top: 62px; max-height: calc(100vh - 62px); overflow: auto; padding: 22px 0 28px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+.back { color: var(--ink); }
+.sart { aspect-ratio: 4 / 5; max-height: 52vh; background-size: cover; background-position: center 25%; border-top: 6px solid var(--d-accent); }
+.dname { font-size: clamp(32px, 3.6vw, 48px); }
+.spec td { padding: 7px 10px 7px 0; }
+.spec .big { font-size: 15px; }
+.tri-main { max-width: none; margin: 0; padding: 22px 0 96px; }
 .wide { grid-column: 1 / -1; }
-.fgrid { display: grid; grid-template-columns: 30px minmax(120px, 170px) minmax(0, 1fr) minmax(130px, 190px); gap: 10px 14px; align-items: center; font-size: 14px; }
-.ficon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; }
+.w-i { width: 30px; }
 .fwhat { display: block; }
-.fbar { height: 14px; }
-.legend { display: flex; gap: 14px; }
-.lg-bar { display: inline-block; width: 12px; height: 8px; border-radius: 2px; background: var(--gd); margin-right: 5px; }
-.lg-mark { display: inline-block; width: 2px; height: 12px; background: var(--ink); margin-right: 5px; vertical-align: middle; }
+.fnum { font-size: 15px; width: 70px; }
+.fbarcell { min-width: 160px; }
+.ftable td:last-child { width: 190px; }
 @media (max-width: 900px) {
-  .tri { grid-template-columns: 1fr; }
-  .side { position: relative; top: 0; height: auto; min-height: 420px; clip-path: none; padding: 20px; }
-  .tri-main { padding-left: clamp(16px, 3vw, 32px); }
-  .fgrid { grid-template-columns: 30px minmax(0, 1fr) 120px; }
-  .fgrid > .fbar, .fgrid > .legend { display: none; }
+  .tri { grid-template-columns: 1fr; gap: 0; }
+  .side { position: relative; top: 0; max-height: none; }
+  .sart { aspect-ratio: 16 / 9; }
+  .tri-main { padding-top: 8px; }
+  .fbarcell { display: none; }
+  .ftable th:nth-child(4) { display: none; }
 }
 .inline { flex-direction: row; align-items: center; }
 .three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .role { display: grid; grid-template-columns: 96px minmax(0, 1fr) 88px; gap: 10px; align-items: center; font-size: 14px; }
 .r { text-align: right; }
-.curve { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; align-items: end; min-height: 160px; }
+.curve { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; min-height: 160px; border-bottom: 1px solid var(--ink); }
 .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
-.colbar { width: 100%; background: var(--ac); border-radius: 6px 6px 0 0; min-height: 2px; }
+.colbar { width: 100%; background: var(--d-accent); min-height: 2px; }
 .line { padding: 8px 0; border-bottom: 1px solid var(--ln); font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
-.cuts { border-color: var(--wn); }
-.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
-.combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
-.combo { padding: 12px; border-radius: 10px; border: 1px solid var(--ln); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-.combo.incluido { border-color: var(--ac); background: var(--acs); }
-.seg { display: inline-flex; border: 1px solid var(--ln); border-radius: 10px; overflow: hidden; align-self: flex-start; }
-.seg button { min-height: 40px; padding: 0 14px; border: 0; background: var(--sf); color: var(--mu); cursor: pointer; }
-.seg button.on { background: var(--ac); color: var(--sf); font-weight: 600; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+.cuts { border-top: 3px solid var(--wn); }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 28px; }
+.combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0 28px; }
+.combo { padding: 10px 0; border-bottom: 1px solid var(--ln); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.combo .chip { align-self: flex-start; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
 .gcard { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.gcard img, .gph { width: 100%; aspect-ratio: 146 / 204; border-radius: 6px; object-fit: cover; background: var(--bg); }
-.gph { display: grid; place-items: center; text-align: center; padding: 8px; font-size: 12px; color: var(--mu); border: 1px dashed var(--ln); }
+.gcard img, .gph { width: 100%; aspect-ratio: 146 / 204; border-radius: 4px; object-fit: cover; background: var(--chg); }
+.gph { display: grid; place-items: center; text-align: center; padding: 8px; font-size: 12px; color: var(--mu); }
 .gcard figcaption { line-height: 1.25; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 </style>

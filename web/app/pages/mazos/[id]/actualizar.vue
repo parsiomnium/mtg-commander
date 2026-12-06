@@ -67,5 +67,5 @@ const changeCount = computed(() => preview.value ? Object.keys(preview.value.add
 </template>
 
 <style scoped>
-.reason { min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--ln); background: var(--bg); color: var(--ink); }
+.reason { min-height: 40px; padding: 0 10px; border: 1px solid var(--ink); background: var(--sf); color: var(--ink); }
 </style>

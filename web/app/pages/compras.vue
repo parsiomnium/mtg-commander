@@ -45,6 +45,6 @@ async function remove(name: string) {
 </template>
 
 <style scoped>
-.add { flex: 1 1 240px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ln); background: var(--sf); }
+.add { flex: 1 1 240px; min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: var(--sf); }
 .r { text-align: right; }
 </style>
