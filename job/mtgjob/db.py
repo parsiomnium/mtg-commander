@@ -56,7 +56,15 @@ class LocalDB(Database):
         return rows
 
 
+# Tope de filas escritas por corrida del job. D1 gratis permite 100.000 al día; una corrida normal escribe unos cientos.
+WRITE_BUDGET = 30_000
+
+
 class D1(Database):
+    rows_written = 0
+    rows_read = 0
+    stopped = False
+
     def __init__(self, account_id: str, database_id: str, token: str):
         self.url = (f"https://api.cloudflare.com/client/v4/accounts/{account_id}"
                     f"/d1/database/{database_id}/query")
@@ -68,4 +76,11 @@ class D1(Database):
         if not res or not res.get("success"):
             raise RuntimeError(f"D1 rechazó la consulta: {res and res.get('errors')}")
         out = res["result"][-1] if res.get("result") else {}
+        meta = out.get("meta") or {}
+        self.rows_written += int(meta.get("rows_written") or 0)
+        self.rows_read += int(meta.get("rows_read") or 0)
+        if self.rows_written > WRITE_BUDGET and not self.stopped:
+            self.stopped = True  # avisa una vez; después solo se deja registrar el fin de la corrida
+            raise RuntimeError(f"El job se detuvo: escribió {self.rows_written} filas, más que el tope de {WRITE_BUDGET} "
+                               "por corrida (cuida el límite diario gratis de D1). Revisa qué paso escribe tanto.")
         return out.get("results", []) or []

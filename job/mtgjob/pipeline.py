@@ -490,6 +490,8 @@ class Pipeline:
             ok = False
             self.say(traceback.format_exc())
         if run_id is not None:
+            if hasattr(self.db, "rows_written"):
+                self.say(f"Filas D1 en esta corrida: {self.db.rows_written} escritas · {self.db.rows_read} leídas")
             self.db.execute("UPDATE job_runs SET finished_at=?, ok=?, log=? WHERE id=?",
                             [now(), int(ok), "\n".join(self.messages)[-20000:], run_id])
         return ok
