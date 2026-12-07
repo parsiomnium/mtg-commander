@@ -117,6 +117,11 @@ def parse_salt(data: dict) -> tuple[dict[str, float], bool]:
             for cv in cl.get("cardviews", []) or []:
                 if cv.get("name") and isinstance(cv.get("salt"), (int, float)):
                     out[cv["name"]] = round(float(cv["salt"]), 3)
+    # Las páginas siguientes (top/salt--N.json) traen cardviews y more en la raíz, sin cardlists.
+    for cv in data.get("cardviews", []) or []:
+        if cv.get("name") and isinstance(cv.get("salt"), (int, float)):
+            out[cv["name"]] = round(float(cv["salt"]), 3)
+    more = more or bool(data.get("more"))
     return out, more
 
 

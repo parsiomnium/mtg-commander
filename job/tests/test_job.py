@@ -81,6 +81,9 @@ class ParsersTest(unittest.TestCase):
         salt, more = edhrec.parse_salt({"container": {"json_dict": {"cardlists": [{"more": "top/salt--1.json", "cardviews": [
             {"name": "Stasis", "salt": 3.0530035335689045}]}]}}})
         self.assertEqual((salt, more), ({"Stasis": 3.053}, True))
+        salt2, more2 = edhrec.parse_salt({"is_paginated": True, "more": "top/salt--2.json",
+                                          "cardviews": [{"name": "Strip Mine", "salt": 1.5272277227722773}]})
+        self.assertEqual((salt2, more2), ({"Strip Mine": 1.527}, True))
         page = edhrec.parse_commander_page({"cardlists": [{"tag": "newcards", "cardviews": [
             {"name": "Nueva", "num_decks": 3, "potential_decks": 100, "synergy": 0.1}]}]})
         self.assertTrue(page["cards"][0]["is_new"])
