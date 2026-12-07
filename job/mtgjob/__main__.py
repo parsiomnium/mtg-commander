@@ -3,6 +3,7 @@
   python -m mtgjob run                      # job diario completo contra D1
   python -m mtgjob seed archivo.txt ... --principal kwia-vigorbloom
   python -m mtgjob run --local dev.sqlite   # contra una base SQLite local
+  python -m mtgjob tokens --out tokens      # fichas de cada mazo para Moxfield
 
 Variables para D1: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.
 """
@@ -46,11 +47,17 @@ def main(argv=None) -> int:
     s = sub.add_parser("seed", help="carga mazos desde archivos de texto")
     s.add_argument("files", nargs="+")
     s.add_argument("--principal", nargs="*", default=[], help="slugs de mazos de nivel Principal")
+    t = sub.add_parser("tokens", help="lista de fichas por mazo, para Moxfield (solo lee la base)")
+    t.add_argument("--out", default="tokens")
     args = p.parse_args(argv)
     db = open_db(args.local)
     if args.cmd == "seed":
         for r in seed(db, args.files, args.principal):
             print(r)
+        return 0
+    if args.cmd == "tokens":
+        from .tokens import build
+        print(build(Pipeline(db).load_decks(), Path(args.out)))
         return 0
     return 0 if Pipeline(db).run() else 1
 
