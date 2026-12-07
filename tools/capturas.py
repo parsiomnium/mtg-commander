@@ -3,7 +3,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1].rstrip("/")
-PAGES = [("inicio", "/"), ("mazo", "/mazos/1"), ("mazo-estrategia", "/mazos/9?tab=estrategia"), ("mazo-partidas", "/mazos/1?tab=partidas"),
+PAGES = [("inicio", "/"), ("mazo", "/mazos/1"), ("mazo-ingris", "/mazos/9"), ("mazo-estrategia", "/mazos/9?tab=estrategia"), ("mazo-partidas", "/mazos/1?tab=partidas"),
          ("mazo-cartas", "/mazos/1?tab=cartas"), ("sugerencias", "/sugerencias"), ("compras", "/compras"),
          ("coleccion", "/coleccion"), ("ajustes", "/ajustes")]
 SIZES = [("movil", 390, 844, 3), ("escritorio", 1440, 900, 1)]
@@ -25,5 +25,10 @@ with sync_playwright() as p:
               return { scrollW: document.documentElement.scrollWidth, W, over: out.slice(0, 15) } }""")
             print(size, name, over)
             pg.screenshot(path=f"capturas/{size}-{name}.png", full_page=True, type="png")
+            # Secciones sueltas para revisar de cerca
+            for h in ["Base de maná", "Combos (Commander Spellbook)"] if name == "mazo-ingris" else []:
+                sec = pg.locator("section.card", has=pg.locator("h2", has_text=h)).first
+                if sec.count():
+                    sec.screenshot(path=f"capturas/{size}-{name}-{h.split()[0].lower()}.png")
             pg.close()
         ctx.close()
