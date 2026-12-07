@@ -24,6 +24,6 @@ with sync_playwright() as p:
                   if (!clipped) out.push(el.tagName.toLowerCase() + '.' + [...el.classList].join('.') + ' ' + Math.round(r.right)) } }
               return { scrollW: document.documentElement.scrollWidth, W, over: out.slice(0, 15) } }""")
             print(size, name, over)
-            pg.screenshot(path=f"capturas/{size}-{name}.png", full_page=True)
+            pg.screenshot(path=f"capturas/{size}-{name}.png", full_page=True, type="png")
             pg.close()
         ctx.close()
