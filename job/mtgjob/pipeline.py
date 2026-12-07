@@ -422,9 +422,9 @@ class Pipeline:
 
     def sync_salt(self) -> None:
         """Sal de EDHREC (votación anual): se actualiza una vez por semana."""
-        last = self.db.query("SELECT MAX(updated_at) AS t FROM card_salt")
+        last = self.db.query("SELECT MAX(updated_at) AS t, COUNT(*) AS n FROM card_salt")
         week_ago = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        if last and last[0]["t"] and last[0]["t"] > week_ago:
+        if last and last[0]["t"] and last[0]["t"] > week_ago and last[0]["n"] >= 500:
             return
         try:
             salt = self.src.edhrec_salt()

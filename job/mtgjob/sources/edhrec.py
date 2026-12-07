@@ -109,12 +109,14 @@ def fetch_average_deck(slug: str, theme: str | None = None) -> dict[str, int]:
 def parse_salt(data: dict) -> tuple[dict[str, float], bool]:
     """Página de top/salt: {carta: sal} y si hay más páginas."""
     out: dict[str, float] = {}
+    more = bool(next(iter(_walk(data, "more")), None))
     for cardlists in _walk(data, "cardlists"):
         for cl in cardlists or []:
+            # La paginación viene dentro de cada lista: cardlists[0].more = "top/salt--1.json"
+            more = more or bool(cl.get("more"))
             for cv in cl.get("cardviews", []) or []:
                 if cv.get("name") and isinstance(cv.get("salt"), (int, float)):
                     out[cv["name"]] = round(float(cv["salt"]), 3)
-    more = bool(next(iter(_walk(data, "more")), None))
     return out, more
 
 

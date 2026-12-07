@@ -78,8 +78,8 @@ class ParsersTest(unittest.TestCase):
         themes = edhrec.parse_themes({"panels": {"piechart": {}, "taglinks": [
             {"count": 275, "slug": "tokens", "value": "Tokens"}, {"count": 648, "slug": "lifegain", "value": "Lifegain"}]}})
         self.assertEqual(themes[0], {"theme": "lifegain", "name": "Lifegain", "num_decks": 648})
-        salt, more = edhrec.parse_salt({"container": {"json_dict": {"cardlists": [{"cardviews": [
-            {"name": "Stasis", "salt": 3.0530035335689045}]}]}}, "more": "top/salt--1.json"})
+        salt, more = edhrec.parse_salt({"container": {"json_dict": {"cardlists": [{"more": "top/salt--1.json", "cardviews": [
+            {"name": "Stasis", "salt": 3.0530035335689045}]}]}}})
         self.assertEqual((salt, more), ({"Stasis": 3.053}, True))
         page = edhrec.parse_commander_page({"cardlists": [{"tag": "newcards", "cardviews": [
             {"name": "Nueva", "num_decks": 3, "potential_decks": 100, "synergy": 0.1}]}]})
