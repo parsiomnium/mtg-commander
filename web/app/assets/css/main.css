@@ -57,7 +57,7 @@ input, select, textarea { font-size: 16px; }
 .btn.link { border: 0; background: none; color: var(--ac); padding: 0; min-height: 32px; }
 .btn.link:hover { background: none; color: var(--ink); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.chip { font-family: var(--code); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 11px; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap; color: var(--mu); }
+.chip { max-width: 100%; overflow-wrap: anywhere; font-family: var(--code); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 11px; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap; color: var(--mu); }
 .chip.ac { color: var(--ac); }
 .chip.warn { color: var(--wn); }
 .field { display: flex; flex-direction: column; gap: 6px; font-family: var(--code); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 12px; color: var(--mu); }
@@ -65,7 +65,7 @@ input, select, textarea { font-size: 16px; }
 .field textarea { min-height: 160px; font: 13px/1.45 var(--code); resize: vertical; }
 
 .tabs, .ptabs { display: flex; gap: 26px; border-bottom: 1px solid var(--ink); overflow-x: auto; }
-.tabs a, .ptabs a { min-height: 40px; padding: 0; display: flex; align-items: center; gap: 6px; color: var(--mu); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; font-family: var(--code); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 13px; }
+.tabs a, .ptabs a { flex: none; min-height: 40px; padding: 0; display: flex; align-items: center; gap: 6px; color: var(--mu); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; font-family: var(--code); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 13px; }
 .tabs a.on, .ptabs a.on { color: var(--ink); border-color: var(--d-accent); }
 
 /* Selector segmentado como texto subrayado */
@@ -86,4 +86,9 @@ td.r, th.r { text-align: right; }
 @media (max-width: 600px) {
   .wrap { padding-top: 18px; }
   table { font-size: 13px; }
+  th, td { padding-right: 8px; }
+  /* Columnas secundarias que en celular no caben: el dato sigue en escritorio */
+  .hide-sm { display: none !important; }
+  .chip { white-space: normal; }
+  .tabs, .ptabs { gap: 20px; scrollbar-width: none; }
 }

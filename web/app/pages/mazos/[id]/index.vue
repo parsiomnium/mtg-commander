@@ -246,21 +246,21 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <section class="card">
           <h2>Base de maná</h2>
           <div class="scroll"><table>
-            <thead><tr><th>Color</th><th class="r">Fuentes</th><th>Carta más difícil a tiempo</th><th class="r">A tiempo</th><th class="r">Para 90 %</th></tr></thead>
+            <thead><tr><th>Color</th><th class="r">Fuentes</th><th>Carta más difícil a tiempo</th><th class="r">A tiempo</th><th class="r hide-sm">Para 90 %</th></tr></thead>
             <tbody>
               <tr v-for="c in data.analysis.manaBase.colors" :key="c.color">
                 <td><ManaPips :identity="c.color" :size="12" /> {{ MANA[c.color] }}</td>
-                <td class="num r">{{ c.sources + c.rocks }}<span v-if="c.rocks" class="muted small"> ({{ c.rocks }} no tierra)</span></td>
+                <td class="num r">{{ c.sources + c.rocks }}<span v-if="c.rocks" class="muted small hide-sm"> ({{ c.rocks }} no tierra)</span></td>
                 <td class="small">{{ c.card ? `${c.card} · ${c.pips} símbolo${c.pips > 1 ? 's' : ''} en turno ${c.turn}` : '—' }}</td>
                 <td class="num r" :style="{ color: c.onTime == null ? undefined : c.onTime >= 0.9 ? colors.accent : c.onTime < 0.6 ? 'var(--wn)' : undefined }">{{ c.onTime == null ? '—' : pct(c.onTime) }}</td>
-                <td class="num r muted">{{ c.need ? `${c.need} fuentes` : '—' }}</td>
+                <td class="num r muted hide-sm">{{ c.need ? `${c.need} fuentes` : '—' }}</td>
               </tr>
               <tr>
                 <td class="code muted">Tierras</td>
                 <td class="num r">{{ data.analysis.manaBase.lands }}</td>
                 <td class="small muted">Sugeridas {{ data.analysis.manaBase.suggestedLands - 1 }}–{{ data.analysis.manaBase.suggestedLands + 1 }} · coste medio {{ fmtNum(data.analysis.manaBase.avgMv) }} · {{ data.analysis.manaBase.cheap }} ramp/robo baratos</td>
                 <td class="code r" :style="{ color: Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? colors.accent : 'var(--wn)' }">{{ Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? 'OK' : data.analysis.manaBase.lands < data.analysis.manaBase.suggestedLands ? 'Pocas' : 'Muchas' }}</td>
-                <td />
+                <td class="hide-sm" />
               </tr>
             </tbody>
           </table></div>
@@ -370,12 +370,12 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <h2>Historial de partidas</h2>
         <p v-if="!data.games.list.length" class="small muted">Sin partidas anotadas todavía.</p>
         <div v-else class="scroll"><table>
-          <thead><tr><th>Fecha</th><th class="r">Jug.</th><th class="r">Lugar</th><th class="r">Turno</th><th>Cómo</th><th>Nota</th><th /></tr></thead>
+          <thead><tr><th>Fecha</th><th class="r">Jug.</th><th class="r">Lugar</th><th class="r">Turno</th><th class="hide-sm">Cómo</th><th>Nota</th><th /></tr></thead>
           <tbody>
             <tr v-for="g in data.games.list" :key="g.id">
               <td class="num muted">{{ fmtDate(g.played_on) }}</td><td class="num r">{{ g.players }}</td>
               <td class="num r" :style="{ color: g.place === 1 ? colors.accent : undefined }">{{ g.place ? g.place + 'º' : '—' }}</td>
-              <td class="num r">{{ g.turn ?? '—' }}</td><td class="small">{{ g.how ?? '—' }}</td>
+              <td class="num r">{{ g.turn ?? '—' }}</td><td class="small hide-sm">{{ g.how ?? '—' }}</td>
               <td class="small muted">{{ g.note ?? '' }}<template v-if="g.cards.length"> · {{ g.cards.join(', ') }}</template></td>
               <td><button v-if="me?.admin" type="button" class="btn link code" @click="delGame(g.id)">Borrar</button></td>
             </tr>
@@ -398,14 +398,14 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <p class="small muted">Parecido = cuántas de las cartas características de esa estrategia (las que se juegan bastante más ahí que en el comandante en general) ya están en tu mazo. Se calcula para las estrategias más jugadas y las que elijas.</p>
         <p v-if="!data.themes.list.length" class="note warn">Las estrategias se descargan en la próxima actualización diaria.</p>
         <div v-else class="scroll"><table>
-          <thead><tr><th class="w-i" /><th>Estrategia</th><th class="r">Mazos</th><th>Parecido con tu mazo</th><th>Tus cartas características</th></tr></thead>
+          <thead><tr><th class="w-i" /><th>Estrategia</th><th class="r hide-sm">Mazos</th><th>Parecido con tu mazo</th><th class="hide-sm">Tus cartas características</th></tr></thead>
           <tbody>
             <tr v-for="t in themeRows" :key="t.theme" class="trow" @click="toggleTheme(t.theme)">
               <td><input type="checkbox" :checked="draftThemes.includes(t.theme)" :aria-label="`Elegir ${t.name}`" @click.stop="toggleTheme(t.theme)"></td>
               <td><b>{{ t.name }}</b></td>
-              <td class="num r">{{ t.numDecks.toLocaleString('es-CL') }}</td>
+              <td class="num r hide-sm">{{ t.numDecks.toLocaleString('es-CL') }}</td>
               <td><span v-if="t.match != null" class="row" style="gap: 8px; flex-wrap: nowrap"><PctBar :value="t.match" label="Parecido" /><span class="small muted">{{ t.have }} de {{ t.key }}</span></span><span v-else class="small muted">{{ t.chosen ? 'llega con la próxima actualización' : '—' }}</span></td>
-              <td class="small muted">{{ t.cards.slice(0, 4).join(', ') }}{{ t.cards.length > 4 ? '…' : '' }}</td>
+              <td class="small muted hide-sm">{{ t.cards.slice(0, 4).join(', ') }}{{ t.cards.length > 4 ? '…' : '' }}</td>
             </tr>
           </tbody>
         </table></div>
@@ -545,6 +545,7 @@ details[open] .lnk { visibility: hidden; }
 .rng { white-space: nowrap; width: 110px; }
 .pick { flex: 1 1 220px; min-height: 40px; padding: 0 10px; border: 1px solid var(--ink); background: var(--sf); }
 .gstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+@media (max-width: 600px) { .gstats { grid-template-columns: 1fr 1fr; } .gstats .big { font-size: 32px; } .dname { font-size: 30px; } }
 .gstats .big { font-size: 40px; }
 .gform { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; }
 .gform .seg { flex-wrap: wrap; }

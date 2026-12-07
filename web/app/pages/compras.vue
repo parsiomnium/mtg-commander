@@ -42,13 +42,13 @@ async function remove(name: string) {
     <section class="card">
       <p v-if="!data.items.length" class="muted small">La lista está vacía. Las sugerencias que decidas comprar llegan aquí.</p>
       <div class="scroll"><table v-if="data.items.length">
-        <thead><tr><th>Carta</th><th>Para</th><th class="r">Precio</th><th class="r">Desde que la agregaste</th><th /></tr></thead>
+        <thead><tr><th>Carta</th><th>Para</th><th class="r">Precio</th><th class="r hide-sm">Desde que la agregaste</th><th /></tr></thead>
         <tbody>
           <tr v-for="i in data.items" :key="i.name">
             <td>{{ i.name }}<span v-if="i.source === 'scryfall'" class="small muted"> · precio de respaldo</span></td>
             <td class="small muted">{{ i.deck ?? '—' }}</td>
             <td class="r num">{{ fmtClp(i.clp) }}</td>
-            <td class="r num" :style="{ color: i.change == null ? 'var(--mu)' : i.change <= -10 ? 'var(--gd)' : i.change >= 10 ? 'var(--wn)' : 'var(--mu)' }">{{ i.change == null ? '—' : (i.change > 0 ? '+' : '') + i.change + '%' }}</td>
+            <td class="r num hide-sm" :style="{ color: i.change == null ? 'var(--mu)' : i.change <= -10 ? 'var(--gd)' : i.change >= 10 ? 'var(--wn)' : 'var(--mu)' }">{{ i.change == null ? '—' : (i.change > 0 ? '+' : '') + i.change + '%' }}</td>
             <td class="r"><button v-if="me?.admin" class="btn link small" type="button" @click="remove(i.name)">Quitar</button></td>
           </tr>
         </tbody>
@@ -59,13 +59,13 @@ async function remove(name: string) {
       <p class="small muted">Lista «New Cards» de EDHREC para cada comandante y para las estrategias que elegiste, sin las que ya tienes en ese mazo. Se actualiza cada día.</p>
       <p v-if="!news.newCards.length" class="small muted">Nada nuevo por ahora.</p>
       <div v-else class="scroll"><table>
-        <thead><tr><th /><th>Carta</th><th>Mazo</th><th>Estrategia</th><th class="r">Se juega</th><th class="r">Precio</th><th /></tr></thead>
+        <thead><tr><th /><th>Carta</th><th>Mazo</th><th class="hide-sm">Estrategia</th><th class="r">Se juega</th><th class="r">Precio</th><th /></tr></thead>
         <tbody>
           <tr v-for="c in news.newCards" :key="c.deckId + c.name">
             <td style="width: 44px"><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" width="36" height="50" loading="lazy" style="display: block; width: 36px; height: 50px; object-fit: cover; border-radius: 2px"></td>
             <td><b>{{ c.name }}</b></td>
             <td class="code"><NuxtLink :to="`/mazos/${c.deckId}`" style="color: var(--ink)">{{ c.deck }}</NuxtLink></td>
-            <td class="small muted">{{ c.theme ?? 'general' }}</td>
+            <td class="small muted hide-sm">{{ c.theme ?? 'general' }}</td>
             <td class="r num">{{ fmtPct(c.inclusion) }}</td>
             <td class="r num">{{ fmtClp(c.clp) }}</td>
             <td class="r" style="white-space: nowrap">

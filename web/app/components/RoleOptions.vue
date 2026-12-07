@@ -44,7 +44,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
               <th class="w-img" /><th>Carta</th>
               <th class="r"><button type="button" class="sort" @click="sortBy('inclusion')">{{ short }} %{{ arrow('inclusion') }}</button></th>
               <th v-for="t in data.themes" :key="t.theme" class="r"><button type="button" class="sort" @click="sortBy('t:' + t.theme)">{{ t.name }} %{{ arrow('t:' + t.theme) }}</button></th>
-              <th class="r"><button type="button" class="sort" @click="sortBy('synergy')">Sinergia{{ arrow('synergy') }}</button></th>
+              <th class="r hide-sm"><button type="button" class="sort" @click="sortBy('synergy')">Sinergia{{ arrow('synergy') }}</button></th>
               <th>La tienes</th>
               <th class="r"><button type="button" class="sort" @click="sortBy('clp')">Precio{{ arrow('clp') }}</button></th>
               <th class="w-x" />
@@ -57,7 +57,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
                 <td><button type="button" class="cname" @click="open = open === o.name ? null : o.name">{{ o.name }}</button></td>
                 <td class="num r">{{ o.inclusion == null ? '—' : fmtPct(o.inclusion) }}</td>
                 <td v-for="t in data.themes" :key="t.theme" class="num r">{{ o.themes[t.theme] == null ? '—' : fmtPct(o.themes[t.theme]) }}</td>
-                <td class="num r">{{ o.synergy == null ? '—' : fmtNum(o.synergy, true) }}</td>
+                <td class="num r hide-sm">{{ o.synergy == null ? '—' : fmtNum(o.synergy, true) }}</td>
                 <td class="small"><span v-if="owned(o)" style="color: var(--gd)">{{ owned(o) }}</span><span v-else-if="o.removedFrom" class="muted">la sacaste de {{ o.removedFrom }}</span><span v-else class="muted">—</span></td>
                 <td class="num r">{{ fmtClp(o.clp) }}</td>
                 <td><button type="button" class="x code" title="No me gusta: no volver a mostrarla en ningún mazo" @click="dislike(o.name)">✕</button></td>
@@ -98,7 +98,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
 </template>
 
 <style scoped>
-.ro { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 16px 14px; border-left: 3px solid var(--d-accent); margin: 4px 0 8px; }
+.ro { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 16px 12px; border-left: 3px solid var(--d-accent); margin: 4px 0 8px; }
 .otable td { padding-top: 6px; padding-bottom: 6px; }
 .w-img { width: 44px; }
 .w-x { width: 32px; }

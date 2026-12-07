@@ -101,23 +101,23 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
         <table class="dtable">
           <thead>
             <tr>
-              <th class="w-n">Nº</th><th class="w-a" />
-              <th v-for="[k, l] in COLS" :key="k" :class="{ r: k === 'clp' || k === 'suggestions' }" :aria-sort="sortKey === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'">
+              <th class="w-n hide-sm">Nº</th><th class="w-a" />
+              <th v-for="[k, l] in COLS" :key="k" :class="{ r: k === 'clp' || k === 'suggestions', 'hide-sm': k === 'suggestions' }" :aria-sort="sortKey === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'">
                 <button type="button" class="sort" @click="sortBy(k)">{{ l }}{{ arrow(k) }}</button>
               </th>
-              <th>Colores</th>
+              <th class="hide-sm">Colores</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="d in sorted" :key="d.id">
-              <td class="code muted">{{ String(d.id).padStart(3, '0') }}</td>
+              <td class="code muted hide-sm">{{ String(d.id).padStart(3, '0') }}</td>
               <td><NuxtLink :to="`/mazos/${d.id}`" class="thumb" :style="{ backgroundImage: art(d) }" :aria-label="short(d.name)" /></td>
               <td><NuxtLink :to="`/mazos/${d.id}`" class="dlink"><b>{{ short(d.name) }}</b></NuxtLink></td>
-              <td class="num">{{ d.total }}<span v-if="sizeNote(d)" style="color: var(--wn)"> · {{ sizeNote(d) }}</span></td>
+              <td class="num">{{ d.total }}<span v-if="sizeNote(d)" style="color: var(--wn)" class="hide-sm"> · {{ sizeNote(d) }}</span></td>
               <td class="num">B{{ d.bracket ?? '—' }}<span v-if="d.playsAs && d.playsAs !== d.bracket" class="muted"> / B{{ d.playsAs }}</span></td>
               <td class="num r">{{ fmtClp(d.clp) }}</td>
-              <td class="num r" style="color: var(--ac)">{{ d.suggestions || '—' }}</td>
-              <td><ManaPips :identity="d.identity" :size="12" /></td>
+              <td class="num r hide-sm" style="color: var(--ac)">{{ d.suggestions || '—' }}</td>
+              <td class="hide-sm"><ManaPips :identity="d.identity" :size="12" /></td>
             </tr>
           </tbody>
         </table>
