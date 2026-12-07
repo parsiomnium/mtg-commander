@@ -72,6 +72,7 @@ function verdict(r: any) {
 // Probabilidades (exactas)
 const library = computed(() => Math.max(1, (data.value?.deck.total ?? 100) - (data.value?.deck.commanders.length ?? 1)))
 const pct = (p: number) => `${Math.round(p * 100)}%`
+const landsOk = computed(() => { const m = data.value?.analysis.manaBase; return m ? Math.abs(m.lands - m.suggestedLands) <= 1 : true })
 const probRows = computed(() => {
   const d = data.value
   if (!d) return []
@@ -263,26 +264,28 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </section>
         <section class="card">
           <h2>Base de maná</h2>
-          <div class="scroll"><table>
-            <thead><tr><th>Color</th><th class="r">Fuentes</th><th>Carta más difícil a tiempo</th><th class="r">A tiempo</th><th class="r hide-sm">Para 90 %</th></tr></thead>
-            <tbody>
-              <tr v-for="c in data.analysis.manaBase.colors" :key="c.color">
-                <td><ManaPips :identity="c.color" :size="12" /> {{ MANA[c.color] }}</td>
-                <td class="num r">{{ c.sources + c.rocks }}<span v-if="c.rocks" class="muted small hide-sm"> ({{ c.rocks }} no tierra)</span></td>
-                <td class="small">{{ c.card ? `${c.card} · ${c.pips} símbolo${c.pips > 1 ? 's' : ''} en turno ${c.turn}` : '—' }}</td>
-                <td class="num r" :style="{ color: c.onTime == null ? undefined : c.onTime >= 0.9 ? colors.accent : c.onTime < 0.6 ? 'var(--wn)' : undefined }">{{ c.onTime == null ? '—' : pct(c.onTime) }}</td>
-                <td class="num r muted hide-sm">{{ c.need ? `${c.need} fuentes` : '—' }}</td>
-              </tr>
-              <tr>
-                <td class="code muted">Tierras</td>
-                <td class="num r">{{ data.analysis.manaBase.lands }}</td>
-                <td class="small muted">Sugeridas {{ data.analysis.manaBase.suggestedLands - 1 }}–{{ data.analysis.manaBase.suggestedLands + 1 }} · coste medio {{ fmtNum(data.analysis.manaBase.avgMv) }} · {{ data.analysis.manaBase.cheap }} ramp/robo baratos</td>
-                <td class="code r" :style="{ color: Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? colors.accent : 'var(--wn)' }">{{ Math.abs(data.analysis.manaBase.lands - data.analysis.manaBase.suggestedLands) <= 1 ? 'OK' : data.analysis.manaBase.lands < data.analysis.manaBase.suggestedLands ? 'Pocas' : 'Muchas' }}</td>
-                <td class="hide-sm" />
-              </tr>
-            </tbody>
-          </table></div>
-          <p class="small muted">Fuentes = tierras que dan ese color + fuentes de coste 2 o menos que no son tierra. «A tiempo» = probabilidad exacta de tener los símbolos de esa carta en su turno (su coste), sin mulligan ni ramp que busca tierras. Las cartas con muchos símbolos casi nunca salen a tiempo: el dato sirve para saber cuáles se atrasan. Tierras sugeridas: fórmula de Frank Karsten para 99 cartas.</p>
+          <div v-for="c in data.analysis.manaBase.colors" :key="c.color" class="mb">
+            <div class="between mbhead">
+              <span class="row" style="gap: 8px"><ManaPips :identity="c.color" :size="14" /><b>{{ MANA[c.color] }}</b></span>
+              <span class="num">{{ c.sources + c.rocks }} fuentes</span>
+            </div>
+            <p class="small muted">{{ c.sources }} tierras{{ c.rocks ? ` + ${c.rocks} otras de coste ≤2` : '' }}</p>
+            <template v-if="c.card">
+              <div class="mbbar">
+                <span class="bar"><i :style="{ width: (c.onTime * 100) + '%', background: c.onTime >= 0.9 ? 'var(--d-accent)' : c.onTime < 0.6 ? 'var(--wn)' : 'var(--ink)' }" /><em style="left: calc(90% - 1px)" /></span>
+                <span class="num" :style="{ color: c.onTime >= 0.9 ? colors.accent : c.onTime < 0.6 ? 'var(--wn)' : undefined }">{{ pct(c.onTime) }}</span>
+              </div>
+              <p class="small">La más exigente: <b>{{ c.card }}</b> ({{ c.pips }} símbolo{{ c.pips > 1 ? 's' : '' }} en turno {{ c.turn }}). Sale a tiempo el {{ pct(c.onTime) }} de las veces<template v-if="c.onTime < 0.9">; para el 90 % harían falta {{ c.need }} fuentes</template>.</p>
+            </template>
+          </div>
+          <div class="mb">
+            <div class="between mbhead">
+              <b>Tierras</b>
+              <span class="num">{{ data.analysis.manaBase.lands }} <span :style="{ color: landsOk ? colors.accent : 'var(--wn)' }">· {{ landsOk ? 'OK' : data.analysis.manaBase.lands < data.analysis.manaBase.suggestedLands ? 'pocas' : 'muchas' }}</span></span>
+            </div>
+            <p class="small muted">Sugeridas {{ data.analysis.manaBase.suggestedLands - 1 }}–{{ data.analysis.manaBase.suggestedLands + 1 }}, por coste medio {{ fmtNum(data.analysis.manaBase.avgMv) }} y {{ data.analysis.manaBase.cheap }} cartas baratas de ramp o robo (fórmula de Frank Karsten).</p>
+          </div>
+          <p class="small muted">La barra es la probabilidad exacta de tener los símbolos de esa carta en su turno, sin mulligan ni ramp; la raya marca el 90 %.</p>
         </section>
         <section class="card">
           <h2>Probabilidades</h2>
@@ -589,6 +592,10 @@ details[open] .lnk { visibility: hidden; }
 .rbar .rbox { position: absolute; top: -3px; bottom: -3px; background: transparent; outline: 1px solid var(--ink); z-index: 1; }
 .rng { white-space: nowrap; width: 110px; }
 .pick { flex: 1 1 220px; min-height: 40px; padding: 0 10px; border: 1px solid var(--ink); background: var(--sf); }
+.mb { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--ln); }
+.mbhead { align-items: center; }
+.mbbar { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 10px; align-items: center; margin: 4px 0 2px; }
+.mbbar .num { text-align: right; }
 .gstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
 @media (max-width: 600px) { .gstats { grid-template-columns: 1fr 1fr; } .gstats .big { font-size: 32px; } .dname { font-size: 30px; } }
 .gstats .big { font-size: 40px; }

@@ -168,11 +168,13 @@ export function computeManaBase(cards: DeckCard[], identity: string) {
     let worst: { card: string, pips: number, turn: number, p: number } | null = null
     for (const c of cards) {
       if (!c.card || c.card.is_land) continue
-      const p = Math.ceil(pips(c.card.mana_cost)[col] ?? 0)
+      // Cartas de dos caras / aventura: solo la cara principal (el coste trae «A // B»)
+      const front = (c.card.mana_cost ?? '').split(' // ')[0]
+      const p = Math.ceil(pips(front)[col] ?? 0)
       if (!p) continue
-      const t = Math.min(7, Math.max(1, Math.round(c.card.cmc ?? 1)))
+      const t = Math.min(7, Math.max(1, p, Math.round(c.card.cmc ?? 1)))
       const prob = probAtLeast(lib, have, 7 + t, p)
-      if (!worst || prob < worst.p) worst = { card: c.card.name ?? c.name, pips: p, turn: t, p: prob }
+      if (!worst || prob < worst.p) worst = { card: (c.card.name ?? c.name).split(' // ')[0]!, pips: p, turn: t, p: prob }
     }
     return {
       color: col, sources: sources[col] ?? 0, rocks: rocks[col] ?? 0,
