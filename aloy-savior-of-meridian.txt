@@ -1,0 +1,7 @@
+1 Ape (TTRC) 10
+1 Fish (PLST) TBLB-7
+1 Lander (TEOE) 8
+1 Myr (TFRC) 15
+1 Phyrexian Germ (TCMM) 16
+1 Royal // Young Hero (TWOE) 16
+1 Thopter (TFRA) 14

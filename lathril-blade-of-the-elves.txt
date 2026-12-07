@@ -1,0 +1,7 @@
+1 Beast (TTRC) 11
+1 Copy (TTRC) 8
+1 Elf (TECL) 4
+1 Elf (THOB) 8
+1 Elf Warrior (TFDN) 19
+1 Spider (TDSC) 16
+1 Treefolk (TNCC) 30

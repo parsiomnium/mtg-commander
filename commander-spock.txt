@@ -1,0 +1,6 @@
+1 Beast (TTRC) 11
+1 Clue (TTRK) 22
+1 Copy (TTRC) 8
+1 Insect (TTRC) 12
+1 Officer (TTRK) 15
+1 Tribble (TTRC) 9

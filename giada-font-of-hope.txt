@@ -1,0 +1,6 @@
+1 Angel (TCMR) 1
+1 Angel (TOGW) 7
+1 Citizen (TTRC) 13
+1 Clue (TNCC) 34
+1 Human (TTDC) 5
+1 Spirit (TM20) 3

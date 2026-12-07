@@ -1,0 +1,60 @@
+1 Ajani's Pridemate (TFRA) 2
+1 Angel (TCMR) 1
+1 Angel (TOGW) 7
+1 Ape (TTRC) 10
+1 Beast (TM21) 10
+1 Bird (TEOC) 3
+1 Boar (TSOC) 15
+1 Cadet (TFRA) 1
+1 Citizen (TTRC) 13
+1 Clue (TNCC) 34
+1 Copy (TTRC) 8
+1 Dinosaur (TMOM) 7
+1 Dragon (TDMU) 10
+1 Dragon (TRVR) 7
+1 Dragon (TTDC) 14
+1 Elemental (TTDC) 16
+1 Elf (TECL) 4
+1 Elf (THOB) 8
+1 Elf Warrior (TFDN) 19
+1 Fish (PLST) TBLB-7
+1 Food (TTLA) 21
+1 Fractal (TSOS) 5
+1 Frog Lizard (TSOC) 16
+1 Goblin (TECL) 6
+1 Goblin (TMH2) 8
+1 Gold (TTDC) 29
+1 Golem (TBRO) 6
+1 Hero (TFIN) 33
+1 Human (TTDC) 5
+1 Human Soldier (THOB) 2
+1 Illusion (TSOC) 7
+1 Insect (TDSC) 12
+1 Insect (TTRC) 12
+1 Kobolds of Kher Keep (TFRC) 10
+1 Lander (TEOE) 8
+1 Lotus (TFRA) 12
+1 Myr (TFRC) 15
+1 Officer (TTRK) 15
+1 Phyrexian Germ (TCMM) 16
+1 Primo, the Indivisible (TSOC) 24
+1 Rhino Warrior (TECC) 6
+1 Rogue (TFRC) 7
+1 Royal // Young Hero (TWOE) 16
+1 Spider (TDSC) 16
+1 Spirit (TM20) 3
+1 Spirit (TSOC) 25
+1 Thopter (TFRA) 14
+1 Treasure (TAFR) 15
+1 Treefolk (TNCC) 30
+1 Tribble (TTRC) 9
+1 Vampire (TMOM) 3
+1 Wall (TMSH) 1
+1 Worm (TECL) 9
+1 Wurm (T2XM) 29
+1 Wurm (T2XM) 30
+1 Zabu (TMSH) 16
+1 Zombie (TCMM) 19
+1 Zombie (TVOW) 5
+1 Zombie Army (TMIC) 6
+1 Zombie Knight (TMOC) 21

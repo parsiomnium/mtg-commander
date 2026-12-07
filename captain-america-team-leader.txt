@@ -1,0 +1,4 @@
+1 Citizen (TTRC) 13
+1 Hero (TFIN) 33
+1 Treasure (TMSH) 27
+1 Wall (TMSH) 1

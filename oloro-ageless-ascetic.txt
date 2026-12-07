@@ -1,0 +1,4 @@
+1 Bird (TEOC) 3
+1 Hero (TFIN) 33
+1 Human Soldier (THOB) 2
+1 Treasure (THOB) 13

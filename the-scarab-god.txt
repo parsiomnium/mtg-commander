@@ -1,0 +1,6 @@
+1 Copy (TCMM) 55
+1 Treasure (TMSH) 27
+1 Zombie (TFDN) 15
+1 Zombie (TVOW) 5
+1 Zombie Army (TMIC) 6
+1 Zombie Knight (TMOC) 21

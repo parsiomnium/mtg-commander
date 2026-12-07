@@ -1,0 +1,9 @@
+1 Cadet (TFRA) 1
+1 Copy (TTRC) 8
+1 Elemental (TTDC) 16
+1 Food (TELD) 18
+1 Goblin (TECL) 6
+1 Goblin (TMH2) 8
+1 Gold (TTDC) 29
+1 Kobolds of Kher Keep (TFRC) 10
+1 Treasure (TTRK) 26

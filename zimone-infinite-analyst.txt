@@ -1,0 +1,8 @@
+1 Beast (TTRC) 11
+1 Boar (TSOC) 15
+1 Food (TSOC) 27
+1 Fractal (TSOS) 5
+1 Frog Lizard (TSOC) 16
+1 Primo, the Indivisible (TSOC) 24
+1 Thopter (TSOC) 28
+1 Treasure (TSOS) 12
