@@ -1,0 +1,19 @@
+name: Capturas
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL de la web
+        default: https://mtg-commander.parsiomnium.workers.dev
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: mkdir -p capturas && python tools/capturas.py "${{ inputs.url }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: capturas, path: capturas, retention-days: 3 }
