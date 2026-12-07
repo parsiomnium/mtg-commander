@@ -197,6 +197,22 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual([r["card_name"] for r in new], ["Rampant Growth"])
         self.assertEqual(self.db.query("SELECT salt FROM card_salt WHERE card_name='Demonic Tutor'")[0]["salt"], 1.9)
 
+    def test_spellbook_parse_real_shape(self):
+        from mtgjob.sources import spellbook
+        v = {"id": "4740-5089", "description": "Activate Karn.\nRepeat step 3.", "easyPrerequisites": "",
+             "notablePrerequisites": "Your life total is at least 51.", "manaNeeded": "{W}", "popularity": 10164,
+             "uses": [{"card": {"name": "Karn, the Great Creator"}, "zoneLocations": ["B"]},
+                      {"card": {"name": "Aetherflux Reservoir"}, "zoneLocations": ["B"]}],
+             "requires": [{"template": {"name": "A way to give lifelink"}}],
+             "produces": [{"feature": {"name": "Infinite damage"}, "quantity": 1}]}
+        out = spellbook.parse({"results": {"included": [], "almostIncluded": [v]}}, {"Aetherflux Reservoir"})
+        c = out["almost"][0]
+        self.assertEqual(c["missing"], ["Karn, the Great Creator"])
+        self.assertEqual(c["description"], "Activate Karn.\nRepeat step 3.")
+        self.assertEqual(c["prereq"], "Your life total is at least 51.")
+        self.assertEqual(c["uses"][0], {"name": "Karn, the Great Creator", "zones": ["B"]})
+        self.assertEqual((c["requires"], c["mana_needed"], c["produces"]), (["A way to give lifelink"], "{W}", "Infinite damage"))
+
     def test_second_run_writes_only_changes(self):
         self.assertTrue(self.pipe.run())
         self.pipe.messages.clear()

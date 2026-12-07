@@ -118,7 +118,13 @@ export default defineEventHandler(async (event) => {
         remove: Object.fromEntries(Object.entries<any>(t.remove ?? {}).map(([kk, list]) => [kk, list.map((n: string) => withInfo({ name: n }))])),
       }])),
     } : null,
-    combos: combos.map(c => ({ id: c.combo_id, kind: c.kind, cards: parseJSON<string[]>(c.cards, []), missing: parseJSON<string[]>(c.missing, []), produces: c.produces })),
+    combos: combos.map(c => ({
+      id: c.combo_id, kind: c.kind, cards: parseJSON<string[]>(c.cards, []), missing: parseJSON<string[]>(c.missing, []), produces: c.produces,
+      steps: (c.description ?? '').split('\n').map((x: string) => x.trim()).filter(Boolean),
+      prereq: (c.prereq ?? '').split('\n').map((x: string) => x.trim()).filter(Boolean),
+      manaNeeded: c.mana_needed ?? '', uses: parseJSON<{ name: string, zones: string[] }[]>(c.uses, []),
+      requires: parseJSON<string[]>(c.requires, []), popularity: c.popularity ?? null,
+    })).sort((a, b) => (a.kind === b.kind ? (b.popularity ?? 0) - (a.popularity ?? 0) : a.kind === 'incluido' ? -1 : 1)),
     history: versions.map(v => ({ ...v, changes: changes.filter(ch => ch.version_id === v.id) })),
     journal: journal.map(j => ({ ...j, cards: parseJSON<string[]>(j.cards, []) })),
   }

@@ -328,12 +328,17 @@ class Pipeline:
             except Exception as e:  # noqa: BLE001
                 self.say(f"Commander Spellbook falló para {d['name']}: {e}")
                 res = {"included": [], "almost": []}
-            self.db.execute("DELETE FROM combos WHERE deck_id = ?", [d["id"]])
-            rows = [(d["id"], c["id"], "incluido", json.dumps(c["cards"]), "[]", c["produces"]) for c in res["included"]]
-            rows += [(d["id"], c["id"], "casi", json.dumps(c["cards"]), json.dumps(c["missing"]), c["produces"])
-                     for c in res["almost"]]
-            self.db.upsert("combos", ["deck_id", "combo_id", "kind", "cards", "missing", "produces"], rows,
-                           conflict="deck_id,combo_id")
+            def row(c, kind):
+                return (d["id"], c["id"], kind, json.dumps(c["cards"]), json.dumps(c.get("missing", [])), c["produces"],
+                        c.get("description", ""), c.get("prereq", ""), c.get("mana_needed", ""),
+                        json.dumps(c.get("uses", []), ensure_ascii=False), json.dumps(c.get("requires", []), ensure_ascii=False),
+                        c.get("popularity"))
+            rows = [row(c, "incluido") for c in res["included"]] + [row(c, "casi") for c in res["almost"]]
+            # Solo lo que cambió (la popularidad no fuerza escritura)
+            self.write_diff("combos", ["deck_id", "combo_id"],
+                            ["kind", "cards", "missing", "produces", "description", "prereq", "mana_needed", "uses", "requires", "popularity"],
+                            rows, where="deck_id = ?", params=[d["id"]],
+                            close=lambda c, a, b: True if c == "popularity" else a == b)
             deck_rows = [(n, q, cards.get(n)) for n, q in d["main"].items()] + \
                         [(n, 1, cards.get(n)) for n in d["commander_list"]]
             b = analysis.bracket(deck_rows, res["included"], {k: members.get(k, set()) for k in BRACKET_TAGS})

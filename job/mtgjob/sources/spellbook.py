@@ -10,9 +10,21 @@ URL = "https://backend.commanderspellbook.com/find-my-combos"
 
 
 def _combo(v: dict) -> dict:
-    cards = [u.get("card", {}).get("name") for u in v.get("uses", []) if u.get("card")]
+    uses = [u for u in v.get("uses", []) or [] if (u.get("card") or {}).get("name")]
+    cards = [u["card"]["name"] for u in uses]
     produces = [p.get("feature", {}).get("name") for p in v.get("produces", []) if p.get("feature")]
-    return {"id": str(v.get("id")), "cards": [c for c in cards if c], "produces": ", ".join(p for p in produces if p)}
+    prereq = "\n".join(x.strip() for x in (v.get("easyPrerequisites") or "", v.get("notablePrerequisites") or "") if x and x.strip())
+    requires = [(r.get("template") or {}).get("name") for r in v.get("requires", []) or []]
+    return {
+        "id": str(v.get("id")), "cards": cards, "produces": ", ".join(p for p in produces if p),
+        "description": (v.get("description") or "").strip(),
+        "prereq": prereq,
+        "mana_needed": (v.get("manaNeeded") or "").strip(),
+        # Dónde tiene que estar cada carta: B campo, H mano, G cementerio, L biblioteca, E exilio, C zona de mando
+        "uses": [{"name": u["card"]["name"], "zones": u.get("zoneLocations") or []} for u in uses],
+        "requires": [r for r in requires if r],
+        "popularity": v.get("popularity"),
+    }
 
 
 def parse(res: dict, deck_cards: set[str]) -> dict:

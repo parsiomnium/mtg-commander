@@ -105,6 +105,24 @@ const saveGame = () => {
 }
 const delGame = (gid: number) => act(() => adminCall(`/api/admin/games/${gid}`, { method: 'DELETE' }), 'Partida borrada.')
 
+// Combos: agrupados (ya en el mazo / a una carta), con pasos y requisitos al desplegar
+const showAllCombos = reactive<Record<string, boolean>>({})
+const comboGroups = computed(() => (['incluido', 'casi'] as const).map((kind) => {
+  const items = (data.value?.combos ?? []).filter((c: any) => c.kind === kind)
+  return { kind, label: kind === 'incluido' ? 'Ya en el mazo' : 'A una carta', items, shown: showAllCombos[kind] ? items : items.slice(0, 6) }
+}))
+const ZONES: Record<string, string> = { B: 'en el campo', H: 'en la mano', G: 'en el cementerio', L: 'en la biblioteca', E: 'en el exilio', C: 'en la zona de mando' }
+const zonesEs = (z: string[]) => (z.length ? z.map(x => ZONES[x] ?? x).join(' o ') : 'en cualquier zona')
+const PRODUCE: Record<string, string> = {
+  'Infinite damage': 'daño infinito', 'Infinite lifegain': 'vida infinita', 'Infinite lifegain triggers': 'disparos de ganar vida infinitos',
+  'Infinite colored mana': 'maná de color infinito', 'Infinite mana': 'maná infinito', 'Infinite card draw': 'robo infinito',
+  'Infinite ETB': 'entradas al campo infinitas', 'Infinite LTB': 'salidas del campo infinitas', 'Infinite storm count': 'tormenta infinita',
+  'Infinite death triggers': 'muertes infinitas', 'Infinite sacrifice triggers': 'sacrificios infinitos', 'Infinite mill': 'molienda infinita',
+  'Infinite lifeloss': 'pérdida de vida infinita', 'Win the game': 'ganas la partida', 'Infinite turns': 'turnos infinitos',
+  'Infinite magnitude': 'magnitud infinita', 'Infinite tokens': 'fichas infinitas', 'Infinite creature tokens': 'fichas de criatura infinitas',
+}
+const produceEs = (p: string) => p.split(', ').map(x => PRODUCE[x] ?? x).join(', ')
+
 // Función abierta en la tabla (muestra opciones para esa función)
 const openRole = ref<string | null>(null)
 const toggleRole = (k: string) => { openRole.value = openRole.value === k ? null : k }
@@ -329,15 +347,42 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
       <section class="card">
         <h2>Combos (Commander Spellbook)</h2>
-        <p class="small muted">Informativo: los combos que ya están en el mazo y los que quedan a una carta. Las sugerencias no te empujan a completarlos.</p>
+        <p class="small muted">Informativo: los combos que ya están en el mazo y los que quedan a una carta. Las sugerencias no te empujan a completarlos. Toca uno para ver cómo funciona.</p>
         <p v-if="!data.combos.length" class="small muted">Sin combos registrados.</p>
-        <div class="combo-grid">
-          <div v-for="c in data.combos" :key="c.id" class="combo" :class="c.kind">
-            <span class="chip" :class="c.kind === 'casi' ? 'warn' : 'ac'">{{ c.kind === 'casi' ? `Falta ${c.missing.join(', ')}` : 'Ya en el mazo' }}</span>
-            <p><b>{{ c.cards.join(' + ') }}</b></p>
-            <p class="small muted">{{ c.produces }}</p>
-          </div>
-        </div>
+        <template v-for="g in comboGroups" :key="g.kind">
+          <p v-if="g.items.length" class="code muted cgroup">{{ g.label }} · {{ g.items.length }}</p>
+          <details v-for="c in g.shown" :key="c.id" class="combo">
+            <summary>
+              <span class="chip" :class="c.kind === 'casi' ? 'warn' : 'ac'">{{ c.kind === 'casi' ? `Falta ${c.missing.join(', ')}` : 'Ya en el mazo' }}</span>
+              <b class="ccards">{{ c.cards.join(' + ') }}</b>
+              <span class="small cres">Resultado: {{ produceEs(c.produces) }}</span>
+              <span class="code lnk">Cómo funciona ▸</span>
+            </summary>
+            <div class="cbody">
+              <div>
+                <p class="code muted">Piezas y dónde deben estar</p>
+                <ul class="clist">
+                  <li v-for="u in c.uses" :key="u.name"><b :style="{ color: c.missing.includes(u.name) ? 'var(--wn)' : undefined }">{{ u.name }}</b> <span class="small muted">· {{ zonesEs(u.zones) }}{{ c.missing.includes(u.name) ? ' · te falta' : '' }}</span></li>
+                  <li v-for="r in c.requires" :key="r"><b>{{ r }}</b> <span class="small muted">· pieza genérica</span></li>
+                </ul>
+              </div>
+              <div v-if="c.prereq.length || c.manaNeeded">
+                <p class="code muted">Antes de empezar</p>
+                <ul class="clist">
+                  <li v-if="c.manaNeeded" class="small">Maná necesario: <span class="num">{{ c.manaNeeded }}</span></li>
+                  <li v-for="p in c.prereq" :key="p" class="small">{{ p }}</li>
+                </ul>
+              </div>
+              <div v-if="c.steps.length">
+                <p class="code muted">Pasos</p>
+                <ol class="csteps"><li v-for="(st, i) in c.steps" :key="i" class="small">{{ st }}</li></ol>
+              </div>
+              <p v-else class="small muted">Commander Spellbook no publica los pasos de este combo; se descargan con la próxima actualización diaria.</p>
+              <p class="small muted">Texto en inglés, tal como lo publica Commander Spellbook. <a :href="`https://commanderspellbook.com/combo/${c.id}/`" target="_blank" rel="noopener">Ver el combo completo ↗</a></p>
+            </div>
+          </details>
+          <button v-if="g.items.length > g.shown.length" type="button" class="btn link code" style="align-self: flex-start" @click="showAllCombos[g.kind] = true">Ver los {{ g.items.length - g.shown.length }} restantes ▸</button>
+        </template>
       </section>
     </template>
 
@@ -573,9 +618,22 @@ details[open] .lnk { visibility: hidden; }
 .colbar { width: 100%; background: var(--d-accent); min-height: 2px; }
 .line { padding: 8px 0; border-bottom: 1px solid var(--ln); font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
 .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 28px; }
-.combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0 28px; }
-.combo { padding: 10px 0; border-bottom: 1px solid var(--ln); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-.combo .chip { align-self: flex-start; }
+.cgroup { margin-top: 6px; }
+.combo { border-bottom: 1px solid var(--ln); font-size: 14px; }
+.combo summary { list-style: none; cursor: pointer; padding: 10px 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.combo summary::-webkit-details-marker { display: none; }
+.combo summary .chip { grid-row: span 2; align-self: start; }
+.combo summary .cres { grid-column: 2; color: var(--mu); }
+.combo summary .lnk { grid-row: 1; grid-column: 3; white-space: nowrap; }
+.combo[open] summary .lnk { visibility: hidden; }
+.combo:hover .ccards { text-decoration: underline; }
+.cbody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 28px; padding: 4px 0 14px; border-left: 3px solid var(--d-accent); padding-left: 14px; margin-bottom: 10px; }
+.cbody > p { grid-column: 1 / -1; }
+.clist, .csteps { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 600px) {
+  .combo summary { grid-template-columns: minmax(0, 1fr); }
+  .combo summary .chip, .combo summary .cres, .combo summary .lnk { grid-row: auto; grid-column: 1; }
+}
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
 .gcard { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .gcard img, .gph { width: 100%; aspect-ratio: 146 / 204; border-radius: 4px; object-fit: cover; background: var(--chg); }
