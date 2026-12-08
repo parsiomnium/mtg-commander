@@ -204,8 +204,9 @@ class Pipeline:
     def apply_roles(self, members: dict[str, set[str]]) -> None:
         # Agrupa por valor para hacer pocas consultas aunque cambien miles de cartas.
         changed: dict[str, list[str]] = {}
-        for card in self.db.query("SELECT oracle_id, name, roles FROM cards"):
-            roles = json.dumps(sorted(r for r in ROLE_TAGS if card["name"] in members[r]))
+        for card in self.db.query("SELECT oracle_id, name, roles, oracle_text FROM cards"):
+            roles = json.dumps(sorted(analysis.refine_roles(
+                [r for r in ROLE_TAGS if card["name"] in members[r]], card)))
             if roles != card["roles"]:
                 changed.setdefault(roles, []).append(card["oracle_id"])
         for roles, oids in changed.items():

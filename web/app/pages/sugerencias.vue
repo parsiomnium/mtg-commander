@@ -49,8 +49,34 @@ async function act(fn: () => Promise<any>, ok: string) {
   try { const r = await fn(); msg.value = r?.reminder ? `${ok} ${r.reminder}` : ok; await refresh() } catch (e: any) { err.value = e.message }
 }
 const setCopy = (qty: number | null) => act(() => adminCall('/api/admin/inventory', { method: 'PUT', body: { card: sel.value.card, freeQty: qty } }), 'Respuesta guardada para esta carta.')
-const apply = (via: string) => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'aplicar', via, out: outName.value } }),
-  (via === 'comprar' ? 'Agregada a la lista de compras.' : 'Aplicada.') + (outName.value ? ` Sale ${outName.value}.` : ''))
+// Aplicar: eliges de dónde sale la carta (copia libre, otro mazo o compra), ves el resumen y aplicas.
+const via = ref<'' | 'copia' | 'mover' | 'comprar'>('')
+const donorId = ref<number | null>(null)
+const outTo = ref<'libre' | 'donante'>('libre')
+const donorSel = computed(() => (sel.value?.donors ?? []).find((d: any) => d.deck_id === donorId.value) ?? null)
+function pickVia(v: 'copia' | 'mover' | 'comprar', d: number | null = null) { via.value = v; donorId.value = d; outTo.value = 'libre' }
+watch(() => [sel.value?.id, sel.value?.source?.status], () => {
+  const s = sel.value
+  if (!s) return
+  if (s.source?.status === 'copia_libre') pickVia('copia')
+  else if (allowedDonors.value.length) pickVia('mover', allowedDonors.value[0].deck_id)
+  else pickVia('comprar')
+}, { immediate: true })
+const planLines = computed(() => {
+  const s = sel.value, short = (d: string) => d.split(',')[0]
+  if (!s) return []
+  if (via.value === 'comprar') return [`${s.card} va a tu lista de compras. ${short(s.deck)} no cambia hasta que la tengas.`]
+  const lines = []
+  if (via.value === 'mover' && donorSel.value) lines.push(`${short(donorSel.value.deck)}: sale ${s.card}${outTo.value === 'donante' && outName.value ? `, entra ${outName.value}` : ''}`)
+  lines.push(`${short(s.deck)}: entra ${s.card}${outName.value ? `, sale ${outName.value}` : ''}`)
+  if (outName.value && !(via.value === 'mover' && outTo.value === 'donante')) lines.push(`${outName.value} queda como copia libre`)
+  lines.push('Se guarda como versión nueva en el historial de cada mazo')
+  return lines
+})
+const applyNow = () => act(async () => {
+  const r: any = await adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'aplicar', via: via.value, out: outName.value, donorId: donorId.value, outTo: outTo.value } })
+  return r
+}, via.value === 'comprar' ? 'Agregada a la lista de compras.' : 'Aplicado: listas actualizadas. Haz el mismo cambio en Moxfield y con las cartas físicas.')
 // Opciones para sacar: la mejor y hasta 2 más. Puedes elegir otra o marcar «me gusta, no la saques».
 const outPick = ref(0)
 const hiddenOuts = ref<string[]>([])
@@ -200,14 +226,25 @@ function stratText(t: any) {
           <span>¿Tienes otra copia libre de <b>{{ sel.card }}</b>? Se recuerda.</span>
           <span class="row"><button class="btn soft" type="button" @click="setCopy(1)">Sí, tengo</button><button class="btn" type="button" @click="setCopy(0)">No tengo</button></span>
         </div>
-        <div v-else-if="sel.source.status === 'copia_libre'" class="opts">
-          <button type="button" class="opt" @click="apply('copia')"><b>Tengo otra copia</b><span class="small muted">nadie pierde nada · aplicar</span></button>
-          <button class="btn link" type="button" @click="setCopy(null)">Cambiar respuesta</button>
-        </div>
-        <div v-else class="opts">
-          <button type="button" class="opt" @click="apply('comprar')"><b>Comprar <span class="num">{{ fmtClp(sel.buyClp) }}</span></b><span class="small muted">Card Kingdom · nadie pierde nada</span></button>
-          <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" @click="apply('mover')"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: donorNet(d) > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(donorNet(d), true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span><span v-if="d.balance_text?.length" class="small muted">{{ d.deck.split(',')[0] }}: {{ d.balance_text.join(' · ') }}</span></button>
-        </div>
+        <template v-else>
+          <div class="opts" role="radiogroup" aria-label="De dónde sale la carta">
+            <button v-if="sel.source.status === 'copia_libre'" type="button" role="radio" class="opt" :class="{ on: via === 'copia' }" :aria-checked="via === 'copia'" @click="pickVia('copia')"><b>Usar mi copia libre</b><span class="small muted">nadie pierde nada</span></button>
+            <button v-for="d in allowedDonors" :key="d.deck_id" type="button" role="radio" class="opt" :class="{ on: via === 'mover' && donorId === d.deck_id }" :aria-checked="via === 'mover' && donorId === d.deck_id" @click="pickVia('mover', d.deck_id)"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: donorNet(d) > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(donorNet(d), true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span><span v-if="d.balance_text?.length" class="small muted">{{ d.deck.split(',')[0] }}: {{ d.balance_text.join(' · ') }}</span></button>
+            <button type="button" role="radio" class="opt" :class="{ on: via === 'comprar' }" :aria-checked="via === 'comprar'" @click="pickVia('comprar')"><b>Comprar <span class="num">{{ fmtClp(sel.buyClp) }}</span></b><span class="small muted">va a tu lista de compras · el mazo no cambia aún</span></button>
+          </div>
+          <div v-if="via === 'mover' && outName && donorSel?.x_back" class="outto">
+            <span class="small">¿Y {{ outName }}?</span>
+            <span class="seg"><button type="button" :class="{ on: outTo === 'libre' }" @click="outTo = 'libre'">Queda libre</button><button type="button" :class="{ on: outTo === 'donante' }" @click="outTo = 'donante'">Va a {{ donorSel.deck.split(',')[0] }}</button></span>
+          </div>
+          <div v-if="via && (sel.status === 'nueva' || sel.status === 'pospuesta')" class="applybox">
+            <p class="small"><b>Se hará:</b></p>
+            <ul class="small">
+              <li v-for="l in planLines" :key="l">{{ l }}</li>
+            </ul>
+            <button class="btn primary" type="button" @click="applyNow">{{ via === 'comprar' ? 'Agregar a compras' : 'Aplicar cambio' }}</button>
+          </div>
+          <button v-if="sel.source.status !== 'preguntar'" class="btn link" type="button" @click="setCopy(null)">Cambiar respuesta sobre la copia libre</button>
+        </template>
         <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck.split(',')[0] }}: {{ d.blocked ?? `es Principal y ${sel.deck} es Secundario` }}.</p>
 
         <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
@@ -304,4 +341,9 @@ function stratText(t: any) {
 .keepl { border: 0; border-top: 1px solid var(--ln); background: transparent; font: 700 11px/1 var(--code); text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px; cursor: pointer; text-align: left; color: var(--mu); }
 .keepl:hover { color: var(--ink); background: var(--sf); }
 .kindtag { margin: 0; align-self: flex-start; border: 1px solid; padding: 3px 8px; font-size: 14px; }
+.opt.on { border: 2px solid var(--ink); }
+.outto { display: flex; flex-direction: column; gap: 6px; }
+.applybox { border: 1px solid var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--sf); }
+.applybox ul { margin: 0; padding-left: 18px; }
+.applybox p { margin: 0; }
 </style>

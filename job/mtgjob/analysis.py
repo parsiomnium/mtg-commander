@@ -21,6 +21,33 @@ def card_roles(card: dict | None) -> list[str]:
     return [r for r in roles if r in ROLE_TAGS]
 
 
+_YOU_DRAW = re.compile(
+    r"(?:^|[.:,\n]\s*|\bthen |\band |\bmay )draw (?:a|an|one|two|three|four|five|x|that many|cards|\w+ cards?)\b"
+    r"|\byou draw\b|\bdraws? cards equal\b")
+_OTHERS_DRAW = re.compile(r"(?:target players?|each player|each opponent|an opponent|that player|two target players)\s+(?:each\s+)?draws?\b")
+_SAC_DRAW = re.compile(r"sacrifice (?:this|~|[^:]{0,40}):\s*draw a card", re.I)
+
+
+def refine_roles(roles: list[str], card: dict) -> list[str]:
+    """Corrige la etiqueta «draw» de Scryfall: Robo solo si TÚ robas cartas de verdad.
+    - No cuenta que otros roben (Gleaming Splendor: «two target players each draw»).
+    - No cuenta el robo de una piedra de maná que se sacrifica para robar (Commander's Sphere): eso es Ramp."""
+    if "robo" not in roles:
+        return roles
+    text = (card.get("oracle_text") or "").lower().replace(card.get("name", "").lower(), "~")
+    mine = [m for m in _YOU_DRAW.finditer(text)]
+    if not mine:
+        return [r for r in roles if r != "robo"]
+    # «Two target players each draw a card»: el «draw» pertenece a otros jugadores
+    others = [o.span() for o in _OTHERS_DRAW.finditer(text)]
+    mine = [m for m in mine if not any(a <= m.start() + 1 <= b for a, b in others)]
+    if not mine:
+        return [r for r in roles if r != "robo"]
+    if "ramp" in roles and _SAC_DRAW.search(text) and len(mine) == 1:
+        return [r for r in roles if r != "robo"]
+    return roles
+
+
 def role_counts(cards: list[tuple[str, int, dict | None]]) -> dict[str, int]:
     counts = {r: 0 for r in ROLE_TAGS}
     for _, qty, card in cards:

@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const me = await requireAdmin(event)
   const id = Number(getRouterParam(event, 'id'))
-  const body = await readBody<{ action: string, reason?: string, via?: 'copia' | 'comprar' | 'mover', days?: number, out?: string }>(event)
+  const body = await readBody<{ action: string, reason?: string, via?: 'copia' | 'comprar' | 'mover', days?: number, out?: string, donorId?: number, outTo?: 'libre' | 'donante' }>(event)
   const s = await first<any>(event, 'SELECT * FROM suggestions WHERE id = ?', id)
   if (!s) throw createError({ statusCode: 404, statusMessage: 'Sugerencia no encontrada' })
   await requireDeckOwner(event, s.deck_id)
@@ -11,12 +11,33 @@ export default defineEventHandler(async (event) => {
     case 'aplicar': {
       const reason = body.via === 'copia' ? 'Con copia libre' : body.via === 'comprar' ? 'Comprar' : body.via === 'mover' ? 'Mover desde otro mazo' : null
       const out = body.out?.trim() || s.out_name || ''
+      const deck = await first<{ name: string }>(event, 'SELECT name FROM decks WHERE id = ?', s.deck_id)
+      const done: string[] = []
+      // Cambia las listas de verdad: el mazo que entrega (si se mueve) y el mazo que recibe
+      if (body.via === 'mover') {
+        const donorId = Number(body.donorId)
+        if (!donorId) throw createError({ statusCode: 400, statusMessage: 'Falta el mazo desde el que se mueve' })
+        await requireDeckOwner(event, donorId)
+        const donor = await first<{ name: string }>(event, 'SELECT name FROM decks WHERE id = ?', donorId)
+        const back = body.outTo === 'donante' && out
+        await editDeckCards(event, me.id, donorId, { remove: [s.card_name], add: back ? [out] : [] },
+          `Sugerencia: ${s.card_name} se va a ${deck?.name}${back ? `, entra ${out}` : ''}`,
+          { [s.card_name]: `Movida a ${deck?.name}`, ...(back ? { [out]: `Viene de ${deck?.name}` } : {}) })
+        done.push(`${donor?.name}: sale ${s.card_name}${back ? `, entra ${out}` : ''}`)
+      }
+      if (body.via === 'copia' || body.via === 'mover') {
+        const moved = body.via === 'mover' && body.outTo === 'donante'
+        await editDeckCards(event, me.id, s.deck_id, { add: [s.card_name], remove: out ? [out] : [] },
+          `Sugerencia: entra ${s.card_name}${out ? `, sale ${out}` : ''}`,
+          { [s.card_name]: body.via === 'mover' ? 'Movida desde otro mazo (sugerencia)' : 'Copia libre (sugerencia)', ...(out ? { [out]: moved ? 'Se fue al otro mazo' : 'Queda como copia libre' } : {}) })
+        done.push(`${deck?.name}: entra ${s.card_name}${out ? `, sale ${out}` : ''}`)
+      }
       await run(event, "UPDATE suggestions SET status = 'aplicada', status_reason = ?, updated_at = ? WHERE id = ?", [reason, out && `sale ${out}`].filter(Boolean).join(' · '), ts, id)
       if (body.via === 'comprar') {
         await run(event, 'INSERT INTO wishlist (user_id, card_name, deck_id, note, created_at, base_usd) VALUES (?,?,?,?,?,(SELECT usd FROM prices WHERE card_name = ?)) ON CONFLICT(user_id, card_name) DO NOTHING',
           me.id, s.card_name, s.deck_id, 'Desde una sugerencia', ts, s.card_name)
       }
-      return { ok: true, reminder: 'Pon la carta física en el mazo y actualiza la lista (Moxfield y aquí).' }
+      return { ok: true, done, reminder: body.via === 'comprar' ? 'Quedó en la lista de compras. Cuando la tengas, agrégala al mazo.' : 'Listas actualizadas aquí. Haz el mismo cambio en Moxfield y con las cartas físicas.' }
     }
     case 'descartar':
       await run(event, "UPDATE suggestions SET status = 'descartada', status_reason = ?, updated_at = ? WHERE id = ?", body.reason?.trim() || null, ts, id)
