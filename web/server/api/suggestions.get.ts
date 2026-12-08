@@ -12,10 +12,12 @@ export default defineEventHandler(async (event) => {
   const fx = await latestFx(event)
   const counts = await all<{ status: string, n: number }>(event, 'SELECT status, COUNT(*) AS n FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) GROUP BY status', view.id)
   const names = [...new Set(rows.flatMap(r => [r.card_name, r.out_name].filter(Boolean)))]
-  const history = names.length ? await all<any>(event, `
+  // Filtrado aquí (no con IN): con muchas cartas se pasaría de los 100 parámetros de D1
+  const wanted = new Set(names)
+  const history = names.length ? (await all<any>(event, `
     SELECT ch.card_name, ch.direction, ch.reason, ch.created_at, d.name AS deck
     FROM changes ch JOIN decks d ON d.id = ch.deck_id
-    WHERE d.user_id = ? AND ch.card_name IN (${names.map(() => '?').join(',')}) ORDER BY ch.id DESC LIMIT 300`, view.id, ...names) : []
+    WHERE d.user_id = ? ORDER BY ch.id DESC LIMIT 2000`, view.id)).filter(h => wanted.has(h.card_name)).slice(0, 300) : []
   const notes = names.length ? await all<any>(event, `
     SELECT j.id, j.body, j.cards, j.created_at, d.name AS deck FROM journal j JOIN decks d ON d.id = j.deck_id
     WHERE d.user_id = ? ORDER BY j.id DESC LIMIT 500`, view.id) : []

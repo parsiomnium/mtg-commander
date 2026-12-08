@@ -12,11 +12,13 @@ export default defineEventHandler(async (event) => {
   const { added, removed } = diffCards(old, allCards(parsed))
   // Para cada carta que entra: ¿viene de otro mazo o de una copia libre?
   const names = Object.keys(added)
-  const where = names.length ? await all<{ name: string, deck: string }>(event, `
+  // Se lee todo lo de la persona y se filtra aquí: evita superar los 100 parámetros de D1 con listas grandes
+  const wanted = new Set(names)
+  const where = names.length ? (await all<{ name: string, deck: string }>(event, `
     SELECT dc.name, d.name AS deck FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id
-    WHERE d.user_id = ? AND dc.name IN (${names.map(() => '?').join(',')}) AND d.id != ?`, me.id, ...names, body.deckId ?? 0) : []
-  const free = names.length ? await all<{ card_name: string, free_qty: number }>(event,
-    `SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0 AND card_name IN (${names.map(() => '?').join(',')})`, me.id, ...names) : []
+    WHERE d.user_id = ? AND d.id != ?`, me.id, body.deckId ?? 0)).filter(w => wanted.has(w.name)) : []
+  const free = names.length ? (await all<{ card_name: string, free_qty: number }>(event,
+    'SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0', me.id)).filter(f => wanted.has(f.card_name)) : []
   return {
     commanders: parsed.commanders, total: parsed.total, ignored: parsed.ignored, unparsed: parsed.unparsed,
     notFound, added, removed, isNew: !body.deckId,

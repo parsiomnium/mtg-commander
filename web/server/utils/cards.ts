@@ -18,8 +18,9 @@ interface ScryCard {
 export async function resolveNames(event: H3Event, names: string[]): Promise<Map<string, string>> {
   const map = new Map<string, string>()
   const unique = [...new Set(names)]
-  for (let i = 0; i < unique.length; i += 90) {
-    const part = unique.slice(i, i + 90)
+  // D1 acepta máximo 100 parámetros por consulta: 45 nombres × 2 = 90
+  for (let i = 0; i < unique.length; i += 45) {
+    const part = unique.slice(i, i + 45)
     const ph = part.map(() => '?').join(',')
     const rows = await all<{ name: string, oracle_id: string }>(event,
       `SELECT name, oracle_id FROM cards WHERE name IN (${ph}) UNION ALL SELECT name, oracle_id FROM card_names WHERE name IN (${ph})`,
