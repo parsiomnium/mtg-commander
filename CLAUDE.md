@@ -1,0 +1,63 @@
+# Contexto para Claude
+
+Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña del proyecto; el README explica cómo está armado.
+
+## Quién y para qué
+
+- Dueña: jugadora chilena de Commander (MTG). Escribe en español; responde en **español de Chile, corto y directo**. No lee respuestas largas: lo esencial primero, sin repetir pasos.
+- Quiere hacer **lo mínimo posible a mano**: haz tú el trabajo (git, deploy, workflows) y avísale solo lo que necesita saber.
+- Pide **propuesta antes de cambios grandes** ("no te adelantes"). Las preguntas van en el chat, nunca dentro de documentos.
+- La web es una **herramienta de datos, no decide por ella**. Ella juega y decide; su criterio y sus gustos mandan. Cada recomendación muestra números, fuente y motivo. "Si una carta tiene 100 % pero no me gusta, no me interesa."
+
+## Producción
+
+- Web: https://mtg-commander.parsiomnium.workers.dev (Nuxt 4 en Cloudflare Workers + D1, base `mtg`).
+- Repo: github.com/parsiomnium/mtg-commander, rama `main`. Push a `main` publica (workflow Publicar web: migraciones + deploy).
+- Job diario en GitHub Actions (`daily.yml`, 09:23 UTC = 06:23 Chile). Se corre a pedido con `gh api -X POST repos/parsiomnium/mtg-commander/actions/workflows/daily.yml/dispatches -f ref=main -f 'inputs[seed]=false'`.
+- Secretos solo en GitHub Secrets y en el secret del Worker. **Nunca** pedir ni pegar tokens en el chat ni commitear secretos.
+- Clave de edición de la web: la creó ella; Claude no escribe contraseñas en formularios.
+
+## Límites de Cloudflare D1 (plan gratis) — importante
+
+- 100.000 filas escritas y 5.000.000 leídas **por día**. El 6-12-2026 se pasó el límite de escritura por reescribir todo en cada corrida.
+- Reglas: escribir solo lo que cambió (`Pipeline.write_diff`); estrategias y sal una vez por semana; nunca `DELETE` + reinsertar tablas grandes; evitar `UPDATE` por carta que recorran tablas enteras.
+- El job tiene tope de 30.000 filas escritas por corrida (`db.WRITE_BUDGET`) y registra en su log "Filas D1 en esta corrida". Una corrida normal escribe ~400–1.000 y lee ~150.000.
+- Máximo 100 parámetros por consulta en D1.
+
+## Decisiones del producto
+
+- **Mazos:** 13. Niveles solo **Principal** y **Secundario**. Un Principal solo cede cartas a otro Principal.
+- **Bracket oficial** (calculado con criterios oficiales) separado de **"lo juego en"**. Kwia Vigorbloom e Ingris Stingerquill se juegan en bracket 3.
+- **No empujar combos** (no le gustan). Sí le gustan tutores y turnos extra. El plan de bracket es seleccionable (2, 3 o 4).
+- **Tamaño real respetado:** Ingris tiene 110 cartas; las cartas para llegar a 100 son solo información (desplegable en "Avisos").
+- **Sugerencias:** "agregar X al mazo B, sale Y". De dónde sacar X: copia libre conocida → si no se sabe, preguntar una vez "¿tienes otra copia?" y recordar → si no, mostrar "comprar" (Card Kingdom en CLP) y "mover desde mazo A" (ganancia neta) lado a lado; decide ella. Nunca asumir que una carta se mueve sola.
+- **Estrategias** (temas de EDHREC): se eligen por mazo; sus datos van en **columna aparte**, al lado de los generales. No se mezclan ni cambian el puntaje.
+- **"No me gusta"**: la carta no vuelve a sugerirse en ningún mazo; se deshace en Ajustes.
+- **Bitácora** libre por mazo y motivos de cambio: se muestran junto a las sugerencias, no cambian el puntaje.
+- Motor: `encaje = 0,5·inclusión + 0,5·sinergia + 20·déficit`; pesos de nivel 3 (Principal) y 1 (Secundario).
+
+## Diseño (v4 "ficha técnica", aprobado)
+
+- Papel gris #EDEDE7, tinta #141414, líneas finas, datos en tablas. **Sin cajas con sombra ni elementos girados** (la v3 neobrutal fue rechazada por perder usabilidad).
+- Una tinta por mazo según su identidad de color; azul #1F3BFF = acción; naranjo #FF4A1C = aviso.
+- Letras: Archivo ancha en mayúsculas para títulos; **Courier Prime** para códigos y números (la eligió ella); Archivo normal para leer.
+- Detalles que le gustan: códigos tipo `KWIA-001 / WG`, código de barras chico, íconos pixel de funciones. La terminal (negro con verde lima) solo para el registro del job.
+- Arte del comandante como parte del diseño; valor de la colección **discreto**; solo el logo (emblema), sin nombre.
+- Debe verse bien en celular **sin cambiar el escritorio**: columnas secundarias con `.hide-sm`. Revisar con el workflow **Capturas** (publica PNG en la rama `capturas`; `git clone -b capturas`).
+- Canvas de diseño y propuestas: artifact "Propuesta visual: analizador de mazos Commander" (páginas v1–v5 y "Fichas de maná mishi").
+
+## Herramientas en el repo
+
+- `capturas.yml`: capturas de la web en celular y escritorio → rama `capturas`.
+- `sondeo.yml` + `tools/sondeo.py`: ver la forma real de respuestas de fuentes externas (el shell de Claude no tiene red a esos sitios).
+- `tokens.yml` / `python -m mtgjob tokens`: fichas de cada mazo en formato Moxfield → rama `tokens`.
+- Pruebas: `cd job && python3 -m pytest -q tests` y `cd web && node --test tests/*.test.ts`.
+
+## Fuentes
+
+Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, sinergia, estrategias, sal, cartas nuevas), Commander Spellbook (combos con pasos), Card Kingdom (precios, impresión no foil más barata), mindicador.cl (dólar).
+
+## Pendiente / ideas
+
+- Lift de EDHREC: mostrarlo cuando EDHREC lo active en las páginas de comandante (hoy solo en páginas de carta).
+- Pasos de combos quedan en inglés (como los publica Commander Spellbook).
