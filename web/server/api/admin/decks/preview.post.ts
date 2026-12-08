@@ -3,7 +3,7 @@ export default defineEventHandler(async (event) => {
   const me = await requireAdmin(event)
   const body = await readBody<{ text: string, deckId?: number }>(event)
   if (body?.deckId) await requireDeckOwner(event, Number(body.deckId))
-  const parsed = parseDecklist(body?.text ?? '')
+  const { parsed, renamed } = await parseAndResolve(event, body?.text ?? '')
   if (!parsed.commanders.length) {
     throw createError({ statusCode: 400, statusMessage: 'No encontré el comandante: debe ir al final, separado por una línea en blanco.' })
   }
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
     'SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0', me.id)).filter(f => wanted.has(f.card_name)) : []
   return {
     commanders: parsed.commanders, total: parsed.total, ignored: parsed.ignored, unparsed: parsed.unparsed,
-    notFound, added, removed, isNew: !body.deckId,
+    notFound, renamed, added, removed, isNew: !body.deckId,
     origins: Object.fromEntries(names.map(n => [n, {
       decks: where.filter(w => w.name === n).map(w => w.deck),
       free: free.find(f => f.card_name === n)?.free_qty ?? 0,

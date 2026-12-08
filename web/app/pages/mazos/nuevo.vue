@@ -32,6 +32,7 @@ async function save() {
     <p v-if="error" class="note err" role="alert">{{ error }}</p>
     <div v-if="preview" class="card">
       <p><strong>{{ preview.commanders.join(' & ') }}</strong> · {{ preview.total }}/100 cartas</p>
+      <p v-if="Object.keys(preview.renamed ?? {}).length" class="note">Nombre alternativo: <span v-for="(real, alt, k) in preview.renamed" :key="alt">{{ k ? ' · ' : '' }}{{ alt }} = <b>{{ real }}</b></span>. Se guarda con el nombre de reglas.</p>
       <p v-if="preview.notFound.length" class="note warn">Scryfall no reconoce: {{ preview.notFound.join(', ') }}. Revisa cómo están escritas.</p>
       <p v-if="Object.keys(preview.ignored).length" class="small muted">Se ignoran {{ Object.keys(preview.ignored).length }} cartas de Sideboard/Considering.</p>
     </div>

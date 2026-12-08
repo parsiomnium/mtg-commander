@@ -50,6 +50,7 @@ const changeCount = computed(() => preview.value ? Object.keys(preview.value.add
         <div class="tile"><span class="small muted">Sin reconocer</span><b>{{ preview.notFound.length }}</b></div>
         <div class="tile"><span class="small muted">Total</span><b :style="{ color: preview.total < 100 ? 'var(--wn)' : undefined }">{{ preview.total }}/100</b></div>
       </div>
+      <p v-if="Object.keys(preview.renamed ?? {}).length" class="note">Nombre alternativo: <span v-for="(real, alt, k) in preview.renamed" :key="alt">{{ k ? ' · ' : '' }}{{ alt }} = <b>{{ real }}</b></span>. Se guarda con el nombre de reglas.</p>
       <p v-if="preview.notFound.length" class="note warn">Scryfall no reconoce: {{ preview.notFound.join(', ') }}.</p>
       <p v-if="!changeCount" class="note ok">No hay cambios respecto de la versión guardada.</p>
       <label v-if="changeCount" class="field">Motivo general (opcional)<input v-model="general" placeholder="Por ejemplo: sugerencia aceptada, faltaba ramp"></label>

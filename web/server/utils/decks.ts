@@ -40,7 +40,7 @@ interface SaveInput { userId: number, deckId?: number | null, text: string, tier
 
 /** Guarda una versión nueva: historial, motivos e inventario de copias libres. */
 export async function saveDeckVersion(event: H3Event, input: SaveInput) {
-  const parsed = parseDecklist(input.text)
+  const { parsed } = await parseAndResolve(event, input.text)
   if (!parsed.commanders.length) {
     throw createError({ statusCode: 400, statusMessage: 'No encontré el comandante: debe ir al final, separado por una línea en blanco.' })
   }

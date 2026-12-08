@@ -92,3 +92,42 @@ async function storeBatch(event: H3Event, todo: string[], ts: string): Promise<s
   }
   return notFound
 }
+
+/**
+ * Lee la lista y traduce nombres alternativos (p. ej. cartas de Avatar o Godzilla: «Lifelong Friendship» = Eladamri's Call)
+ * a su nombre de reglas, usando la edición y el número que trae la línea de Moxfield. Así EDHREC, precios y funciones calzan.
+ */
+export async function parseAndResolve(event: H3Event, text: string) {
+  const parsed = parseDecklist(text)
+  const printings = new Map<string, { set: string, collector_number: string }>()
+  for (const raw of text.split('\n')) {
+    const m = /^\s*\d+\s*x?\s+(.+?)\s+\(([A-Za-z0-9]{2,6})\)\s+(\S+)/i.exec(raw)
+    if (m) printings.set(normalizeName(m[1]!), { set: m[2]!.toLowerCase(), collector_number: m[3]! })
+  }
+  const names = Object.keys(allCards(parsed)).filter(n => !BASIC_LANDS.has(n))
+  const known = await resolveNames(event, names)
+  const unknown = names.filter(n => !known.has(n) && printings.has(n))
+  const renamed: Record<string, string> = {}
+  for (let i = 0; i < unknown.length; i += 75) {
+    const chunk = unknown.slice(i, i + 75)
+    const res = await fetch('https://api.scryfall.com/cards/collection', {
+      method: 'POST',
+      headers: { 'User-Agent': UA, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifiers: chunk.map(n => printings.get(n)!) }),
+    })
+    if (!res.ok) continue
+    const body = await res.json() as { data: any[] }
+    for (const c of body.data ?? []) {
+      const p = chunk.find(n => { const q = printings.get(n)!; return q.set === c.set && q.collector_number === c.collector_number })
+      if (p && c.name && c.name !== p) renamed[p] = c.name
+    }
+  }
+  if (Object.keys(renamed).length) {
+    const fix = (n: string) => renamed[n] ?? n
+    parsed.commanders = parsed.commanders.map(fix)
+    const main: Record<string, number> = {}
+    for (const [n, q] of Object.entries(parsed.main)) main[fix(n)] = (main[fix(n)] ?? 0) + q
+    parsed.main = main
+  }
+  return { parsed, renamed }
+}
