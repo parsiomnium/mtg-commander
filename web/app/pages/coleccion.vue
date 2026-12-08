@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({ title: 'Colección' })
 const q = ref('')
-const { data, refresh } = await useFetch('/api/collection', { query: { q }, watch: [q], default: () => ({ results: [] as any[], repeated: [] as any[], inventory: [] as any[] }) })
+const { data, refresh } = await useApi('/api/collection', { query: { q }, watch: [q], default: () => ({ results: [] as any[], repeated: [] as any[], inventory: [] as any[] }) })
 const { data: me } = useMe()
 const err = ref('')
 async function setFree(card: string, qty: number | null) {

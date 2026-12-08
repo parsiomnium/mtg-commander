@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
 const id = computed(() => route.params.id as string)
-const { data, refresh, error: loadError } = await useFetch(() => `/api/decks/${id.value}`)
+const { data, refresh, error: loadError } = await useApi(() => `/api/decks/${id.value}`)
 const { data: me } = useMe()
 // Solo se edita un mazo propio. Sin sesión: pide entrar. Con sesión en otro perfil: solo lectura.
 const canEdit = computed(() => !!(data.value?.deck as any)?.canEdit)

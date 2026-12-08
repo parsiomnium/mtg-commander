@@ -2,6 +2,10 @@
 export default defineEventHandler(async (event) => {
   const status = String(getQuery(event).status ?? 'nueva')
   const view = await viewUser(event)
+  if (status === 'conteo') { // solo los números (para el menú): mucho más liviano
+    const counts = await all<{ status: string, n: number }>(event, 'SELECT status, COUNT(*) AS n FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) GROUP BY status', view.id)
+    return { counts: Object.fromEntries(counts.map(c => [c.status, c.n])) }
+  }
   const rows = status === 'todas'
     ? await all<any>(event, 'SELECT * FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) ORDER BY gain DESC LIMIT 200', view.id)
     : await all<any>(event, 'SELECT * FROM suggestions WHERE status = ? AND deck_id IN (SELECT id FROM decks WHERE user_id = ?) ORDER BY gain DESC LIMIT 200', status, view.id)

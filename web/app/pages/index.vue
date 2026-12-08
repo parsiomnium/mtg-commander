@@ -1,9 +1,12 @@
 <script setup lang="ts">
 useHead({ title: 'Mis mazos' })
-const { data } = await useFetch('/api/decks', { default: () => ({ fx: null, decks: [] as any[] }) })
 const q = ref('')
-const { data: news } = await useFetch('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) })
-const { data: found } = await useFetch('/api/collection', { query: { q }, watch: [q], default: () => ({ results: [] as any[] }) })
+// En paralelo: las tres consultas no dependen entre sí
+const [{ data }, { data: news }, { data: found }] = await Promise.all([
+  useApi('/api/decks', { default: () => ({ fx: null, decks: [] as any[] }) }),
+  useApi('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) }),
+  useApi('/api/collection', { query: { q }, watch: [q], default: () => ({ results: [] as any[] }) }),
+])
 const main = computed(() => data.value.decks.filter((d: any) => d.tier === 'principal'))
 const rest = computed(() => data.value.decks.filter((d: any) => d.tier !== 'principal'))
 const total = computed(() => data.value.decks.reduce((a: number, d: any) => a + (d.clp ?? 0), 0))

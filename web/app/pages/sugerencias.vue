@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({ title: 'Sugerencias' })
 const status = ref('nueva')
-const { data, refresh } = await useFetch('/api/suggestions', { query: { status }, watch: [status], default: () => ({ suggestions: [] as any[], counts: {} as Record<string, number>, fx: null, lastRun: null }) })
+const { data, refresh } = await useApi('/api/suggestions', { query: { status }, watch: [status], default: () => ({ suggestions: [] as any[], counts: {} as Record<string, number>, fx: null, lastRun: null }) })
 const { data: me } = useMe()
 const mode = useCookie<'una' | 'global'>('vista_sugerencias', { default: () => 'una' })
 const deckFilter = ref('')

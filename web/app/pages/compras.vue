@@ -1,8 +1,10 @@
 <script setup lang="ts">
 useHead({ title: 'Compras' })
-const { data, refresh } = await useFetch('/api/shopping', { default: () => ({ items: [] as any[], totalClp: 0, totalUsd: 0, withoutPrice: 0, building: [] as any[], fx: null }) })
 const { data: me } = useMe()
-const { data: news, refresh: refreshNews } = await useFetch('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) })
+const [{ data, refresh }, { data: news, refresh: refreshNews }] = await Promise.all([
+  useApi('/api/shopping', { default: () => ({ items: [] as any[], totalClp: 0, totalUsd: 0, withoutPrice: 0, building: [] as any[], fx: null }) }),
+  useApi('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) }),
+])
 async function addNew(name: string, deckId: number) {
   if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/compras' } })
   err.value = ''

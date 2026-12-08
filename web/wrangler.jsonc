@@ -8,6 +8,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "binding": "ASSETS", "directory": "./.output/public/" },
   "observability": { "enabled": true },
+  // Corre el Worker cerca de la base D1: cada consulta deja de cruzar el continente
+  "placement": { "mode": "smart" },
   "d1_databases": [
     {
       "binding": "DB",

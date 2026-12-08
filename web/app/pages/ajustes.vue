@@ -12,7 +12,7 @@ const FIELDS = [
 const form = reactive<Record<string, number>>({})
 watchEffect(() => { for (const [k] of FIELDS) form[k] = (me.value?.settings as any)?.[k] ?? form[k] })
 const msg = ref(''), err = ref('')
-const { data: prefs, refresh: refreshPrefs } = await useFetch('/api/prefs', { default: () => ({ prefs: [] as any[] }) })
+const { data: prefs, refresh: refreshPrefs } = await useApi('/api/prefs', { default: () => ({ prefs: [] as any[] }) })
 async function undo(card: string) {
   msg.value = ''; err.value = ''
   if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/ajustes' } })

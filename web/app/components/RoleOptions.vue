@@ -4,7 +4,7 @@
 const props = defineProps<{ deckId: number | string, role: string, label: string, commander: string, canEdit?: boolean }>()
 const { data: me } = useMe()
 const route = useRoute()
-const { data, pending, error, refresh } = await useFetch(() => `/api/decks/${props.deckId}/options`, {
+const { data, pending, error, refresh } = await useApi(() => `/api/decks/${props.deckId}/options`, {
   query: { role: computed(() => props.role) }, key: `opts-${props.deckId}-${props.role}`, server: false,
   default: () => ({ role: '', themes: [] as { theme: string, name: string }[], options: [] as any[], mine: [] as any[] }),
 })

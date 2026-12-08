@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const { data: me } = useMe()
 const route = useRoute()
-const { data: sugg } = useFetch('/api/suggestions', { key: 'nav-sugg', default: () => ({ counts: {} as Record<string, number> }) })
-const { data: decks } = useFetch('/api/decks', { key: 'nav-decks', default: () => ({ fx: null, decks: [] as any[] }) })
+const { data: sugg } = useApi('/api/suggestions', { query: { status: 'conteo' }, key: 'nav-sugg', default: () => ({ counts: {} as Record<string, number> }) })
+const { data: decks } = useApi('/api/decks', { key: 'nav-decks', default: () => ({ fx: null, decks: [] as any[] }) })
 const links = [
   { to: '/', label: 'Mazos', icon: 'mazos' },
   { to: '/sugerencias', label: 'Sugerencias', icon: 'sugerencias' },

@@ -28,5 +28,7 @@ export default defineNuxtConfig({
     strict: true,
     tsConfig: { compilerOptions: { types: ['@cloudflare/workers-types'] } },
   },
+  // Mantiene los datos ya vistos al cambiar de vista (useApi los muestra al tiro y los actualiza por detrás)
+  experimental: { purgeCachedData: false },
   devtools: { enabled: false },
 })
