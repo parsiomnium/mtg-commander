@@ -11,8 +11,9 @@ export function envVar(event: H3Event, name: string): string {
 }
 
 // Medición: cuántas consultas, cuánto esperó el Worker y cuánto tardó SQLite (encabezado Server-Timing).
-function track(event: H3Event, t0: number, sqlMs = 0, region = '') {
-  const t = ((event.context as any)._db ??= { n: 0, wait: 0, sql: 0 })
+function track(event: H3Event, t0: number, sqlMs = 0, region = '', rows = 0) {
+  const t = ((event.context as any)._db ??= { n: 0, wait: 0, sql: 0, rows: 0 })
+  t.rows += rows
   if (region) t.region = region
   t.n++; t.wait += Date.now() - t0; t.sql += sqlMs
 }
@@ -20,14 +21,14 @@ function track(event: H3Event, t0: number, sqlMs = 0, region = '') {
 export async function all<T = Record<string, any>>(event: H3Event, sql: string, ...params: unknown[]): Promise<T[]> {
   const t0 = Date.now()
   const res = await useDB(event).prepare(sql).bind(...params).all<T>()
-  track(event, t0, (res.meta as any)?.duration ?? 0, (res.meta as any)?.served_by_region ?? '')
+  track(event, t0, (res.meta as any)?.duration ?? 0, (res.meta as any)?.served_by_region ?? '', (res.meta as any)?.rows_read ?? 0)
   return res.results ?? []
 }
 
 export async function first<T = Record<string, any>>(event: H3Event, sql: string, ...params: unknown[]): Promise<T | null> {
   const t0 = Date.now()
   const res = await useDB(event).prepare(sql).bind(...params).all<T>()
-  track(event, t0, (res.meta as any)?.duration ?? 0, (res.meta as any)?.served_by_region ?? '')
+  track(event, t0, (res.meta as any)?.duration ?? 0, (res.meta as any)?.served_by_region ?? '', (res.meta as any)?.rows_read ?? 0)
   return res.results?.[0] ?? null
 }
 

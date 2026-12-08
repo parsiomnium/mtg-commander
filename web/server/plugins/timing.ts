@@ -7,7 +7,7 @@ export default defineNitroPlugin((nitro) => {
     const colo = c.cloudflare?.request?.cf?.colo ?? ''
     try {
       setResponseHeader(event, 'Server-Timing',
-        `total;dur=${Date.now() - (c._t0 ?? Date.now())}, db;desc="${d.n} consultas";dur=${d.wait}, sql;dur=${Math.round(d.sql)}, colo;desc="${colo}", d1;desc="${d.region ?? ''}"`)
+        `total;dur=${Date.now() - (c._t0 ?? Date.now())}, db;desc="${d.n} consultas ${d.rows ?? 0} filas";dur=${d.wait}, sql;dur=${Math.round(d.sql)}, colo;desc="${colo}", d1;desc="${d.region ?? ''}"`)
     } catch {}
   })
 })
