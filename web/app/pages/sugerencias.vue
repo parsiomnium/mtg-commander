@@ -38,7 +38,32 @@ async function act(fn: () => Promise<any>, ok: string) {
   try { const r = await fn(); msg.value = r?.reminder ? `${ok} ${r.reminder}` : ok; await refresh() } catch (e: any) { err.value = e.message }
 }
 const setCopy = (qty: number | null) => act(() => adminCall('/api/admin/inventory', { method: 'PUT', body: { card: sel.value.card, freeQty: qty } }), 'Respuesta guardada para esta carta.')
-const apply = (via: string) => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'aplicar', via } }), via === 'comprar' ? 'Agregada a la lista de compras.' : 'Aplicada.')
+const apply = (via: string) => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'aplicar', via, out: outName.value } }),
+  (via === 'comprar' ? 'Agregada a la lista de compras.' : 'Aplicada.') + (outName.value ? ` Sale ${outName.value}.` : ''))
+// Opciones para sacar: la mejor y hasta 2 más. Puedes elegir otra o marcar «me gusta, no la saques».
+const outPick = ref(0)
+const hiddenOuts = ref<string[]>([])
+watch(() => sel.value?.id, () => { outPick.value = 0 })
+const outOptions = computed(() => {
+  const s = sel.value
+  if (!s?.out) return []
+  const best = { name: s.out.name, gain: s.gain, terms: s.out.terms, why: s.explain?.out ?? [], balance: s.explain?.balance ?? [], balance_value: s.balance?.value }
+  return [best, ...(s.alternatives ?? [])].filter((o: any) => !hiddenOuts.value.includes(`${s.deck_id}|${o.name}`))
+})
+const chosenOut = computed(() => outOptions.value[Math.min(outPick.value, Math.max(0, outOptions.value.length - 1))] ?? null)
+const outName = computed(() => chosenOut.value?.name ?? null)
+const gainShown = computed(() => chosenOut.value?.gain ?? sel.value?.gain)
+const outT = computed<any>(() => chosenOut.value?.terms ?? sel.value?.out?.terms ?? {})
+function outThemeInc(t: any) {
+  if (!chosenOut.value || chosenOut.value.name === sel.value?.out?.name) return t.out_inclusion == null ? '—' : fmtPct(t.out_inclusion)
+  const h = (outT.value.themes ?? []).find((x: any) => x.name === t.name)
+  return h ? fmtPct(h.inclusion) : '—'
+}
+const donorNet = (d: any) => Math.round((d.net - (sel.value.gain - (gainShown.value ?? sel.value.gain))) * 10) / 10
+const keepOut = (name: string) => act(async () => {
+  await adminCall(`/api/admin/decks/${sel.value.deck_id}/keep`, { body: { card: name, keep: true } })
+  hiddenOuts.value.push(`${sel.value.deck_id}|${name}`); outPick.value = 0
+}, `Listo: ${name} no se volverá a proponer para salir de ese mazo.`)
 const discard = () => act(async () => { await adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'descartar', reason: reason.value } }); reason.value = '' }, 'Descartada: no vuelve mientras sus números no cambien.')
 const later = () => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'posponer', days: 7 } }), 'Pospuesta 7 días.')
 const dislike = () => act(() => adminCall('/api/admin/prefs', { method: 'PUT', body: { card: sel.value.card, pref: 'no_me_gusta', reason: reason.value } }), `No me gusta: ${sel.value.card} no vuelve a aparecer en ningún mazo (se deshace en Ajustes).`)
@@ -108,37 +133,48 @@ function stratText(t: any) {
       <div class="info">
         <p class="code" :style="{ color: ink(sel.deck_identity ?? '') }">Entra en {{ sel.deck.split(',')[0] }} · {{ sel.role_label }}<template v-if="sel.in.deficit.role"> · tienes {{ sel.in.deficit.have }}/{{ sel.in.deficit.avg }}</template></p>
         <h2 class="ptitle">{{ sel.card }}</h2>
-        <p class="outline">Sale <b>{{ sel.out?.name ?? 'nada' }}</b>{{ sel.out ? ', que queda como copia libre.' : ` (llena un hueco: ${sel.deck_total}/100).` }}</p>
+        <div v-if="outOptions.length" class="outs">
+          <p class="code muted">¿Cuál sale? · elige una</p>
+          <div class="outopts" role="radiogroup" aria-label="Carta que sale">
+            <div v-for="(o, k) in outOptions" :key="o.name" class="outopt" :class="{ on: chosenOut?.name === o.name }">
+              <button type="button" role="radio" :aria-checked="chosenOut?.name === o.name" @click="outPick = k">
+                <b>{{ o.name }}</b><span class="num">{{ fmtNum(o.gain, true) }}</span>
+                <span class="small muted">{{ k === 0 ? 'la que más mejora' : (o.why?.[0] ?? '') }}</span>
+              </button>
+              <button v-if="me?.admin" type="button" class="keepl" :title="`No volver a proponer sacar ${o.name}`" @click="keepOut(o.name)">Me gusta, no la saques</button>
+            </div>
+          </div>
+          <p class="small muted">La que sale queda como copia libre.</p>
+        </div>
+        <p v-else-if="sel.out" class="outline">Ya marcaste como propias las opciones para sacar de este mazo: el próximo análisis propondrá otras.</p>
+        <p v-else class="outline">No sale ninguna: llena un hueco ({{ sel.deck_total }}/100).</p>
         <div v-if="sel.explain" class="why">
           <p v-if="sel.explain.in.length"><b>Entra porque</b> {{ sel.explain.in.join(' · ') }}.</p>
-          <p v-if="sel.explain.out.length"><b>Sale {{ sel.out?.name }} porque</b> {{ sel.explain.out.join(' · ') }}.</p>
-          <p v-if="sel.explain.balance.length"><b>Funciones de {{ sel.deck.split(',')[0] }}:</b> {{ sel.explain.balance.join(' · ') }}</p>
+          <p v-if="chosenOut?.why?.length"><b>Sale {{ chosenOut.name }} porque</b> {{ chosenOut.why.join(' · ') }}.</p>
+          <p v-if="chosenOut?.balance?.length"><b>Funciones de {{ sel.deck.split(',')[0] }}:</b> {{ chosenOut.balance.join(' · ') }}</p>
         </div>
-        <div class="gainrow"><span class="h gain">{{ fmtNum(sel.gain, true) }}</span><span class="code muted">Ganancia en {{ sel.deck.split(',')[0] }}</span></div>
+        <div class="gainrow"><span class="h gain">{{ fmtNum(gainShown, true) }}</span><span class="code muted">Ganancia en {{ sel.deck.split(',')[0] }}</span></div>
         <div class="scroll"><table>
-          <thead><tr><th>Por qué</th><th class="r">{{ sel.card }}</th><th v-if="sel.out" class="r">{{ sel.out.name }}</th><th>Fuente</th></tr></thead>
+          <thead><tr><th>Por qué</th><th class="r">{{ sel.card }}</th><th v-if="sel.out" class="r">{{ chosenOut?.name ?? sel.out.name }}</th><th>Fuente</th></tr></thead>
           <tbody>
-            <tr><td>Inclusión en mazos del comandante</td><td class="r num">{{ fmtPct(sel.in.inclusion) }}</td><td v-if="sel.out" class="r num">{{ fmtPct(sel.out.terms.inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
-            <tr v-for="t in sel.themes ?? []" :key="t.theme"><td>Inclusión en mazos <b>{{ t.name }}</b> (tu estrategia)</td><td class="r num">{{ t.inclusion == null ? '—' : fmtPct(t.inclusion) }}</td><td v-if="sel.out" class="r num">{{ t.out_inclusion == null ? '—' : fmtPct(t.out_inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
-            <tr><td>Sinergia</td><td class="r"><SynergyChip :value="sel.in.synergy" show-number /></td><td v-if="sel.out" class="r"><SynergyChip :value="sel.out.terms.synergy" show-number /></td><td><span class="chip">EDHREC</span></td></tr>
+            <tr><td>Inclusión en mazos del comandante</td><td class="r num">{{ fmtPct(sel.in.inclusion) }}</td><td v-if="sel.out" class="r num">{{ fmtPct(outT.inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
+            <tr v-for="t in sel.themes ?? []" :key="t.theme"><td>Inclusión en mazos <b>{{ t.name }}</b> (tu estrategia)</td><td class="r num">{{ t.inclusion == null ? '—' : fmtPct(t.inclusion) }}</td><td v-if="sel.out" class="r num">{{ outThemeInc(t) }}</td><td><span class="chip">EDHREC</span></td></tr>
+            <tr><td>Sinergia</td><td class="r"><SynergyChip :value="sel.in.synergy" show-number /></td><td v-if="sel.out" class="r"><SynergyChip :value="outT.synergy" show-number /></td><td><span class="chip">EDHREC</span></td></tr>
             <template v-if="sel.in.core != null">
-              <tr><td>Sirve a tu estrategia</td><td class="r small">{{ stratText(sel.in) }}</td><td v-if="sel.out" class="r small">{{ stratText(sel.out.terms) }}</td><td><span class="chip">EDHREC · texto</span></td></tr>
-              <tr><td>Activa al comandante</td><td class="r small">{{ sel.in.commander_tags.map((t: any) => t.label).join(', ') || '—' }}</td><td v-if="sel.out" class="r small">{{ sel.out.terms.commander_tags.map((t: any) => t.label).join(', ') || '—' }}</td><td><span class="chip">Texto</span></td></tr>
-              <tr><td>Balance de funciones</td><td :colspan="sel.out ? 2 : 1" class="r num">{{ fmtNum(sel.balance.value, true) }}</td><td><span class="chip">Rangos</span></td></tr>
-              <tr><td><b>Valor</b></td><td class="r num"><b>{{ n(sel.in.core) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.core) }}</b></td><td><span class="chip">Motor</span></td></tr>
+              <tr><td>Sirve a tu estrategia</td><td class="r small">{{ stratText(sel.in) }}</td><td v-if="sel.out" class="r small">{{ stratText(outT) }}</td><td><span class="chip">EDHREC · texto</span></td></tr>
+              <tr><td>Activa al comandante</td><td class="r small">{{ sel.in.commander_tags.map((t: any) => t.label).join(', ') || '—' }}</td><td v-if="sel.out" class="r small">{{ (outT.commander_tags ?? []).map((t: any) => t.label).join(', ') || '—' }}</td><td><span class="chip">Texto</span></td></tr>
+              <tr><td>Balance de funciones</td><td :colspan="sel.out ? 2 : 1" class="r num">{{ fmtNum(chosenOut?.balance_value ?? sel.balance.value, true) }}</td><td><span class="chip">Rangos</span></td></tr>
+              <tr><td><b>Valor</b></td><td class="r num"><b>{{ n(sel.in.core) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(outT.core) }}</b></td><td><span class="chip">Motor</span></td></tr>
             </template>
             <template v-else>
-              <tr><td>Déficit de función</td><td class="r num">{{ n(sel.in.deficit.value) }}</td><td v-if="sel.out" class="r num">{{ n(sel.out.terms.deficit.value) }}</td><td><span class="chip">Scryfall</span></td></tr>
-              <tr><td><b>Encaje</b></td><td class="r num"><b>{{ n(sel.in.fit) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.fit) }}</b></td><td><span class="chip">Motor</span></td></tr>
+              <tr><td>Déficit de función</td><td class="r num">{{ n(sel.in.deficit.value) }}</td><td v-if="sel.out" class="r num">{{ n(outT.deficit?.value) }}</td><td><span class="chip">Scryfall</span></td></tr>
+              <tr><td><b>Encaje</b></td><td class="r num"><b>{{ n(sel.in.fit) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(outT.fit) }}</b></td><td><span class="chip">Motor</span></td></tr>
             </template>
           </tbody>
         </table></div>
         <p v-if="sel.in.core != null" class="small muted">Valor = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.strategy }} × estrategia + {{ sel.weights.commander }} si activa al comandante. Sin dato en EDHREC cuenta como {{ sel.weights.neutral }} %, no 0. Ganancia = {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
         <p v-else class="small muted">Encaje = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.deficit }} × déficit · {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
-        <div v-if="sel.alternatives?.length" class="alts">
-          <p class="code muted">Otras que podrían salir</p>
-          <p v-for="a in sel.alternatives" :key="a.name" class="small"><b>{{ a.name }}</b> <span class="num muted">{{ fmtNum(a.gain, true) }}</span> · {{ a.why.join(' · ') || 'menor ganancia' }}</p>
-        </div>
+
         <div v-if="sel.history.length || sel.notes.length" class="journal">
           <p class="code muted">Tu bitácora e historial · no cambia el puntaje</p>
           <p v-for="j in sel.notes" :key="j.id" class="small">«{{ j.body }}» · {{ j.deck }}</p>
@@ -158,7 +194,7 @@ function stratText(t: any) {
         </div>
         <div v-else class="opts">
           <button type="button" class="opt" @click="apply('comprar')"><b>Comprar <span class="num">{{ fmtClp(sel.buyClp) }}</span></b><span class="small muted">Card Kingdom · nadie pierde nada</span></button>
-          <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" @click="apply('mover')"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: d.net > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(d.net, true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span><span v-if="d.balance_text?.length" class="small muted">{{ d.deck.split(',')[0] }}: {{ d.balance_text.join(' · ') }}</span></button>
+          <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" @click="apply('mover')"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: donorNet(d) > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(donorNet(d), true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span><span v-if="d.balance_text?.length" class="small muted">{{ d.deck.split(',')[0] }}: {{ d.balance_text.join(' · ') }}</span></button>
         </div>
         <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck.split(',')[0] }}: {{ d.blocked ?? `es Principal y ${sel.deck} es Secundario` }}.</p>
 
@@ -246,4 +282,13 @@ function stratText(t: any) {
 .why p { margin: 0; }
 .alts { display: flex; flex-direction: column; gap: 2px; }
 .alts p { margin: 0; }
+.outs { display: flex; flex-direction: column; gap: 6px; }
+.outopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 8px; }
+.outopt { border: 1px solid var(--ln); display: flex; flex-direction: column; }
+.outopt.on { border: 2px solid var(--ink); }
+.outopt > button:first-child { all: unset; cursor: pointer; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.outopt > button:first-child:focus-visible { outline: 2px solid var(--ac); }
+.outopt .num { color: var(--ac); font-weight: 700; }
+.keepl { border: 0; border-top: 1px solid var(--ln); background: transparent; font: 700 11px/1 var(--code); text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px; cursor: pointer; text-align: left; color: var(--mu); }
+.keepl:hover { color: var(--ink); background: var(--sf); }
 </style>

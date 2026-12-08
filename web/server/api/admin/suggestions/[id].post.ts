@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const me = await requireAdmin(event)
   const id = Number(getRouterParam(event, 'id'))
-  const body = await readBody<{ action: string, reason?: string, via?: 'copia' | 'comprar' | 'mover', days?: number }>(event)
+  const body = await readBody<{ action: string, reason?: string, via?: 'copia' | 'comprar' | 'mover', days?: number, out?: string }>(event)
   const s = await first<any>(event, 'SELECT * FROM suggestions WHERE id = ?', id)
   if (!s) throw createError({ statusCode: 404, statusMessage: 'Sugerencia no encontrada' })
   await requireDeckOwner(event, s.deck_id)
@@ -10,7 +10,8 @@ export default defineEventHandler(async (event) => {
   switch (body.action) {
     case 'aplicar': {
       const reason = body.via === 'copia' ? 'Con copia libre' : body.via === 'comprar' ? 'Comprar' : body.via === 'mover' ? 'Mover desde otro mazo' : null
-      await run(event, "UPDATE suggestions SET status = 'aplicada', status_reason = ?, updated_at = ? WHERE id = ?", reason, ts, id)
+      const out = body.out?.trim() || s.out_name || ''
+      await run(event, "UPDATE suggestions SET status = 'aplicada', status_reason = ?, updated_at = ? WHERE id = ?", [reason, out && `sale ${out}`].filter(Boolean).join(' · '), ts, id)
       if (body.via === 'comprar') {
         await run(event, 'INSERT INTO wishlist (user_id, card_name, deck_id, note, created_at, base_usd) VALUES (?,?,?,?,?,(SELECT usd FROM prices WHERE card_name = ?)) ON CONFLICT(user_id, card_name) DO NOTHING',
           me.id, s.card_name, s.deck_id, 'Desde una sugerencia', ts, s.card_name)
