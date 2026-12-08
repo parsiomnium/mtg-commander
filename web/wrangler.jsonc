@@ -8,6 +8,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "binding": "ASSETS", "directory": "./.output/public/" },
   "observability": { "enabled": true },
+  // Corre el Worker junto a la base D1 (este de EE.UU.): cada consulta deja de cruzar el continente
+  "placement": { "region": "aws:us-east-1" },
   "d1_databases": [
     {
       "binding": "DB",
