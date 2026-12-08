@@ -39,10 +39,14 @@ watch(newCard, (q) => {
     try { suggestNames.value = ((await $fetch<any>('https://api.scryfall.com/cards/autocomplete', { query: { q } })).data ?? []).slice(0, 8) } catch { suggestNames.value = [] }
   }, 250)
 })
-const addCard = () => act(async () => {
-  await adminCall(`/api/admin/decks/${id.value}/cards`, { body: { add: newCard.value, reason: newReason.value } })
-  newCard.value = ''; newReason.value = ''
-}, 'Carta agregada. Haz el mismo cambio en Moxfield.')
+const addCard = async () => {
+  let r: any
+  await act(async () => {
+    r = await adminCall(`/api/admin/decks/${id.value}/cards`, { body: { add: newCard.value, reason: newReason.value } })
+    newCard.value = ''; newReason.value = ''
+  }, 'Carta agregada. Haz el mismo cambio en Moxfield.')
+  if (r?.pendingData) msg.value = 'Carta agregada. Scryfall estaba ocupado: su imagen y datos se completan en el próximo análisis. Haz el mismo cambio en Moxfield.'
+}
 const removeCard = (name: string) => act(async () => {
   await adminCall(`/api/admin/decks/${id.value}/cards`, { body: { remove: name } }); confirmOut.value = null
 }, 'Carta sacada. Haz el mismo cambio en Moxfield.')

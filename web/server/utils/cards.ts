@@ -51,15 +51,34 @@ export async function ensureCards(event: H3Event, names: string[]): Promise<stri
   return notFound
 }
 
+/**
+ * POST a Scryfall con reintentos: Scryfall limita por IP y los Workers comparten IP, así que a veces responde 429.
+ * Devuelve null si sigue ocupado tras 4 intentos.
+ */
+async function scryfallPost(path: string, body: unknown): Promise<Response | null> {
+  for (let i = 0; i < 4; i++) {
+    const res = await fetch('https://api.scryfall.com' + path, {
+      method: 'POST',
+      headers: { 'User-Agent': UA, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (res.status !== 429 && res.status !== 503) return res
+    const wait = Number(res.headers.get('Retry-After')) * 1000 || 400 * 2 ** i
+    await new Promise(r => setTimeout(r, Math.min(wait, 3000)))
+  }
+  return null
+}
+
+/** Nombres que no se pudieron revisar porque Scryfall estaba ocupado (se aceptan; el job diario los completa). */
+const pending: string[] = []
+export function takePendingNames() { return pending.splice(0) }
+
 async function storeBatch(event: H3Event, todo: string[], ts: string): Promise<string[]> {
   const notFound: string[] = []
   for (let i = 0; i < todo.length; i += 75) {
     const chunk = todo.slice(i, i + 75)
-    const res = await fetch('https://api.scryfall.com/cards/collection', {
-      method: 'POST',
-      headers: { 'User-Agent': UA, Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifiers: chunk.map(name => ({ name })) }),
-    })
+    const res = await scryfallPost('/cards/collection', { identifiers: chunk.map(name => ({ name })) })
+    if (!res) { pending.push(...chunk); continue } // Scryfall ocupado: se completa en el próximo análisis
     if (!res.ok) throw createError({ statusCode: 502, statusMessage: `Scryfall respondió ${res.status}` })
     const body = await res.json() as { data: ScryCard[], not_found: { name?: string }[] }
     for (const nf of body.not_found ?? []) if (nf.name) notFound.push(nf.name)
@@ -110,12 +129,8 @@ export async function parseAndResolve(event: H3Event, text: string) {
   const renamed: Record<string, string> = {}
   for (let i = 0; i < unknown.length; i += 75) {
     const chunk = unknown.slice(i, i + 75)
-    const res = await fetch('https://api.scryfall.com/cards/collection', {
-      method: 'POST',
-      headers: { 'User-Agent': UA, Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifiers: chunk.map(n => printings.get(n)!) }),
-    })
-    if (!res.ok) continue
+    const res = await scryfallPost('/cards/collection', { identifiers: chunk.map(n => printings.get(n)!) })
+    if (!res?.ok) continue
     const body = await res.json() as { data: any[] }
     for (const c of body.data ?? []) {
       const p = chunk.find(n => { const q = printings.get(n)!; return q.set === c.set && q.collector_number === c.collector_number })
