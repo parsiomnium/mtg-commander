@@ -21,10 +21,10 @@ export default defineEventHandler(async (event) => {
     all<any>(event, `SELECT tc.theme, tc.card_name, tc.inclusion, tc.synergy, ${CARD} FROM edhrec_theme_cards tc
       JOIN deck_themes dt ON dt.theme = tc.theme AND dt.deck_id = ?
       JOIN cards c ON c.name = tc.card_name LEFT JOIN prices p ON p.card_name = tc.card_name WHERE tc.slug = ?`, id, slug),
-    all<any>(event, `SELECT dc.name AS card, d.id, d.name FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id`),
-    all<any>(event, 'SELECT card_name, free_qty, known FROM inventory'),
-    all<any>(event, 'SELECT card_name FROM card_prefs'),
-    all<any>(event, `SELECT ch.card_name, ch.direction, ch.created_at, d.name AS deck FROM changes ch JOIN decks d ON d.id = ch.deck_id ORDER BY ch.id DESC`),
+    all<any>(event, `SELECT dc.name AS card, d.id, d.name FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id WHERE d.user_id = ?`, deck.user_id),
+    all<any>(event, 'SELECT card_name, free_qty, known FROM inventory WHERE user_id = ?', deck.user_id),
+    all<any>(event, 'SELECT card_name FROM card_prefs WHERE user_id = ?', deck.user_id),
+    all<any>(event, `SELECT ch.card_name, ch.direction, ch.created_at, d.name AS deck FROM changes ch JOIN decks d ON d.id = ch.deck_id WHERE d.user_id = ? ORDER BY ch.id DESC`, deck.user_id),
     latestFx(event),
     all<any>(event, `SELECT dc.name AS card_name, ${CARD}, e.inclusion, e.synergy FROM decks d
       JOIN deck_cards dc ON dc.version_id = d.current_version_id AND dc.section = 'main'

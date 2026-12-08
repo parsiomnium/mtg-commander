@@ -1,21 +1,22 @@
 // Sugerencias del job diario. ?status=nueva (por defecto) | descartada | pospuesta | aplicada | todas
 export default defineEventHandler(async (event) => {
   const status = String(getQuery(event).status ?? 'nueva')
+  const view = await viewUser(event)
   const rows = status === 'todas'
-    ? await all<any>(event, 'SELECT * FROM suggestions ORDER BY gain DESC LIMIT 200')
-    : await all<any>(event, 'SELECT * FROM suggestions WHERE status = ? ORDER BY gain DESC LIMIT 200', status)
+    ? await all<any>(event, 'SELECT * FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) ORDER BY gain DESC LIMIT 200', view.id)
+    : await all<any>(event, 'SELECT * FROM suggestions WHERE status = ? AND deck_id IN (SELECT id FROM decks WHERE user_id = ?) ORDER BY gain DESC LIMIT 200', status, view.id)
   const fx = await latestFx(event)
-  const counts = await all<{ status: string, n: number }>(event, 'SELECT status, COUNT(*) AS n FROM suggestions GROUP BY status')
+  const counts = await all<{ status: string, n: number }>(event, 'SELECT status, COUNT(*) AS n FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) GROUP BY status', view.id)
   const names = [...new Set(rows.flatMap(r => [r.card_name, r.out_name].filter(Boolean)))]
   const history = names.length ? await all<any>(event, `
     SELECT ch.card_name, ch.direction, ch.reason, ch.created_at, d.name AS deck
     FROM changes ch JOIN decks d ON d.id = ch.deck_id
-    WHERE ch.card_name IN (${names.map(() => '?').join(',')}) ORDER BY ch.id DESC LIMIT 300`, ...names) : []
+    WHERE d.user_id = ? AND ch.card_name IN (${names.map(() => '?').join(',')}) ORDER BY ch.id DESC LIMIT 300`, view.id, ...names) : []
   const notes = names.length ? await all<any>(event, `
     SELECT j.id, j.body, j.cards, j.created_at, d.name AS deck FROM journal j JOIN decks d ON d.id = j.deck_id
-    ORDER BY j.id DESC LIMIT 500`) : []
+    WHERE d.user_id = ? ORDER BY j.id DESC LIMIT 500`, view.id) : []
   const info = await cardsByName(event, names)
-  const identities = Object.fromEntries((await all<{ id: number, color_identity: string }>(event, 'SELECT id, color_identity FROM decks')).map(d => [d.id, d.color_identity]))
+  const identities = Object.fromEntries((await all<{ id: number, color_identity: string }>(event, 'SELECT id, color_identity FROM decks WHERE user_id = ?', view.id)).map(d => [d.id, d.color_identity]))
   const lastRun = await first<any>(event, 'SELECT started_at, finished_at, ok FROM job_runs ORDER BY id DESC LIMIT 1')
   return {
     fx, lastRun,

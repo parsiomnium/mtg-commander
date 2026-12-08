@@ -4,6 +4,8 @@ export default defineEventHandler(async (event) => {
   const deck = await first<any>(event, 'SELECT * FROM decks WHERE id = ?', id)
   if (!deck) throw createError({ statusCode: 404, statusMessage: 'Mazo no encontrado' })
   const commanders = parseJSON<string[]>(deck.commanders, [])
+  const me = await currentUser(event)
+  const ownerRow = await first<any>(event, 'SELECT slug, name FROM users WHERE id = ?', deck.user_id)
   const slug = commanders[0] ? slugify(commanders[0]) : ''
   const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows, themeList, chosen, games, saltRows] = await Promise.all([
     deckCards(event, id),
@@ -48,7 +50,8 @@ export default defineEventHandler(async (event) => {
 
   return {
     deck: {
-      id: deck.id, slug: deck.slug, name: deck.name, commanders, identity: deck.color_identity, tier: deck.tier,
+      id: deck.id, slug: deck.slug, name: deck.name, commanders, userId: deck.user_id, owner: ownerRow ? { slug: ownerRow.slug, name: ownerRow.name } : null,
+      canEdit: !!me && me.id === deck.user_id, identity: deck.color_identity, tier: deck.tier,
       total, building: total < 100, updatedAt: deck.updated_at, bracketOverride: deck.bracket_override,
       usd: Math.round(usd * 100) / 100, clp: clp(usd),
       commanderOid: (cards.find(c => c.section === 'commander')?.card as any)?.oracle_id ?? null,

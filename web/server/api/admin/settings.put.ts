@@ -2,7 +2,7 @@
 const KEYS = ['weight_inclusion', 'weight_synergy', 'weight_deficit', 'tier_weight_principal', 'tier_weight_secundario', 'min_gain']
 
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
+  await requireOwner(event)
   const body = await readBody<Record<string, number>>(event)
   const stmts = Object.entries(body ?? {})
     .filter(([k, v]) => KEYS.includes(k) && Number.isFinite(Number(v)) && Number(v) >= 0)

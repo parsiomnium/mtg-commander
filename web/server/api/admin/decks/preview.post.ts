@@ -1,7 +1,8 @@
 // Vista previa de una lista pegada: qué entra, qué sale y qué cartas no se reconocen. No guarda nada del mazo.
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
+  const me = await requireAdmin(event)
   const body = await readBody<{ text: string, deckId?: number }>(event)
+  if (body?.deckId) await requireDeckOwner(event, Number(body.deckId))
   const parsed = parseDecklist(body?.text ?? '')
   if (!parsed.commanders.length) {
     throw createError({ statusCode: 400, statusMessage: 'No encontré el comandante: debe ir al final, separado por una línea en blanco.' })
@@ -13,9 +14,9 @@ export default defineEventHandler(async (event) => {
   const names = Object.keys(added)
   const where = names.length ? await all<{ name: string, deck: string }>(event, `
     SELECT dc.name, d.name AS deck FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id
-    WHERE dc.name IN (${names.map(() => '?').join(',')}) AND d.id != ?`, ...names, body.deckId ?? 0) : []
+    WHERE d.user_id = ? AND dc.name IN (${names.map(() => '?').join(',')}) AND d.id != ?`, me.id, ...names, body.deckId ?? 0) : []
   const free = names.length ? await all<{ card_name: string, free_qty: number }>(event,
-    `SELECT card_name, free_qty FROM inventory WHERE known = 1 AND free_qty > 0 AND card_name IN (${names.map(() => '?').join(',')})`, ...names) : []
+    `SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0 AND card_name IN (${names.map(() => '?').join(',')})`, me.id, ...names) : []
   return {
     commanders: parsed.commanders, total: parsed.total, ignored: parsed.ignored, unparsed: parsed.unparsed,
     notFound, added, removed, isNew: !body.deckId,

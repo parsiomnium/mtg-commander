@@ -25,7 +25,14 @@ const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: an
       </nav>
       <span v-if="total" class="code muted value">Colección {{ fmtClp(total) }}</span>
       <div class="row tools">
-        <NuxtLink v-if="!me?.admin" to="/editar" class="code tl">Entrar para editar</NuxtLink>
+        <label v-if="(me?.users?.length ?? 0) > 1" class="code tl prof" title="Perfil que estás mirando">
+          <span class="sr">Perfil</span>
+          <select :value="me?.viewing?.slug" @change="viewProfile(($event.target as HTMLSelectElement).value)">
+            <option v-for="u in me?.users" :key="u.slug" :value="u.slug">{{ u.name }}{{ u.id === me?.user?.id ? ' (tú)' : '' }}</option>
+          </select>
+        </label>
+        <NuxtLink v-if="!me?.user" to="/editar" class="code tl">Entrar</NuxtLink>
+        <button v-else-if="!me?.admin" type="button" class="code tl linkish" @click="viewProfile(me.user.slug)">Ir a mi perfil</button>
         <NuxtLink to="/ajustes" class="code tl" aria-label="Ajustes"><Icon name="ajustes" /></NuxtLink>
       </div>
     </header>
@@ -46,6 +53,9 @@ const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: an
 .value { white-space: nowrap; }
 .tl { display: flex; align-items: center; gap: 6px; min-height: 36px; color: var(--ink); text-decoration: none; }
 .mob { display: none; }
+.prof select { font: inherit; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); padding: 4px 6px; min-height: 32px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.linkish { background: none; border: 0; cursor: pointer; font: inherit; text-decoration: underline; }
 @media (max-width: 720px) {
   .desk, .value { display: none; }
   .top { position: static; justify-content: space-between; }

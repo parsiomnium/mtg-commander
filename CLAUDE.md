@@ -61,3 +61,10 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 
 - Lift de EDHREC: mostrarlo cuando EDHREC lo active en las páginas de comandante (hoy solo en páginas de carta).
 - Pasos de combos quedan en inglés (como los publica Commander Spellbook).
+
+## Perfiles (migración 0006)
+- Máximo 5 personas (`users`). Todo es público: cualquiera mira cualquier perfil (selector arriba, cookie `mtg_ver` o `?u=slug`). Cada persona edita solo lo suyo.
+- Jaz = usuario 1, administradora (invita desde Ajustes → enlace `/invitacion?t=…` que ella envía; ajustes del motor y corrección de funciones de cartas son globales y solo suyos).
+- Por persona: `decks.user_id`, `inventory`, `wishlist`, `card_prefs` (clave `user_id, card_name`). Slugs de otras personas llevan prefijo `u{id}-`.
+- Sesión: cookie `mtg_sesion` = `id.firma` (firma derivada del hash de la clave). `requireAdmin` = hay sesión; `requireDeckOwner`, `requireOwner`.
+- Job: un motor por persona (las cartas solo se mueven entre mazos de la misma persona). Datos de cartas, precios, EDHREC y combos son compartidos.

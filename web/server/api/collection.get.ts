@@ -1,11 +1,12 @@
 // Colección: dónde está cada carta, copias repetidas entre mazos e inventario de copias libres.
 export default defineEventHandler(async (event) => {
   const q = String(getQuery(event).q ?? '').trim()
+  const view = await viewUser(event)
   const rows = await all<{ name: string, quantity: number, deck_id: number, deck: string }>(event, `
     SELECT dc.name, dc.quantity, d.id AS deck_id, d.name AS deck
     FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id
-    ORDER BY dc.name`)
-  const inventory = await all<any>(event, 'SELECT * FROM inventory ORDER BY card_name')
+    WHERE d.user_id = ? ORDER BY dc.name`, view.id)
+  const inventory = await all<any>(event, 'SELECT * FROM inventory WHERE user_id = ? ORDER BY card_name', view.id)
   const byCard = new Map<string, { name: string, decks: { id: number, name: string, quantity: number }[], free: number | null }>()
   for (const r of rows) {
     if (BASIC_LANDS.has(r.name)) continue

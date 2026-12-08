@@ -1,7 +1,7 @@
 // Cambia nivel de prioridad, bracket en que se juega, nombre, estrategias elegidas o nota de estrategia de un mazo.
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
   const id = Number(getRouterParam(event, 'id'))
+  await requireDeckOwner(event, id)
   const body = await readBody<{ tier?: string, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
   const ts = nowIso()
   if (body.tier) {

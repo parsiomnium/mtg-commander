@@ -347,17 +347,22 @@ class Pipeline:
             out[d["id"]] = {"bracket": b["level"], "almost": res["almost"]}
         return out
 
-    def build_engine(self, decks: list[dict], extra: dict[int, dict]) -> Engine:
+    def build_engine(self, decks: list[dict], extra: dict[int, dict], user_id: int | None = None) -> Engine:
+        """Motor de una persona: sus mazos, sus copias libres y sus «no me gusta» (datos de cartas compartidos)."""
+        if user_id is not None:
+            decks = [d for d in decks if (d.get("user_id") or 1) == user_id]
         cards = self.card_rows()
         edhrec: dict[str, dict] = {}
         for r in self.db.query("SELECT slug, card_name, inclusion, synergy FROM edhrec_cards"):
             edhrec.setdefault(r["slug"], {})[r["card_name"]] = r
         meta = {r["slug"]: {"num_decks": r["num_decks"], "role_avgs": json.loads(r["role_avgs"])}
                 for r in self.db.query("SELECT * FROM edhrec_commander")}
-        inventory = {r["card_name"]: r for r in self.db.query("SELECT * FROM inventory")}
+        uid = user_id if user_id is not None else 1
+        inventory = {r["card_name"]: r for r in self.db.query("SELECT * FROM inventory WHERE user_id = ?", [uid])}
         prices = {r["card_name"]: {"usd": r["usd"], "source": r["source"]}
                   for r in self.db.query("SELECT * FROM prices")}
-        disliked = {r["card_name"] for r in self.db.query("SELECT card_name FROM card_prefs WHERE pref = 'no_me_gusta'")}
+        disliked = {r["card_name"] for r in self.db.query(
+            "SELECT card_name FROM card_prefs WHERE pref = 'no_me_gusta' AND user_id = ?", [uid])}
         theme_names = {(r["slug"], r["theme"]): r["name"] for r in self.db.query("SELECT slug, theme, name FROM edhrec_themes")}
         deck_themes: dict[int, list[str]] = {}
         for r in self.db.query("SELECT deck_id, theme FROM deck_themes"):
@@ -486,10 +491,15 @@ class Pipeline:
             self.sync_wishlist_base()
             extra = self.sync_combos_and_bracket(decks, members)
             self.sync_extra_cards(members)
-            engine = self.build_engine(decks, extra)
-            suggestions = engine.suggest()
+            # Un motor por persona: las cartas solo se mueven entre mazos de la misma persona.
+            suggestions = []
+            for uid in sorted({d.get("user_id") or 1 for d in decks}):
+                engine = self.build_engine(decks, extra, uid)
+                mine = engine.suggest()
+                suggestions += mine
+                self.store_insights(engine, decks, members)
+                self.say(f"Sugerencias persona {uid}: {len(mine)}")
             self.store_suggestions(suggestions)
-            self.store_insights(engine, decks, members)
             self.say(f"Sugerencias: {len(suggestions)}")
         except Exception:  # noqa: BLE001
             ok = False

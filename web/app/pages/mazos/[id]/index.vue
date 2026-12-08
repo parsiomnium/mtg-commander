@@ -3,6 +3,13 @@ const route = useRoute()
 const id = computed(() => route.params.id as string)
 const { data, refresh, error: loadError } = await useFetch(() => `/api/decks/${id.value}`)
 const { data: me } = useMe()
+// Solo se edita un mazo propio. Sin sesión: pide entrar. Con sesión en otro perfil: solo lectura.
+const canEdit = computed(() => !!(data.value?.deck as any)?.canEdit)
+const readOnly = computed(() => !!me.value?.user && !canEdit.value)
+function askEdit() {
+  if (me.value?.user) { err.value = `Es un mazo de ${(data.value?.deck as any)?.owner?.name ?? 'otro perfil'}: puedes mirarlo, no editarlo.`; return }
+  return navigateTo({ path: '/editar', query: { volver: route.fullPath } })
+}
 useHead(() => ({ title: data.value?.deck.name ?? 'Mazo' }))
 
 const TABS = [['analisis', 'Análisis'], ['estrategia', 'Estrategia'], ['partidas', 'Partidas'], ['edhrec', 'EDHREC'], ['cartas', 'Cartas'], ['bitacora', 'Bitácora'], ['historial', 'Historial']] as const
@@ -119,7 +126,7 @@ function addPick() {
 // Partidas
 const gameForm = reactive({ playedOn: new Date().toISOString().slice(0, 10), players: 4, place: null as number | null, turn: null as number | null, how: '', note: '', cards: '' })
 const saveGame = () => {
-  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: route.fullPath } })
+  if (!canEdit.value) return askEdit()
   return act(async () => {
     await adminCall('/api/admin/games', { body: { deckId: Number(id.value), ...gameForm, cards: gameForm.cards.split(/[,\n]/).map(x => x.trim()).filter(Boolean) } })
     Object.assign(gameForm, { place: null, turn: null, how: '', note: '', cards: '' })
@@ -187,7 +194,7 @@ function toggleTheme(t: string) {
   draftThemes.value = draftThemes.value.includes(t) ? draftThemes.value.filter(x => x !== t) : [...draftThemes.value, t]
 }
 const saveStrategy = () => {
-  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: route.fullPath } })
+  if (!canEdit.value) return askEdit()
   return act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { themes: draftThemes.value, strategyNote: draftNote.value } }),
     'Estrategia guardada. Si elegiste una nueva, sus datos llegan con la próxima actualización diaria.')
 }
@@ -216,7 +223,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <tr><td class="code muted">Actualizado</td><td class="num">{{ fmtDate(data.deck.updatedAt) }}</td></tr>
         </tbody>
       </table>
-      <div class="between" style="align-items: center"><NuxtLink :to="`/mazos/${id}/actualizar`" class="btn soft">Actualizar lista</NuxtLink><span class="barcode" aria-hidden="true" /></div>
+      <div class="between" style="align-items: center"><NuxtLink v-if="!readOnly" :to="`/mazos/${id}/actualizar`" class="btn soft">Actualizar lista</NuxtLink><span class="barcode" aria-hidden="true" /></div>
     </aside>
 
   <main class="wrap tri-main">
@@ -224,7 +231,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     <header class="mhead">
       <div class="mban" :style="{ backgroundImage: heroBg, borderTopColor: colors.hex }">
         <NuxtLink to="/" class="code mback">← Mazos</NuxtLink>
-        <NuxtLink :to="`/mazos/${id}/actualizar`" class="code mupd">Actualizar</NuxtLink>
+        <NuxtLink v-if="!readOnly" :to="`/mazos/${id}/actualizar`" class="code mupd">Actualizar</NuxtLink>
         <div class="mtitle">
           <p class="code">{{ deckCode(data.deck) }} / {{ TIER_LABEL[data.deck.tier] }}</p>
           <p class="h mname">{{ data.deck.name.split(',')[0] }}</p>
@@ -237,7 +244,8 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace><span class="code muted">Estrategia</span><b class="code" :style="{ color: chosenThemes.length ? colors.accent : 'var(--mu)', fontSize: '12px' }">{{ chosenThemes.length ? chosenThemes.map((t: any) => t.name).join(' + ') : 'Elegir ›' }}</b></NuxtLink>
       </div>
     </header>
-    <div v-if="me?.admin" class="row">
+    <p v-if="readOnly" class="note">Mazo de <b>{{ (data.deck as any).owner?.name }}</b> · solo lectura</p>
+    <div v-if="canEdit" class="row">
       <label class="field inline">Nivel
         <select :value="data.deck.tier" @change="setTier(($event.target as HTMLSelectElement).value)"><option value="principal">Principal</option><option value="secundario">Secundario</option></select>
       </label>
@@ -301,7 +309,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
                 <td class="code nowrap" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }} <span class="chev">{{ openRole === r.key ? '▾' : '›' }}</span></td>
               </tr>
               <tr v-if="openRole === r.key && !isMobile" class="fopen">
-                <td colspan="6"><RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" /></td>
+                <td colspan="6"><RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" /></td>
               </tr>
               </template>
             </tbody>
@@ -481,7 +489,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     <div v-if="isMobile && openRole" class="sheet-bg" @click="openRole = null">
       <div class="sheet" role="dialog" aria-modal="true" :aria-label="`Opciones de ${ROLE_LABEL[openRole]}`" @click.stop>
         <div class="between sheet-head"><b class="code">{{ ROLE_LABEL[openRole] }} · opciones</b><button type="button" class="btn link code" @click="openRole = null">Cerrar ✕</button></div>
-        <RoleOptions :deck-id="id" :role="openRole" :label="ROLE_LABEL[openRole] ?? openRole" :commander="data.deck.commanders[0] ?? data.deck.name" />
+        <RoleOptions :deck-id="id" :role="openRole" :label="ROLE_LABEL[openRole] ?? openRole" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" />
       </div>
     </div>
 
@@ -521,7 +529,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               <td class="num r" :style="{ color: g.place === 1 ? colors.accent : undefined }">{{ g.place ? g.place + 'º' : '—' }}</td>
               <td class="num r">{{ g.turn ?? '—' }}</td><td class="small hide-sm">{{ g.how ?? '—' }}</td>
               <td class="small muted">{{ g.note ?? '' }}<template v-if="g.cards.length"> · {{ g.cards.join(', ') }}</template></td>
-              <td><button v-if="me?.admin" type="button" class="btn link code" @click="delGame(g.id)">Borrar</button></td>
+              <td><button v-if="canEdit" type="button" class="btn link code" @click="delGame(g.id)">Borrar</button></td>
             </tr>
           </tbody>
         </table></div>
@@ -617,7 +625,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               </template>
               <template v-else>
                 <span class="small">{{ c.roles.map((r: string) => ROLE_LABEL[r]).join(', ') || '—' }}<span v-if="c.rolesOverride" class="muted"> (tuyo)</span></span>
-                <button v-if="me?.admin" class="btn link small" type="button" @click="editRoles(c)">Corregir</button>
+                <button v-if="me?.owner" class="btn link small" type="button" @click="editRoles(c)">Corregir</button>
               </template>
             </td>
             <td class="r num">{{ fmtPct(c.inclusion) }}</td>
@@ -629,7 +637,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Bitácora -->
     <section v-else-if="tab === 'bitacora'" class="stack" style="max-width: 760px">
-      <div v-if="me?.admin" class="card">
+      <div v-if="canEdit" class="card">
         <label class="field">Nueva nota<textarea v-model="note" rows="4" placeholder="¿Qué pasó en la partida? ¿Por qué cambiaste algo?" style="font-family: var(--font); font-size: 16px; min-height: 100px" /></label>
         <div class="between"><span class="small muted">Las cartas del mazo que nombres quedan ligadas a la nota.</span><button class="btn primary" type="button" :disabled="!note.trim()" @click="addNote">Guardar</button></div>
       </div>
@@ -638,7 +646,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <div class="between small muted"><span>Nota</span><span>{{ fmtDate(j.created_at) }}</span></div>
         <p style="white-space: pre-wrap">{{ j.body }}</p>
         <div v-if="j.cards.length" class="row"><span v-for="c in j.cards" :key="c" class="chip ac">{{ c }}</span></div>
-        <button v-if="me?.admin" class="btn link small" type="button" style="align-self: flex-start" @click="delNote(j.id)">Borrar</button>
+        <button v-if="canEdit" class="btn link small" type="button" style="align-self: flex-start" @click="delNote(j.id)">Borrar</button>
       </article>
       <p v-if="!data.journal.length" class="muted small">Sin notas todavía.</p>
     </section>

@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
       (SELECT COALESCE(dc.oracle_id, c.oracle_id, cn.oracle_id) FROM deck_cards dc
          LEFT JOIN cards c ON c.name = dc.name LEFT JOIN card_names cn ON cn.name = dc.name
        WHERE dc.version_id = d.current_version_id AND dc.section = 'commander' LIMIT 1) AS commander_oid
-    FROM decks d ORDER BY d.tier = 'principal' DESC, d.name`)
+    FROM decks d WHERE d.user_id = ? ORDER BY d.tier = 'principal' DESC, d.name`, (await viewUser(event)).id)
   const fx = await latestFx(event)
   return {
     fx,

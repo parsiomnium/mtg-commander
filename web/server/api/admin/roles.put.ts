@@ -1,6 +1,6 @@
 // Corrección manual de las funciones de una carta (gana sobre las etiquetas de Scryfall). roles: null = quitar corrección.
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
+  await requireOwner(event) // corrige datos de cartas compartidos por todos
   const body = await readBody<{ card: string, roles: string[] | null }>(event)
   const ids = await resolveNames(event, [body.card])
   const oid = ids.get(body.card)

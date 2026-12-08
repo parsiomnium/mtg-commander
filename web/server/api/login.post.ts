@@ -1,18 +1,19 @@
-// Entrar con la clave de edición. { password }, { password, create: true } (solo si aún no hay clave) o { logout: true }
+// Entrar a un perfil: { userId, password } · salir: { logout: true }
 export default defineEventHandler(async (event) => {
-  const body = await readBody<{ password?: string, create?: boolean, logout?: boolean }>(event)
+  const body = await readBody<{ userId?: number, password?: string, logout?: boolean, create?: boolean }>(event)
   if (body?.logout) {
-    setEditCookie(event, null)
+    await setSession(event, null)
     return { ok: true }
   }
-  const password = body?.password ?? ''
-  if (body?.create) {
-    if (password.length < 8) throw createError({ statusCode: 400, statusMessage: 'La clave debe tener al menos 8 caracteres' })
-    if (!(await createPassword(event, password))) throw createError({ statusCode: 409, statusMessage: 'Ya existe una clave' })
-  } else if (!password || !(await checkPassword(event, password))) {
+  if (body?.create && Number(body.userId) === 1 && String(body.password ?? '').length >= 8) {
+    const created = await createFirstPassword(event, body.password!)
+    if (created) { await setSession(event, created); return { ok: true, slug: created.slug } }
+  }
+  const u = body?.userId && body.password ? await checkUserPassword(event, Number(body.userId), body.password) : null
+  if (!u) {
     await new Promise(r => setTimeout(r, 1000)) // frena intentos repetidos
     throw createError({ statusCode: 401, statusMessage: 'Clave incorrecta' })
   }
-  setEditCookie(event, await passwordToken(event))
-  return { ok: true }
+  await setSession(event, u)
+  return { ok: true, slug: u.slug }
 })

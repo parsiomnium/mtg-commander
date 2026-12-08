@@ -213,6 +213,17 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(c["uses"][0], {"name": "Karn, the Great Creator", "zones": ["B"]})
         self.assertEqual((c["requires"], c["mana_needed"], c["produces"]), (["A way to give lifelink"], "{W}", "Infinite damage"))
 
+    def test_profiles_do_not_mix(self):
+        self.db.execute("INSERT INTO users (id, slug, name, created_at) VALUES (2, 'amigo', 'Amigo', 'x')")
+        decks = self.db.query("SELECT id FROM decks ORDER BY id")
+        friend = decks[-1]["id"]
+        self.db.execute("UPDATE decks SET user_id = 2 WHERE id = ?", [friend])
+        self.assertTrue(self.pipe.run(), "\n".join(self.pipe.messages))
+        owner = {d["id"]: d["user_id"] for d in self.db.query("SELECT id, user_id FROM decks")}
+        for s in self.suggestions():
+            for donor in s["detail"].get("donors", []):
+                self.assertEqual(owner[donor["deck_id"]], owner[s["deck_id"]], "una carta no puede venir del mazo de otra persona")
+
     def test_second_run_writes_only_changes(self):
         self.assertTrue(self.pipe.run())
         self.pipe.messages.clear()

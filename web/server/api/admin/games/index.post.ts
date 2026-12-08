@@ -1,10 +1,8 @@
 // Anota una partida de un mazo. Si trae nota, también queda en la bitácora del mazo.
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
   const b = await readBody<{ deckId: number, playedOn?: string, players: number, place?: number | null, turn?: number | null, how?: string, note?: string, cards?: string[] }>(event)
   const deckId = Number(b.deckId)
-  const deck = await first<any>(event, 'SELECT id FROM decks WHERE id = ?', deckId)
-  if (!deck) throw createError({ statusCode: 404, statusMessage: 'Mazo no encontrado' })
+  await requireDeckOwner(event, deckId)
   const players = Number(b.players)
   if (!Number.isInteger(players) || players < 2 || players > 8) throw createError({ statusCode: 400, statusMessage: 'Jugadores inválido (2 a 8)' })
   const place = b.place == null ? null : Number(b.place)

@@ -36,7 +36,7 @@ export async function currentList(event: H3Event, deckId: number): Promise<Recor
   return Object.fromEntries(rows.map(r => [r.name, r.quantity]))
 }
 
-interface SaveInput { deckId?: number | null, text: string, tier?: string, reasons?: Record<string, string>, note?: string }
+interface SaveInput { userId: number, deckId?: number | null, text: string, tier?: string, reasons?: Record<string, string>, note?: string }
 
 /** Guarda una versión nueva: historial, motivos e inventario de copias libres. */
 export async function saveDeckVersion(event: H3Event, input: SaveInput) {
@@ -46,10 +46,11 @@ export async function saveDeckVersion(event: H3Event, input: SaveInput) {
   }
   const notFound = await ensureCards(event, [...Object.keys(allCards(parsed))])
   const ts = nowIso()
-  const slug = slugify(parsed.commanders[0]!)
+  // La persona 1 mantiene sus enlaces; las demás llevan prefijo para no chocar.
+  const slug = (input.userId === 1 ? '' : `u${input.userId}-`) + slugify(parsed.commanders[0]!)
   let deck = input.deckId
-    ? await first<DeckRow>(event, 'SELECT * FROM decks WHERE id = ?', input.deckId)
-    : await first<DeckRow>(event, 'SELECT * FROM decks WHERE slug = ?', slug)
+    ? await first<DeckRow>(event, 'SELECT * FROM decks WHERE id = ? AND user_id = ?', input.deckId, input.userId)
+    : await first<DeckRow>(event, 'SELECT * FROM decks WHERE slug = ? AND user_id = ?', slug, input.userId)
   const old = deck ? await currentList(event, deck.id) : {}
   const changes = diffCards(old, allCards(parsed))
   if (deck && !Object.keys(changes.added).length && !Object.keys(changes.removed).length) {
@@ -62,8 +63,8 @@ export async function saveDeckVersion(event: H3Event, input: SaveInput) {
   const identity = 'WUBRG'.split('').filter(c => identityRows.some(r => r.color_identity.includes(c))).join('')
 
   if (!deck) {
-    await run(event, 'INSERT INTO decks (slug, name, commanders, color_identity, tier, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
-      slug, parsed.commanders.join(' & '), JSON.stringify(parsed.commanders), identity,
+    await run(event, 'INSERT INTO decks (user_id, slug, name, commanders, color_identity, tier, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)',
+      input.userId, slug, parsed.commanders.join(' & '), JSON.stringify(parsed.commanders), identity,
       input.tier === 'principal' ? 'principal' : 'secundario', ts, ts)
     deck = (await first<DeckRow>(event, 'SELECT * FROM decks WHERE slug = ?', slug))!
   }
@@ -87,12 +88,12 @@ export async function saveDeckVersion(event: H3Event, input: SaveInput) {
     // Inventario: lo que sale queda como copia libre; lo que entra usa una copia libre si la hay.
     for (const [n, q] of Object.entries(changes.removed)) {
       if (BASIC_LANDS.has(n)) continue
-      stmts.push({ sql: `INSERT INTO inventory (card_name, free_qty, known, source, updated_at) VALUES (?,?,1,'salida',?)
-        ON CONFLICT(card_name) DO UPDATE SET free_qty = inventory.free_qty + excluded.free_qty, known = 1, updated_at = excluded.updated_at`, params: [n, q, ts] })
+      stmts.push({ sql: `INSERT INTO inventory (user_id, card_name, free_qty, known, source, updated_at) VALUES (?,?,?,1,'salida',?)
+        ON CONFLICT(user_id, card_name) DO UPDATE SET free_qty = inventory.free_qty + excluded.free_qty, known = 1, updated_at = excluded.updated_at`, params: [input.userId, n, q, ts] })
     }
     for (const [n, q] of Object.entries(changes.added)) {
       if (BASIC_LANDS.has(n)) continue
-      stmts.push({ sql: 'UPDATE inventory SET free_qty = MAX(0, free_qty - ?), updated_at = ? WHERE card_name = ? AND free_qty > 0', params: [q, ts, n] })
+      stmts.push({ sql: 'UPDATE inventory SET free_qty = MAX(0, free_qty - ?), updated_at = ? WHERE user_id = ? AND card_name = ? AND free_qty > 0', params: [q, ts, input.userId, n] })
     }
   }
   stmts.push({ sql: 'UPDATE decks SET current_version_id = ?, color_identity = COALESCE(NULLIF(?, \'\'), color_identity), updated_at = ? WHERE id = ?', params: [vid, identity, ts, deck.id] })

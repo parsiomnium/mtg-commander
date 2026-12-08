@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Panel que se abre al tocar una función del mazo: cartas candidatas con esa función y tus cartas actuales.
 // Solo datos (EDHREC general, estrategias elegidas, si la tienes, precio). La decisión es de ella.
-const props = defineProps<{ deckId: number | string, role: string, label: string, commander: string }>()
+const props = defineProps<{ deckId: number | string, role: string, label: string, commander: string, canEdit?: boolean }>()
 const { data: me } = useMe()
 const route = useRoute()
 const { data, pending, error, refresh } = await useFetch(() => `/api/decks/${props.deckId}/options`, {
@@ -19,7 +19,7 @@ const short = computed(() => props.commander.split(',')[0])
 const open = ref<string | null>(null)
 const err = ref('')
 async function dislike(name: string) {
-  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: route.fullPath } })
+  if (!props.canEdit) return me.value?.user ? undefined : navigateTo({ path: '/editar', query: { volver: route.fullPath } })
   err.value = ''
   try { await adminCall('/api/admin/prefs', { method: 'PUT', body: { card: name, pref: 'no_me_gusta' } }); await refresh() } catch (e: any) { err.value = e.message }
 }
@@ -60,7 +60,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
                 <td class="r hide-sm"><SynergyChip :value="o.synergy" /></td>
                 <td class="small"><span v-if="owned(o)" style="color: var(--gd)">{{ owned(o) }}</span><span v-else-if="o.removedFrom" class="muted">la sacaste de {{ o.removedFrom }}</span><span v-else class="muted">—</span></td>
                 <td class="num r">{{ fmtClp(o.clp) }}</td>
-                <td><button type="button" class="x code" title="No me gusta: no volver a mostrarla en ningún mazo" @click="dislike(o.name)">✕</button></td>
+                <td><button v-if="canEdit || !me?.user" type="button" class="x code" title="No me gusta: no volver a mostrarla en ningún mazo" @click="dislike(o.name)">✕</button></td>
               </tr>
               <tr v-if="open === o.name" class="detail">
                 <td />

@@ -1,7 +1,7 @@
 // Nota de bitácora. Las cartas del mazo nombradas en el texto quedan ligadas a la nota.
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
   const body = await readBody<{ deckId: number, body: string }>(event)
+  await requireDeckOwner(event, Number(body?.deckId))
   const text = body?.body?.trim()
   if (!text) throw createError({ statusCode: 400, statusMessage: 'La nota está vacía' })
   const deckNames = Object.keys(await currentList(event, body.deckId))
