@@ -1,34 +1,62 @@
-"""Capturas de la web en celular y escritorio (lo usa el workflow «Capturas»)."""
+"""Capturas de todas las vistas de la web en celular y escritorio (lo usa el workflow «Capturas»).
+
+Escribe capturas/<tamaño>-<vista>.png y capturas/indice.json con el orden y el título de cada vista.
+"""
+import json
 import sys
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1].rstrip("/")
-PAGES = [("inicio", "/"), ("mazo", "/mazos/1"), ("mazo-ingris", "/mazos/9"), ("mazo-estrategia", "/mazos/9?tab=estrategia"), ("mazo-partidas", "/mazos/1?tab=partidas"),
-         ("mazo-cartas", "/mazos/1?tab=cartas"), ("sugerencias", "/sugerencias"), ("compras", "/compras"),
-         ("coleccion", "/coleccion"), ("ajustes", "/ajustes")]
-SIZES = [("movil", 390, 844, 3), ("escritorio", 1440, 900, 1)]
+# (id, título, ruta, acción opcional)
+PAGES = [
+    ("01-inicio", "Inicio · Mazos", "/", None),
+    ("02-inicio-galeria", "Inicio · secundarios en galería", "/", "Galería"),
+    ("03-mazo-analisis", "Mazo (Kwia) · Análisis", "/mazos/1", None),
+    ("04-mazo-funcion-abierta", "Mazo (Kwia) · opciones de una función", "/mazos/1", "fila:Robo"),
+    ("05-mazo-sobran", "Mazo (Ingris, 110) · Análisis", "/mazos/9", None),
+    ("06-mazo-estrategia", "Mazo (Ingris) · Estrategia", "/mazos/9?tab=estrategia", None),
+    ("07-mazo-partidas", "Mazo (Kwia) · Partidas", "/mazos/1?tab=partidas", None),
+    ("08-mazo-edhrec", "Mazo (Kwia) · EDHREC", "/mazos/1?tab=edhrec", None),
+    ("09-mazo-cartas", "Mazo (Kwia) · Cartas", "/mazos/1?tab=cartas", None),
+    ("10-mazo-bitacora", "Mazo (Kwia) · Bitácora", "/mazos/1?tab=bitacora", None),
+    ("11-mazo-historial", "Mazo (Kwia) · Historial", "/mazos/1?tab=historial", None),
+    ("12-mazo-actualizar", "Mazo · Actualizar lista", "/mazos/1/actualizar", None),
+    ("13-sugerencias", "Sugerencias · una a la vez", "/sugerencias", None),
+    ("14-sugerencias-global", "Sugerencias · vista global", "/sugerencias", "Vista global"),
+    ("15-coleccion", "Colección", "/coleccion", None),
+    ("16-compras", "Compras", "/compras", None),
+    ("17-nuevo-mazo", "Agregar mazo", "/mazos/nuevo", None),
+    ("18-ajustes", "Ajustes", "/ajustes", None),
+    ("19-editar", "Entrar para editar", "/editar", None),
+]
+SIZES = [("movil", 390, 844, 2), ("escritorio", 1440, 900, 1)]
+index = []
 
 with sync_playwright() as p:
     b = p.chromium.launch()
     for size, w, h, scale in SIZES:
-        ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=scale, is_mobile=size == "movil", has_touch=size == "movil")
-        for name, path in PAGES:
+        ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=scale,
+                            is_mobile=size == "movil", has_touch=size == "movil")
+        for vid, title, path, action in PAGES:
             pg = ctx.new_page()
             pg.goto(BASE + path, wait_until="networkidle", timeout=60000)
-            pg.wait_for_timeout(1500)
-            over = pg.evaluate("""() => { const W = document.documentElement.clientWidth; const out = [];
-              for (const el of document.querySelectorAll('body *')) { const r = el.getBoundingClientRect();
-                if (r.right > W + 1 && r.width > 0 && getComputedStyle(el).position !== 'fixed') {
-                  let p = el.parentElement, clipped = false;
-                  while (p) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip') { clipped = true; break } p = p.parentElement }
-                  if (!clipped) out.push(el.tagName.toLowerCase() + '.' + [...el.classList].join('.') + ' ' + Math.round(r.right)) } }
-              return { scrollW: document.documentElement.scrollWidth, W, over: out.slice(0, 15) } }""")
-            print(size, name, over)
-            pg.screenshot(path=f"capturas/{size}-{name}.png", full_page=True, type="png")
-            # Secciones sueltas para revisar de cerca
-            for h in ["Base de maná", "Combos (Commander Spellbook)"] if name == "mazo-ingris" else []:
-                sec = pg.locator("section.card", has=pg.locator("h2", has_text=h)).first
-                if sec.count():
-                    sec.screenshot(path=f"capturas/{size}-{name}-{h.split()[0].lower()}.png")
+            pg.wait_for_timeout(1200)
+            try:
+                if action and action.startswith("fila:"):
+                    pg.locator("tr.frow", has_text=action[5:]).first.click()
+                    pg.wait_for_timeout(2500)
+                elif action:
+                    pg.get_by_role("radio", name=action).first.click()
+                    pg.wait_for_timeout(1500)
+            except Exception as e:  # noqa: BLE001
+                print("acción falló", vid, size, e)
+            # Carga perezosa de imágenes: recorre la página antes de capturar
+            pg.evaluate("""async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)) } window.scrollTo(0, 0) }""")
+            pg.wait_for_timeout(800)
+            pg.screenshot(path=f"capturas/{size}-{vid}.png", full_page=True, type="png")
+            height = pg.evaluate("document.documentElement.scrollHeight")
+            index.append({"id": vid, "title": title, "path": path, "size": size, "width": w, "height": height, "scale": scale})
+            print(size, vid, height)
             pg.close()
         ctx.close()
+json.dump(index, open("capturas/indice.json", "w"), ensure_ascii=False, indent=1)
