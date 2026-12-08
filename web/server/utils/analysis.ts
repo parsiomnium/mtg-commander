@@ -113,8 +113,8 @@ export function computeRoles(cards: DeckCard[], averages: Record<string, number>
     key: k, label: ROLE_LABELS[k]!, have: have[k]!, avg: averages[k] ?? null,
     lo: ranges[k]?.lo ?? null, hi: ranges[k]?.hi ?? null, rangeSources: ranges[k]?.sources ?? 0,
     deficit: averages[k] ? have[k]! < averages[k]! : false, cards: members[k]!,
-    split: k === 'ramp' ? { a: split.ramp.cheap, aLabel: 'barato (≤2)', b: split.ramp.pricey, bLabel: 'caro (3+)' }
-      : k === 'robo' ? { a: split.robo.engine, aLabel: 'motor (repite)', b: split.robo.once, bLabel: 'de una vez' } : null,
+    split: k === 'ramp' ? { a: split.ramp.cheap, aLabel: 'baratos', b: split.ramp.pricey, bLabel: 'caros' }
+      : k === 'robo' ? { a: split.robo.engine, aLabel: 'motor', b: split.robo.once, bLabel: 'de una vez' } : null,
   }))
 }
 

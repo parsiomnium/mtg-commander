@@ -52,12 +52,12 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
           </thead>
           <tbody>
             <template v-for="o in rows" :key="o.name">
-              <tr>
+              <tr :class="{ dimrow: synergyLevel(o.synergy) <= 1 }">
                 <td><button v-if="o.oracleId" type="button" class="thumb" :aria-label="`Ver ${o.name}`" @click="open = open === o.name ? null : o.name"><img :src="`/img/small/${o.oracleId}`" alt="" loading="lazy" width="36" height="50"></button></td>
                 <td><button type="button" class="cname" @click="open = open === o.name ? null : o.name">{{ o.name }}</button></td>
                 <td class="num r">{{ o.inclusion == null ? '—' : fmtPct(o.inclusion) }}</td>
                 <td v-for="t in data.themes" :key="t.theme" class="num r">{{ o.themes[t.theme] == null ? '—' : fmtPct(o.themes[t.theme]) }}</td>
-                <td class="num r hide-sm">{{ o.synergy == null ? '—' : fmtNum(o.synergy, true) }}</td>
+                <td class="r hide-sm"><SynergyChip :value="o.synergy" /></td>
                 <td class="small"><span v-if="owned(o)" style="color: var(--gd)">{{ owned(o) }}</span><span v-else-if="o.removedFrom" class="muted">la sacaste de {{ o.removedFrom }}</span><span v-else class="muted">—</span></td>
                 <td class="num r">{{ fmtClp(o.clp) }}</td>
                 <td><button type="button" class="x code" title="No me gusta: no volver a mostrarla en ningún mazo" @click="dislike(o.name)">✕</button></td>
@@ -87,7 +87,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
                 <td>{{ o.name }}</td>
                 <td class="num r">{{ o.inclusion == null ? '—' : fmtPct(o.inclusion) }}</td>
                 <td v-for="t in data.themes" :key="t.theme" class="num r">{{ o.themes[t.theme] == null ? '—' : fmtPct(o.themes[t.theme]) }}</td>
-                <td class="num r">{{ o.synergy == null ? '—' : fmtNum(o.synergy, true) }}</td>
+                <td class="r"><SynergyChip :value="o.synergy" /></td>
               </tr>
             </tbody>
           </table>
@@ -113,5 +113,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
 .drow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: start; }
 .drow img { width: 200px; height: auto; border-radius: 8px; }
 .r { text-align: right; }
+.dimrow { opacity: .5; }
+.dimrow:hover { opacity: 1; }
 @media (max-width: 600px) { .drow { grid-template-columns: 1fr; } }
 </style>

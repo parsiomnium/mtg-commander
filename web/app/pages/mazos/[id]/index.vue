@@ -35,6 +35,13 @@ watchEffect(() => {
   if (!target.value && data.value) target.value = String(playsAs.value ?? Math.min(4, (official.value ?? 2) + 1))
 })
 const plan = computed(() => data.value?.bracketPlan?.targets?.[target.value] ?? null)
+const planTab = ref('')
+const planOpen = ref<string | null>(null)
+const planTabs = computed(() => [
+  ...removeLists.value.map(([k, list]: any) => ({ key: 'r-' + k, label: `Sacar · ${LIST_LABEL[k] ?? k}`, list, remove: true })),
+  ...addLists.value.map(([k, list]: any) => ({ key: 'a-' + k, label: LIST_LABEL[k] ?? k, list, remove: false })),
+])
+const activePlanTab = computed(() => planTabs.value.find(t => t.key === planTab.value) ?? planTabs.value[0] ?? null)
 const removeLists = computed(() => Object.entries<any>(plan.value?.remove ?? {}).filter(([, l]) => l.length))
 const addLists = computed(() => Object.entries<any>(plan.value?.add ?? {}).filter(([, l]) => l.length))
 
@@ -72,6 +79,20 @@ function verdict(r: any) {
 // Probabilidades (exactas)
 const library = computed(() => Math.max(1, (data.value?.deck.total ?? 100) - (data.value?.deck.commanders.length ?? 1)))
 const pct = (p: number) => `${Math.round(p * 100)}%`
+const mbMax = computed(() => Math.max(40, ...(data.value?.analysis.manaBase.colors ?? []).map((c: any) => Math.max(c.need ?? 0, c.sources + c.rocks) + 2)))
+const landMax = computed(() => Math.max(45, (data.value?.analysis.manaBase.suggestedLands ?? 0) + 5, (data.value?.analysis.manaBase.lands ?? 0) + 2))
+function mbVerdict(c: any) {
+  const have = c.sources + c.rocks
+  if (!c.need || have >= c.need) return { text: 'OK', color: colors.value.accent }
+  if (c.need - have <= 6) return { text: `Faltan ${c.need - have} fuentes`, color: 'var(--wn)' }
+  return { text: `${(c.card ?? '').split(',')[0]} se atrasa`, color: 'var(--ink)' }
+}
+const landsText = computed(() => {
+  const m = data.value?.analysis.manaBase
+  if (!m) return ''
+  const d = m.lands - m.suggestedLands
+  return Math.abs(d) <= 1 ? 'OK' : d < 0 ? `Suma ${-d - 1} tierra${-d - 1 > 1 ? 's' : ''}` : `Sobran ${d - 1} tierra${d - 1 > 1 ? 's' : ''}`
+})
 const landsOk = computed(() => { const m = data.value?.analysis.manaBase; return m ? Math.abs(m.lands - m.suggestedLands) <= 1 : true })
 const probRows = computed(() => {
   const d = data.value
@@ -123,6 +144,19 @@ const PRODUCE: Record<string, string> = {
   'Infinite magnitude': 'magnitud infinita', 'Infinite tokens': 'fichas infinitas', 'Infinite creature tokens': 'fichas de criatura infinitas',
 }
 const produceEs = (p: string) => p.split(', ').map(x => PRODUCE[x] ?? x).join(', ')
+
+const roleSub = (r: any) => (r.split ? `${r.split.a} ${r.split.aLabel} · ${r.split.b} ${r.split.bLabel}` : ROLE_WHAT[r.key])
+function verdictShort(r: any) {
+  const t = verdict(r).text
+  return t.replace(' sobre el rango', ' sobre').replace('Dentro del rango', 'En rango').replace(' sobre lo normal', ' sobre')
+}
+// Celular: distribución propia (tarjetas y panel desde abajo)
+const isMobile = ref(false)
+onMounted(() => {
+  const mq = window.matchMedia('(max-width: 700px)')
+  const set = () => { isMobile.value = mq.matches }
+  set(); mq.addEventListener('change', set)
+})
 
 // Función abierta en la tabla (muestra opciones para esa función)
 const openRole = ref<string | null>(null)
@@ -186,6 +220,23 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     </aside>
 
   <main class="wrap tri-main">
+    <!-- Celular: ficha compacta (banner + 4 datos) -->
+    <header class="mhead">
+      <div class="mban" :style="{ backgroundImage: heroBg, borderTopColor: colors.hex }">
+        <NuxtLink to="/" class="code mback">← Mazos</NuxtLink>
+        <NuxtLink :to="`/mazos/${id}/actualizar`" class="code mupd">Actualizar</NuxtLink>
+        <div class="mtitle">
+          <p class="code">{{ deckCode(data.deck) }} / {{ TIER_LABEL[data.deck.tier] }}</p>
+          <p class="h mname">{{ data.deck.name.split(',')[0] }}</p>
+        </div>
+      </div>
+      <div class="mstats">
+        <div><span class="code muted">Cartas</span><b class="num" :style="{ color: data.deck.total !== 100 ? 'var(--wn)' : undefined }">{{ data.deck.total }}{{ data.deck.total === 100 ? ' ✓' : '' }}</b></div>
+        <div><span class="code muted">Bracket</span><b class="num">B{{ official ?? '—' }}{{ playsAs && playsAs !== official ? ` → juega B${playsAs}` : '' }}</b></div>
+        <div><span class="code muted">Valor</span><b class="num">{{ fmtClp(data.deck.clp) }}</b></div>
+        <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace><span class="code muted">Estrategia</span><b class="code" :style="{ color: chosenThemes.length ? colors.accent : 'var(--mu)', fontSize: '12px' }">{{ chosenThemes.length ? chosenThemes.map((t: any) => t.name).join(' + ') : 'Elegir ›' }}</b></NuxtLink>
+      </div>
+    </header>
     <div v-if="me?.admin" class="row">
       <label class="field inline">Nivel
         <select :value="data.deck.tier" @change="setTier(($event.target as HTMLSelectElement).value)"><option value="principal">Principal</option><option value="secundario">Secundario</option></select>
@@ -231,25 +282,44 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       <div class="grid three">
         <section class="card wide">
           <div class="between"><h2>Funciones</h2><span class="code muted">{{ data.edhrec ? `vs ${data.edhrec.numDecks.toLocaleString('es-CL')} mazos · EDHREC` : 'EDHREC aún sin datos' }}</span></div>
-          <div class="scroll"><table class="ftable">
-            <thead><tr><th class="w-i" /><th>Tarea</th><th>Tienes</th><th>Caja gris = rango normal · raya = típico · barra = tú</th><th>Bajo · típ · alto</th><th>Veredicto · toca para ver opciones</th></tr></thead>
+          <div class="legend">
+            <span><i class="lg-have" /> <span class="code">Tus cartas</span></span>
+            <span><i class="lg-box" /> <span class="code">Rango normal</span></span>
+            <span><i class="lg-typ" /> <span class="code">Lo típico</span></span>
+            <span><i class="lg-low" /> <span class="code">Bajo el rango</span></span>
+          </div>
+          <div class="scroll fdesk"><table class="ftable">
+            <thead><tr><th class="w-i" /><th>Tarea</th><th>Tienes</th><th>Comparado con lo normal</th><th>Rango · típico</th><th>Veredicto</th></tr></thead>
             <tbody>
               <template v-for="r in data.analysis.roles" :key="r.key">
               <tr class="frow" :class="{ open: openRole === r.key }" tabindex="0" role="button" :aria-expanded="openRole === r.key" @click="toggleRole(r.key)" @keydown.enter.prevent="toggleRole(r.key)" @keydown.space.prevent="toggleRole(r.key)">
                 <td><PixelIcon :name="r.key" /></td>
-                <td><b>{{ r.label }}</b><span class="small muted fwhat">{{ r.split ? `${r.split.a} ${r.split.aLabel} · ${r.split.b} ${r.split.bLabel}` : ROLE_WHAT[r.key] }}</span></td>
+                <td class="nowrap"><b>{{ r.label }}</b><span class="small muted fwhat">{{ roleSub(r) }}</span></td>
                 <td class="num fnum">{{ r.have }}<span class="muted">/{{ r.avg ?? '—' }}</span></td>
-                <td class="fbarcell"><span class="bar rbar"><b v-if="r.rangeSources >= 2 && r.hi > 0" class="rbox" :style="{ left: (r.lo / maxRole * 100) + '%', width: (Math.max(r.hi - r.lo, 0.15) / maxRole * 100) + '%' }" /><i :style="{ width: (r.have / maxRole * 100) + '%', background: verdict(r).short ? 'var(--wn)' : 'var(--d-accent)' }" /><em v-if="r.avg" :style="{ left: `calc(${r.avg / maxRole * 100}% - 1px)` }" /></span></td>
-                <td class="num small rng">{{ r.rangeSources >= 2 ? `${r.lo} · ${r.avg ?? '—'} · ${r.hi}` : (r.avg ?? '—') }}</td>
-                <td class="code" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }} <span class="chev">{{ openRole === r.key ? '▾' : '▸' }}</span></td>
+                <td class="fbarcell"><RoleBar :r="r" :max="maxRole" :color="verdict(r).short ? 'var(--wn)' : 'var(--d-accent)'" /></td>
+                <td class="num small rng"><template v-if="r.rangeSources >= 2"><span class="muted">{{ r.lo }}–{{ r.hi }}</span> · {{ r.avg ?? '—' }}</template><template v-else>{{ r.avg ?? '—' }}</template></td>
+                <td class="code nowrap" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }} <span class="chev">{{ openRole === r.key ? '▾' : '›' }}</span></td>
               </tr>
-              <tr v-if="openRole === r.key" class="fopen">
+              <tr v-if="openRole === r.key && !isMobile" class="fopen">
                 <td colspan="6"><RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" /></td>
               </tr>
               </template>
             </tbody>
           </table></div>
-          <p class="small muted">Rango = mínimo y máximo entre el mazo promedio de EDHREC del comandante y los de sus estrategias más jugadas; típico = el general. Naranjo = bajo el rango. Puedes corregir las funciones de una carta en Cartas.</p>
+          <!-- Celular: cada función como tarjeta -->
+          <div class="fcards">
+            <button v-for="r in data.analysis.roles" :key="r.key" type="button" class="fcard" @click="toggleRole(r.key)">
+              <span class="fchead"><PixelIcon :name="r.key" :size="18" /><b>{{ r.label }}</b><span class="tag" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdictShort(r) }}</span><span class="muted">›</span></span>
+              <RoleBar :r="r" :max="maxRole" :color="verdict(r).short ? 'var(--wn)' : 'var(--d-accent)'" />
+              <span class="fcfoot code"><span><b>{{ r.have }}</b> tienes<template v-if="r.rangeSources >= 2"> · rango {{ r.lo }}–{{ r.hi }}</template><template v-else-if="r.avg != null"> · típico {{ r.avg }}</template></span><span>{{ r.split ? roleSub(r) : '' }}</span></span>
+            </button>
+          </div>
+          <p class="fnote small">
+            <span><b class="code">Rango</b> <i>mín–máx de los mazos promedio de EDHREC</i></span>
+            <span><b class="code">Típico</b> <i>el promedio general</i></span>
+            <span style="color: var(--wn)"><b class="code">Naranjo</b> <i>bajo el rango</i></span>
+            <span class="muted">¿Una función mal asignada? Corrígela en <NuxtLink :to="{ query: { tab: 'cartas' } }"><b>Cartas</b></NuxtLink></span>
+          </p>
         </section>
         <section class="card">
           <h2>Curva de maná</h2>
@@ -263,29 +333,32 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           </div>
         </section>
         <section class="card">
-          <h2>Base de maná</h2>
+          <div class="between" style="align-items: center"><h2>Base de maná</h2><InfoTip label="Cómo se calcula la base de maná">«A tiempo» es la probabilidad exacta de tener los símbolos de esa carta en su turno (su coste), sin mulligan ni ramp que busca tierras. La raya marca las fuentes necesarias para lograrlo el 90 % de las veces. Fuentes = tierras que dan el color + cartas de coste 2 o menos que lo producen. Tierras sugeridas: fórmula de Frank Karsten para 99 cartas.</InfoTip></div>
+          <div class="legend">
+            <span><i class="lg-ink" /> <span class="code">Tienes</span></span>
+            <span><i class="lg-typ" /> <span class="code">Para el 90 %</span></span>
+          </div>
           <div v-for="c in data.analysis.manaBase.colors" :key="c.color" class="mb">
             <div class="between mbhead">
               <span class="row" style="gap: 8px"><ManaPips :identity="c.color" :size="14" /><b>{{ MANA[c.color] }}</b></span>
-              <span class="num">{{ c.sources + c.rocks }} fuentes</span>
+              <span class="num"><b class="big2">{{ c.sources + c.rocks }}</b><span class="muted"> / {{ c.need || '—' }}</span></span>
             </div>
-            <p class="small muted">{{ c.sources }} tierras{{ c.rocks ? ` + ${c.rocks} otras de coste ≤2` : '' }}</p>
-            <template v-if="c.card">
-              <div class="mbbar">
-                <span class="bar"><i :style="{ width: (c.onTime * 100) + '%', background: c.onTime >= 0.9 ? 'var(--d-accent)' : c.onTime < 0.6 ? 'var(--wn)' : 'var(--ink)' }" /><em style="left: calc(90% - 1px)" /></span>
-                <span class="num" :style="{ color: c.onTime >= 0.9 ? colors.accent : c.onTime < 0.6 ? 'var(--wn)' : undefined }">{{ pct(c.onTime) }}</span>
-              </div>
-              <p class="small">La más exigente: <b>{{ c.card }}</b> ({{ c.pips }} símbolo{{ c.pips > 1 ? 's' : '' }} en turno {{ c.turn }}). Sale a tiempo el {{ pct(c.onTime) }} de las veces<template v-if="c.onTime < 0.9">; para el 90 % harían falta {{ c.need }} fuentes</template>.</p>
-            </template>
+            <span class="bar mbg"><i :style="{ width: Math.min(100, (c.sources + c.rocks) / mbMax * 100) + '%', background: mbVerdict(c).color }" /><em v-if="c.need" :style="{ left: `calc(${Math.min(100, c.need / mbMax * 100)}% - 1px)` }" /></span>
+            <div class="between mbfoot">
+              <span class="tag" :style="{ color: mbVerdict(c).color }">{{ mbVerdict(c).text }}</span>
+              <span v-if="c.card" class="small muted row" style="gap: 6px">a tiempo <b class="num" :style="{ color: c.onTime >= 0.9 ? colors.accent : c.onTime < 0.6 ? 'var(--wn)' : 'var(--ink)' }">{{ pct(c.onTime) }}</b>
+                <InfoTip :label="`Detalle de ${MANA[c.color]}`"><b>{{ c.card }}</b>: {{ c.pips }} símbolo{{ c.pips > 1 ? 's' : '' }} en turno {{ c.turn }}. Con {{ c.sources }} tierras{{ c.rocks ? ` y ${c.rocks} fuentes baratas` : '' }} sale a tiempo el {{ pct(c.onTime) }} de las veces; para el 90 % harían falta {{ c.need }} fuentes.</InfoTip>
+              </span>
+            </div>
           </div>
           <div class="mb">
-            <div class="between mbhead">
-              <b>Tierras</b>
-              <span class="num">{{ data.analysis.manaBase.lands }} <span :style="{ color: landsOk ? colors.accent : 'var(--wn)' }">· {{ landsOk ? 'OK' : data.analysis.manaBase.lands < data.analysis.manaBase.suggestedLands ? 'pocas' : 'muchas' }}</span></span>
+            <div class="between mbhead"><b>Tierras</b><span class="num"><b class="big2">{{ data.analysis.manaBase.lands }}</b><span class="muted"> / {{ data.analysis.manaBase.suggestedLands - 1 }}–{{ data.analysis.manaBase.suggestedLands + 1 }}</span></span></div>
+            <span class="bar mbg"><i :style="{ width: Math.min(100, data.analysis.manaBase.lands / landMax * 100) + '%', background: landsOk ? 'var(--ink)' : 'var(--wn)' }" /><b class="rbox" :style="{ left: ((data.analysis.manaBase.suggestedLands - 1) / landMax * 100) + '%', width: (2 / landMax * 100) + '%' }" /></span>
+            <div class="between mbfoot">
+              <span class="tag" :style="{ color: landsOk ? colors.accent : 'var(--wn)' }">{{ landsText }}</span>
+              <span class="small muted row" style="gap: 6px">Karsten <InfoTip label="Fórmula de tierras">Tierras sugeridas = 31,42 + 3,13 × coste medio ({{ fmtNum(data.analysis.manaBase.avgMv) }}) − 0,28 × cartas baratas de ramp o robo ({{ data.analysis.manaBase.cheap }}). Frank Karsten, para mazos de 99.</InfoTip></span>
             </div>
-            <p class="small muted">Sugeridas {{ data.analysis.manaBase.suggestedLands - 1 }}–{{ data.analysis.manaBase.suggestedLands + 1 }}, por coste medio {{ fmtNum(data.analysis.manaBase.avgMv) }} y {{ data.analysis.manaBase.cheap }} cartas baratas de ramp o robo (fórmula de Frank Karsten).</p>
           </div>
-          <p class="small muted">La barra es la probabilidad exacta de tener los símbolos de esa carta en su turno, sin mulligan ni ramp; la raya marca el 90 %.</p>
         </section>
         <section class="card">
           <h2>Probabilidades</h2>
@@ -321,30 +394,45 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       </div>
 
       <section v-if="data.bracketPlan" class="card">
-        <div class="between">
-          <h2>Para jugarlo en bracket oficial…</h2>
-          <div class="seg" role="radiogroup" aria-label="Bracket objetivo">
-            <button v-for="b in ['2', '3', '4']" :key="b" type="button" role="radio" :aria-checked="target === b" :class="{ on: target === b }" @click="target = b">Bracket {{ b }}</button>
-          </div>
+        <div class="between" style="align-items: center">
+          <h2>Llevarlo a bracket</h2>
+          <span class="row" style="gap: 14px">
+            <span class="seg" role="radiogroup" aria-label="Bracket objetivo">
+              <button v-for="b in ['2', '3', '4']" :key="b" type="button" role="radio" :aria-checked="target === b" :class="{ on: target === b }" @click="target = b; planTab = ''">B{{ b }}</button>
+            </span>
+            <InfoTip label="Qué es este plan">Qué sacar o agregar para cumplir los criterios oficiales del bracket elegido, sin importar la sinergia. Lo que se puede agregar sale de las cartas más jugadas con este comandante en EDHREC; nunca incluye piezas de combo.</InfoTip>
+          </span>
         </div>
-        <p class="small muted">Qué sacar o agregar para cumplir los criterios oficiales de ese bracket, sin importar la sinergia. Lo agregable sale de las cartas más jugadas con este comandante en EDHREC; no incluye piezas de combo.</p>
-        <p v-if="plan && plan.gc_slots != null && target !== '2'" class="note ok">Puedes tener {{ target === '3' ? 'hasta 3' : 'cualquier cantidad de' }} Game Changers; hoy tienes {{ data.bracketPlan.current.game_changers }}{{ target === '3' ? ` (quedan ${plan.gc_slots} cupos)` : '' }}.</p>
-        <p v-if="plan && !removeLists.length && target !== '4'" class="note ok">Hoy ya cumple los criterios de bracket {{ target }}: no hay que sacar nada.</p>
-        <div v-for="[k, list] in removeLists" :key="'r' + k" class="stack">
-          <h3 style="color: var(--rd)">Sacar · {{ LIST_LABEL[k] }}</h3>
-          <div class="cards-grid">
-            <CardTile v-for="c in list" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type" />
-          </div>
+        <div v-if="plan" class="row" style="gap: 8px">
+          <span v-if="!removeLists.length && target !== '4'" class="tag" :style="{ color: colors.accent }">✓ Ya cumple B{{ target }}</span>
+          <span v-if="plan.gc_slots != null && target !== '2'" class="tag">Game Changers {{ data.bracketPlan.current.game_changers }} / {{ target === '3' ? 3 : '∞' }}</span>
+          <span class="tag" :style="{ color: removeLists.length ? 'var(--wn)' : undefined }">Sacar: {{ removeLists.length ? removeLists.reduce((n: number, [, l]: any) => n + l.length, 0) : 'nada' }}</span>
         </div>
-        <div v-for="[k, list] in addLists" :key="'a' + k" class="stack">
-          <h3 style="color: var(--gd)">Puedes agregar · {{ LIST_LABEL[k] }}</h3>
-          <div class="cards-grid">
-            <CardTile v-for="c in list" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type">
-              <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
-              <div class="row"><SynergyChip :value="c.synergy" /><span class="small num">{{ fmtClp(c.clp) }}</span></div>
-              <span v-if="where(c)" class="chip ac">{{ where(c) }}</span>
-            </CardTile>
-          </div>
+        <nav v-if="planTabs.length" class="ptabs ptabs-sm" aria-label="Listas del plan">
+          <a v-for="t in planTabs" :key="t.key" href="#" :class="{ on: t.key === activePlanTab?.key }" :style="t.remove ? { color: 'var(--wn)' } : undefined" @click.prevent="planTab = t.key">{{ t.label }} · {{ t.list.length }}</a>
+        </nav>
+        <div v-if="activePlanTab" class="scroll"><table class="ptable">
+          <thead><tr><th class="w-img" /><th>Carta</th><th v-if="!activePlanTab.remove" class="hide-sm">Se juega con {{ (data.deck.commanders[0] ?? '').split(',')[0] }}</th><th v-if="!activePlanTab.remove">Sinergia</th><th v-if="!activePlanTab.remove" class="r">Precio</th><th /></tr></thead>
+          <tbody>
+            <template v-for="c in activePlanTab.list" :key="c.name">
+              <tr :class="{ dimrow: !activePlanTab.remove && synergyLevel(c.synergy) <= 1 }">
+                <td><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" width="30" height="42" loading="lazy" class="pthumb"></td>
+                <td><b>{{ c.name }}</b><span v-if="where(c)" class="small fwhat" style="color: var(--gd)">{{ where(c) }}</span></td>
+                <td v-if="!activePlanTab.remove" class="hide-sm"><PctBar :value="c.inclusion" label="Inclusión en EDHREC" /></td>
+                <td v-if="!activePlanTab.remove"><SynergyChip :value="c.synergy" /></td>
+                <td v-if="!activePlanTab.remove" class="num r">{{ fmtClp(c.clp) }}</td>
+                <td class="r"><button type="button" class="btn link code" @click="planOpen = planOpen === c.name ? null : c.name">{{ planOpen === c.name ? 'Cerrar' : 'Ver ›' }}</button></td>
+              </tr>
+              <tr v-if="planOpen === c.name" class="detail"><td /><td :colspan="activePlanTab.remove ? 2 : 5">
+                <div class="drow"><img v-if="c.oracleId" :src="`/img/normal/${c.oracleId}`" :alt="c.name" width="180" height="251" loading="lazy"><div class="stack" style="gap: 6px"><b>{{ c.name }}</b><span class="small muted">{{ c.type }}</span><p class="small" style="white-space: pre-wrap">{{ c.text }}</p></div></div>
+              </td></tr>
+            </template>
+          </tbody>
+        </table></div>
+        <div v-if="activePlanTab && !activePlanTab.remove" class="legend small">
+          <span><SynergyChip :value="12" /> <i class="muted">+10 o más</i></span>
+          <span><SynergyChip :value="5" /> <i class="muted">+3 a +9</i></span>
+          <span><SynergyChip :value="0" /> <i class="muted">+2 o menos, se ve atenuada</i></span>
         </div>
       </section>
 
@@ -388,6 +476,14 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </template>
       </section>
     </template>
+
+    <!-- Celular: opciones de una función en un panel desde abajo -->
+    <div v-if="isMobile && openRole" class="sheet-bg" @click="openRole = null">
+      <div class="sheet" role="dialog" aria-modal="true" :aria-label="`Opciones de ${ROLE_LABEL[openRole]}`" @click.stop>
+        <div class="between sheet-head"><b class="code">{{ ROLE_LABEL[openRole] }} · opciones</b><button type="button" class="btn link code" @click="openRole = null">Cerrar ✕</button></div>
+        <RoleOptions :deck-id="id" :role="openRole" :label="ROLE_LABEL[openRole] ?? openRole" :commander="data.deck.commanders[0] ?? data.deck.name" />
+      </div>
+    </div>
 
     <!-- Partidas -->
     <section v-else-if="tab === 'partidas'" class="stack">
@@ -587,6 +683,36 @@ details[open] .lnk { visibility: hidden; }
 .frow:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
 .chev { color: var(--mu); }
 .fopen > td { padding-top: 0; border-bottom: 1px solid var(--ink); }
+
+/* Leyendas y notas cortas */
+.legend { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; }
+.legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.lg-have { width: 28px; height: 10px; background: var(--d-accent); display: inline-block; }
+.lg-ink { width: 28px; height: 10px; background: var(--ink); display: inline-block; }
+.lg-low { width: 28px; height: 10px; background: var(--wn); display: inline-block; }
+.lg-box { width: 28px; height: 14px; background: var(--ln2); outline: 1px solid var(--ink); display: inline-block; }
+.lg-typ { width: 2px; height: 18px; background: var(--ink); display: inline-block; }
+.fnote { display: flex; gap: 4px 22px; flex-wrap: wrap; margin: 0; }
+.fnote i, .legend i.muted { font-style: italic; }
+.nowrap { white-space: nowrap; }
+.big2 { font-size: 16px; }
+.mbg { margin: 8px 0 2px; }
+.mbg .rbox { position: absolute; top: -4px; bottom: -4px; outline: 1px solid var(--ink); background: transparent; }
+.mbfoot { align-items: center; margin-top: 8px; }
+.ptabs-sm a { font-size: 12px; }
+.ptable td { padding-top: 7px; padding-bottom: 7px; }
+.w-img { width: 40px; }
+.pthumb { width: 30px; height: 42px; object-fit: cover; border-radius: 2px; display: block; }
+.dimrow { opacity: .5; }
+.dimrow:hover { opacity: 1; }
+.drow { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; padding: 4px 0 8px; }
+.drow img { width: 180px; height: auto; border-radius: 8px; }
+.fcards { display: none; }
+.fcard { display: flex; flex-direction: column; gap: 10px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--ln); background: none; text-align: left; cursor: pointer; width: 100%; font: inherit; color: var(--ink); }
+.fchead { display: flex; align-items: center; gap: 8px; }
+.fchead b { flex: 1; }
+.fcfoot { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--mu); }
+.fcfoot b { color: var(--ink); }
 .trow { cursor: pointer; }
 .rbar { overflow: visible; }
 .rbar .rbox { position: absolute; top: -3px; bottom: -3px; background: transparent; outline: 1px solid var(--ink); z-index: 1; }
@@ -607,6 +733,33 @@ details[open] .lnk { visibility: hidden; }
 .fnum { font-size: 15px; width: 70px; }
 .fbarcell { min-width: 160px; }
 .ftable td:last-child { width: 200px; }
+.mhead { display: none; }
+@media (max-width: 700px) {
+  .side { display: none; }
+  .tri-main { padding-top: 0; }
+  .mhead { display: block; margin: 0 calc(-1 * clamp(16px, 3.4vw, 44px)); }
+  .mban { position: relative; height: 180px; background-size: cover; background-position: center 30%; border-top: 5px solid; }
+  .mban::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 35%, rgba(0,0,0,.75)); }
+  .mback, .mupd { position: absolute; top: 10px; z-index: 1; color: #fff; text-decoration: none; font-size: 11px; }
+  .mback { left: 14px; }
+  .mupd { right: 14px; border: 1px solid rgba(255,255,255,.7); padding: 4px 8px; }
+  .mtitle { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; color: #fff; }
+  .mtitle .code { color: #fff; opacity: .85; font-size: 11px; }
+  .mname { font-size: 28px; color: #fff; margin-top: 2px; }
+  .mstats { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--ink); }
+  .mstats > * { padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--ln); }
+  .mstats > :nth-child(odd) { border-right: 1px solid var(--ln); }
+  .mstats > :nth-child(n+3) { border-bottom: 0; }
+  .mstats b { font-size: 16px; }
+  .mstats .code { font-size: 10px; }
+  .ptabs { position: sticky; top: 0; z-index: 4; background: var(--bg); }
+  .fdesk { display: none; }
+  .fcards { display: block; }
+  .sheet-bg { position: fixed; inset: 0; z-index: 30; background: rgba(20,20,20,.45); display: flex; align-items: flex-end; }
+  .sheet { background: var(--bg); width: 100%; max-height: 82vh; overflow: auto; border-top: 1px solid var(--ink); padding: 10px 14px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet-head { position: sticky; top: -10px; background: var(--bg); padding: 6px 0; z-index: 1; align-items: center; }
+  .drow { grid-template-columns: 1fr; }
+}
 @media (max-width: 900px) {
   .tri { grid-template-columns: 1fr; gap: 0; }
   .side { position: relative; top: 0; max-height: none; }

@@ -109,7 +109,7 @@ const ink = (identity: string) => deckColors(identity).accent
           <tbody>
             <tr><td>Inclusión en mazos del comandante</td><td class="r num">{{ fmtPct(sel.in.inclusion) }}</td><td v-if="sel.out" class="r num">{{ fmtPct(sel.out.terms.inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
             <tr v-for="t in sel.themes ?? []" :key="t.theme"><td>Inclusión en mazos <b>{{ t.name }}</b> (tu estrategia)</td><td class="r num">{{ t.inclusion == null ? '—' : fmtPct(t.inclusion) }}</td><td v-if="sel.out" class="r num">{{ t.out_inclusion == null ? '—' : fmtPct(t.out_inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
-            <tr><td>Sinergia</td><td class="r num">{{ fmtNum(sel.in.synergy, true) }}</td><td v-if="sel.out" class="r num">{{ fmtNum(sel.out.terms.synergy, true) }}</td><td><span class="chip">EDHREC</span></td></tr>
+            <tr><td>Sinergia</td><td class="r"><SynergyChip :value="sel.in.synergy" show-number /></td><td v-if="sel.out" class="r"><SynergyChip :value="sel.out.terms.synergy" show-number /></td><td><span class="chip">EDHREC</span></td></tr>
             <tr><td>Déficit de función</td><td class="r num">{{ n(sel.in.deficit.value) }}</td><td v-if="sel.out" class="r num">{{ n(sel.out.terms.deficit.value) }}</td><td><span class="chip">Scryfall</span></td></tr>
             <tr><td><b>Encaje</b></td><td class="r num"><b>{{ n(sel.in.fit) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.fit) }}</b></td><td><span class="chip">Motor</span></td></tr>
           </tbody>
