@@ -6,7 +6,18 @@ const { data: me } = useMe()
 const mode = useCookie<'una' | 'global'>('vista_sugerencias', { default: () => 'una' })
 const deckFilter = ref('')
 const decks = computed(() => [...new Set(data.value.suggestions.map((s: any) => s.deck))])
-const list = computed(() => data.value.suggestions.filter((s: any) => !deckFilter.value || s.deck === deckFilter.value))
+const roleFilter = ref('')
+const roleOptions = computed(() => [...new Set(data.value.suggestions.flatMap((s: any) => s.roles_in?.length ? s.roles_in : ['Sin función']))].sort())
+const list = computed(() => data.value.suggestions.filter((s: any) => (!deckFilter.value || s.deck === deckFilter.value)
+  && (!roleFilter.value || (s.roles_in?.length ? s.roles_in : ['Sin función']).includes(roleFilter.value))))
+const KIND_STYLE: Record<string, string> = { falta: 'var(--gd)', sobra: 'var(--ac)', mejora: 'var(--mu)', otra: 'var(--mu)' }
+function kindText(s: any) {
+  if (!s.kind) return ''
+  if (s.kind === 'falta') return `Te falta ${s.kind_roles.join(', ')}`
+  if (s.kind === 'sobra') return `Baja ${s.kind_roles.join(', ')} (sobra)`
+  if (s.kind === 'mejora') return `Mejor ${s.kind_roles.join(', ')} · misma cantidad`
+  return 'Mejora general'
+}
 const idx = ref(0)
 watch([list, deckFilter, status], () => { if (idx.value >= list.value.length) idx.value = Math.max(0, list.value.length - 1) })
 const sel = computed(() => list.value[idx.value] ?? null)
@@ -101,7 +112,7 @@ function stratText(t: any) {
       <span class="seg">
         <button v-for="[k, l] in FILTERS" :key="k" type="button" :class="{ on: status === k }" @click="status = k; idx = 0">{{ l }} {{ data.counts[k] ?? 0 }}</button>
       </span>
-      <select v-model="deckFilter" class="deckf code" aria-label="Filtrar por mazo" @change="idx = 0"><option value="">Todos los mazos</option><option v-for="d in decks" :key="d" :value="d">{{ d }}</option></select>
+      <span class="row"><select v-model="roleFilter" class="deckf code" aria-label="Filtrar por función" @change="idx = 0"><option value="">Todas las funciones</option><option v-for="r in roleOptions" :key="r" :value="r">{{ r }}</option></select><select v-model="deckFilter" class="deckf code" aria-label="Filtrar por mazo" @change="idx = 0"><option value="">Todos los mazos</option><option v-for="d in decks" :key="d" :value="d">{{ d }}</option></select></span>
     </div>
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
     <p v-if="err" class="note err" role="alert">{{ err }}</p>
@@ -115,7 +126,7 @@ function stratText(t: any) {
           <tbody>
             <tr v-for="{ s, i } in g.items" :key="s.id" class="gitem" tabindex="0" @click="open(i)" @keydown.enter="open(i)">
               <td class="w-art"><img v-if="s.cardInfo?.oracleId" :src="`/img/art_crop/${s.cardInfo.oracleId}`" alt="" class="art" loading="lazy"><span v-else class="art" /></td>
-              <td><b>{{ s.card }}</b><span class="small muted gsub">{{ s.out ? `sale ${s.out.name}` : 'llena un hueco' }}</span></td>
+              <td><b>{{ s.card }}</b> <span v-for="r in s.roles_in ?? []" :key="r" class="chip">{{ r }}</span><span v-if="s.kind" class="small gsub" :style="{ color: KIND_STYLE[s.kind] }">{{ kindText(s) }}</span><span class="small muted gsub">{{ s.out ? `sale ${s.out.name}` : 'llena un hueco' }}</span></td>
               <td class="num r" style="color: var(--ac)">{{ fmtNum(s.gain, true) }}</td>
             </tr>
           </tbody>
@@ -131,7 +142,8 @@ function stratText(t: any) {
       </div>
 
       <div class="info">
-        <p class="code" :style="{ color: ink(sel.deck_identity ?? '') }">Entra en {{ sel.deck.split(',')[0] }} · {{ sel.role_label }}<template v-if="sel.in.deficit.role"> · tienes {{ sel.in.deficit.have }}/{{ sel.in.deficit.avg }}</template></p>
+        <p class="code" :style="{ color: ink(sel.deck_identity ?? '') }">Entra en {{ sel.deck.split(',')[0] }} · {{ sel.roles_in?.length ? sel.roles_in.join(' + ') : sel.role_label }}<template v-if="sel.in.deficit.role"> · tienes {{ sel.in.deficit.have }}/{{ sel.in.deficit.avg }}</template></p>
+        <p v-if="sel.kind" class="kindtag" :style="{ borderColor: KIND_STYLE[sel.kind], color: KIND_STYLE[sel.kind] }">{{ kindText(sel) }}<template v-if="sel.kind === 'mejora'"> · reemplaza una carta de la misma función por una mejor; no suma {{ sel.kind_roles.join(', ') }}</template></p>
         <h2 class="ptitle">{{ sel.card }}</h2>
         <div v-if="outOptions.length" class="outs">
           <p class="code muted">¿Cuál sale? · elige una</p>
@@ -216,7 +228,7 @@ function stratText(t: any) {
             <tbody>
               <tr v-for="(q, k) in queue.slice(0, 4)" :key="q.id" tabindex="0" @click="go(k + 1)" @keydown.enter="go(k + 1)">
                 <td class="code muted">{{ pad(idx + k + 2) }}</td><td><b>{{ q.card }}</b></td>
-                <td class="code" :style="{ color: ink(q.deck_identity ?? '') }">→ {{ q.deck.split(',')[0] }}</td>
+                <td class="code" :style="{ color: ink(q.deck_identity ?? '') }">→ {{ q.deck.split(',')[0] }}<span v-if="q.kind" class="small gsub" :style="{ color: KIND_STYLE[q.kind], textTransform: 'none', letterSpacing: 0 }">{{ kindText(q) }}</span></td>
                 <td class="num r" style="color: var(--ac)">{{ fmtNum(q.gain, true) }}</td>
               </tr>
             </tbody>
@@ -291,4 +303,5 @@ function stratText(t: any) {
 .outopt .num { color: var(--ac); font-weight: 700; }
 .keepl { border: 0; border-top: 1px solid var(--ln); background: transparent; font: 700 11px/1 var(--code); text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px; cursor: pointer; text-align: left; color: var(--mu); }
 .keepl:hover { color: var(--ink); background: var(--sf); }
+.kindtag { margin: 0; align-self: flex-start; border: 1px solid; padding: 3px 8px; font-size: 14px; }
 </style>

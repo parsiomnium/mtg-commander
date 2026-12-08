@@ -41,6 +41,7 @@ export default defineEventHandler(async (event) => {
         notes: notes.filter(n => parseJSON<string[]>(n.cards, []).some(c => related.includes(c))).slice(0, 10)
           .map(n => ({ id: n.id, body: n.body, deck: n.deck, created_at: n.created_at })),
       }
-    }),
+    // Primero lo que le falta a cada mazo, luego bajar lo que sobra, luego mejoras en la misma función
+    }).sort((a: any, b: any) => (a.priority ?? 3) - (b.priority ?? 3) || b.gain - a.gain),
   }
 })

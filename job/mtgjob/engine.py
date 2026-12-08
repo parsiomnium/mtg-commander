@@ -245,10 +245,28 @@ class Engine:
                 if best["gain"] < self.min_gain:
                     continue
                 found.append(self._detail(name, target, t_in, best, swaps[1:3]))
-            found.sort(key=lambda s: -s["gain"])
+            # Primero lo que le falta al mazo, luego bajar lo que sobra, luego mejoras en la misma función.
+            found.sort(key=lambda s: (s["priority"], -s["gain"]))
             out.extend(found[:per_deck])
-        out.sort(key=lambda s: -s["gain"])
+        out.sort(key=lambda s: (s["priority"], -s["gain"]))
         return out[:total]
+
+    KINDS = {0: ("falta", "Cubre lo que falta"), 1: ("sobra", "Baja lo que sobra"),
+             2: ("mejora", "Mejora en la misma función"), 3: ("otra", "Mejora general")}
+
+    def _kind(self, name: str, x: str | None, deck: Deck) -> tuple[int, list[str]]:
+        """Qué hace el cambio por las funciones del mazo (para ordenar y etiquetar)."""
+        have = self._roles_have.get(deck.id, {})
+        r_in, r_out = set(self.roles(name)), set(self.roles(x) if x else [])
+        fills = [r for r in r_in - r_out if r in deck.ranges and have.get(r, 0) < deck.ranges[r]["lo"]]
+        if fills:
+            return 0, fills
+        trims = [r for r in r_out - r_in if r in deck.ranges and have.get(r, 0) > deck.ranges[r]["hi"]]
+        if trims:
+            return 1, trims
+        if r_in and r_in <= r_out:
+            return 2, sorted(r_in)
+        return 3, []
 
     # --- explicación -------------------------------------------------------------
     def _why_in(self, t: dict, deck: Deck) -> list[str]:
@@ -344,7 +362,12 @@ class Engine:
             "out": self._why_out(x, t_out, bal, target) if x else [],
             "balance": self._bal_text(bal),
         }
+        prio, kind_roles = self._kind(name, x, target)
+        kind, kind_label = self.KINDS[prio]
         detail = {
+            "priority": prio, "kind": kind, "kind_label": kind_label,
+            "kind_roles": [ROLE_LABELS.get(r, r) for r in kind_roles],
+            "roles_in": [ROLE_LABELS.get(r, r) for r in self.roles(name)],
             "card": name, "deck_id": target.id, "deck": target.name, "tier": target.tier, "weight": w_b,
             "role": role, "role_label": ROLE_LABELS.get(role, "Otra"),
             "in": t_in, "out": {"name": x, "terms": t_out} if x else None,
