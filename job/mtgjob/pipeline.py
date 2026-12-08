@@ -313,7 +313,11 @@ class Pipeline:
                 rows.append((n, price, "cardkingdom", ts))
         n = self.write_diff("prices", ["card_name"], ["usd", "source", "updated_at"], rows, close=self.close_stats, delete=False)
         self.say(f"Precios Card Kingdom: {len(rows)} cartas ({n} cambiaron)")
-        fx = self.src.fx()
+        try:
+            fx = self.src.fx()
+        except Exception as e:  # noqa: BLE001 - se mantiene el último dólar guardado
+            self.say(f"Dólar observado no respondió ({e}); se usa el último guardado")
+            fx = None
         if fx:
             self.db.upsert("fx_rates", ["date", "clp_per_usd"], [fx], conflict="date")
 
