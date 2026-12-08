@@ -11,4 +11,5 @@ for p in paths:
     ts = []
     for _ in range(3):
         t = time.time(); r = get(p); n = len(r.read()); ts.append(time.time() - t)
-    print(f"{p:40s} {min(ts)*1000:6.0f} ms (máx {max(ts)*1000:5.0f})  {n/1024:7.1f} KB")
+    st = r.headers.get("Server-Timing", "")
+    print(f"{p:40s} {min(ts)*1000:6.0f} ms (máx {max(ts)*1000:5.0f})  {n/1024:7.1f} KB  | {st}")

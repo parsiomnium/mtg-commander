@@ -10,13 +10,24 @@ export function envVar(event: H3Event, name: string): string {
   return ((event.context as any).cloudflare?.env?.[name] as string | undefined) ?? ''
 }
 
+// Medición: cuántas consultas, cuánto esperó el Worker y cuánto tardó SQLite (encabezado Server-Timing).
+function track(event: H3Event, t0: number, sqlMs = 0) {
+  const t = ((event.context as any)._db ??= { n: 0, wait: 0, sql: 0 })
+  t.n++; t.wait += Date.now() - t0; t.sql += sqlMs
+}
+
 export async function all<T = Record<string, any>>(event: H3Event, sql: string, ...params: unknown[]): Promise<T[]> {
+  const t0 = Date.now()
   const res = await useDB(event).prepare(sql).bind(...params).all<T>()
+  track(event, t0, (res.meta as any)?.duration ?? 0)
   return res.results ?? []
 }
 
 export async function first<T = Record<string, any>>(event: H3Event, sql: string, ...params: unknown[]): Promise<T | null> {
-  return (await useDB(event).prepare(sql).bind(...params).first<T>()) ?? null
+  const t0 = Date.now()
+  const res = await useDB(event).prepare(sql).bind(...params).all<T>()
+  track(event, t0, (res.meta as any)?.duration ?? 0)
+  return res.results?.[0] ?? null
 }
 
 export async function run(event: H3Event, sql: string, ...params: unknown[]) {
