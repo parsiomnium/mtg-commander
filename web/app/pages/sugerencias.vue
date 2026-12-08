@@ -51,6 +51,11 @@ const segs = computed(() => Math.min(list.value.length, 60))
 const segOn = computed(() => Math.round(progress.value / 100 * segs.value))
 const pad = (n: number) => String(n).padStart(2, '0')
 const ink = (identity: string) => deckColors(identity).accent
+function stratText(t: any) {
+  const th = (t.themes ?? []).filter((h: any) => h.inclusion >= 10).map((h: any) => `${h.name} ${Math.round(h.inclusion)} %`)
+  if (th.length) return th.join(' · ')
+  return (t.strategy_tags ?? []).map((x: any) => x.label).join(', ') || '—'
+}
 </script>
 
 <template>
@@ -104,6 +109,11 @@ const ink = (identity: string) => deckColors(identity).accent
         <p class="code" :style="{ color: ink(sel.deck_identity ?? '') }">Entra en {{ sel.deck.split(',')[0] }} · {{ sel.role_label }}<template v-if="sel.in.deficit.role"> · tienes {{ sel.in.deficit.have }}/{{ sel.in.deficit.avg }}</template></p>
         <h2 class="ptitle">{{ sel.card }}</h2>
         <p class="outline">Sale <b>{{ sel.out?.name ?? 'nada' }}</b>{{ sel.out ? ', que queda como copia libre.' : ` (llena un hueco: ${sel.deck_total}/100).` }}</p>
+        <div v-if="sel.explain" class="why">
+          <p v-if="sel.explain.in.length"><b>Entra porque</b> {{ sel.explain.in.join(' · ') }}.</p>
+          <p v-if="sel.explain.out.length"><b>Sale {{ sel.out?.name }} porque</b> {{ sel.explain.out.join(' · ') }}.</p>
+          <p v-if="sel.explain.balance.length"><b>Funciones de {{ sel.deck.split(',')[0] }}:</b> {{ sel.explain.balance.join(' · ') }}</p>
+        </div>
         <div class="gainrow"><span class="h gain">{{ fmtNum(sel.gain, true) }}</span><span class="code muted">Ganancia en {{ sel.deck.split(',')[0] }}</span></div>
         <div class="scroll"><table>
           <thead><tr><th>Por qué</th><th class="r">{{ sel.card }}</th><th v-if="sel.out" class="r">{{ sel.out.name }}</th><th>Fuente</th></tr></thead>
@@ -111,11 +121,24 @@ const ink = (identity: string) => deckColors(identity).accent
             <tr><td>Inclusión en mazos del comandante</td><td class="r num">{{ fmtPct(sel.in.inclusion) }}</td><td v-if="sel.out" class="r num">{{ fmtPct(sel.out.terms.inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
             <tr v-for="t in sel.themes ?? []" :key="t.theme"><td>Inclusión en mazos <b>{{ t.name }}</b> (tu estrategia)</td><td class="r num">{{ t.inclusion == null ? '—' : fmtPct(t.inclusion) }}</td><td v-if="sel.out" class="r num">{{ t.out_inclusion == null ? '—' : fmtPct(t.out_inclusion) }}</td><td><span class="chip">EDHREC</span></td></tr>
             <tr><td>Sinergia</td><td class="r"><SynergyChip :value="sel.in.synergy" show-number /></td><td v-if="sel.out" class="r"><SynergyChip :value="sel.out.terms.synergy" show-number /></td><td><span class="chip">EDHREC</span></td></tr>
-            <tr><td>Déficit de función</td><td class="r num">{{ n(sel.in.deficit.value) }}</td><td v-if="sel.out" class="r num">{{ n(sel.out.terms.deficit.value) }}</td><td><span class="chip">Scryfall</span></td></tr>
-            <tr><td><b>Encaje</b></td><td class="r num"><b>{{ n(sel.in.fit) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.fit) }}</b></td><td><span class="chip">Motor</span></td></tr>
+            <template v-if="sel.in.core != null">
+              <tr><td>Sirve a tu estrategia</td><td class="r small">{{ stratText(sel.in) }}</td><td v-if="sel.out" class="r small">{{ stratText(sel.out.terms) }}</td><td><span class="chip">EDHREC · texto</span></td></tr>
+              <tr><td>Activa al comandante</td><td class="r small">{{ sel.in.commander_tags.map((t: any) => t.label).join(', ') || '—' }}</td><td v-if="sel.out" class="r small">{{ sel.out.terms.commander_tags.map((t: any) => t.label).join(', ') || '—' }}</td><td><span class="chip">Texto</span></td></tr>
+              <tr><td>Balance de funciones</td><td :colspan="sel.out ? 2 : 1" class="r num">{{ fmtNum(sel.balance.value, true) }}</td><td><span class="chip">Rangos</span></td></tr>
+              <tr><td><b>Valor</b></td><td class="r num"><b>{{ n(sel.in.core) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.core) }}</b></td><td><span class="chip">Motor</span></td></tr>
+            </template>
+            <template v-else>
+              <tr><td>Déficit de función</td><td class="r num">{{ n(sel.in.deficit.value) }}</td><td v-if="sel.out" class="r num">{{ n(sel.out.terms.deficit.value) }}</td><td><span class="chip">Scryfall</span></td></tr>
+              <tr><td><b>Encaje</b></td><td class="r num"><b>{{ n(sel.in.fit) }}</b></td><td v-if="sel.out" class="r num"><b>{{ n(sel.out.terms.fit) }}</b></td><td><span class="chip">Motor</span></td></tr>
+            </template>
           </tbody>
         </table></div>
-        <p class="small muted">Encaje = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.deficit }} × déficit · {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
+        <p v-if="sel.in.core != null" class="small muted">Valor = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.strategy }} × estrategia + {{ sel.weights.commander }} si activa al comandante. Sin dato en EDHREC cuenta como {{ sel.weights.neutral }} %, no 0. Ganancia = {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
+        <p v-else class="small muted">Encaje = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.deficit }} × déficit · {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
+        <div v-if="sel.alternatives?.length" class="alts">
+          <p class="code muted">Otras que podrían salir</p>
+          <p v-for="a in sel.alternatives" :key="a.name" class="small"><b>{{ a.name }}</b> <span class="num muted">{{ fmtNum(a.gain, true) }}</span> · {{ a.why.join(' · ') || 'menor ganancia' }}</p>
+        </div>
         <div v-if="sel.history.length || sel.notes.length" class="journal">
           <p class="code muted">Tu bitácora e historial · no cambia el puntaje</p>
           <p v-for="j in sel.notes" :key="j.id" class="small">«{{ j.body }}» · {{ j.deck }}</p>
@@ -135,9 +158,9 @@ const ink = (identity: string) => deckColors(identity).accent
         </div>
         <div v-else class="opts">
           <button type="button" class="opt" @click="apply('comprar')"><b>Comprar <span class="num">{{ fmtClp(sel.buyClp) }}</span></b><span class="small muted">Card Kingdom · nadie pierde nada</span></button>
-          <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" @click="apply('mover')"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: d.net > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(d.net, true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span></button>
+          <button v-for="d in allowedDonors" :key="d.deck_id" type="button" class="opt" @click="apply('mover')"><b>Mover desde {{ d.deck.split(',')[0] }} <span class="num" :style="{ color: d.net > 0 ? 'var(--gd)' : 'var(--rd)' }">{{ fmtNum(d.net, true) }}</span></b><span class="small muted">ganancia neta de los dos mazos · gratis</span><span v-if="d.balance_text?.length" class="small muted">{{ d.deck.split(',')[0] }}: {{ d.balance_text.join(' · ') }}</span></button>
         </div>
-        <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck }}: es Principal y {{ sel.deck }} es Secundario.</p>
+        <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck.split(',')[0] }}: {{ d.blocked ?? `es Principal y ${sel.deck} es Secundario` }}.</p>
 
         <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
           <input v-model="reason" class="reason" placeholder="Motivo para descartar (opcional)" aria-label="Motivo para descartar">
@@ -219,4 +242,8 @@ const ink = (identity: string) => deckColors(identity).accent
   .pic { aspect-ratio: 16 / 10; background-position: center 20%; }
   .keys { display: none; }
 }
+.why { border-left: 3px solid var(--ac); padding: 4px 0 4px 12px; display: flex; flex-direction: column; gap: 4px; }
+.why p { margin: 0; }
+.alts { display: flex; flex-direction: column; gap: 2px; }
+.alts p { margin: 0; }
 </style>

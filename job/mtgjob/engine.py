@@ -1,9 +1,15 @@
-"""Motor de sugerencias: qué carta conviene agregar a cada mazo y de dónde sacarla.
+"""Motor de sugerencias: qué carta conviene agregar a cada mazo, cuál sale y de dónde sacarla.
 
-Encaje(c, d) = a·inclusión + b·sinergia + g·déficit   (ver ficha del proyecto)
-Ganancia     = w_B · (encaje(c, B) − encaje(x, B))   x = carta que sale de B
-Origen       = copia libre > preguntar > comprar o mover (lado a lado, decide la usuaria)
-Mover desde A: ganancia − w_A·encaje(c, A) + w_A·encaje(x, A) si x vuelve a A.
+Valor de una carta en un mazo (núcleo):
+    a·inclusión + b·sinergia + s·estrategia + k·comandante
+    - inclusión/sinergia: EDHREC del comandante. Sin dato → inclusión neutra (no 0: «sin dato» no es «mala»).
+    - estrategia: uso en las estrategias elegidas (EDHREC) o, si no hay dato, si su texto sirve a la estrategia.
+    - comandante: si su texto activa o aprovecha al comandante.
+
+Balance de funciones (rangos min–máx de los mazos promedio de EDHREC):
+    P = Σ funciones [ cartas fuera del rango + 0,25·|cartas − típico| ]
+    Un intercambio vale  w_B · (núcleo(entra) − núcleo(sale) + c·(P_antes − P_después))
+    Se descarta si deja alguna función más fuera de rango que antes. Lo mismo se revisa en el mazo que entrega.
 """
 from __future__ import annotations
 
@@ -12,8 +18,9 @@ import json
 from dataclasses import dataclass, field
 
 from .analysis import card_roles, role_counts
-from .config import ROLE_LABELS, SMALL_SAMPLE
+from .config import ROLE_LABELS, ROLE_TAGS, SMALL_SAMPLE
 from .decklist import BASIC_LANDS
+from .tags import LABELS as TAG_LABELS, card_tags, commander_match
 
 
 @dataclass
@@ -28,6 +35,10 @@ class Deck:
     bracket: int = 2
     combos_almost: list[dict] = field(default_factory=list)
     themes: list[dict] = field(default_factory=list)   # estrategias elegidas: {theme, name, cards: nombre -> stats}
+    ranges: dict[str, dict] = field(default_factory=dict)  # función -> {lo, hi, typ}
+    strategy_tags: set[str] = field(default_factory=set)   # etiquetas que sirven a la estrategia (elegida o escrita)
+    commander_tags: set[str] = field(default_factory=set)
+    kept: set[str] = field(default_factory=set)            # «la elegí a propósito»: nunca se propone sacarla
 
     @property
     def total(self) -> int:
@@ -55,37 +66,85 @@ def _legal(card: dict | None, deck: Deck) -> bool:
     return set(card.get("color_identity", "")) <= set(deck.identity)
 
 
+def penalty(counts: dict[str, int], ranges: dict[str, dict]) -> float:
+    p = 0.0
+    for r, rg in ranges.items():
+        n = counts.get(r, 0)
+        p += max(0, rg["lo"] - n) + max(0, n - rg["hi"]) + 0.25 * abs(n - rg["typ"])
+    return p
+
+
+def outside(counts: dict[str, int], ranges: dict[str, dict]) -> dict[str, int]:
+    return {r: max(0, rg["lo"] - counts.get(r, 0)) + max(0, counts.get(r, 0) - rg["hi"]) for r, rg in ranges.items()}
+
+
 class Engine:
     def __init__(self, decks: list[Deck], ctx: Context):
         self.decks = decks
         self.ctx = ctx
         s = ctx.settings
         self.a, self.b, self.g = s["weight_inclusion"], s["weight_synergy"], s["weight_deficit"]
+        self.s_w = s.get("weight_strategy", 0.3)
+        self.k_w = s.get("weight_commander", 10.0)
+        self.c_w = s.get("weight_balance", 10.0)
+        self.neutral = s.get("neutral_inclusion", 10.0)
         self.tier_w = {"principal": s["tier_weight_principal"], "secundario": s["tier_weight_secundario"]}
         self.min_gain = s["min_gain"]
         self._roles_have: dict[int, dict[str, int]] = {}
+        self._terms: dict[tuple[str, int], dict] = {}
+        self._tags: dict[str, set[str]] = {}
         for d in decks:
             rows = [(n, q, ctx.cards.get(n)) for n, q in d.cards.items()]
             self._roles_have[d.id] = role_counts(rows)
+            if not d.ranges:  # sin estrategias con datos: el rango es el promedio general
+                avgs = ctx.edhrec_meta.get(d.slug or "", {}).get("role_avgs", {})
+                d.ranges = {r: {"lo": v, "hi": v, "typ": v} for r, v in avgs.items() if r in ROLE_TAGS}
 
     # --- piezas del puntaje -------------------------------------------------
+    def roles(self, name: str) -> list[str]:
+        return card_roles(self.ctx.cards.get(name))
+
     def terms(self, name: str, deck: Deck) -> dict:
+        key = (name, deck.id)
+        if key not in self._terms:
+            self._terms[key] = self._compute_terms(name, deck)
+        return self._terms[key]
+
+    def _compute_terms(self, name: str, deck: Deck) -> dict:
+        card = self.ctx.cards.get(name)
         stats = self.ctx.edhrec.get(deck.slug or "", {}).get(name)
         inclusion = stats["inclusion"] if stats else 0.0
         synergy = stats["synergy"] if stats else 0.0
-        avgs = self.ctx.edhrec_meta.get(deck.slug or "", {}).get("role_avgs", {})
+        inc_eff = inclusion if stats else self.neutral
+        # Estrategia: uso en las estrategias elegidas; si no hay dato, el texto de la carta
+        theme_hits = []
+        for t in deck.themes:
+            st = t["cards"].get(name)
+            if st:
+                theme_hits.append({"name": t["name"], "inclusion": st["inclusion"]})
+        if name not in self._tags:
+            self._tags[name] = card_tags(card)
+        tags = self._tags[name]
+        strat_tags = sorted(tags & deck.strategy_tags)
+        theme_best = max((h["inclusion"] for h in theme_hits), default=0.0)
+        strategy = max(theme_best, 50.0 if strat_tags else 0.0)
+        cmd_tags = sorted(commander_match(tags, deck.commander_tags)) if name not in deck.commanders else []
+        core = self.a * inc_eff + self.b * synergy + self.s_w * strategy + (self.k_w if cmd_tags else 0.0)
+        # Déficit (solo para mostrar y para mazos en construcción): la función más necesitada que cubre
         have = self._roles_have.get(deck.id, {})
         best = {"role": None, "have": None, "avg": None, "value": 0.0}
-        for r in card_roles(self.ctx.cards.get(name)):
-            avg = avgs.get(r)
-            if not avg:
+        for r in card_roles(card):
+            rg = deck.ranges.get(r)
+            if not rg or not rg["typ"]:
                 continue
-            value = max(0.0, min(1.0, (avg - have.get(r, 0)) / avg))
+            value = max(0.0, min(1.0, (rg["typ"] - have.get(r, 0)) / rg["typ"]))
             if value > best["value"] or best["role"] is None:
-                best = {"role": r, "have": have.get(r, 0), "avg": avg, "value": round(value, 3)}
-        fit = self.a * inclusion + self.b * synergy + self.g * best["value"]
-        return {"inclusion": inclusion, "synergy": synergy, "deficit": best,
-                "fit": round(fit, 2), "edhrec": bool(stats)}
+                best = {"role": r, "have": have.get(r, 0), "avg": rg["typ"], "value": round(value, 3)}
+        return {"inclusion": inclusion, "synergy": synergy, "edhrec": bool(stats), "neutral": not stats,
+                "strategy": round(strategy, 1), "themes": theme_hits,
+                "strategy_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in strat_tags],
+                "commander_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in cmd_tags],
+                "deficit": best, "core": round(core, 2), "fit": round(core + self.g * best["value"], 2)}
 
     def _weight(self, deck: Deck) -> float:
         return self.tier_w.get(deck.tier, 1.0)
@@ -99,6 +158,34 @@ class Engine:
     def _gc_count(self, deck: Deck) -> int:
         return sum(1 for n in deck.cards if (self.ctx.cards.get(n) or {}).get("game_changer"))
 
+    # --- balance --------------------------------------------------------------
+    def _after(self, deck: Deck, add: str | None, remove: str | None) -> dict[str, int]:
+        counts = dict(self._roles_have.get(deck.id, {}))
+        for r in self.roles(add) if add else []:
+            counts[r] = counts.get(r, 0) + 1
+        for r in self.roles(remove) if remove else []:
+            counts[r] = counts.get(r, 0) - 1
+        return counts
+
+    def balance(self, deck: Deck, add: str | None, remove: str | None) -> dict:
+        before = self._roles_have.get(deck.id, {})
+        after = self._after(deck, add, remove)
+        ob, oa = outside(before, deck.ranges), outside(after, deck.ranges)
+        worse = [r for r in deck.ranges if oa[r] > ob[r]]
+        changes = []
+        for r in sorted(set(self.roles(add) if add else []) ^ set(self.roles(remove) if remove else [])):
+            rg = deck.ranges.get(r)
+            if rg is None:
+                continue
+            changes.append({"role": r, "label": ROLE_LABELS.get(r, r), "before": before.get(r, 0), "after": after.get(r, 0),
+                            "lo": rg["lo"], "hi": rg["hi"], "typ": rg["typ"]})
+        delta = penalty(before, deck.ranges) - penalty(after, deck.ranges)
+        return {"value": round(self.c_w * delta, 2), "worse": worse, "changes": changes}
+
+    def keep_value(self, name: str, deck: Deck) -> float:
+        """Cuánto pierde el mazo si sale esta carta (núcleo + daño al balance)."""
+        return self.terms(name, deck)["core"] - self.balance(deck, None, name)["value"]
+
     # --- sugerencias -----------------------------------------------------------
     def owned_names(self) -> set[str]:
         commanders = {c for d in self.decks for c in d.commanders}
@@ -106,21 +193,22 @@ class Engine:
         owned |= {n for n, inv in self.ctx.inventory.items() if inv.get("known") and inv.get("free_qty", 0) > 0}
         return owned - commanders - BASIC_LANDS
 
-    def _out_candidate(self, name: str, deck: Deck) -> tuple[str | None, dict | None]:
-        if deck.building:
-            return None, None
-        roles = set(card_roles(self.ctx.cards.get(name)))
+    def _out_pool(self, deck: Deck) -> list[str]:
         pool = []
         for x in deck.cards:
             cx = self.ctx.cards.get(x)
-            if x in BASIC_LANDS or not cx or cx.get("is_land"):
+            if x in BASIC_LANDS or not cx or cx.get("is_land") or x in deck.kept:
                 continue
-            pool.append((x, self.terms(x, deck), set(card_roles(cx))))
-        if not pool:
-            return None, None
-        same = [p for p in pool if p[2] & roles]
-        x, t, _ = min(same or pool, key=lambda p: (p[1]["fit"], p[0]))
-        return x, t
+            pool.append(x)
+        return pool
+
+    def _swap(self, name: str, deck: Deck, x: str | None, t_in: dict) -> dict | None:
+        bal = self.balance(deck, name, x)
+        if bal["worse"]:
+            return None  # deja una función más fuera de rango: no es una mejora clara
+        t_out = self.terms(x, deck) if x else None
+        gain = round(self._weight(deck) * (t_in["core"] - (t_out["core"] if t_out else 0.0) + bal["value"]), 2)
+        return {"x": x, "t_out": t_out, "bal": bal, "gain": gain}
 
     def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
         out: list[dict] = []
@@ -128,7 +216,7 @@ class Engine:
         for target in self.decks:
             if not target.slug or target.slug not in self.ctx.edhrec:
                 continue
-            w_b = self._weight(target)
+            pool = self._out_pool(target)
             found = []
             for name in owned:
                 card = self.ctx.cards.get(name)
@@ -144,22 +232,69 @@ class Engine:
                 if target.bracket <= 3 and self._completes_two_card_combo(name, target):
                     continue
                 t_in = self.terms(name, target)
-                if not t_in["edhrec"]:
+                if not t_in["edhrec"] and not t_in["themes"]:
                     continue
-                x, t_out = self._out_candidate(name, target)
-                if x is None and not target.building:
+                if target.building:
+                    swaps = [s for s in [self._swap(name, target, None, t_in)] if s]
+                else:
+                    swaps = [s for s in (self._swap(name, target, x, t_in) for x in pool) if s]
+                if not swaps:
                     continue
-                out_fit = t_out["fit"] if t_out else 0.0
-                gain = round(w_b * (t_in["fit"] - out_fit), 2)
-                if gain < self.min_gain:
+                swaps.sort(key=lambda s: (-s["gain"], s["x"] or ""))
+                best = swaps[0]
+                if best["gain"] < self.min_gain:
                     continue
-                found.append(self._detail(name, target, w_b, t_in, x, t_out, gain))
+                found.append(self._detail(name, target, t_in, best, swaps[1:3]))
             found.sort(key=lambda s: -s["gain"])
             out.extend(found[:per_deck])
         out.sort(key=lambda s: -s["gain"])
         return out[:total]
 
-    def _detail(self, name, target, w_b, t_in, x, t_out, gain) -> dict:
+    # --- explicación -------------------------------------------------------------
+    def _why_in(self, t: dict, deck: Deck) -> list[str]:
+        why = []
+        if t["edhrec"] and t["inclusion"] >= 1:
+            why.append(f"la juega el {t['inclusion']:.0f} % de los mazos de {deck.commanders[0].split(',')[0]}")
+        if t["synergy"] >= 10:
+            why.append(f"sinergia alta con el comandante (+{t['synergy']:.0f})")
+        for h in t["themes"][:2]:
+            if h["inclusion"] >= 20:
+                why.append(f"en el {h['inclusion']:.0f} % de los mazos {h['name']}")
+        if t["strategy_tags"] and not any(h["inclusion"] >= 20 for h in t["themes"]):
+            why.append("sirve a tu estrategia: " + ", ".join(x["label"] for x in t["strategy_tags"]))
+        if t["commander_tags"]:
+            why.append("activa a tu comandante: " + ", ".join(x["label"] for x in t["commander_tags"]))
+        return why
+
+    def _why_out(self, x: str, t: dict, bal: dict, deck: Deck) -> list[str]:
+        why = []
+        if t["neutral"]:
+            why.append("EDHREC no la registra con este comandante")
+        elif t["inclusion"] < 15:
+            why.append(f"poco jugada ({t['inclusion']:.0f} %)")
+        if not t["strategy_tags"] and not any(h["inclusion"] >= 20 for h in t["themes"]) and t["strategy"] == 0:
+            why.append("no sirve a tu estrategia")
+        if not t["commander_tags"]:
+            why.append("no activa al comandante")
+        for r in self.roles(x):
+            rg = deck.ranges.get(r)
+            have = self._roles_have.get(deck.id, {}).get(r, 0)
+            if rg and have > rg["hi"]:
+                why.append(f"te sobra {ROLE_LABELS.get(r, r)} ({have}, rango {rg['lo']:g}–{rg['hi']:g})")
+        return why
+
+    @staticmethod
+    def _bal_text(bal: dict) -> list[str]:
+        out = []
+        for c in bal["changes"]:
+            rng = f"{c['lo']:g}–{c['hi']:g}"
+            state = "dentro del rango" if c["lo"] <= c["after"] <= c["hi"] else ("bajo el rango" if c["after"] < c["lo"] else "sobre el rango")
+            out.append(f"{c['label']}: {c['before']} → {c['after']} (rango {rng}, {state})")
+        return out
+
+    def _detail(self, name: str, target: Deck, t_in: dict, best: dict, alts: list[dict]) -> dict:
+        x, t_out, bal, gain = best["x"], best["t_out"], best["bal"], best["gain"]
+        w_b = self._weight(target)
         inv = self.ctx.inventory.get(name)
         if inv and inv.get("known") and inv.get("free_qty", 0) > 0:
             source = {"status": "copia_libre", "free_qty": inv["free_qty"]}
@@ -173,18 +308,28 @@ class Engine:
                 continue
             w_a = self._weight(a)
             t_a = self.terms(name, a)
-            loss = round(w_a * t_a["fit"], 2)
-            back = 0.0
-            x_back = False
-            if x and x not in a.cards and _legal(self.ctx.cards.get(x), a):
-                back = round(w_a * self.terms(x, a)["fit"], 2)
-                x_back = True
+            # La que sale de B puede ir a A, solo si no le desordena las funciones a A.
+            x_back = bool(x and x not in a.cards and _legal(self.ctx.cards.get(x), a))
+            bal_a = self.balance(a, x if x_back else None, name)
+            if x_back and bal_a["worse"]:
+                x_back, bal_a = False, self.balance(a, None, name)
+            loss = round(w_a * t_a["core"], 2)
+            back = round(w_a * self.terms(x, a)["core"], 2) if x_back else 0.0
+            bal_v = round(w_a * bal_a["value"], 2)
+            net = round(gain - loss + back + bal_v, 2)
+            allowed = self._can_donate(a, target)
+            blocked = None
+            if not allowed:
+                blocked = f"{a.name} es Principal y {target.name} es Secundario"
+            elif bal_a["worse"]:
+                allowed, blocked = False, f"{a.name} quedaría fuera de rango en " + ", ".join(ROLE_LABELS.get(r, r) for r in bal_a["worse"])
+            elif net < self.min_gain:
+                allowed, blocked = False, f"{a.name} pierde casi lo mismo que gana {target.name}"
             donors.append({"deck_id": a.id, "deck": a.name, "tier": a.tier, "weight": w_a,
-                           "allowed": self._can_donate(a, target), "terms": t_a, "loss": loss,
-                           "back": back, "x_back": x_back, "net": round(gain - loss + back, 2)})
+                           "allowed": allowed, "blocked": blocked, "terms": t_a, "loss": loss,
+                           "back": back, "x_back": x_back, "balance": bal_v, "balance_text": self._bal_text(bal_a), "net": net})
         donors.sort(key=lambda d: (-d["allowed"], -d["net"]))
         meta = self.ctx.edhrec_meta.get(target.slug, {})
-        # Datos de las estrategias elegidas, al lado de los generales (no cambian el puntaje).
         themes = []
         for t in target.themes:
             st = t["cards"].get(name)
@@ -193,15 +338,24 @@ class Engine:
                            "inclusion": st["inclusion"] if st else None, "synergy": st["synergy"] if st else None,
                            "out_inclusion": st_out["inclusion"] if st_out else None})
         num = meta.get("num_decks", 0)
-        role = t_in["deficit"]["role"] or next(iter(card_roles(self.ctx.cards.get(name))), None)
+        role = t_in["deficit"]["role"] or next(iter(self.roles(name)), None)
+        explain = {
+            "in": self._why_in(t_in, target),
+            "out": self._why_out(x, t_out, bal, target) if x else [],
+            "balance": self._bal_text(bal),
+        }
         detail = {
             "card": name, "deck_id": target.id, "deck": target.name, "tier": target.tier, "weight": w_b,
             "role": role, "role_label": ROLE_LABELS.get(role, "Otra"),
             "in": t_in, "out": {"name": x, "terms": t_out} if x else None,
+            "alternatives": [{"name": s["x"], "gain": s["gain"], "why": self._why_out(s["x"], s["t_out"], s["bal"], target),
+                              "balance": self._bal_text(s["bal"])} for s in alts if s["x"]],
+            "balance": bal, "explain": explain,
             "building": target.building, "deck_total": target.total,
             "gain": gain,
-            "calc": f"{w_b:g} × ({t_in['fit']:g} − {(t_out['fit'] if t_out else 0):g})",
-            "weights": {"inclusion": self.a, "synergy": self.b, "deficit": self.g},
+            "calc": f"{w_b:g} × ({t_in['core']:g} − {(t_out['core'] if t_out else 0):g} + balance {bal['value']:g})",
+            "weights": {"inclusion": self.a, "synergy": self.b, "strategy": self.s_w, "commander": self.k_w,
+                        "balance": self.c_w, "neutral": self.neutral},
             "sample": {"num_decks": num, "small": num < SMALL_SAMPLE},
             "source": source, "buy": self.ctx.prices.get(name), "donors": donors, "themes": themes,
         }

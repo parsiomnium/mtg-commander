@@ -60,6 +60,7 @@ input, select, textarea { font-size: 16px; }
 .chip { max-width: 100%; overflow-wrap: anywhere; font-family: var(--code); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 11px; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap; color: var(--mu); }
 .chip.ac { color: var(--ac); }
 .chip.warn { color: var(--wn); }
+.chip.ok { color: var(--gd); }
 .field { display: flex; flex-direction: column; gap: 6px; font-family: var(--code); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 12px; color: var(--mu); }
 .field input, .field select, .field textarea { min-height: 44px; padding: 8px 12px; border-radius: 0; border: 1px solid var(--ink); background: var(--sf); color: var(--ink); font-family: var(--font); text-transform: none; letter-spacing: 0; font-weight: 400; }
 .field textarea { min-height: 160px; font: 13px/1.45 var(--code); resize: vertical; }

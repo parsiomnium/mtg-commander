@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
   const me = await currentUser(event)
   const ownerRow = await first<any>(event, 'SELECT slug, name FROM users WHERE id = ?', deck.user_id)
   const slug = commanders[0] ? slugify(commanders[0]) : ''
-  const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows, themeList, chosen, games, saltRows] = await Promise.all([
+  const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows, themeList, chosen, games, saltRows, keepRows] = await Promise.all([
     deckCards(event, id),
     latestFx(event),
     first<any>(event, 'SELECT * FROM bracket WHERE deck_id = ?', id),
@@ -22,6 +22,7 @@ export default defineEventHandler(async (event) => {
     all<any>(event, 'SELECT * FROM games WHERE deck_id = ? ORDER BY played_on DESC, id DESC', id),
     all<any>(event, `SELECT s.card_name, s.salt FROM card_salt s JOIN decks d ON d.id = ?
       JOIN deck_cards dc ON dc.version_id = d.current_version_id AND dc.name = s.card_name ORDER BY s.salt DESC`, id),
+    all<{ card_name: string, reason: string | null }>(event, 'SELECT card_name, reason FROM deck_keeps WHERE deck_id = ?', id),
   ])
   const insights = Object.fromEntries(insightRows.map(r => [r.kind, parseJSON<any>(r.data, null)]))
   const roleAvgs = parseJSON<Record<string, number>>(edh?.role_avgs, {})
@@ -112,6 +113,18 @@ export default defineEventHandler(async (event) => {
         oracleId: c.card?.oracle_id ?? null, text: c.card?.oracle_text ?? null, type: c.card?.type_line ?? null,
       })).sort((a, b) => a.inclusion - b.inclusion).slice(0, 15),
     } : null,
+    // «Tus elecciones propias»: análisis del job + marcas al día («la elegí a propósito»)
+    picks: (() => {
+      const keeps = new Map(keepRows.map(k => [k.card_name, k.reason]))
+      const byCard = new Map(cards.map(c => [c.name, c]))
+      const list = (insights.picks?.cards ?? []).filter((p: any) => byCard.has(p.name)).map((p: any) => {
+        const c = byCard.get(p.name)!
+        const kept = keeps.has(p.name)
+        return { ...p, kept, keepReason: keeps.get(p.name) ?? null, verdict: kept ? 'propia' : (p.verdict === 'propia' ? (p.reasons.length ? 'justificada' : 'sin_razon') : p.verdict),
+          oracleId: c.card?.oracle_id ?? null, text: c.card?.oracle_text ?? null, type: c.card?.type_line ?? null }
+      })
+      return { ready: !!insights.picks, low: insights.picks?.low ?? 10, themes: insights.picks?.themes ?? [], cards: list }
+    })(),
     cuts: insights.cuts ? { ...insights.cuts, candidates: insights.cuts.candidates.map((c: any) => withInfo(c)) } : null,
     bracketPlan: plan ? {
       ...plan,

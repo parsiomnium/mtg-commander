@@ -50,6 +50,16 @@ const addCard = async () => {
 const removeCard = (name: string) => act(async () => {
   await adminCall(`/api/admin/decks/${id.value}/cards`, { body: { remove: name } }); confirmOut.value = null
 }, 'Carta sacada. Haz el mismo cambio en Moxfield.')
+// Tus elecciones propias
+const PICK_FILTERS = [{ key: 'sin_razon', label: 'Sin razón clara' }, { key: 'justificada', label: 'Se justifican' }, { key: 'propia', label: 'Elegidas por ti' }, { key: 'todas', label: 'Todas' }]
+const VERDICT: Record<string, string> = { sin_razon: 'Sin razón clara · candidata a salir', justificada: 'Se justifica', propia: 'La elegiste a propósito' }
+const pickFilter = ref('sin_razon')
+const pickCount = (k: string) => (data.value?.picks?.cards ?? []).filter((c: any) => k === 'todas' || c.verdict === k).length
+const shownPicks = computed(() => (data.value?.picks?.cards ?? []).filter((c: any) => pickFilter.value === 'todas' || c.verdict === pickFilter.value))
+const keepOpen = ref<string | null>(null), keepReason = ref('')
+const setKeep = (card: string, keep: boolean) => act(async () => {
+  await adminCall(`/api/admin/decks/${id.value}/keep`, { body: { card, keep, reason: keepReason.value } }); keepOpen.value = null
+}, keep ? 'Marcada: ya no se propone sacarla (desde el próximo análisis en sugerencias y recortes).' : 'Marca quitada')
 const editing = ref<string | null>(null)
 const draftRoles = ref<string[]>([])
 function editRoles(c: any) { editing.value = c.name; draftRoles.value = [...c.roles] }
@@ -291,7 +301,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <details v-if="data.cuts && !size.ok" class="aviso">
           <summary><span class="code" style="color: var(--wn)">{{ size.text }}</span><span class="code lnk">Ver cuáles sacar ▸</span></summary>
           <div class="stack" style="padding-top: 8px">
-            <p class="small muted">Tu lista se respeta tal cual; esto es solo información. Candidatas con menor encaje con el comandante: pesa a favor de sacarlas que su función ya esté sobre lo normal, y en contra que el mazo esté corto en ella.</p>
+            <p class="small muted">Tu lista se respeta tal cual; esto es solo información. Son las que menos pierde el mazo al sacarlas: cuenta EDHREC (sin dato = neutro, no 0), tu estrategia, si activan al comandante y cómo quedan las funciones. Las que marcaste «la elegí a propósito» nunca aparecen.</p>
             <p v-if="data.cuts.tied" class="note warn">{{ data.cuts.tied }} cartas empatan{{ data.cuts.no_edhrec_data ? ' sin datos en EDHREC para este comandante' : '' }}: los datos no permiten elegir entre ellas, así que eliges tú {{ data.cuts.tie_slots }}{{ data.cuts.recommended ? ` (además de las ${data.cuts.recommended} con menos encaje)` : '' }}.</p>
             <div class="cards-grid">
               <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type" :dim="!c.recommended && !c.tied">
@@ -299,6 +309,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
                 <span v-else-if="c.tied" class="chip">Empatada · decides tú</span>
                 <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
                 <SynergyChip :value="c.synergy" />
+                <span v-if="c.why?.length" class="small">{{ c.why.join(' · ') }}</span>
                 <span v-for="x in c.surplus" :key="x.role" class="small" style="color: var(--gd)">{{ ROLE_LABEL[x.role] }}: tienes {{ x.have }}, lo normal {{ x.avg }}</span>
                 <span v-for="x in c.needed" :key="x.role" class="small" style="color: var(--wn)">{{ ROLE_LABEL[x.role] }}: tienes {{ x.have }}, lo normal {{ x.avg }}</span>
               </CardTile>
@@ -604,14 +615,34 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           </div>
         </section>
         <section class="card">
-          <h2>Tuyas y poco jugadas con este comandante</h2>
-          <p class="small muted">Que una carta sea poco jugada no la hace mala: tu bitácora dice por qué la elegiste.</p>
-          <div class="cards-grid">
-            <CardTile v-for="c in data.edhrec.leastPlayed" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type">
-              <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
-              <SynergyChip :value="c.synergy" />
-            </CardTile>
-          </div>
+          <h2>Tus elecciones propias</h2>
+          <p class="small muted">Cartas que EDHREC registra poco (menos de {{ data.picks.low }} %) o nada con este comandante. Que no tenga dato no la hace mala: aquí ves si se justifica por tu estrategia, por el comandante o por la función que cubre.</p>
+          <template v-if="data.picks.ready">
+            <div class="seg" role="radiogroup" aria-label="Filtrar">
+              <button v-for="f in PICK_FILTERS" :key="f.key" type="button" role="radio" :aria-checked="pickFilter === f.key" :class="{ on: pickFilter === f.key }" @click="pickFilter = f.key">{{ f.label }} {{ pickCount(f.key) }}</button>
+            </div>
+            <div class="cards-grid">
+              <CardTile v-for="c in shownPicks" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type">
+                <span class="chip" :class="c.verdict === 'sin_razon' ? 'warn' : 'ok'">{{ VERDICT[c.verdict] }}</span>
+                <span class="small"><b>EDHREC:</b> {{ c.inclusion == null ? 'sin registro con este comandante' : `${fmtPct(c.inclusion)} de los mazos` }}</span>
+                <span v-for="t in c.themes" :key="t.name" class="small good">Estrategia {{ t.name }}: {{ fmtPct(t.inclusion) }}</span>
+                <span v-if="!c.themes.length && c.strategy_tags.length" class="small good">Sirve a tu estrategia: {{ c.strategy_tags.map((x: any) => x.label).join(', ') }}</span>
+                <span v-if="c.commander_tags.length" class="small good">Activa a {{ data.deck.commanders[0].split(',')[0] }}: {{ c.commander_tags.map((x: any) => x.label).join(', ') }}</span>
+                <span v-for="r in c.roles" :key="r.role" class="small" :class="{ good: r.status === 'falta', bad: r.status === 'sobra' }">{{ ROLE_LABEL[r.role] }}: {{ r.status === 'falta' ? 'te falta' : r.status === 'sobra' ? 'te sobra' : 'en rango' }} ({{ r.have }}, rango {{ r.lo }}–{{ r.hi }})</span>
+                <span v-if="c.keepReason" class="small muted">«{{ c.keepReason }}»</span>
+                <template v-if="canEdit">
+                  <div v-if="keepOpen === c.name" class="keepbox">
+                    <input v-model="keepReason" placeholder="¿Por qué? (opcional, va a la bitácora)" aria-label="Motivo">
+                    <span class="outrow"><button type="button" class="obtn" @click="setKeep(c.name, true)">Guardar</button><button type="button" class="obtn" @click="keepOpen = null">Cancelar</button></span>
+                  </div>
+                  <button v-else-if="!c.kept" type="button" class="obtn" @click="keepOpen = c.name; keepReason = ''">La elegí a propósito</button>
+                  <button v-else type="button" class="obtn" @click="setKeep(c.name, false)">Quitar marca</button>
+                </template>
+              </CardTile>
+            </div>
+            <p v-if="!shownPicks.length" class="small muted">Nada en este grupo.</p>
+          </template>
+          <p v-else class="note">Este análisis se completa con el próximo «Actualizar análisis».</p>
           <p class="small muted">Datos de EDHREC del {{ fmtDate(data.edhrec.fetchedAt) }} · <a :href="`https://edhrec.com/commanders/${data.edhrec.slug}`" target="_blank" rel="noopener">ver en EDHREC</a></p>
         </section>
       </template>
@@ -863,4 +894,9 @@ details[open] .lnk { visibility: hidden; }
 .roles { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rchip { font-size: 13px; border: 1px solid var(--ln, #bbb); padding: 2px 7px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.good { color: var(--gd); }
+.bad { color: var(--wn); }
+.cards-grid .chip { white-space: normal; }
+.keepbox { display: flex; flex-direction: column; gap: 6px; }
+.keepbox input { min-height: 36px; }
 </style>

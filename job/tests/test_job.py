@@ -155,15 +155,19 @@ class PipelineTest(unittest.TestCase):
         d = s["detail"]
         # Kwia tiene 2 de ramp; el mazo promedio, 3 -> déficit 1/3.
         self.assertAlmostEqual(d["in"]["deficit"]["value"], 0.333, places=3)
-        # Sale la carta de ramp con menor encaje: Llanowar Elves.
-        self.assertEqual(d["out"]["name"], "Llanowar Elves")
-        expected_in = 0.5 * 41 + 0.5 * 6 + 20 * 0.333
-        self.assertAlmostEqual(d["in"]["fit"], round(expected_in, 2), places=2)
+        # La que sale es la que deja la mayor ganancia, y el cambio no deja ninguna función más fuera de rango.
+        self.assertTrue(d["out"]["name"])
+        self.assertEqual(d["balance"]["worse"], [])
+        self.assertAlmostEqual(d["gain"], round(d["weight"] * (d["in"]["core"] - d["out"]["terms"]["core"] + d["balance"]["value"]), 2), places=2)
+        self.assertTrue(d["explain"]["in"])
+        self.assertLessEqual(len(d["alternatives"]), 2)
         self.assertEqual(d["source"]["status"], "preguntar")
         donor = d["donors"][0]
         self.assertEqual(donor["deck"], "Lathril, Blade of the Elves")
-        self.assertTrue(donor["allowed"])
-        self.assertAlmostEqual(donor["net"], round(d["gain"] - donor["loss"] + donor["back"], 2), places=2)
+        # Lathril quedaría bajo el rango de Ramp sin Cultivate: se muestra, pero no se recomienda mover.
+        self.assertFalse(donor["allowed"])
+        self.assertIn("fuera de rango en Ramp", donor["blocked"])
+        self.assertAlmostEqual(donor["net"], round(d["gain"] - donor["loss"] + donor["back"] + donor["balance"], 2), places=2)
         # Demonic Tutor es negro: nunca se sugiere para Kwia (verde-blanco).
         self.assertNotIn(("Demonic Tutor", kwia["id"]), by_card)
         # Las cartas de un mazo Principal no se ofrecen a uno Secundario.
@@ -264,6 +268,47 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(r["recommended"], 0)
         self.assertEqual(r["tied"], 3)
         self.assertEqual(r["tie_slots"], 1)
+
+    def test_no_surplus_and_keeps(self):
+        """Una carta de una función que ya sobra no se sugiere; una carta marcada como propia nunca sale."""
+        from mtgjob.engine import Context, Deck, Engine
+        from mtgjob.insights import cuts, picks
+        def c(n, roles, text=""):
+            return {"name": n, "is_land": 0, "roles": json.dumps(roles), "color_identity": "G", "legal_commander": 1, "oracle_text": text}
+        cards = {"Ramp1": c("Ramp1", ["ramp"]), "Ramp2": c("Ramp2", ["ramp"]), "Ramp3": c("Ramp3", ["ramp"]),
+                 "Draw1": c("Draw1", ["robo"]), "Vanilla": c("Vanilla", []),
+                 "Soul": c("Soul", [], "Whenever another creature enters, you gain 1 life."),
+                 "NewRamp": c("NewRamp", ["ramp"]), "NewDraw": c("NewDraw", ["robo"]),
+                 "Kwia": c("Kwia", [], "Whenever you gain life, create a token.")}
+        edh = {"k": {"NewRamp": {"inclusion": 90, "synergy": 10}, "NewDraw": {"inclusion": 40, "synergy": 5},
+                     "Ramp1": {"inclusion": 30, "synergy": 0}, "Ramp2": {"inclusion": 30, "synergy": 0},
+                     "Ramp3": {"inclusion": 30, "synergy": 0}, "Draw1": {"inclusion": 50, "synergy": 0}}}
+        settings = {"weight_inclusion": .5, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        ctx = Context(cards, edh, {"k": {"num_decks": 100, "role_avgs": {"ramp": 2, "robo": 2}}},
+                      {"NewRamp": {"known": 1, "free_qty": 1}, "NewDraw": {"known": 1, "free_qty": 1}}, {}, settings)
+        deck = Deck(1, "Kwia", "principal", ["Kwia"], "G",
+                    {"Ramp1": 1, "Ramp2": 1, "Ramp3": 1, "Draw1": 1, "Vanilla": 1, "Soul": 1, "Forest": 94}, slug="k",
+                    ranges={"ramp": {"lo": 2, "hi": 2, "typ": 2}, "robo": {"lo": 2, "hi": 3, "typ": 2}},
+                    commander_tags={"lifegain_payoff", "tokens"}, kept={"Vanilla"})
+        eng = Engine([deck], ctx)
+        got = {s["card"]: s for s in eng.suggest()}
+        # Ramp sobra (3 de máx. 2): NewRamp solo puede entrar sacando otra de ramp, nunca sumando más ramp.
+        if "NewRamp" in got:
+            self.assertIn(got["NewRamp"]["out"]["name"], {"Ramp1", "Ramp2", "Ramp3"})
+        # Robo falta (1 de mín. 2): NewDraw entra y no sale la propia (Vanilla) ni la que activa a Kwia sin motivo.
+        self.assertIn("NewDraw", got)
+        self.assertNotEqual(got["NewDraw"]["out"]["name"], "Vanilla")
+        self.assertNotEqual(got["NewDraw"]["out"]["name"], "Draw1")
+        deck.cards["Extra"] = 1; cards["Extra"] = c("Extra", [])  # 101 cartas
+        eng = Engine([deck], ctx)
+        r = cuts(eng, deck)
+        self.assertNotIn("Vanilla", [x["name"] for x in r["candidates"]])
+        p = {x["name"]: x for x in picks(eng, deck)["cards"]}
+        self.assertEqual(p["Soul"]["verdict"], "justificada")          # activa a Kwia (ganar vida)
+        self.assertIn("comandante", p["Soul"]["reasons"])
+        self.assertEqual(p["Vanilla"]["verdict"], "propia")
+        self.assertEqual(p["Extra"]["verdict"], "sin_razon")
 
     def test_inventory_changes_source(self):
         self.db.execute("INSERT INTO inventory (card_name, free_qty, known, source, updated_at) "

@@ -10,6 +10,7 @@ from .config import (BRACKET_TAGS, DEFAULT_SETTINGS, MIN_THEME_DECKS, MIN_THEME_
                      THEMES_PER_COMMANDER)
 from .db import Database
 from .decklist import BASIC_LANDS, slugify
+from .tags import card_tags, strategy_tags
 from .engine import Context, Deck, Engine
 
 
@@ -374,6 +375,17 @@ class Pipeline:
         theme_cards: dict[tuple[str, str], dict[str, dict]] = {}
         for r in self.db.query("SELECT slug, theme, card_name, inclusion, synergy FROM edhrec_theme_cards"):
             theme_cards.setdefault((r["slug"], r["theme"]), {})[r["card_name"]] = r
+        theme_avgs: dict[str, list[dict]] = {}
+        for r in self.db.query("SELECT slug, role_avgs FROM edhrec_themes WHERE role_avgs IS NOT NULL"):
+            try:
+                v = json.loads(r["role_avgs"])
+            except (TypeError, ValueError):
+                continue
+            if v:
+                theme_avgs.setdefault(r["slug"], []).append(v)
+        kept: dict[int, set[str]] = {}
+        for r in self.db.query("SELECT deck_id, card_name FROM deck_keeps"):
+            kept.setdefault(r["deck_id"], set()).add(r["card_name"])
         objs = []
         for d in decks:
             if not d["commander_list"]:
@@ -382,9 +394,22 @@ class Pipeline:
             slug = slugify(d["commander_list"][0])
             themes = [{"theme": t, "name": theme_names.get((slug, t), t), "cards": theme_cards.get((slug, t), {})}
                       for t in sorted(deck_themes.get(d["id"], []))]
+            # Rango de cada función: del menor al mayor entre el promedio general y el de cada estrategia (como la web)
+            general = meta.get(slug, {}).get("role_avgs", {})
+            sources = [general] + theme_avgs.get(slug, [])
+            ranges = {}
+            for r in ROLE_TAGS:
+                vals = [o[r] for o in sources if isinstance(o.get(r), (int, float))]
+                if vals:
+                    ranges[r] = {"lo": min(vals), "hi": max(vals), "typ": general.get(r, vals[0])}
+            cmd_tags: set[str] = set()
+            for c in d["commander_list"]:
+                cmd_tags |= card_tags(cards.get(c))
             objs.append(Deck(id=d["id"], name=d["name"], tier=d["tier"], commanders=d["commander_list"],
                              identity=d["color_identity"], cards=d["main"],
-                             slug=slug, bracket=level, themes=themes,
+                             slug=slug, bracket=level, themes=themes, ranges=ranges,
+                             strategy_tags=strategy_tags([t["name"] for t in themes], d.get("strategy_note")),
+                             commander_tags=cmd_tags, kept=kept.get(d["id"], set()),
                              combos_almost=extra.get(d["id"], {}).get("almost", [])))
         return Engine(objs, Context(cards, edhrec, meta, inventory, prices, self.settings(), disliked))
 
@@ -429,6 +454,7 @@ class Pipeline:
         for d in engine.decks:
             cut = insights.cuts(engine, d)
             rows.append((d.id, "cuts", json.dumps(cut, ensure_ascii=False), ts))
+            rows.append((d.id, "picks", json.dumps(insights.picks(engine, d), ensure_ascii=False), ts))
             plan = insights.bracket_plan(engine, d, brackets.get(d.id, {}), members, owned)
             rows.append((d.id, "bracket_plan", json.dumps(plan, ensure_ascii=False), ts))
             rows.append((d.id, "themes", json.dumps(self.theme_match(d), ensure_ascii=False), ts))

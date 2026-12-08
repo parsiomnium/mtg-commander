@@ -73,3 +73,10 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Botón «Actualizar análisis» (mazo y Sugerencias) → `POST /api/admin/analyze` guarda `settings.analysis_requested`.
 - Workflow `pedidos.yml` cada 5 min corre `python -m mtgjob pendiente`; si hay pedido más nuevo que el último job, corre el job completo. `concurrency: job-mtg` evita dos jobs a la vez.
 - Listas: nombres alternativos (Avatar, Godzilla) se traducen con edición+número (`parseAndResolve`).
+
+## Motor de sugerencias (v2)
+- Valor de carta = 0,5·inclusión + 0,5·sinergia + 0,3·estrategia + 10 si activa al comandante. Sin dato EDHREC = inclusión neutra 10 (no 0).
+- Estrategia: uso en las estrategias elegidas (EDHREC) o etiquetas por texto (`job/mtgjob/tags.py`) que calzan con los nombres de estrategia o la nota escrita.
+- Intercambio entra/sale evaluado con rangos de funciones (min–máx entre promedio general y estrategias): P = fuera de rango + 0,25·|n − típico|. Se descarta si deja alguna función más fuera de rango. Mazo donante igual (si queda fuera de rango, no se ofrece mover).
+- 2 alternativas extra para sacar; explicación en `detail.explain`. `deck_keeps` («la elegí a propósito») nunca sale.
+- Insight `picks` = «Tus elecciones propias» (cartas <10 % o sin dato, con veredicto).
