@@ -125,6 +125,11 @@ export default defineEventHandler(async (event) => {
       })
       return { ready: !!insights.picks, low: insights.picks?.low ?? 10, themes: insights.picks?.themes ?? [], cards: list }
     })(),
+    // Tierras básicas de arte completo (edición del comandante): nombre -> ruta de imagen local
+    basics: Object.fromEntries(Object.entries<any>(insights.basics?.lands ?? {}).map(([n, v]) => {
+      const m = /\/(front\/[0-9a-f]\/[0-9a-f]\/[0-9a-f-]{36}\.jpg)/.exec(v.image ?? '')
+      return [n, m ? { img: `/img/p/normal/${m[1]}`, set: v.set, setName: v.set_name } : null]
+    }).filter(([, v]) => v)),
     cuts: insights.cuts ? { ...insights.cuts, candidates: insights.cuts.candidates.map((c: any) => withInfo(c)) } : null,
     bracketPlan: plan ? {
       ...plan,

@@ -30,6 +30,11 @@ class RealSources:
         from .sources import scryfall
         return scryfall.search_names(query)
 
+    def commander_basics(self, commander):
+        from .sources import scryfall
+        code = scryfall.card_set(commander)
+        return {"set": code, "lands": scryfall.fullart_basics(code)}
+
     def edhrec_commander(self, slug):
         from .sources import edhrec
         return edhrec.fetch_commander(slug)
@@ -227,6 +232,30 @@ class Pipeline:
             "WHERE tc.inclusion >= ? OR tc.is_new = 1", [MIN_THEME_INCLUSION])}
         self.fetch_missing(names)
         self.apply_roles(members)
+
+    def sync_basics(self, decks: list[dict]) -> None:
+        """Arte de las tierras básicas por mazo: arte completo de la edición del comandante (se renueva cada 30 días)."""
+        have = {r["deck_id"]: r for r in self.db.query("SELECT deck_id, data, computed_at FROM deck_insights WHERE kind = 'basics'")}
+        limit = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        cache: dict[str, dict] = {}
+        rows = []
+        for d in decks:
+            if not d["commander_list"]:
+                continue
+            old = have.get(d["id"])
+            if old and old["computed_at"] > limit and json.loads(old["data"] or "{}").get("lands"):
+                continue
+            cmd = d["commander_list"][0]
+            if cmd not in cache:
+                try:
+                    cache[cmd] = self.src.commander_basics(cmd)
+                except Exception as e:  # noqa: BLE001 - el arte de tierras no debe frenar el job
+                    self.say(f"Tierras de {cmd}: {e}")
+                    continue
+            rows.append((d["id"], "basics", json.dumps(cache[cmd], ensure_ascii=False), now()))
+        if rows:
+            self.db.upsert("deck_insights", ["deck_id", "kind", "data", "computed_at"], rows, conflict="deck_id, kind")
+            self.say(f"Tierras de arte completo: {len(rows)} mazos")
 
     def sync_edhrec(self, decks: list[dict], members: dict[str, set[str]]) -> None:
         for slug in sorted({slugify(d["commander_list"][0]) for d in decks if d["commander_list"]}):
@@ -522,6 +551,7 @@ class Pipeline:
             self.sync_wishlist_base()
             extra = self.sync_combos_and_bracket(decks, members)
             self.sync_extra_cards(members)
+            self.sync_basics(decks)
             # Un motor por persona: las cartas solo se mueven entre mazos de la misma persona.
             suggestions = []
             for uid in sorted({d.get("user_id") or 1 for d in decks}):

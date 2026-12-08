@@ -86,17 +86,33 @@ const addLists = computed(() => Object.entries<any>(plan.value?.add ?? {}).filte
 const maxRole = computed(() => Math.max(1, ...(data.value?.analysis.roles ?? []).map((r: any) => Math.max(r.have, r.avg ?? 0, r.hi ?? 0))))
 const maxCurve = computed(() => Math.max(1, ...(data.value?.analysis.curve.buckets ?? [1])))
 const view = useCookie<'galeria' | 'lista'>('vista_cartas', { default: () => 'galeria' })
-const TYPE_ORDER = ['Commander', 'Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Battle', 'Land']
-const TYPE_LABEL: Record<string, string> = { Commander: 'Comandante', Creature: 'Criaturas', Planeswalker: 'Planeswalkers', Instant: 'Instantáneos', Sorcery: 'Conjuros', Artifact: 'Artefactos', Enchantment: 'Encantamientos', Battle: 'Batallas', Land: 'Tierras', Other: 'Otras' }
+const TYPE_ORDER = ['Commander', 'Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Battle', 'Land', 'Basic']
+const TYPE_LABEL: Record<string, string> = { Commander: 'Comandante', Creature: 'Criaturas', Planeswalker: 'Planeswalkers', Instant: 'Instantáneos', Sorcery: 'Conjuros', Artifact: 'Artefactos', Enchantment: 'Encantamientos', Battle: 'Batallas', Land: 'Tierras', Basic: 'Tierras básicas', Other: 'Otras' }
 const groups = computed(() => {
   const g: Record<string, any[]> = {}
   for (const c of data.value?.cards ?? []) {
-    const key = c.section === 'commander' ? 'Commander' : TYPE_ORDER.find(t => (c.type ?? '').split('—')[0]!.includes(t)) ?? 'Other'
+    const key = c.section === 'commander' ? 'Commander' : BASIC_NAMES.includes(c.name) ? 'Basic' : TYPE_ORDER.find(t => (c.type ?? '').split('—')[0]!.includes(t)) ?? 'Other'
     ;(g[key] ??= []).push(c)
   }
   return [...TYPE_ORDER, 'Other'].filter(k => g[k]?.length).map(k => ({ key: k, label: TYPE_LABEL[k], cards: g[k]!.sort((a, b) => (a.cmc ?? 0) - (b.cmc ?? 0) || a.name.localeCompare(b.name)), count: g[k]!.reduce((a, c) => a + c.quantity, 0) }))
 })
 const colors = computed(() => deckColors(data.value?.deck.identity))
+// Tierras básicas: arte completo de la edición del comandante; se suman o restan de a una
+const BASIC_BY_COLOR: Record<string, string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' }
+const BASIC_NAMES = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Wastes', 'Snow-Covered Plains', 'Snow-Covered Island', 'Snow-Covered Swamp', 'Snow-Covered Mountain', 'Snow-Covered Forest']
+const basicImg = (name: string) => (data.value as any)?.basics?.[name]?.img ?? null
+const basicRows = computed(() => {
+  const qty = new Map<string, number>()
+  for (const c of data.value?.cards ?? []) if (BASIC_NAMES.includes(c.name)) qty.set(c.name, (qty.get(c.name) ?? 0) + c.quantity)
+  for (const col of (data.value?.deck.identity ?? '').split('')) if (BASIC_BY_COLOR[col] && !qty.has(BASIC_BY_COLOR[col])) qty.set(BASIC_BY_COLOR[col], 0)
+  return [...qty].map(([name, quantity]) => ({ name, quantity }))
+})
+const basicBusy = ref(false)
+async function stepBasic(name: string, d: 1 | -1) {
+  basicBusy.value = true
+  await act(() => adminCall(`/api/admin/decks/${id.value}/cards`, { body: d > 0 ? { add: name } : { remove: name } }), `${d > 0 ? '+1' : '−1'} ${name}`)
+  basicBusy.value = false
+}
 const heroBg = computed(() => data.value?.deck.commanderOid ? `url(/img/art_crop/${data.value.deck.commanderOid}), ${colors.value.art}` : colors.value.art)
 const ROLE_WHAT: Record<string, string> = { ramp: 'acelerar tu maná', robo: 'robar más cartas', removal: 'sacar una amenaza', wipes: 'limpiar la mesa', proteccion: 'cuidar lo tuyo', tutores: 'buscar una carta', counters: 'anular un hechizo' }
 function verdict(r: any) {
@@ -661,7 +677,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <button class="btn primary" type="submit">Agregar</button>
       </form>
       <template v-if="view === 'galeria'">
-        <div v-for="g in groups" :key="g.key" class="stack">
+        <div v-for="g in groups.filter(x => x.key !== 'Basic')" :key="g.key" class="stack">
           <h2>{{ g.label }} <span class="muted small">· {{ g.count }}</span></h2>
           <div class="gallery">
             <figure v-for="c in g.cards" :key="c.section + c.name" class="gcard">
@@ -676,7 +692,23 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           </div>
         </div>
       </template>
-      <div v-else class="card"><div class="scroll"><table>
+      <div v-if="basicRows.length" class="stack">
+        <h2>Tierras básicas <span class="muted small">· {{ basicRows.reduce((a, b) => a + b.quantity, 0) }}</span></h2>
+        <div class="gallery">
+          <figure v-for="b in basicRows" :key="b.name" class="gcard" :class="{ zero: !b.quantity }">
+            <img v-if="basicImg(b.name)" :src="basicImg(b.name)" :alt="b.name" loading="lazy" decoding="async" width="146" height="204">
+            <div v-else class="gph">{{ b.name }}</div>
+            <figcaption class="small">{{ b.quantity }} × {{ b.name }}</figcaption>
+            <div v-if="canEdit" class="stepper" role="group" :aria-label="`Cantidad de ${b.name}`">
+              <button type="button" class="obtn" :disabled="!b.quantity || basicBusy" :aria-label="`Quitar un ${b.name}`" @click="stepBasic(b.name, -1)">−</button>
+              <span class="num">{{ b.quantity }}</span>
+              <button type="button" class="obtn" :disabled="basicBusy" :aria-label="`Agregar un ${b.name}`" @click="stepBasic(b.name, 1)">+</button>
+            </div>
+          </figure>
+        </div>
+        <p v-if="(data as any).basics && Object.keys((data as any).basics).length" class="small muted">Arte completo de {{ Object.values<any>((data as any).basics)[0]?.setName ?? 'la edición del comandante' }}.</p>
+      </div>
+      <div v-if="view !== 'galeria'" class="card"><div class="scroll"><table>
         <thead><tr><th>Carta</th><th>Tipo</th><th>Funciones</th><th class="r">Inclusión</th><th class="r">Precio</th><th v-if="canEdit"><span class="sr">Sacar</span></th></tr></thead>
         <tbody>
           <tr v-for="c in data.cards" :key="c.section + c.name">
@@ -899,4 +931,8 @@ details[open] .lnk { visibility: hidden; }
 .cards-grid .chip { white-space: normal; }
 .keepbox { display: flex; flex-direction: column; gap: 6px; }
 .keepbox input { min-height: 36px; }
+.stepper { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.stepper .obtn { min-width: 36px; min-height: 36px; font-size: 18px; }
+.stepper .num { min-width: 2ch; text-align: center; font-weight: 700; }
+.gcard.zero img, .gcard.zero .gph { opacity: .45; }
 </style>

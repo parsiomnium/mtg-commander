@@ -103,3 +103,40 @@ def search_names(query: str) -> set[str]:
         names.update(c["name"] for c in res.get("data", []))
         url = res.get("next_page") if res.get("has_more") else None
     return names
+
+
+BASICS = ["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"]
+
+
+def card_set(name: str) -> str | None:
+    """Edición de la impresión por defecto de una carta (la del comandante decide el arte de las tierras)."""
+    res = request_json(f"{API}/cards/named?exact={urllib.parse.quote(name)}", min_interval=0.2)
+    return (res or {}).get("set")
+
+
+def _basic_prints(query: str) -> dict[str, dict]:
+    url = f"{API}/cards/search?q={urllib.parse.quote(query)}&unique=prints&order=released&dir=desc"
+    out: dict[str, dict] = {}
+    pages = 0
+    while url and pages < 3:
+        res = request_json(url, min_interval=0.6)
+        if res is None:
+            break
+        for c in res.get("data", []):
+            img = (c.get("image_uris") or {}).get("normal")
+            if c.get("name") in BASICS and c["name"] not in out and img:
+                out[c["name"]] = {"image": img, "set": c.get("set"), "set_name": c.get("set_name")}
+        if len(out) == len(BASICS):
+            break
+        url = res.get("next_page") if res.get("has_more") else None
+        pages += 1
+    return out
+
+
+def fullart_basics(set_code: str | None) -> dict[str, dict]:
+    """Tierras básicas de arte completo: de la edición del comandante y, si falta alguna, la más reciente que exista."""
+    found = _basic_prints(f"t:basic is:fullart set:{set_code}") if set_code else {}
+    if len(found) < 5:
+        for k, v in _basic_prints("t:basic is:fullart lang:en").items():
+            found.setdefault(k, v)
+    return found
