@@ -39,6 +39,9 @@ with sync_playwright() as p:
                             is_mobile=size == "movil", has_touch=size == "movil")
         for vid, title, path, action in PAGES:
             pg = ctx.new_page()
+            # Errores del navegador (hidratación, JS): quedan en el log del workflow
+            pg.on("pageerror", lambda e, v=vid, sz=size: print("ERROR JS", sz, v, e))
+            pg.on("console", lambda m, v=vid, sz=size: m.type in ("error", "warning") and print("CONSOLA", m.type, sz, v, m.text[:300]))
             pg.goto(BASE + path, wait_until="networkidle", timeout=60000)
             pg.wait_for_timeout(1200)
             try:
