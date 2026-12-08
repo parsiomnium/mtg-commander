@@ -4,7 +4,8 @@ export default defineEventHandler(async (event) => {
   const view = await viewUser(event)
   const users = await all<any>(event, 'SELECT id, slug, name, is_admin, pass_hash IS NOT NULL AS active FROM users ORDER BY id')
   const env = !!envVar(event, 'EDIT_PASSWORD')
-  const settings = await all<{ key: string, value: string }>(event, "SELECT key, value FROM settings WHERE key NOT LIKE 'edit_%'")
+  const settings = await all<{ key: string, value: string }>(event, "SELECT key, value FROM settings WHERE key NOT LIKE 'edit_%' AND key <> 'analysis_requested'")
+  const asked = (await first<{ value: string }>(event, "SELECT value FROM settings WHERE key = 'analysis_requested'"))?.value ?? null
   const lastRun = await first<any>(event, 'SELECT started_at, finished_at, ok, log FROM job_runs ORDER BY id DESC LIMIT 1')
   const pub = (u: any) => (u ? { id: u.id, slug: u.slug, name: u.name, isAdmin: !!u.is_admin } : null)
   return {
@@ -21,5 +22,8 @@ export default defineEventHandler(async (event) => {
     hasPassword: env || !!users.find(u => u.id === 1)?.active,
     settings: Object.fromEntries(settings.map(s => [s.key, Number(s.value)])),
     lastRun,
+    // Estado del análisis: pedido (esperando), analizando (job corriendo) o listo
+    analysis: lastRun && !lastRun.finished_at ? 'analizando' : asked && (!lastRun || asked > lastRun.started_at) ? 'pedido' : 'listo',
+    analysisRequestedAt: asked,
   }
 })

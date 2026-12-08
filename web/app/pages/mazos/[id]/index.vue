@@ -224,6 +224,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </tbody>
       </table>
       <div class="between" style="align-items: center"><NuxtLink v-if="!readOnly" :to="`/mazos/${id}/actualizar`" class="btn soft">Actualizar lista</NuxtLink><span class="barcode" aria-hidden="true" /></div>
+      <AnalyzeButton style="margin-top: 12px" />
     </aside>
 
   <main class="wrap tri-main">
@@ -243,6 +244,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <div><span class="code muted">Valor</span><b class="num">{{ fmtClp(data.deck.clp) }}</b></div>
         <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace><span class="code muted">Estrategia</span><b class="code" :style="{ color: chosenThemes.length ? colors.accent : 'var(--mu)', fontSize: '12px' }">{{ chosenThemes.length ? chosenThemes.map((t: any) => t.name).join(' + ') : 'Elegir ›' }}</b></NuxtLink>
       </div>
+      <AnalyzeButton class="manb" />
     </header>
     <p v-if="readOnly" class="note">Mazo de <b>{{ (data.deck as any).owner?.name }}</b> · solo lectura</p>
     <div v-if="canEdit" class="row">
@@ -750,6 +752,7 @@ details[open] .lnk { visibility: hidden; }
   .mban::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 35%, rgba(0,0,0,.75)); }
   .mback, .mupd { position: absolute; top: 10px; z-index: 1; color: #fff; text-decoration: none; font-size: 11px; }
   .mback { left: 14px; }
+  .manb { padding: 10px 14px 0; }
   .mupd { right: 14px; border: 1px solid rgba(255,255,255,.7); padding: 4px 8px; }
   .mtitle { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; color: #fff; }
   .mtitle .code { color: #fff; opacity: .85; font-size: 11px; }

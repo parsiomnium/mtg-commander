@@ -7,6 +7,7 @@ export function useMe() {
       user: null as (Profile & { isAdmin: boolean }) | null, viewing: null as (Profile & { isAdmin: boolean }) | null,
       admin: false, owner: false, users: [] as Profile[], pending: [] as { id: number, name: string, path: string }[],
       maxUsers: 5, hasPassword: true, settings: {} as Record<string, number>, lastRun: null as any,
+      analysis: 'listo' as 'listo' | 'pedido' | 'analizando', analysisRequestedAt: null as string | null,
     }),
   })
 }

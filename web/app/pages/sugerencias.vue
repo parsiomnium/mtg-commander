@@ -57,6 +57,7 @@ const ink = (identity: string) => deckColors(identity).accent
   <main class="wrap">
     <div class="head">
       <h1>Sugerencias</h1>
+      <AnalyzeButton />
       <div v-if="mode === 'una' && list.length" class="progbox">
         <div class="prog" aria-hidden="true"><i v-for="k in segs" :key="k" :class="{ on: k <= segOn }" /></div>
         <div class="between"><span class="code">{{ pad(idx + 1) }} / {{ pad(list.length) }}</span><span class="code muted keys">← → para moverte</span></div>

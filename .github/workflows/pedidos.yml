@@ -1,0 +1,41 @@
+name: Análisis a pedido
+
+# Cada 5 minutos revisa si alguien apretó «Actualizar análisis» en la web (1 lectura liviana en D1).
+# Si hay un pedido nuevo, corre el job completo. GitHub puede atrasar los programados unos minutos.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: job-mtg
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+    steps:
+      - name: Detectar la cuenta de Cloudflare
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            ACC=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts?per_page=5" | python3 -c "import json,sys; r=json.load(sys.stdin).get('result') or []; print(r[0]['id'] if len(r)==1 else '')")
+            echo "CLOUDFLARE_ACCOUNT_ID=$ACC" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: ¿Hay un pedido?
+        id: check
+        working-directory: job
+        run: echo "pedido=$(python -m mtgjob pendiente)" >> "$GITHUB_OUTPUT"
+      - name: Job completo
+        if: steps.check.outputs.pedido == 'si'
+        working-directory: job
+        run: python -m mtgjob run

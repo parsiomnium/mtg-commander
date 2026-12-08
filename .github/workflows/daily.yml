@@ -17,6 +17,10 @@ on:
         type: string
         default: 'kwia-vigorbloom'
 
+concurrency:
+  group: job-mtg
+  cancel-in-progress: false
+
 jobs:
   run:
     runs-on: ubuntu-latest

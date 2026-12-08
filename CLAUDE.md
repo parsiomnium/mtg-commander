@@ -68,3 +68,8 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Por persona: `decks.user_id`, `inventory`, `wishlist`, `card_prefs` (clave `user_id, card_name`). Slugs de otras personas llevan prefijo `u{id}-`.
 - Sesión: cookie `mtg_sesion` = `id.firma` (firma derivada del hash de la clave). `requireAdmin` = hay sesión; `requireDeckOwner`, `requireOwner`.
 - Job: un motor por persona (las cartas solo se mueven entre mazos de la misma persona). Datos de cartas, precios, EDHREC y combos son compartidos.
+
+## Análisis a pedido
+- Botón «Actualizar análisis» (mazo y Sugerencias) → `POST /api/admin/analyze` guarda `settings.analysis_requested`.
+- Workflow `pedidos.yml` cada 5 min corre `python -m mtgjob pendiente`; si hay pedido más nuevo que el último job, corre el job completo. `concurrency: job-mtg` evita dos jobs a la vez.
+- Listas: nombres alternativos (Avatar, Godzilla) se traducen con edición+número (`parseAndResolve`).
