@@ -29,6 +29,23 @@ const setPlaysAs = (v: string) => act(() => adminCall(`/api/admin/decks/${id.val
 const note = ref('')
 const addNote = () => act(async () => { await adminCall('/api/admin/journal', { body: { deckId: Number(id.value), body: note.value } }); note.value = '' }, 'Nota guardada')
 const delNote = (nid: number) => act(() => adminCall(`/api/admin/journal/${nid}`, { method: 'DELETE' }))
+// Editar cartas desde la pestaña Cartas: agregar (con autocompletar de Scryfall) o sacar de a una
+const newCard = ref(''), newReason = ref(''), suggestNames = ref<string[]>([]), confirmOut = ref<string | null>(null)
+let acTimer: any
+watch(newCard, (q) => {
+  clearTimeout(acTimer)
+  if (q.trim().length < 3) { suggestNames.value = []; return }
+  acTimer = setTimeout(async () => {
+    try { suggestNames.value = ((await $fetch<any>('https://api.scryfall.com/cards/autocomplete', { query: { q } })).data ?? []).slice(0, 8) } catch { suggestNames.value = [] }
+  }, 250)
+})
+const addCard = () => act(async () => {
+  await adminCall(`/api/admin/decks/${id.value}/cards`, { body: { add: newCard.value, reason: newReason.value } })
+  newCard.value = ''; newReason.value = ''
+}, 'Carta agregada. Haz el mismo cambio en Moxfield.')
+const removeCard = (name: string) => act(async () => {
+  await adminCall(`/api/admin/decks/${id.value}/cards`, { body: { remove: name } }); confirmOut.value = null
+}, 'Carta sacada. Haz el mismo cambio en Moxfield.')
 const editing = ref<string | null>(null)
 const draftRoles = ref<string[]>([])
 function editRoles(c: any) { editing.value = c.name; draftRoles.value = [...c.roles] }
@@ -602,6 +619,12 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <button type="button" role="radio" :aria-checked="view === 'galeria'" :class="{ on: view === 'galeria' }" @click="view = 'galeria'">Galería</button>
         <button type="button" role="radio" :aria-checked="view === 'lista'" :class="{ on: view === 'lista' }" @click="view = 'lista'">Lista</button>
       </div>
+      <form v-if="canEdit" class="addcard" @submit.prevent="addCard">
+        <input v-model="newCard" list="ac-cards" placeholder="Agregar carta (nombre en inglés)" aria-label="Carta a agregar" required>
+        <datalist id="ac-cards"><option v-for="n in suggestNames" :key="n" :value="n" /></datalist>
+        <input v-model="newReason" placeholder="Motivo (opcional)" aria-label="Motivo">
+        <button class="btn primary" type="submit">Agregar</button>
+      </form>
       <template v-if="view === 'galeria'">
         <div v-for="g in groups" :key="g.key" class="stack">
           <h2>{{ g.label }} <span class="muted small">· {{ g.count }}</span></h2>
@@ -610,12 +633,16 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               <img v-if="c.oracleId" :src="`/img/normal/${c.oracleId}`" :alt="c.name" loading="lazy" decoding="async" width="146" height="204">
               <div v-else class="gph">{{ c.name }}</div>
               <figcaption class="small">{{ c.quantity > 1 ? `${c.quantity} × ` : '' }}{{ c.name }}<span v-if="c.gameChanger" class="chip warn">GC</span></figcaption>
+              <div v-if="canEdit && c.section !== 'commander'" class="outrow">
+                <template v-if="confirmOut === c.name"><span class="small">¿Sacar?</span><button type="button" class="obtn danger" @click="removeCard(c.name)">Sí</button><button type="button" class="obtn" @click="confirmOut = null">No</button></template>
+                <button v-else type="button" class="obtn" :aria-label="`Sacar ${c.name}`" @click="confirmOut = c.name">− Sacar</button>
+              </div>
             </figure>
           </div>
         </div>
       </template>
       <div v-else class="card"><div class="scroll"><table>
-        <thead><tr><th>Carta</th><th>Tipo</th><th>Funciones</th><th class="r">Inclusión</th><th class="r">Precio</th></tr></thead>
+        <thead><tr><th>Carta</th><th>Tipo</th><th>Funciones</th><th class="r">Inclusión</th><th class="r">Precio</th><th v-if="canEdit"><span class="sr">Sacar</span></th></tr></thead>
         <tbody>
           <tr v-for="c in data.cards" :key="c.section + c.name">
             <td>{{ c.quantity > 1 ? `${c.quantity} × ` : '' }}{{ c.name }} <span v-if="c.section === 'commander'" class="chip ac">Comandante</span> <span v-if="c.gameChanger" class="chip warn">Game Changer</span><span v-if="c.missingData" class="chip warn">Sin datos</span></td>
@@ -626,12 +653,22 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
                 <span class="row"><button class="btn link" type="button" @click="saveRoles(c.name, draftRoles)">Guardar</button><button class="btn link" type="button" @click="saveRoles(c.name, null)">Volver a Scryfall</button><button class="btn link" type="button" @click="editing = null">Cancelar</button></span>
               </template>
               <template v-else>
-                <span class="small">{{ c.roles.map((r: string) => ROLE_LABEL[r]).join(', ') || '—' }}<span v-if="c.rolesOverride" class="muted"> (tuyo)</span></span>
-                <button v-if="me?.owner" class="btn link small" type="button" @click="editRoles(c)">Corregir</button>
+                <span class="roles">
+                  <span v-for="r in c.roles" :key="r" class="rchip">{{ ROLE_LABEL[r] }}</span>
+                  <span v-if="!c.roles.length" class="muted small">Sin función</span>
+                  <span v-if="c.rolesOverride" class="muted small">(corregido)</span>
+                  <button v-if="me?.owner" class="obtn" type="button" :aria-label="`Editar funciones de ${c.name}`" title="Editar funciones" @click="editRoles(c)">✎</button>
+                </span>
               </template>
             </td>
             <td class="r num">{{ fmtPct(c.inclusion) }}</td>
             <td class="r num">{{ fmtClp(c.clp) }}</td>
+            <td v-if="canEdit" class="r">
+              <template v-if="c.section !== 'commander'">
+                <span v-if="confirmOut === c.name" class="outrow"><button type="button" class="obtn danger" @click="removeCard(c.name)">Sacar</button><button type="button" class="obtn" @click="confirmOut = null">No</button></span>
+                <button v-else type="button" class="obtn" :aria-label="`Sacar ${c.name}`" title="Sacar del mazo" @click="confirmOut = c.name">−</button>
+              </template>
+            </td>
           </tr>
         </tbody>
       </table></div></div>
@@ -812,4 +849,14 @@ details[open] .lnk { visibility: hidden; }
 .gcard img, .gph { width: 100%; aspect-ratio: 146 / 204; border-radius: 4px; object-fit: cover; background: var(--chg); }
 .gph { display: grid; place-items: center; text-align: center; padding: 8px; font-size: 12px; color: var(--mu); }
 .gcard figcaption { line-height: 1.25; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.addcard { display: flex; gap: 8px; flex-wrap: wrap; }
+.addcard input { flex: 1 1 220px; min-height: 44px; }
+.outrow { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.obtn { font: 700 12px/1 var(--code); border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 6px 9px; min-height: 30px; cursor: pointer; }
+.obtn:hover { background: var(--ink); color: var(--bg); }
+.obtn.danger { border-color: var(--wn); color: var(--wn); }
+.obtn.danger:hover { background: var(--wn); color: #fff; }
+.roles { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rchip { font-size: 13px; border: 1px solid var(--ln, #bbb); padding: 2px 7px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
