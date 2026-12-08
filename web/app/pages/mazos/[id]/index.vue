@@ -468,7 +468,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               <div v-if="c.prereq.length || c.manaNeeded">
                 <p class="code muted">Antes de empezar</p>
                 <ul class="clist">
-                  <li v-if="c.manaNeeded" class="small">Maná necesario: <span class="num">{{ c.manaNeeded }}</span></li>
+                  <li v-if="c.manaNeeded" class="small">Maná necesario: <span class="cmana">{{ c.manaNeeded }}</span></li>
                   <li v-for="p in c.prereq" :key="p" class="small">{{ p }}</li>
                 </ul>
               </div>
@@ -797,6 +797,8 @@ details[open] .lnk { visibility: hidden; }
 .combo:hover .ccards { text-decoration: underline; }
 .cbody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 28px; padding: 4px 0 14px; border-left: 3px solid var(--d-accent); padding-left: 14px; margin-bottom: 10px; }
 .cbody > p { grid-column: 1 / -1; }
+.cbody > div { min-width: 0; }
+.cmana { font-family: var(--code); font-weight: 700; overflow-wrap: anywhere; }
 .clist, .csteps { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 @media (max-width: 600px) {
   .combo summary { grid-template-columns: minmax(0, 1fr); }
