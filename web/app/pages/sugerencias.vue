@@ -181,7 +181,9 @@ const ink = (identity: string) => deckColors(identity).accent
 .pic-col { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 80px; }
 .pic { aspect-ratio: 146 / 204; background-size: cover; background-position: center top; border-radius: 10px; }
 .info { display: flex; flex-direction: column; gap: 12px; }
-.ptitle { font-size: clamp(34px, 4.4vw, 58px); }
+/* El tamaño sigue el ancho de la columna central: nombres largos (Heroic Intervention) no se montan sobre la derecha */
+.stage > :nth-child(2) { container-type: inline-size; min-width: 0; }
+.ptitle { font-size: clamp(28px, 7.5cqi, 58px); overflow-wrap: anywhere; }
 .outline { font-size: 16px; }
 .gainrow { display: flex; align-items: baseline; gap: 14px; border-top: 1px solid var(--ink); padding-top: 10px; flex-wrap: wrap; }
 .gain { font-size: clamp(44px, 5vw, 64px); color: var(--ac); }
