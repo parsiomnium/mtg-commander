@@ -321,6 +321,19 @@ class Engine:
         text = re.sub(r"\([^)]*\)", "", card.get("oracle_text") or "")
         return {k for k, rx in self._ATOM_RX.items() if rx.search(text)}
 
+    _STOP = set("the a an of to and or this that it its you your on in for with from at as by be is are can may each one".split())
+
+    def _words(self, card: dict) -> set[str]:
+        text = re.sub(r"\([^)]*\)", "", card.get("oracle_text") or "").lower()
+        for part in (card.get("name") or "").lower().split(" // "):
+            text = text.replace(part, "")
+        return {w for w in re.findall(r"[a-z+/\-{}0-9]+", text) if w not in self._STOP and len(w) > 1}
+
+    def contains(self, c: dict, cx: dict) -> float:
+        """Qué parte del texto de la que sale está también en la nueva (1 = hace todo lo que dice)."""
+        w_in, w_out = self._words(c), self._words(cx)
+        return len(w_out & w_in) / len(w_out) if w_out else 0.0
+
     def direct_reasons(self, name: str, x: str, deck: Deck) -> tuple[float, list[str]] | None:
         """¿`name` hace lo mismo que `x` y además es mejor? Devuelve (bono, motivos) o None."""
         c, cx = self.ctx.cards.get(name), self.ctx.cards.get(x)
@@ -335,6 +348,8 @@ class Engine:
         a_in, a_out = self._atoms(c), self._atoms(cx)
         if not a_out or not a_out <= a_in:
             return None                     # no hace todo lo que hace la que sale
+        if self.contains(c, cx) < 0.6:
+            return None                     # el texto de la que sale no está en la nueva: hacen cosas distintas
         if self._family(c) != self._family(cx):
             return None                     # otro tipo de carta (criatura, hechizo, permanente…): no es «lo mismo»
         if self._odd_cost(c) or self._odd_cost(cx):
