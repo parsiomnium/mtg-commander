@@ -12,6 +12,8 @@ export default defineEventHandler(async (event) => {
   const fx = await latestFx(event)
   const counts = await all<{ status: string, n: number }>(event, 'SELECT status, COUNT(*) AS n FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) GROUP BY status', view.id)
   const names = [...new Set(rows.flatMap(r => [r.card_name, r.out_name].filter(Boolean)))]
+  // Opciones extra para sacar (para su miniatura)
+  const altNames = [...new Set(rows.flatMap(r => (parseJSON<any>(r.detail, {}).alternatives ?? []).map((a: any) => a.name).filter(Boolean)))]
   // Filtrado aquí (no con IN): con muchas cartas se pasaría de los 100 parámetros de D1
   const wanted = new Set(names)
   const history = names.length ? (await all<any>(event, `
@@ -21,7 +23,7 @@ export default defineEventHandler(async (event) => {
   const notes = names.length ? await all<any>(event, `
     SELECT j.id, j.body, j.cards, j.created_at, d.name AS deck FROM journal j JOIN decks d ON d.id = j.deck_id
     WHERE d.user_id = ? ORDER BY j.id DESC LIMIT 500`, view.id) : []
-  const info = await cardsByName(event, names)
+  const info = await cardsByName(event, [...new Set([...names, ...altNames])])
   const identities = Object.fromEntries((await all<{ id: number, color_identity: string }>(event, 'SELECT id, color_identity FROM decks WHERE user_id = ?', view.id)).map(d => [d.id, d.color_identity]))
   const lastRun = await first<any>(event, 'SELECT started_at, finished_at, ok FROM job_runs ORDER BY id DESC LIMIT 1')
   return {
@@ -36,6 +38,8 @@ export default defineEventHandler(async (event) => {
         deck_identity: identities[r.deck_id] ?? '',
         cardInfo: { oracleId: info.get(r.card_name)?.oracle_id ?? null, text: info.get(r.card_name)?.oracle_text ?? null, type: info.get(r.card_name)?.type_line ?? null },
         outInfo: r.out_name ? { oracleId: info.get(r.out_name)?.oracle_id ?? null, text: info.get(r.out_name)?.oracle_text ?? null, type: info.get(r.out_name)?.type_line ?? null } : null,
+        outImgs: Object.fromEntries([r.out_name, ...(detail.alternatives ?? []).map((a: any) => a.name)].filter(Boolean)
+          .map((n: string) => [n, info.get(n)?.oracle_id ?? null])),
         buyClp: detail.buy?.usd && fx ? Math.round(detail.buy.usd * fx.clp_per_usd) : null,
         history: history.filter(h => related.includes(h.card_name)).slice(0, 10),
         notes: notes.filter(n => parseJSON<string[]>(n.cards, []).some(c => related.includes(c))).slice(0, 10)

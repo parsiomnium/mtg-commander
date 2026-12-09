@@ -175,10 +175,15 @@ function stratText(t: any) {
           <p class="code muted">¿Cuál sale? · elige una</p>
           <div class="outopts" role="radiogroup" aria-label="Carta que sale">
             <div v-for="(o, k) in outOptions" :key="o.name" class="outopt" :class="{ on: chosenOut?.name === o.name }">
+              <div class="orow">
+              <CardLink :name="o.name" :card="{ name: o.name, oracleId: sel.outImgs?.[o.name] ?? null }" :list="outOptions.map((x: any) => ({ name: x.name, oracleId: sel.outImgs?.[x.name] ?? null }))">
+                <img v-if="sel.outImgs?.[o.name]" :src="`/img/small/${sel.outImgs[o.name]}`" alt="" class="othumb" loading="lazy" width="40" height="56"><span v-else class="othumb ph" />
+              </CardLink>
               <button type="button" role="radio" :aria-checked="chosenOut?.name === o.name" @click="outPick = k">
-                <b><CardLink :name="o.name" /></b><span class="num">{{ fmtNum(o.gain, true) }}</span>
+                <b>{{ o.name }}</b><span class="num">{{ fmtNum(o.gain, true) }}</span>
                 <span class="small muted">{{ k === 0 ? 'la que más mejora' : (o.why?.[0] ?? '') }}</span>
               </button>
+              </div>
               <button v-if="me?.admin" type="button" class="keepl" :title="`No volver a proponer sacar ${o.name}`" @click="keepOut(o.name)">Me gusta, no la saques</button>
             </div>
           </div>
@@ -335,6 +340,10 @@ function stratText(t: any) {
 .outopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 8px; }
 .outopt { border: 1px solid var(--ln); display: flex; flex-direction: column; }
 .outopt.on { border: 2px solid var(--ink); }
+.orow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0 0 10px; }
+.othumb { display: block; width: 40px; height: 56px; border-radius: 3px; background: var(--ln); }
+.orow > button { all: unset; cursor: pointer; padding: 0 10px 8px 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.orow > button:focus-visible { outline: 2px solid var(--ac); }
 .outopt > button:first-child { all: unset; cursor: pointer; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
 .outopt > button:first-child:focus-visible { outline: 2px solid var(--ac); }
 .outopt .num { color: var(--ac); font-weight: 700; }
