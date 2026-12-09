@@ -17,9 +17,10 @@ Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña d
 - Secretos solo en GitHub Secrets y en el secret del Worker. **Nunca** pedir ni pegar tokens en el chat ni commitear secretos.
 - Clave de edición de la web: la creó ella; Claude no escribe contraseñas en formularios.
 
-## Límites de Cloudflare D1 (plan gratis) — importante
+## Límites de Cloudflare D1 — importante
 
-- 100.000 filas escritas y 5.000.000 leídas **por día**. El 6-12-2026 se pasó el límite de escritura por reescribir todo en cada corrida.
+- Desde el 9-12-2026 está en **Workers Paid** (25.000 M filas leídas y 50 M escritas al mes incluidas). Ella pidió: «asegúrate que nunca nos pasemos de ese límite». Igual se cuida lectura/escritura (índices, páginas de 50).
+- Antes (plan gratis): 100.000 filas escritas y 5.000.000 leídas **por día**. El 6-12-2026 se pasó el límite de escritura por reescribir todo en cada corrida.
 - Reglas: escribir solo lo que cambió (`Pipeline.write_diff`); estrategias y sal una vez por semana; nunca `DELETE` + reinsertar tablas grandes; evitar `UPDATE` por carta que recorran tablas enteras.
 - El job tiene tope de 30.000 filas escritas por corrida (`db.WRITE_BUDGET`) y registra en su log "Filas D1 en esta corrida". Una corrida normal escribe ~400–1.000 y lee ~150.000.
 - Máximo 100 parámetros por consulta en D1.
@@ -44,7 +45,7 @@ Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña d
 - Detalles que le gustan: códigos tipo `KWIA-001 / WG`, código de barras chico, íconos pixel de funciones. La terminal (negro con verde lima) solo para el registro del job.
 - Arte del comandante como parte del diseño; valor de la colección **discreto**; solo el logo (emblema), sin nombre.
 - Debe verse bien en celular **sin cambiar el escritorio**: columnas secundarias con `.hide-sm`. Revisar con el workflow **Capturas** (publica PNG en la rama `capturas`; `git clone -b capturas`).
-- Canvas de diseño y propuestas: artifact "Propuesta visual: analizador de mazos Commander" (páginas v1–v5 y "Fichas de maná mishi").
+- Canvas de diseño y propuestas: artifact "Propuesta visual: analizador de mazos Commander" (slug 3d7303aa-12c1-46b4-bbad-4f423f50d60a; páginas v1–v5, Colección, Colección ordenada, Fuentes de maná). Generadores en `design/v4gen/*.py` fuera del repo: si no están, se rehacen.
 
 ## Herramientas en el repo
 
@@ -58,6 +59,9 @@ Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña d
 Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, sinergia, estrategias, sal, cartas nuevas), Commander Spellbook (combos con pasos), Card Kingdom (precios, impresión no foil más barata), mindicador.cl (dólar).
 
 ## Pendiente / ideas
+
+- Aprender de los motivos de descarte de sugerencias (idea aprobada, no hecha).
+- Lotes de fotos: cartas al revés o cortadas en el borde no se cargan; ella manda esas páginas de nuevo.
 
 - Lift de EDHREC: mostrarlo cuando EDHREC lo active en las páginas de comandante (hoy solo en páginas de carta).
 - Pasos de combos quedan en inglés (como los publica Commander Spellbook).
