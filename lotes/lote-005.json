@@ -1,0 +1,938 @@
+{
+ "user": "jaz",
+ "label": "Lote 5 · carpeta verde",
+ "photos": 18,
+ "note": "Carpeta de verdes: 18 páginas. 7 cartas al revés no se cargaron (5 en la foto 3, 2 en la foto 10).",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Rhonas the Indomitable",
+   "name": "Rhonas the Indomitable"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Surrak, the Hunt Caller",
+   "name": "Surrak, the Hunt Caller"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Ferrafor, Young Yew",
+   "name": "Ferrafor, Young Yew"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Abomination, Irradiated Brute",
+   "name": "Abomination, Irradiated Brute"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Spiderham, Peter Porker",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "The Notary Hobbits",
+   "name": "The Notary Hobbits"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Jiang Yanggu, Never Alone",
+   "name": "Jiang Yanggu, Never Alone"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Pia, Aether Ascetic",
+   "name": "Pia, Aether Ascetic"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Fblthp, Knows the Way",
+   "name": "Fblthp, Knows the Way"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Eldritch Evolution",
+   "name": "Eldritch Evolution"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Mercader de repollos desafortunado",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Colossal Majesty",
+   "name": "Colossal Majesty"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Vivien, defensora de los monstruos",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Los hobbits notarios",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Royal Treatment",
+   "name": "Royal Treatment"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Bramble Wurm",
+   "name": "Bramble Wurm"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Trystán, cultivador cruel",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Wood Elves",
+   "name": "Wood Elves"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Rishkar's Expertise",
+   "name": "Rishkar's Expertise"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Hulking Raptor",
+   "name": "Hulking Raptor"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Tigra, Feline Fury",
+   "name": "Tigra, Feline Fury"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Trystán, cultivador cruel",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Arasta of the Endless Web",
+   "name": "Arasta of the Endless Web"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Dr. Joseph M'Benga",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Capitán Jonathan Archer",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Hércules, Príncipe del Poder",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Loot, the Nexus",
+   "name": "Loot, the Nexus"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Reptil, Dinomorpher",
+   "name": "Reptil, Dinomorpher"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Tigra, Feline Fury",
+   "name": "Tigra, Feline Fury"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "She-Hulk, Jade Defender",
+   "name": "She-Hulk, Jade Defender"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Terrian, World Tyrant",
+   "name": "Terrian, World Tyrant"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Gigantosaurus",
+   "name": "Gigantosaurus"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Dungrove Elder",
+   "name": "Dungrove Elder"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Curious Altisaur",
+   "name": "Curious Altisaur"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Ezuri's Predation",
+   "name": "Ezuri's Predation"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Tangleweave Armor",
+   "name": "Tangleweave Armor"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Hide in Plain Sight",
+   "name": "Hide in Plain Sight"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Thickest in the Thicket",
+   "name": "Thickest in the Thicket"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Puppet Crafting",
+   "name": "Puppet Crafting"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Gardenize",
+   "name": "Gardenize"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Managorger Hydra",
+   "name": "Managorger Hydra"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Enseñanzas elementales",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Windswift Slice",
+   "name": "Windswift Slice"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Ripjaw Raptor",
+   "name": "Ripjaw Raptor"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Spinner of Souls",
+   "name": "Spinner of Souls"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Inscription of Abundance",
+   "name": "Inscription of Abundance"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Omnipresencia",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Travel Through Caradhras",
+   "name": "Travel Through Caradhras"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Chamán de la fauna",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Tarmogoyf",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Whiptongue Hydra",
+   "name": "Whiptongue Hydra"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Scavenging Ooze",
+   "name": "Scavenging Ooze"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Reunión celestial",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Scrapshooter",
+   "name": "Scrapshooter"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Acidic Slime",
+   "name": "Acidic Slime"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Wood Elves",
+   "name": "Wood Elves"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Lumbering Worldwagon",
+   "name": "Lumbering Worldwagon"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Wood Elves",
+   "name": "Wood Elves"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Shrill Howler",
+   "name": "Shrill Howler"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Broodguard Elite",
+   "name": "Broodguard Elite"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Overrun",
+   "name": "Overrun"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Puñetazo penador",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Allies at Last",
+   "name": "Allies at Last"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Carga de la trama mental",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Channeler Initiate",
+   "name": "Channeler Initiate"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "La época de Amok",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Dredger's Insight",
+   "name": "Dredger's Insight"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Luchador de Pinchedo",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Siluetista de simulacros",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Ignoble Hierarch",
+   "name": "Ignoble Hierarch"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Regal Imperiosaur",
+   "name": "Regal Imperiosaur"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Excursionista mutable",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Realm Seekers",
+   "name": "Realm Seekers"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Regal Imperiosaur",
+   "name": "Regal Imperiosaur"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Hungering Puppetbeast",
+   "name": "Hungering Puppetbeast"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Guerra Mundial Hulk",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Elvish Piper",
+   "name": "Elvish Piper"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Gardenize",
+   "name": "Gardenize"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Pugnacious Hammerskull",
+   "name": "Pugnacious Hammerskull"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Mirkwood Elk",
+   "name": "Mirkwood Elk"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Steel Leaf Champion",
+   "name": "Steel Leaf Champion"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Loot, Exuberant Explorer",
+   "name": "Loot, Exuberant Explorer"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Mightform Harmonizer",
+   "name": "Mightform Harmonizer"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Conejo pequeño y travieso",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Way of the Wildspeaker",
+   "name": "Way of the Wildspeaker"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Evolution Sage",
+   "name": "Evolution Sage"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Puños despiadados",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Subcorrientes prismáticas",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Cambiaformas mordedor",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Puños despiadados",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Hospitalidad de Beorn",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Crecimiento del brillo silvestre",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Liquidadores del Sindicato",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Tejedor de Dundoolin",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Dredger's Insight",
+   "name": "Dredger's Insight"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Luchador parracreado",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Rise from the Wreck",
+   "name": "Rise from the Wreck"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Ojos de Morcant",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Prueba de valor",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Cambiaformas mordedor",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Hemosymbic Mite",
+   "name": "Hemosymbic Mite"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Senda del Portavoz Salvaje",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Hacha de cazador",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Senda del Portavoz Salvaje",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Mamut autarca",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Setessan Petitioner",
+   "name": "Setessan Petitioner"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Restaurar con empatía",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Conejo pequeño y travieso",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Negociaciones de los trolls",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Torgal, A Fine Hound",
+   "name": "Torgal, A Fine Hound"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Undercity Upheaval",
+   "name": "Undercity Upheaval"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Defiant Survivor",
+   "name": "Defiant Survivor"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Monstrous Onslaught",
+   "name": "Monstrous Onslaught"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Celeborn the Wise",
+   "name": "Celeborn the Wise"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Punishing Punch",
+   "name": "Punishing Punch"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Way of the Paradox",
+   "name": "Way of the Paradox"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Duskwatch Recruiter",
+   "name": "Duskwatch Recruiter"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Kenrith's Transformation",
+   "name": "Kenrith's Transformation"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Paradise Druid",
+   "name": "Paradise Druid"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Liderar la estampida",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Báloth obstinado",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Way of the Wildspeaker",
+   "name": "Way of the Wildspeaker"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Harmonize",
+   "name": "Harmonize"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Luminolusco",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Prismagresor",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Flourishing Defenses",
+   "name": "Flourishing Defenses"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Pionera de Pinchedo",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Seguidores de la Vigilia Lunar",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Claim the Kingdom",
+   "name": "Claim the Kingdom"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Glimmer Bairn",
+   "name": "Glimmer Bairn"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Hercules, Prince of Power",
+   "name": "Hercules, Prince of Power"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Golpeador mercenario",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Bramble Wurm",
+   "name": "Bramble Wurm"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Elegir entre venenos",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Chatterstorm",
+   "name": "Chatterstorm"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Cactuar",
+   "name": "Cactuar"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Duskwatch Recruiter",
+   "name": "Duskwatch Recruiter"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "La Roca, listo para rugir",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Reclusa de las rocas irradialuz",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Salvado por el caparazón",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Vigorbloom Vanguard",
+   "name": "Vigorbloom Vanguard"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Way of the Paradox",
+   "name": "Way of the Paradox"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Roiling Canopy",
+   "name": "Roiling Canopy"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Puca's Covenant",
+   "name": "Puca's Covenant"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Seeds of Renewal",
+   "name": "Seeds of Renewal"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Restore with Empathy",
+   "name": "Restore with Empathy"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Thrashing Brontodon",
+   "name": "Thrashing Brontodon"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Terramorph",
+   "name": "Terramorph"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Challenger Troll",
+   "name": "Challenger Troll"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Garruk's Packleader",
+   "name": "Garruk's Packleader"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Clifftop Lookout",
+   "name": "Clifftop Lookout"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Beast Within",
+   "name": "Beast Within"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Garruk's Uprising",
+   "name": "Garruk's Uprising"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Earth Rumble",
+   "name": "Earth Rumble"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Way of the Paradox",
+   "name": "Way of the Paradox"
+  }
+ ]
+}
