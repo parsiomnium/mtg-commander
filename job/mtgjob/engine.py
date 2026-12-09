@@ -334,6 +334,18 @@ class Engine:
         w_in, w_out = self._words(c), self._words(cx)
         return len(w_out & w_in) / len(w_out) if w_out else 0.0
 
+    # Palabras que limpian el alcance: si la nueva las tiene y la que sale no, la nueva hace menos (no es mejora)
+    _NARROW = re.compile(r"\bnon(?:creature|artifact|land|black|white|blue|red|green|token|legendary)\b|instant or sorcery|"
+                         r"enchantment, instant|with mana value|power \d+ or (?:greater|less)|toughness \d+ or|\bunless\b|"
+                         r"\btapped creature|\battacking\b|\bblocking\b|that attacked|activate only|once each turn|"
+                         r"\bcreature spell\b|\bnoncommander\b", re.I)
+
+    def narrower(self, c: dict, cx: dict) -> bool:
+        clean = lambda t: re.sub(r"\([^)]*\)", "", t or "")
+        n_in = {m.lower() for m in self._NARROW.findall(clean(c.get("oracle_text")))}
+        n_out = {m.lower() for m in self._NARROW.findall(clean(cx.get("oracle_text")))}
+        return bool(n_in - n_out)
+
     def direct_reasons(self, name: str, x: str, deck: Deck) -> tuple[float, list[str]] | None:
         """¿`name` hace lo mismo que `x` y además es mejor? Devuelve (bono, motivos) o None."""
         c, cx = self.ctx.cards.get(name), self.ctx.cards.get(x)
@@ -348,6 +360,8 @@ class Engine:
         a_in, a_out = self._atoms(c), self._atoms(cx)
         if not a_out or not a_out <= a_in:
             return None                     # no hace todo lo que hace la que sale
+        if self.narrower(c, cx):
+            return None                     # la nueva tiene restricciones que la que sale no tiene
         if self.contains(c, cx) < 0.6:
             return None                     # el texto de la que sale no está en la nueva: hacen cosas distintas
         if self._family(c) != self._family(cx):
