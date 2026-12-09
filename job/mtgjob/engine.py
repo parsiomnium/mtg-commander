@@ -296,6 +296,31 @@ class Engine:
         return bool(self._COST_TRICK.search(f"{card.get('mana_cost') or ''} {card.get('oracle_text') or ''}")) \
             or ((card.get("cmc") or 0) == 0 and not card.get("is_land"))
 
+    # Efectos concretos (del texto, sin recordatorios entre paréntesis): «hace lo mismo» = la nueva tiene todos los de la que sale
+    _ATOMS = {
+        "destruye criatura": r"destroy (?:target|up to one target|each|all) [^.]*creature",
+        "exilia criatura": r"exile (?:target|up to one target) [^.]*creature",
+        "saca permanente": r"(?:destroy|exile) (?:target|up to one target) (?:nonland )?permanent",
+        "saca artefacto o encantamiento": r"(?:destroy|exile) (?:target|up to one target|all|each) [^.]*(?:artifact|enchantment)",
+        "limpia la mesa": r"(?:destroy|exile) (?:all|each) |all creatures get -|each creature gets -",
+        "roba": r"\bdraws? (?:a|an|one|two|three|four|x|that many) cards?",
+        "busca tierras": r"search your library for [^.]*land",
+        "busca una carta": r"search your library for a card",
+        "da maná": r"\badd (?:\{|one mana|two mana|three mana|x mana|an amount)",
+        "contrarresta": r"counter target",
+        "devuelve a la mano": r"return [^.]*target [^.]* to (?:its|their) owner's hand",
+        "crea fichas": r"\bcreate[^.]*token",
+        "gana vida": r"\bgain \d+ life|\blifelink\b|gains? that much life",
+        "recupera del cementerio": r"return [^.]*from your graveyard",
+        "hace daño": r"deals? (?:\d+|x) damage",
+        "potencia": r"gets? \+\d|\+1/\+1 counter",
+    }
+    _ATOM_RX = {k: re.compile(v, re.I) for k, v in _ATOMS.items()}
+
+    def _atoms(self, card: dict) -> set[str]:
+        text = re.sub(r"\([^)]*\)", "", card.get("oracle_text") or "")
+        return {k for k, rx in self._ATOM_RX.items() if rx.search(text)}
+
     def direct_reasons(self, name: str, x: str, deck: Deck) -> tuple[float, list[str]] | None:
         """¿`name` hace lo mismo que `x` y además es mejor? Devuelve (bono, motivos) o None."""
         c, cx = self.ctx.cards.get(name), self.ctx.cards.get(x)
@@ -307,6 +332,9 @@ class Engine:
         t_in, t_out = self._tags_of(name), self._tags_of(x)
         if not t_out <= t_in:
             return None                     # la que sale hace algo (etiqueta) que la nueva no
+        a_in, a_out = self._atoms(c), self._atoms(cx)
+        if not a_out or not a_out <= a_in:
+            return None                     # no hace todo lo que hace la que sale
         if self._family(c) != self._family(cx):
             return None                     # otro tipo de carta (criatura, hechizo, permanente…): no es «lo mismo»
         if self._odd_cost(c) or self._odd_cost(cx):
