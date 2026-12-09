@@ -1,0 +1,802 @@
+{
+ "user": "jaz",
+ "label": "Lote 4 · carpeta roja",
+ "photos": 17,
+ "note": "Carpeta de rojas. Foto 1 repite la fila de Ajani/Thor/Thor/Feldon del lote 3 (no se volvieron a cargar). Fotos 12 y 13 son la misma página (se cargó una vez). 8 cartas al revés no se cargaron.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Loki, God of Lies",
+   "name": "Loki, God of Lies"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Thor, Guardian of Midgard",
+   "name": "Thor, Guardian of Midgard"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Hulk, Always Angry",
+   "name": "Hulk, Always Angry"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Dáin Ironfoot",
+   "name": "Dáin Ironfoot"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Akroma, ángel de furia",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Tetsuko Umezawa, Pursuer",
+   "name": "Tetsuko Umezawa, Pursuer"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Misty Knight, Hero for Hire",
+   "name": "Misty Knight, Hero for Hire"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Jiang Yanggu, solo",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Erkenbrand, Lord of Westfold",
+   "name": "Erkenbrand, Lord of Westfold"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Kiora of Fire and Ashes",
+   "name": "Kiora of Fire and Ashes"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Pia, Determined Rebuilder",
+   "name": "Pia, Determined Rebuilder"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Pia, Determined Rebuilder",
+   "name": "Pia, Determined Rebuilder"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Gallia, the Merrymaker",
+   "name": "Gallia, the Merrymaker"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Speed, Young Avenger",
+   "name": "Speed, Young Avenger"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Fin Fang Foom",
+   "name": "Fin Fang Foom"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Bombur, Gentle Dreamer",
+   "name": "Bombur, Gentle Dreamer"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Red Hulk",
+   "name": "Red Hulk"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Gandalf, Spark Starter",
+   "name": "Gandalf, Spark Starter"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Jeong Jeong, the Deserter",
+   "name": "Jeong Jeong, the Deserter"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Winter, Team Player",
+   "name": "Winter, Team Player"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Photon, Mighty Marvel",
+   "name": "Photon, Mighty Marvel"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Firebird, Blazing Ranger",
+   "name": "Firebird, Blazing Ranger"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Gau, Feral Youth",
+   "name": "Gau, Feral Youth"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Marwyn, the Clearcutter",
+   "name": "Marwyn, the Clearcutter"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Venser, falsificador ferviente",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Zuko, príncipe exiliado",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Tomik, magochispa ízzet",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Érica Ortegas, piloto intrépida",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Khan, déspota designado",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Samut, Hazoret's Champion",
+   "name": "Samut, Hazoret's Champion"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Glóin el Formidable",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Mica, descifrador de ruinas",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Zealous Conscripts",
+   "name": "Zealous Conscripts"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Will of the Jeskai",
+   "name": "Will of the Jeskai"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Electrodominance",
+   "name": "Electrodominance"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Ajani's Anguish",
+   "name": "Ajani's Anguish"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Mugrespalda gorrón",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Demonio herido con maldiciones",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Depthshaker Titan",
+   "name": "Depthshaker Titan"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Gigante de piedra del Paso Alto",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Estudiante del control del fuego",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Lasting Tarfire",
+   "name": "Lasting Tarfire"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Prueba de identidad",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Tía del pan malo",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Thunderdrum Soloist",
+   "name": "Thunderdrum Soloist"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Krenko, Mob Boss",
+   "name": "Krenko, Mob Boss"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Young Pyromancer",
+   "name": "Young Pyromancer"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Ganar músculo",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Excavador de la guarnición",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Muerte a nuestros enemigos",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Chain Reaction",
+   "name": "Chain Reaction"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Chain Reaction",
+   "name": "Chain Reaction"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Arni, campeón de renombre",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Long-Range Sensor",
+   "name": "Long-Range Sensor"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Firebender Ascension",
+   "name": "Firebender Ascension"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Champion of the Path",
+   "name": "Champion of the Path"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Chaos Warp",
+   "name": "Chaos Warp"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Blast from the Past",
+   "name": "Blast from the Past"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Infierno colectivo",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Incursor de las Montañas Nubladas",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Samurai's Katana",
+   "name": "Samurai's Katana"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Craterclaw Colossus",
+   "name": "Craterclaw Colossus"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Transforming Flourish",
+   "name": "Transforming Flourish"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Manaform Hellkite",
+   "name": "Manaform Hellkite"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Stingcaster Mage",
+   "name": "Stingcaster Mage"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Asaltito a hurtadillas",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Mysterious Blood Illness",
+   "name": "Vampires' Vengeance",
+   "note": "Nombre alternativo (Drácula)"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Mysterious Blood Illness",
+   "name": "Vampires' Vengeance",
+   "note": "Nombre alternativo (Drácula)"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Cazador de las nieves",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Heartfire Immolator",
+   "name": "Heartfire Immolator"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Strongbox Raider",
+   "name": "Strongbox Raider"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Abrasar",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Caída gigante",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Goblin Girder Gang",
+   "name": "Goblin Girder Gang"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Dracosaur Auxiliary",
+   "name": "Dracosaur Auxiliary"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Marauding Mako",
+   "name": "Marauding Mako"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Ticking Mime Bomb",
+   "name": "Ticking Mime Bomb"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Estratagema de equipo",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Road Rage",
+   "name": "Road Rage"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Fire Nation Attacks",
+   "name": "Fire Nation Attacks"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Ecos violentos",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Essence Burn",
+   "name": "Essence Burn"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Tomar el pelo",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Secuestro de cabra",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Rococarrera",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Entrada maleducada",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Arni, Renowned Champion",
+   "name": "Arni, Renowned Champion"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Cathartic Pyre",
+   "name": "Cathartic Pyre"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Pollo graznasador",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Enana pugnante",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Pacesetter Paragon",
+   "name": "Pacesetter Paragon"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Cambiaformas ardiente",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Prodigio explosiva",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Photon Blast Barrage",
+   "name": "Photon Blast Barrage"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Roving Actuator",
+   "name": "Roving Actuator"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Storm-Kiln Artist",
+   "name": "Storm-Kiln Artist"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Troop of Ponies",
+   "name": "Troop of Ponies"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Guttersnipe",
+   "name": "Guttersnipe"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Senda del señor de la guerra",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Hex Magic",
+   "name": "Hex Magic"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Abrade",
+   "name": "Abrade"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Way of the Pyromancer",
+   "name": "Way of the Pyromancer"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Strike It Rich",
+   "name": "Strike It Rich"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Sunset Strikemaster",
+   "name": "Sunset Strikemaster"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Fulminous Forte",
+   "name": "Fulminous Forte"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Que ardan árboles y helechos",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Prender la llama interior",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Ranger's Firebrand",
+   "name": "Ranger's Firebrand"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Fuego de alquitrán duradero",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Agresora de Boldwyr",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Buscador de alma radiante",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Essence Burn",
+   "name": "Essence Burn"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Essence Burn",
+   "name": "Essence Burn"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Essence Burn",
+   "name": "Essence Burn"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Moloc hocicador",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Avería del transportador",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Picado de la Rapaz del Trueno",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Impractical Joke",
+   "name": "Impractical Joke"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Duel Tactics",
+   "name": "Duel Tactics"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Monstruos como armas",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Rayo aniquilador",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Proceso artístico",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Command the Stage",
+   "name": "Command the Stage"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Command the Stage",
+   "name": "Command the Stage"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Reflejo reptiliano",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Boltwave",
+   "name": "Boltwave"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Way of the Warlord",
+   "name": "Way of the Warlord"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Way of the Pyromancer",
+   "name": "Way of the Pyromancer"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Broma trascendente",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Transporter Malfunction",
+   "name": "Transporter Malfunction"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Tablet of Discovery",
+   "name": "Tablet of Discovery"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Lavado de cerebro de Jet",
+   "lang": "es"
+  }
+ ]
+}
