@@ -9,8 +9,8 @@ def get(url):
         return {"error": str(e)}
 
 # ¿Cómo encontrar el nombre en inglés desde el nombre impreso en español?
-for name in ["Danzarina del averno", "Coleccionista de sanguijuelas", "Crítica fulminante", "Senda del Exterminador"]:
-    for q in [f'!"{name}" lang:es', f'"{name}" lang:es', f'printed:"{name}"']:
+for name in ["Necroescriba", "Nescroescriba", "Foro lang:es t:troll", "Gallia anfitriona"]:
+    for q in [f'{name} lang:es']:
         r = get("https://api.scryfall.com/cards/search?" + urllib.parse.urlencode({"q": q, "include_multilingual": "true", "unique": "prints"}))
         d = (r.get("data") or [{}])[0]
         print(f"{name!r:35} {q!r:55} -> {r.get('error') or r.get('details') or (d.get('name'), d.get('printed_name'), d.get('set'), d.get('lang'), r.get('total_cards'))}")
