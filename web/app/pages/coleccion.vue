@@ -103,7 +103,6 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
       <span class="code ltit">Carga desde fotos</span>
       <div class="lbar" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de la carga desde fotos"><span :style="{ width: pct + '%' }" /></div>
       <span class="code">{{ fmtN(data.stats.loaded) }} / ~{{ fmtN(data.stats.target) }}</span>
-      <span v-if="!data.lotes.length" class="small muted lhint">Mándame fotos en el chat</span>
       <span v-for="l in data.lotes" :key="l.id" class="lrow">
         <span class="small"><b>{{ l.label }}</b> · {{ l.cards }} cartas{{ l.doubts ? ` · ${l.doubts} por revisar` : '' }}</span>
         <NuxtLink :to="`/lotes/${l.id}`" class="btn primary small">Revisar</NuxtLink>
