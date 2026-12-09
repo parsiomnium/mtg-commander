@@ -182,7 +182,7 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
 .sortl { display: flex; gap: 8px; align-items: center; margin-left: 10px; }
 .sortl select { min-height: 36px; }
 .roles { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-.rbtn { font: 700 12px/1 var(--code); text-transform: uppercase; letter-spacing: .05em; border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 8px 10px; cursor: pointer; min-height: 34px; }
+.rbtn { flex: none; white-space: nowrap; font: 700 12px/1 var(--code); text-transform: uppercase; letter-spacing: .05em; border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 8px 10px; cursor: pointer; min-height: 34px; }
 .rbtn.on { background: var(--ink); color: var(--bg); }
 .meta { margin: 16px 0 8px; }
 .th img, .ph { display: block; width: 34px; height: 47px; border-radius: 3px; background: var(--ln); }
