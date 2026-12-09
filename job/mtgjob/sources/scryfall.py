@@ -140,3 +140,15 @@ def fullart_basics(set_code: str | None) -> dict[str, dict]:
         for k, v in _basic_prints("t:basic is:fullart lang:en").items():
             found.setdefault(k, v)
     return found
+
+
+def name_from_printed(printed: str, lang: str = "es") -> str | None:
+    """Nombre de reglas (inglés) desde el nombre impreso en otro idioma: «Crítica fulminante» → Terminal Criticism."""
+    for q in (f'!"{printed}" lang:{lang}', f'"{printed}" lang:{lang}'):
+        res = request_json(f"{API}/cards/search?" + urllib.parse.urlencode({"q": q, "include_multilingual": "true", "unique": "cards"}),
+                           min_interval=0.15)
+        data = (res or {}).get("data") or []
+        names = {d.get("name") for d in data if d.get("name")}
+        if len(names) == 1:
+            return names.pop()
+    return None

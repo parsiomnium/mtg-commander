@@ -1,0 +1,1070 @@
+{
+ "user": "jaz",
+ "label": "Lote 1 · carpeta negra",
+ "photos": 20,
+ "note": "Carpeta de negras: 20 páginas. Cantidad 1 por casilla; si hay copias apiladas, súbelas en la revisión.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Graveshifter",
+   "name": "Graveshifter"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Graveshifter",
+   "name": "Graveshifter"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Coleccionista de sanguijuelas",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Crítica fulminante",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Gallia, anfitriona trágica",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Proft, cerebro siniestro",
+   "lang": "es",
+   "note": "Nombre poco legible en la foto"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Danzarina del averno",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Nube aterradora de murciélagos",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Fleshbag Marauder",
+   "name": "Fleshbag Marauder"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Colmillos que rechinan",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Withering Torment",
+   "name": "Withering Torment"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Fechoría oscura",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Boggart Mischief",
+   "name": "Boggart Mischief"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Frenar el ímpetu",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Senda del Exterminador",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Infernal Grasp",
+   "name": "Infernal Grasp"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Coprocesador de la mente colmena",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Mentora de colmillos vespertinos",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Bitter Triumph",
+   "name": "Bitter Triumph"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Ambition's Cost",
+   "name": "Ambition's Cost"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Syphon Flesh",
+   "name": "Syphon Flesh"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Too Evil to Stay Dead",
+   "name": "Too Evil to Stay Dead"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Colonia de avispas buitre",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Great Ugly-Looking Goblin",
+   "name": "Great Ugly-Looking Goblin"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Calumniadora mordaz",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Rondador de la desolación",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Gastal Raider",
+   "name": "Gastal Raider"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Epic Downfall",
+   "name": "Epic Downfall"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Necroescriba del Foro",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Hour of Victory",
+   "name": "Hour of Victory"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Banda de rajatripas",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Nighthowl Pursuer",
+   "name": "Nighthowl Pursuer"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Llamada del Habitante de la Muerte",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Soul Snuffers",
+   "name": "Soul Snuffers"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Bat'leth",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Veterana de las batallitas",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Blowfly Infestation",
+   "name": "Blowfly Infestation"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Way of the Deathbringer",
+   "name": "Way of the Deathbringer"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Hoarder's Greed",
+   "name": "Hoarder's Greed"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Skinrender",
+   "name": "Skinrender"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Incremental Blight",
+   "name": "Incremental Blight"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "La resistencia es inútil",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Fulgonstruo",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Noxious Ghoul",
+   "name": "Noxious Ghoul"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Olmo cortezanudo",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Refugiante de Madera Crujiente",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Maldecidora de Botón Fangoso",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Intimidation Tactics",
+   "name": "Intimidation Tactics"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Vínculo inquebrantable",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Alimaña mordiente",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Pobre nauseabunda",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Elfo del escudo de hierro",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Loot, the Anomaly",
+   "name": "Loot, the Anomaly"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Hylderblade",
+   "name": "Hylderblade"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Gollum's Bite",
+   "name": "Gollum's Bite"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Dosis de solanera",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Oscuridad congregada",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Sidequest: Hunt the Mark",
+   "name": "Sidequest: Hunt the Mark"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Hylderblade",
+   "name": "Hylderblade"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Demon Wall",
+   "name": "Demon Wall"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Exhumación",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Heartless Act",
+   "name": "Heartless Act"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Inversión sin nombre",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Cernerse la oscuridad",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Intimidación perfecta",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Maleficio vengador",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Gray Merchant of Asphodel",
+   "name": "Gray Merchant of Asphodel"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Colmillos que rechinan",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Consuming Corruption",
+   "name": "Consuming Corruption"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Terminal Criticism",
+   "name": "Terminal Criticism"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Magainjuria sermoneadora",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Way of the Deathbringer",
+   "name": "Way of the Deathbringer"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Rewrite Regrets",
+   "name": "Rewrite Regrets"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Cast Down",
+   "name": "Cast Down"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Way of the Necromancer",
+   "name": "Way of the Necromancer"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Bloodsworn Squire",
+   "name": "Bloodsworn Squire"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Fire Navy Trebuchet",
+   "name": "Fire Navy Trebuchet"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Rewrite Regrets",
+   "name": "Rewrite Regrets"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Haunted Dead",
+   "name": "Haunted Dead"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Nube aterradora de murciélagos",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Muerte familiar",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Undead Augur",
+   "name": "Undead Augur"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Consumed by Greed",
+   "name": "Consumed by Greed"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Marchesa's Decree",
+   "name": "Marchesa's Decree"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Eternal Taskmaster",
+   "name": "Eternal Taskmaster"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Circle of Power",
+   "name": "Circle of Power"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Lord of the Accursed",
+   "name": "Lord of the Accursed"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Crowded Crypt",
+   "name": "Crowded Crypt"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Murderous Rider",
+   "name": "Murderous Rider"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Midnight Reaper",
+   "name": "Midnight Reaper"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Reaper's Scythe",
+   "name": "Reaper's Scythe"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Lethal Scheme",
+   "name": "Lethal Scheme"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Zombie Master",
+   "name": "Zombie Master"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Grave Venerations",
+   "name": "Grave Venerations"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Open the Graves",
+   "name": "Open the Graves"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Crux of Fate",
+   "name": "Crux of Fate"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Graveborn Muse",
+   "name": "Graveborn Muse"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Endless Ranks of the Dead",
+   "name": "Endless Ranks of the Dead"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Eye of Nidhogg",
+   "name": "Eye of Nidhogg"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Tragedy Feaster",
+   "name": "Tragedy Feaster"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Lost Monarch of Ifnir",
+   "name": "Lost Monarch of Ifnir"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Voldaren Bloodcaster",
+   "name": "Voldaren Bloodcaster"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Destripadora en la penumbra",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Extrapolate the Impossible",
+   "name": "Extrapolate the Impossible"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Gravecrawler",
+   "name": "Gravecrawler"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Bad Moon",
+   "name": "Bad Moon"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Invasión de la Horda del Terror",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Bloodvial Purveyor",
+   "name": "Bloodvial Purveyor"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Mito de Nethroi",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Necroskitter",
+   "name": "Necroskitter"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Painful Truths",
+   "name": "Painful Truths"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Oft-Nabbed Goat",
+   "name": "Oft-Nabbed Goat"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Archfiend of Ifnir",
+   "name": "Archfiend of Ifnir"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Eventide's Shadow",
+   "name": "Eventide's Shadow"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Cryptbreaker",
+   "name": "Cryptbreaker"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Dreadhorde Invasion",
+   "name": "Dreadhorde Invasion"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Alfa de la manada",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Disidente manoáurea",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Cryptcaller Chariot",
+   "name": "Cryptcaller Chariot"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Catador de mercancía",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Última misericordia de Vraska",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Along the Crooked Way",
+   "name": "Along the Crooked Way"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Rhovanion Rampager",
+   "name": "Rhovanion Rampager"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Dusk Urchins",
+   "name": "Dusk Urchins"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Midnight Banshee",
+   "name": "Midnight Banshee"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Sinister Gnarlbark",
+   "name": "Sinister Gnarlbark"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Aria de los Mornsong",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Amparo de los raros",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Carnifex Demon",
+   "name": "Carnifex Demon"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Persist",
+   "name": "Persist"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Black Sun's Zenith",
+   "name": "Black Sun's Zenith"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Aberrant Return",
+   "name": "Aberrant Return"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Transpose",
+   "name": "Transpose"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Crossway Troublemakers",
+   "name": "Crossway Troublemakers"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Razorlash Transmogrant",
+   "name": "Razorlash Transmogrant"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Dracula, Lord of Blood",
+   "name": "Voldaren Bloodcaster",
+   "status": "duda",
+   "options": [
+    "Voldaren Bloodcaster"
+   ],
+   "note": "Nombre alternativo (versión Drácula) de Voldaren Bloodcaster"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Heartless Summoning",
+   "name": "Heartless Summoning"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Vampira de sal",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Gravecrawler",
+   "name": "Gravecrawler"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Cemetery Reaper",
+   "name": "Cemetery Reaper"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Mutilate",
+   "name": "Mutilate"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Crossbones, Malicious Mercenary",
+   "name": "Crossbones, Malicious Mercenary"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Teyo, Diamondblade Mage",
+   "name": "Teyo, Diamondblade Mage"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Kalakscion, Hunger Tyrant",
+   "name": "Kalakscion, Hunger Tyrant"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Living End",
+   "name": "Living End"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Loot, the Anomaly",
+   "name": "Loot, the Anomaly"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Scathing Shadelock",
+   "name": "Scathing Shadelock"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Crueldad de Ozai",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Demonic Bargain",
+   "name": "Demonic Bargain"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Catapulta de la marina del Fuego",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Avacyn, ángel del horror",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Morlun, devorador de Arañas",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Mabel, Bitter Recluse",
+   "name": "Mabel, Bitter Recluse"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Klaw, Sonic Subjugator",
+   "name": "Klaw, Sonic Subjugator"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Fandaniel, Telophoroi Ascian",
+   "name": "Fandaniel, Telophoroi Ascian"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Gallia, Tragic Host",
+   "name": "Gallia, Tragic Host"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Winter, Tormented Loner",
+   "name": "Winter, Tormented Loner"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Yargle, Glutton of Urborg",
+   "name": "Yargle, Glutton of Urborg"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Grave Titan",
+   "name": "Grave Titan"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Massacre Girl, Known Killer",
+   "name": "Massacre Girl, Known Killer"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Gix, magistrado de Yawgmoth",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Jhoira, corsaria del Vientoligero",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "M.O.D.O.K., Evil Intellect",
+   "name": "M.O.D.O.K., Evil Intellect"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Black Widow, Super Spy",
+   "name": "Black Widow, Super Spy"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Azog, Ruina de Moria",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Liliana, Death Wielder",
+   "name": "Liliana, Death Wielder"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Shredder, Unrelenting",
+   "name": "Shredder, Unrelenting"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Grave Titan",
+   "name": "Grave Titan"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Grave Titan",
+   "name": "Grave Titan"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Massacre Girl, Most Wanted",
+   "name": "Massacre Girl, Most Wanted"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Moonstone, Harsh Mistress",
+   "name": "Moonstone, Harsh Mistress"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Baron Strucker, HYDRA Overlord",
+   "name": "Baron Strucker, HYDRA Overlord"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Swordsman, Sharp Scoundrel",
+   "name": "Swordsman, Sharp Scoundrel"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Danitha, Spear of Agony",
+   "name": "Danitha, Spear of Agony"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Baron Helmut Zemo",
+   "name": "Baron Helmut Zemo"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Rot-Curse Rakshasa",
+   "name": "Rot-Curse Rakshasa"
+  }
+ ]
+}

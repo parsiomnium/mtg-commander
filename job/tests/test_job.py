@@ -319,11 +319,14 @@ class PipelineTest(unittest.TestCase):
             Path(d, "lote-001.json").write_text(_j.dumps({"user": "jaz", "label": "Lote 1", "photos": 2, "items": [
                 {"photo": 1, "raw": known, "name": known, "quantity": 2},
                 {"photo": 1, "raw": "Carta Inventada", "name": "Carta Inventada Que No Existe"},
-                {"photo": 2, "raw": None, "status": "no", "note": "No se lee"}]}))
+                {"photo": 2, "raw": None, "status": "no", "note": "No se lee"},
+                {"photo": 2, "raw": "Crítica fulminante", "lang": "es"},
+                {"photo": 2, "raw": "Nombre Raro", "lang": "es"}]}))
             self.assertEqual(import_dir(self.pipe, d), 1)
             self.assertEqual(import_dir(self.pipe, d), 0)  # no se carga dos veces
         items = self.db.query("SELECT card_name, status, quantity FROM import_items ORDER BY pos")
-        self.assertEqual([i["status"] for i in items], ["ok", "duda", "no"])
+        self.assertEqual([i["status"] for i in items], ["ok", "duda", "no", "duda", "duda"])
+        self.assertEqual(items[3]["card_name"], "Terminal Criticism")  # resuelta; «duda» solo porque la carta falsa no existe en las pruebas
         self.assertEqual(items[0]["quantity"], 2)
         # Crear el lote no toca la colección: se agrega desde la web
         self.assertFalse(self.db.query("SELECT 1 FROM inventory WHERE card_name = ?", [known]))

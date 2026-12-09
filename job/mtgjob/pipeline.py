@@ -30,6 +30,10 @@ class RealSources:
         from .sources import scryfall
         return scryfall.search_names(query)
 
+    def name_from_printed(self, printed, lang="es"):
+        from .sources import scryfall
+        return scryfall.name_from_printed(printed, lang)
+
     def commander_basics(self, commander):
         from .sources import scryfall
         code = scryfall.card_set(commander)

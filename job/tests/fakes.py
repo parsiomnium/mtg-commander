@@ -67,6 +67,9 @@ class FakeSources:
     def tag_members(self, tag):
         return TAGS.get(tag, set())
 
+    def name_from_printed(self, printed, lang="es"):
+        return {"Crítica fulminante": "Terminal Criticism"}.get(printed)
+
     def commander_basics(self, commander):
         return {"set": "fra", "lands": {"Forest": {"image": "https://cards.scryfall.io/normal/front/a/b/ab.jpg", "set": "fra", "set_name": "X"}}}
 

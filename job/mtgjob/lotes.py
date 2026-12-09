@@ -34,6 +34,16 @@ def import_dir(pipe, folder: str | Path) -> int:
             say(f"{key}: no existe el perfil «{data.get('user')}»")
             continue
         items = data.get("items", [])
+        # Cartas impresas en otro idioma: se busca su nombre de reglas en Scryfall
+        for i in items:
+            lang = i.get("lang") or data.get("lang")
+            if not i.get("name") and i.get("raw") and lang and lang != "en" and i.get("status") != "no":
+                found = pipe.src.name_from_printed(i["raw"], lang)
+                if found:
+                    i["name"] = found
+                    i["note"] = (i.get("note") + " · " if i.get("note") else "") + f"Impresa en {lang}"
+                else:
+                    i["status"], i["note"] = "duda", (i.get("note") + " · " if i.get("note") else "") + f"No encontré «{i['raw']}» en {lang}: escribe el nombre en inglés"
         names = {i["name"] for i in items if i.get("name")} | {o for i in items for o in i.get("options") or []}
         pipe.fetch_missing(names - BASIC_LANDS)
         known = set(pipe.card_rows()) | {r["name"] for r in db.query("SELECT name FROM card_names")} | BASIC_LANDS
@@ -45,6 +55,8 @@ def import_dir(pipe, folder: str | Path) -> int:
         for pos, i in enumerate(items, 1):
             name = i.get("name")
             status = i.get("status") or ("ok" if name else "no")
+            if not name and status == "duda":
+                status = "duda"
             note = i.get("note")
             options = [o for o in i.get("options") or [] if o in known]
             if name and name not in known:
