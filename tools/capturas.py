@@ -25,6 +25,8 @@ PAGES = [
     ("13-sugerencias", "Sugerencias · una a la vez", "/sugerencias", None),
     ("14-sugerencias-global", "Sugerencias · vista global", "/sugerencias", "Vista global"),
     ("15-coleccion", "Colección · libres", "/coleccion", None),
+    ("13c-sugerencias-ficha", "Sugerencias · ficha de carta", "/sugerencias", "uno:.clink"),
+    ("05c-mazo-ficha-mana", "Mazo (Ingris) · ficha desde Avisos", "/mazos/9", "uno:.mcard"),
     ("15c-coleccion-filtro-abierto", "Colección · menú de filtros abierto", "/coleccion", "uno:.ddb"),
     ("15d-coleccion-filtrada", "Colección · filtrada (robo + criatura)", "/coleccion?tab=todas&role=robo&type=criatura", None),
     ("15b-coleccion-mazos", "Colección · en mazos", "/coleccion?tab=en_mazos", None),
