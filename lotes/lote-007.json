@@ -1,0 +1,723 @@
+{
+ "user": "jaz",
+ "label": "Lote 7 · carpeta multicolor (2)",
+ "photos": 20,
+ "note": "Varias fotos muestran cartas de la página siguiente a trasluz; se contaron una sola vez. Aang (fotos 16 y 18) es la misma carta de dos caras. Cartas al revés y las cortadas en el borde de las fotos 14–20 no se cargaron.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Vannifar, Evolved Enigma",
+   "name": "Vannifar, Evolved Enigma"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Gandalf, Westward Voyager",
+   "name": "Gandalf, Westward Voyager"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Erestor of the Council",
+   "name": "Erestor of the Council"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Tam, the Possibility",
+   "name": "Tam, the Possibility"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Radagast, Wizard of Wilds",
+   "name": "Radagast, Wizard of Wilds"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "The Astonishing Ant-Man",
+   "name": "The Astonishing Ant-Man"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Kiora of Salt and Sand",
+   "name": "Kiora of Salt and Sand"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Beast, Erudite Aerialist",
+   "name": "Beast, Erudite Aerialist"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Ant-Man, Colony Commander",
+   "name": "Ant-Man, Colony Commander"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Konstrari Improviser",
+   "name": "Konstrari Improviser"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Woodwork Prodigy",
+   "name": "Woodwork Prodigy"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Konstrari Improviser",
+   "name": "Konstrari Improviser"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Luchadores de Rugidos de la Tierra",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Earth Rumble Wrestlers",
+   "name": "Earth Rumble Wrestlers"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Círdan the Shipwright",
+   "name": "Círdan the Shipwright"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Elrond of the White Council",
+   "name": "Elrond of the White Council"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Galadriel, Elven-Queen",
+   "name": "Galadriel, Elven-Queen"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Tatyova, Benthic Druid",
+   "name": "Tatyova, Benthic Druid"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "El Viajero",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Tam, Observant Sequencer",
+   "name": "Tam, Observant Sequencer"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Curva de crecimiento",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Amuleto de Quándrix",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Traer a la luz",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Tam's Resistance",
+   "name": "Tam's Resistance"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Supervisor de paradojas",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Geometer's Arthropod",
+   "name": "Geometer's Arthropod"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Amuleto de Quándrix",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Ranas luchadoras",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Resistencia de Tam",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Agarrador quitinoso",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Pequeña lucecilla",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Rangers' Aetherhive",
+   "name": "Rangers' Aetherhive"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Confiar la chispa",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Juerguista silvana",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Aceptar la paradoja",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Mind Meanderer",
+   "name": "Mind Meanderer"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Pesadumbre",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Avatar of Burgeoning Echoes",
+   "name": "Avatar of Burgeoning Echoes"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Sail into the West",
+   "name": "Sail into the West"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Oso ornitorrinco",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Fractal Tender",
+   "name": "Fractal Tender"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Embrace the Paradox",
+   "name": "Embrace the Paradox"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Mirkwood Trapper",
+   "name": "Mirkwood Trapper"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Song of Eärendil",
+   "name": "Song of Eärendil"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Ketramose, the New Dawn",
+   "name": "Ketramose, the New Dawn"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Judge Magister Gabranth",
+   "name": "Judge Magister Gabranth"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Destinos retorcidos",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Cloak and Dagger, Entwined",
+   "name": "Cloak and Dagger, Entwined"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Estinien Varlineau",
+   "name": "Estinien Varlineau"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Zero, sensorialidad incorpórea",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Ratadrabik of Urborg",
+   "name": "Ratadrabik of Urborg"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "U.S.Agente, John Walker",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Dejar sin palabras",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Wayward Servant",
+   "name": "Wayward Servant"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Dune Drifter",
+   "name": "Dune Drifter"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Blessed Ghoul",
+   "name": "Blessed Ghoul"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Despark",
+   "name": "Despark"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Triunfo vengativo",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Mortify",
+   "name": "Mortify"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Dune Drifter",
+   "name": "Dune Drifter"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Comilón orgulloso",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Sauce cosechón",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Hapatra, Vizier of Poisons",
+   "name": "Hapatra, Vizier of Poisons"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Glissa Sunslayer",
+   "name": "Glissa Sunslayer"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Hapatra, the Desert Fang",
+   "name": "Hapatra, the Desert Fang"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Dai Li Agents",
+   "name": "Dai Li Agents"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Debris Beetle",
+   "name": "Debris Beetle"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Oso grande",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Cazador vigilaocasos",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Guía de la arboleda estoica",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Tintamante arrogante",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Orzhov Guildmage",
+   "name": "Orzhov Guildmage"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Ejecutor del general",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Render Speechless",
+   "name": "Render Speechless"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Rite of the Moth",
+   "name": "Rite of the Moth"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Graceful Restoration",
+   "name": "Graceful Restoration"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Soul Search",
+   "name": "Soul Search"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Mind Roots",
+   "name": "Mind Roots"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Bogwater Lumaret",
+   "name": "Bogwater Lumaret"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Dread Tiller",
+   "name": "Dread Tiller"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Guía de la arboleda estoica",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Cazador vigilaocasos",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Drey Keeper",
+   "name": "Drey Keeper"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Thundering Broodwagon",
+   "name": "Thundering Broodwagon"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Debris Beetle",
+   "name": "Debris Beetle"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Ferocidad de la caza",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Earth Village Ruffians",
+   "name": "Earth Village Ruffians"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Guía de la arboleda estoica",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Old-Growth Educator",
+   "name": "Old-Growth Educator"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Ancient Lumberknot",
+   "name": "Ancient Lumberknot"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Forcejear con la muerte",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Guía de la arboleda estoica",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "髑髏の予言者",
+   "name": "Skull Prophet",
+   "note": "Impresa en japonés"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Primal Witchstalker",
+   "name": "Primal Witchstalker"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Binding the Old Gods",
+   "name": "Binding the Old Gods"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Titania, guerrera aguerrida",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Ferocidad de la caza",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Thanos, el titán loco",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Temmet, Naktamun's Will",
+   "name": "Temmet, Naktamun's Will"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Hashaton, Scarab's Fist",
+   "name": "Hashaton, Scarab's Fist"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "La ur-esfinge",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Queza, Augur of Agonies",
+   "name": "Queza, Augur of Agonies"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "The Reaper, King No More",
+   "name": "The Reaper, King No More"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Auntie Ool, Cursewretch",
+   "name": "Auntie Ool, Cursewretch"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Inspirit, Flagship Vessel",
+   "name": "Inspirit, Flagship Vessel"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Kilo, Apogee Mind",
+   "name": "Kilo, Apogee Mind"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Shiko and Narset, Unified",
+   "name": "Shiko and Narset, Unified"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Elsha, Threefold Master",
+   "name": "Elsha, Threefold Master"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Vraska, Soul of Stone",
+   "name": "Vraska, Soul of Stone"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Whirlwind of Thought",
+   "name": "Whirlwind of Thought"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Torbellino de pensamientos",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Infinite Guideline Station",
+   "name": "Infinite Guideline Station"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Jace, arquitecto de multiversos",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Nissa, ama de líneas místicas",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Aang, at the Crossroads",
+   "name": "Aang, at the Crossroads"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Temur Tawnyback",
+   "name": "Temur Tawnyback"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Canción de la creación",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Thranduil, Rey Elfo",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Yarok, el Profanado",
+   "lang": "es"
+  }
+ ]
+}
