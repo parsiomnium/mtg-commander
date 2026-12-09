@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 
 from .analysis import card_roles, role_counts
@@ -276,6 +277,25 @@ class Engine:
             self._tags[name] = card_tags(self.ctx.cards.get(name))
         return self._tags[name]
 
+    @staticmethod
+    def _family(card: dict) -> str:
+        t = card.get("type_line") or ""
+        if "Creature" in t:
+            return "creature"
+        if "Planeswalker" in t:
+            return "planeswalker"
+        if "Instant" in t or "Sorcery" in t:
+            return "spell"
+        return "permanent"
+
+    _COST_TRICK = re.compile(r"less to cast|costs? \{?\d*\}? ?less|\{X\}|\bsuspend\b|\bevoke\b|\baffinity\b|\bconvoke\b|"
+                             r"\bimprovise\b|\bdelve\b|\bemerge\b|\bprototype\b|without paying", re.I)
+
+    def _odd_cost(self, card: dict) -> bool:
+        """El coste impreso no refleja lo que se paga (reducciones, X, suspender…): no se compara por coste."""
+        return bool(self._COST_TRICK.search(f"{card.get('mana_cost') or ''} {card.get('oracle_text') or ''}")) \
+            or ((card.get("cmc") or 0) == 0 and not card.get("is_land"))
+
     def direct_reasons(self, name: str, x: str, deck: Deck) -> tuple[float, list[str]] | None:
         """¿`name` hace lo mismo que `x` y además es mejor? Devuelve (bono, motivos) o None."""
         c, cx = self.ctx.cards.get(name), self.ctx.cards.get(x)
@@ -287,8 +307,10 @@ class Engine:
         t_in, t_out = self._tags_of(name), self._tags_of(x)
         if not t_out <= t_in:
             return None                     # la que sale hace algo (etiqueta) que la nueva no
-        if "Creature" in (cx.get("type_line") or "") and "Creature" not in (c.get("type_line") or ""):
-            return None                     # se pierde el cuerpo
+        if self._family(c) != self._family(cx):
+            return None                     # otro tipo de carta (criatura, hechizo, permanente…): no es «lo mismo»
+        if self._odd_cost(c) or self._odd_cost(cx):
+            return None
         cmc_in, cmc_out = c.get("cmc") or 0, cx.get("cmc") or 0
         if cmc_in > cmc_out:
             return None
@@ -334,6 +356,8 @@ class Engine:
                 if bal["worse"]:
                     continue
                 t_out = self.terms(x, target)
+                if t_in["core"] < t_out["core"] - 2:
+                    continue                # con este comandante la que sale rinde más (EDHREC/estrategia)
                 gain = round(self._weight(target) * (r[0] + 0.3 * (t_in["core"] - t_out["core"]) + bal["value"]), 2)
                 if gain < self.min_gain:
                     continue
