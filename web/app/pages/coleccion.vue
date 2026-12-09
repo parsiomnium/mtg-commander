@@ -112,7 +112,7 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
 
     <div class="sbox">
       <form class="search" role="search" @submit.prevent="submitSearch">
-        <input v-model="search" type="search" placeholder="Busca una carta: te digo dónde está y filtra la lista…" aria-label="Buscar carta, tipo o texto" autocomplete="off"
+        <input v-model="search" type="search" placeholder="Busca una carta, tipo o texto…" aria-label="Buscar carta, tipo o texto" autocomplete="off"
           :aria-expanded="sugOpen && found.length > 0" aria-controls="sugs" @focus="sugOpen = true" @blur="closeSug" @keydown.esc="sugOpen = false">
         <button class="btn" type="submit">Buscar</button>
       </form>
@@ -312,7 +312,8 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
   .stats { justify-content: space-between; gap: 12px; }
 }
 @media (max-width: 700px) {
-  .big { font-size: 20px; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+  .big { font-size: 22px; }
   .stats .code { font-size: 10px; }
   .load { grid-template-columns: 1fr auto; }
   .ltit, .lhint { display: none; }
