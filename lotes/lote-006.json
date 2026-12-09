@@ -1,0 +1,1010 @@
+{
+ "user": "jaz",
+ "label": "Lote 6 · carpeta multicolor",
+ "photos": 20,
+ "note": "Carpeta multicolor: 20 fotos. Las cartas que se veían a trasluz desde la página siguiente (fotos 5, 13 y 19) no se contaron dos veces. 6 cartas al revés no se cargaron.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Alibou, Ancient Witness",
+   "name": "Alibou, Ancient Witness"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Velomachus Lorehold",
+   "name": "Velomachus Lorehold"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Sapiéntium, la historiadora",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Mabel, Valley Hero",
+   "name": "Mabel, Valley Hero"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Dwalin, maestro de armas",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Bre del clan Brazo Corpulento",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Thorin Escudo de Roble",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "War Machine, Legacy of Iron",
+   "name": "War Machine, Legacy of Iron"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Nori, cuentacuentos",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Solitary Cell",
+   "name": "Solitary Cell"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Wake the Past",
+   "name": "Wake the Past"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Charge the Sanctum",
+   "name": "Charge the Sanctum"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Rip Apart",
+   "name": "Rip Apart"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Cloudspire Coordinator",
+   "name": "Cloudspire Coordinator"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Académico curtido",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Bifur, jinete melodioso",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Punzante peleón",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Lanzadora de chozas",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Comet, Stellar Pup",
+   "name": "Comet, Stellar Pup"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Tamiyo, rebelde coronada",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Worf, guerrero con honor",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Kirol, Observación de primero",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Kolodin, Triumph Caster",
+   "name": "Kolodin, Triumph Caster"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Kira Nerys, instigadora",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Bifur, jinete melodioso",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Thorin Oakenshield",
+   "name": "Thorin Oakenshield"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Lightning, Army of One",
+   "name": "Lightning, Army of One"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Spirit Mascot",
+   "name": "Spirit Mascot"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Thorin Escudo de Roble",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Pursue the Past",
+   "name": "Pursue the Past"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Asedio al risco ventado",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Compañía de Dáin",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Hojas de guerrero",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Aerocicleta de los Torrenubosa",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Charge the Sanctum",
+   "name": "Charge the Sanctum"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Far Fortune, End Boss",
+   "name": "Far Fortune, End Boss"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Bullseye, Death Dealer",
+   "name": "Bullseye, Death Dealer"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Gowron, Eager for Battle",
+   "name": "Gowron, Eager for Battle"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Madame Hydra",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Ultimate Green Goblin",
+   "name": "Ultimate Green Goblin"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Bolgo del Norte",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "The Scorpion God",
+   "name": "The Scorpion God"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Forjapalabras fustigante",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Gastal Thrillseeker",
+   "name": "Gastal Thrillseeker"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Escupidora del caos",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Boggart eclipsado",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Creamaldiciones boggart",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Compañía de Bolgo",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Chiquillo de la sombra",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Mandato de Larva",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Goblin Plate Mail",
+   "name": "Goblin Plate Mail"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Rancio del bis",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Forjapalabras fustigante",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Hojas de guerrero",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Crítica hiriente",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Rakdos Headliner",
+   "name": "Rakdos Headliner"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Everlasting Torment",
+   "name": "Everlasting Torment"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Terminate",
+   "name": "Terminate"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Creamaldiciones boggart",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Crítica hiriente",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Larva, matriarca mítica",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Bombardeo de calabazas",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Kulrath Knight",
+   "name": "Kulrath Knight"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Rancio del bis",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Fire Covenant",
+   "name": "Fire Covenant"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Scientist Supreme of A.I.M.",
+   "name": "Scientist Supreme of A.I.M."
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Fantasma, saboteador espectral",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Morbius, el Vampiro Viviente",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Cosechar sueños",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Moldeadora de paradojas",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Theorix Metamage",
+   "name": "Theorix Metamage"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Engaño",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Hojeadora de libros voraz",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Lazotep Chancellor",
+   "name": "Lazotep Chancellor"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Spidergirl, legado heroico",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Sythis, Harvest's Hand",
+   "name": "Sythis, Harvest's Hand"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Vigorbloom Vanguard",
+   "name": "Vigorbloom Vanguard"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Solarium Sentry",
+   "name": "Solarium Sentry"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Solarium Sentry",
+   "name": "Solarium Sentry"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Solarium Sentry",
+   "name": "Solarium Sentry"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Bloombrute",
+   "name": "Bloombrute"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Kithkin eclipsado",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Join the Dance",
+   "name": "Join the Dance"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Disidente yotiano",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Kithkin eclipsado",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Mandato de Brigid",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Emergency Phytomedic",
+   "name": "Emergency Phytomedic"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Figura de la fábula",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Teniente de la trama mental",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Granjera precavida",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Vigorbloom Charm",
+   "name": "Vigorbloom Charm"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Ciudadano gallardo",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Millicent, Restless Revenant",
+   "name": "Millicent, Restless Revenant"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Agente Odo",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Mandato de Sygg",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Lyse Hext",
+   "name": "Lyse Hext"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "SP//dr, Piloted by Peni",
+   "name": "SP//dr, Piloted by Peni"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Hope Estheim",
+   "name": "Hope Estheim"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Bard the Bowman",
+   "name": "Bard the Bowman"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Estratega yotiana",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Supervisora de potencial",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Tidus, Blitzball Star",
+   "name": "Tidus, Blitzball Star"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Rescate del águila",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Cronologista de Praedíctium",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Merrow Skyswimmer",
+   "name": "Merrow Skyswimmer"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Instructor paciente",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Time Wipe",
+   "name": "Time Wipe"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Duelista del canal profundo",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Merrow nadacielos",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Núcleo Mendicante, lumiguía",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Fatehold Charm",
+   "name": "Fatehold Charm"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Fatehold Chronologist",
+   "name": "Fatehold Chronologist"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Escribefuturos desesperada",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Viajar a casa",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Prudent Fateseer",
+   "name": "Prudent Fateseer"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Veyran, Voice of Duality",
+   "name": "Veyran, Voice of Duality"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Mm'menon, Uthros Exile",
+   "name": "Mm'menon, Uthros Exile"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Eruth, Tormented Prophet",
+   "name": "Eruth, Tormented Prophet"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Baral and Kari Zev",
+   "name": "Baral and Kari Zev"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Hawkeye, Avenging Archer",
+   "name": "Hawkeye, Avenging Archer"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Sánar, Innovación de primero",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Jhoira, Weatherlight Captain",
+   "name": "Jhoira, Weatherlight Captain"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Saheeli, Jewel of Avishkar",
+   "name": "Saheeli, Jewel of Avishkar"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Speedball, New Warrior",
+   "name": "Speedball, New Warrior"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Effortless Master",
+   "name": "Effortless Master"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Thousand-Year Storm",
+   "name": "Thousand-Year Storm"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Vision Quest",
+   "name": "Vision Quest"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Twinned Vision",
+   "name": "Twinned Vision"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Fulgurante cenicienta",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Elemental mascota",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Talasomante del estadio",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Clash of Elements",
+   "name": "Clash of Elements"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Llameante eclipsado",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Visión dupla",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Goblin Electromancer",
+   "name": "Goblin Electromancer"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Saheeli, Joya de Avishkar",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Expansion // Explosion",
+   "name": "Expansion // Explosion"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Clash of Elements",
+   "name": "Clash of Elements"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Piromental congelado",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Abstract Paintmage",
+   "name": "Abstract Paintmage"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Improbable Alliance",
+   "name": "Improbable Alliance"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Frostbite Pyromental",
+   "name": "Frostbite Pyromental"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Enthusiastic Mechanaut",
+   "name": "Enthusiastic Mechanaut"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Viajantes de llamas gemelas",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Prismari Command",
+   "name": "Prismari Command"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Magma Opus",
+   "name": "Magma Opus"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Gandalf's Sanction",
+   "name": "Gandalf's Sanction"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Iteración expresiva",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Love on the Battlefield",
+   "name": "Love on the Battlefield"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Third Path Iconoclast",
+   "name": "Third Path Iconoclast"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Aerid Konstrari",
+   "name": "Aerid Konstrari"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Improvisadora de Konstrari",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Absorbing Man and Titania",
+   "name": "Absorbing Man and Titania"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Redshift, Rocketeer Chief",
+   "name": "Redshift, Rocketeer Chief"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Raph y Mikey, alborotadores",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Abomination, Terrifying Titan",
+   "name": "Abomination, Terrifying Titan"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "The Space Family Goblinson",
+   "name": "The Space Family Goblinson"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Amuleto de Konstrari",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Estragos de Rino",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Manifestación arácnida",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Craftwork Crusher",
+   "name": "Craftwork Crusher"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Woodwork Prodigy",
+   "name": "Woodwork Prodigy"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Konstrari Charm",
+   "name": "Konstrari Charm"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Pisador larguirucho",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Boom Scholar",
+   "name": "Boom Scholar"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Rocketeer Boostbuggy",
+   "name": "Rocketeer Boostbuggy"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Amuleto de Konstrari",
+   "lang": "es"
+  }
+ ]
+}
