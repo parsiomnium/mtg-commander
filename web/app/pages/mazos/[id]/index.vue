@@ -60,6 +60,15 @@ const keepOpen = ref<string | null>(null), keepReason = ref('')
 const setKeep = (card: string, keep: boolean) => act(async () => {
   await adminCall(`/api/admin/decks/${id.value}/keep`, { body: { card, keep, reason: keepReason.value } }); keepOpen.value = null
 }, keep ? 'Marcada: ya no se propone sacarla (desde el próximo análisis en sugerencias y recortes).' : 'Marca quitada')
+// Carta en grande (modal): se puede pasar a la anterior o siguiente de la misma vista
+const modalList = ref<any[]>([]), modalIdx = ref(-1), modalSolo = ref<any>(null)
+const galleryFlat = computed(() => groups.value.filter(g => g.key !== 'Basic').flatMap(g => g.cards))
+function openCard(c: any, list: any[]) {
+  const i = list.indexOf(c)
+  if (i >= 0) { modalList.value = list; modalIdx.value = i; modalSolo.value = null } else { modalSolo.value = c; modalIdx.value = -1 }
+}
+const modalCard = computed(() => modalSolo.value ?? (modalIdx.value >= 0 ? modalList.value[modalIdx.value] : null))
+function closeCard() { modalIdx.value = -1; modalSolo.value = null }
 const editing = ref<string | null>(null)
 const draftRoles = ref<string[]>([])
 function editRoles(c: any) { editing.value = c.name; draftRoles.value = [...c.roles] }
@@ -681,8 +690,10 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <h2>{{ g.label }} <span class="muted small">· {{ g.count }}</span></h2>
           <div class="gallery">
             <figure v-for="c in g.cards" :key="c.section + c.name" class="gcard">
-              <img v-if="c.oracleId" :src="`/img/normal/${c.oracleId}`" :alt="c.name" loading="lazy" decoding="async" width="146" height="204">
-              <div v-else class="gph">{{ c.name }}</div>
+              <button type="button" class="gopen" :aria-label="`Ver ${c.name} en grande`" @click="openCard(c, galleryFlat)">
+                <img v-if="c.oracleId" :src="`/img/normal/${c.oracleId}`" :alt="c.name" loading="lazy" decoding="async" width="146" height="204">
+                <div v-else class="gph">{{ c.name }}</div>
+              </button>
               <figcaption class="small">{{ c.quantity > 1 ? `${c.quantity} × ` : '' }}{{ c.name }}<span v-if="c.gameChanger" class="chip warn">GC</span></figcaption>
               <div v-if="canEdit && c.section !== 'commander'" class="outrow">
                 <template v-if="confirmOut === c.name"><span class="small">¿Sacar?</span><button type="button" class="obtn danger" @click="removeCard(c.name)">Sí</button><button type="button" class="obtn" @click="confirmOut = null">No</button></template>
@@ -692,12 +703,15 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           </div>
         </div>
       </template>
+      <CardModal :card="modalCard" :role-label="ROLE_LABEL" :has-prev="modalIdx > 0" :has-next="modalIdx >= 0 && modalIdx < modalList.length - 1" @close="closeCard" @prev="modalIdx--" @next="modalIdx++" />
       <div v-if="basicRows.length" class="stack">
         <h2>Tierras básicas <span class="muted small">· {{ basicRows.reduce((a, b) => a + b.quantity, 0) }}</span></h2>
         <div class="gallery">
           <figure v-for="b in basicRows" :key="b.name" class="gcard" :class="{ zero: !b.quantity }">
-            <img v-if="basicImg(b.name)" :src="basicImg(b.name)" :alt="b.name" loading="lazy" decoding="async" width="146" height="204">
-            <div v-else class="gph">{{ b.name }}</div>
+            <button type="button" class="gopen" :aria-label="`Ver ${b.name} en grande`" @click="openCard({ ...b, type: 'Basic Land — ' + b.name, img: basicImg(b.name)?.replace('/img/p/normal/', '/img/p/large/') }, [])">
+              <img v-if="basicImg(b.name)" :src="basicImg(b.name)" :alt="b.name" loading="lazy" decoding="async" width="146" height="204">
+              <div v-else class="gph">{{ b.name }}</div>
+            </button>
             <figcaption class="small">{{ b.quantity }} × {{ b.name }}</figcaption>
             <div v-if="canEdit" class="stepper" role="group" :aria-label="`Cantidad de ${b.name}`">
               <button type="button" class="obtn" :disabled="!b.quantity || basicBusy" :aria-label="`Quitar un ${b.name}`" @click="stepBasic(b.name, -1)">−</button>
@@ -712,7 +726,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <thead><tr><th>Carta</th><th>Tipo</th><th>Funciones</th><th class="r">Inclusión</th><th class="r">Precio</th><th v-if="canEdit"><span class="sr">Sacar</span></th></tr></thead>
         <tbody>
           <tr v-for="c in data.cards" :key="c.section + c.name">
-            <td>{{ c.quantity > 1 ? `${c.quantity} × ` : '' }}{{ c.name }} <span v-if="c.section === 'commander'" class="chip ac">Comandante</span> <span v-if="c.gameChanger" class="chip warn">Game Changer</span><span v-if="c.missingData" class="chip warn">Sin datos</span></td>
+            <td><button type="button" class="nameb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(c, data.cards)">{{ c.quantity > 1 ? `${c.quantity} × ` : '' }}{{ c.name }}</button> <span v-if="c.section === 'commander'" class="chip ac">Comandante</span> <span v-if="c.gameChanger" class="chip warn">Game Changer</span><span v-if="c.missingData" class="chip warn">Sin datos</span></td>
             <td class="small muted">{{ c.type }}</td>
             <td>
               <template v-if="editing === c.name">
@@ -935,4 +949,8 @@ details[open] .lnk { visibility: hidden; }
 .stepper .obtn { min-width: 36px; min-height: 36px; font-size: 18px; }
 .stepper .num { min-width: 2ch; text-align: center; font-weight: 700; }
 .gcard.zero img, .gcard.zero .gph { opacity: .45; }
+.gopen { all: unset; display: block; cursor: zoom-in; border-radius: 8px; }
+.gopen:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
+.nameb { all: unset; cursor: zoom-in; text-decoration: underline dotted; text-underline-offset: 3px; }
+.nameb:focus-visible { outline: 2px solid var(--ac); }
 </style>
