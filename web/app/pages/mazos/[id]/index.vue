@@ -885,9 +885,12 @@ details[open] .lnk { visibility: hidden; }
 .mgain i { display: inline-block; width: 10px; height: 10px; }
 .msrc { font-size: 12px; }
 @media (max-width: 700px) {
-  .mrow { grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); row-gap: 6px; }
-  .mtier, .mgain, .msrc { grid-column: span 1; }
-  .mapply { grid-column: 1 / -1; justify-self: end; }
+  .mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .mcard { flex: 1 1 38%; }
+  .marrow { flex: none; }
+  .mtier, .mgain, .msrc { flex: none; }
+  .mgain { flex-wrap: nowrap; }
+  .mapply { margin-left: auto; }
 }
 .mbg .rbox { position: absolute; top: -4px; bottom: -4px; outline: 1px solid var(--ink); background: transparent; }
 .mbfoot { align-items: center; margin-top: 8px; }
