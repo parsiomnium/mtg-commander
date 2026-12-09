@@ -18,6 +18,7 @@ PAGES = [
     ("07-mazo-partidas", "Mazo (Kwia) · Partidas", "/mazos/1?tab=partidas", None),
     ("08-mazo-edhrec", "Mazo (Kwia) · EDHREC", "/mazos/1?tab=edhrec", None),
     ("09-mazo-cartas", "Mazo (Kwia) · Cartas", "/mazos/1?tab=cartas", None),
+    ("09b-mazo-carta-grande", "Mazo (Kwia) · Carta en grande", "/mazos/1?tab=cartas", "click:.gopen"),
     ("10-mazo-bitacora", "Mazo (Kwia) · Bitácora", "/mazos/1?tab=bitacora", None),
     ("11-mazo-historial", "Mazo (Kwia) · Historial", "/mazos/1?tab=historial", None),
     ("12-mazo-actualizar", "Mazo · Actualizar lista", "/mazos/1/actualizar", None),
@@ -46,7 +47,10 @@ with sync_playwright() as p:
             pg.goto(BASE + path, wait_until="networkidle", timeout=60000)
             pg.wait_for_timeout(1200)
             try:
-                if action and action.startswith("fila:"):
+                if action and action.startswith("click:"):
+                    pg.locator(action[6:]).nth(3).click()
+                    pg.wait_for_timeout(2000)
+                elif action and action.startswith("fila:"):
                     pg.locator("tr.frow", has_text=action[5:]).first.click()
                     pg.wait_for_timeout(2500)
                 elif action:
@@ -55,7 +59,7 @@ with sync_playwright() as p:
             except Exception as e:  # noqa: BLE001
                 print("acción falló", vid, size, e)
             # Carga perezosa de imágenes: recorre la página antes de capturar
-            pg.evaluate("""async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)) } window.scrollTo(0, 0) }""")
+            if not (action or "").startswith("click:"): pg.evaluate("""async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)) } window.scrollTo(0, 0) }""")
             pg.wait_for_timeout(800)
             pg.screenshot(path=f"capturas/{size}-{vid}.png", full_page=True, type="png")
             height = pg.evaluate("document.documentElement.scrollHeight")
