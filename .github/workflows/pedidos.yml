@@ -1,11 +1,11 @@
 name: Análisis a pedido
 
-# Cada 5 minutos revisa si alguien apretó «Actualizar análisis» en la web (1 lectura liviana en D1).
+# Cada 10 minutos revisa si alguien apretó «Actualizar análisis» en la web (1 lectura liviana en D1).
 # Si hay un pedido nuevo, corre el job completo. GitHub puede atrasar los programados unos minutos.
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '3,13,23,33,43,53 * * * *'  # minutos «raros»: GitHub descarta los programados en :00 y múltiplos de 5 cuando hay carga
   workflow_dispatch:
 
 concurrency:
