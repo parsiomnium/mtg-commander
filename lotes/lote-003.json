@@ -1,0 +1,908 @@
+{
+ "user": "jaz",
+ "label": "Lote 3 · carpeta azul",
+ "photos": 17,
+ "note": "Carpeta de azules: 17 páginas. Fotos 2 y 4 tienen 3 cartas al revés (solo dorso): no se cargaron. Cantidad 1 por casilla.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Tekuthal, Inquiry Dominus",
+   "name": "Tekuthal, Inquiry Dominus"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Namor the Sub-Mariner",
+   "name": "Namor the Sub-Mariner"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Lier, Disciple of the Drowned",
+   "name": "Lier, Disciple of the Drowned"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Bilbo, Luckwearer",
+   "name": "Bilbo, Luckwearer"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Uniforme robado",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Hermes, Overseer of Elpis",
+   "name": "Hermes, Overseer of Elpis"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Hraesvelgr of the First Brood",
+   "name": "Hraesvelgr of the First Brood"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Fblthp, Impossibly Lost",
+   "name": "Fblthp, Impossibly Lost"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Alphinaud Leveilleur",
+   "name": "Alphinaud Leveilleur"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Fblthp, perdido sin remedio",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Caelorna, tirana coralífera",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Proft, detective independiente",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Arni, escriba humilde",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Geist de Santa Thalia",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Rite of Replication",
+   "name": "Rite of Replication"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Rueda, rueda, rueda, rueda",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Harmonized Trio",
+   "name": "Harmonized Trio"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Stature, Size Shifter",
+   "name": "Stature, Size Shifter"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "V'Ger, intruso",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Arni, Humble Scribe",
+   "name": "Arni, Humble Scribe"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Hapatra, the Desert Frost",
+   "name": "Hapatra, the Desert Frost"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Yargle, goliat de Otaria",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Traxos, Academy Guardian",
+   "name": "Traxos, Academy Guardian"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Tetsuko Umezawa, Fugitive",
+   "name": "Tetsuko Umezawa, Fugitive"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Yuriko, Hope from the Shadows",
+   "name": "Yuriko, Hope from the Shadows"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Scotty, el que hace milagros",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Elrond, lector lunar",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Ruric Thar, Biomagus",
+   "name": "Ruric Thar, Biomagus"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Traxos, Academy Guardian",
+   "name": "Traxos, Academy Guardian"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Proft, Consulting Detective",
+   "name": "Proft, Consulting Detective"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Chandra, Chill of Compliance",
+   "name": "Chandra, Chill of Compliance"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Chandra, Chill of Compliance",
+   "name": "Chandra, Chill of Compliance"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Teo, planeador animado",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Uthros Research Craft",
+   "name": "Uthros Research Craft"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Synthesizer Labship",
+   "name": "Synthesizer Labship"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Thought Monitor",
+   "name": "Thought Monitor"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Respuesta del Valle Elendra",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Rhet-Tomb Mystic",
+   "name": "Rhet-Tomb Mystic"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Pull from Tomorrow",
+   "name": "Pull from Tomorrow"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Amparos del cardumen",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Molestia revoloteadora",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Commence the Endgame",
+   "name": "Commence the Endgame"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Archmage Emeritus",
+   "name": "Archmage Emeritus"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Theorist's Proxy",
+   "name": "Theorist's Proxy"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Sphinx of False Conclusions",
+   "name": "Sphinx of False Conclusions"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Curse of the Swine",
+   "name": "Curse of the Swine"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Baral's Expertise",
+   "name": "Baral's Expertise"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Into the Story",
+   "name": "Into the Story"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Astrologian's Planisphere",
+   "name": "Astrologian's Planisphere"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Rite of Replication",
+   "name": "Rite of Replication"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Sublime Epiphany",
+   "name": "Sublime Epiphany"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Blue Mage's Cane",
+   "name": "Blue Mage's Cane"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Pájaro muy viejo y decrépito",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Torrential Gearhulk",
+   "name": "Torrential Gearhulk"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Champion of Wits",
+   "name": "Champion of Wits"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Chrome Host Seedshark",
+   "name": "Chrome Host Seedshark"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Colossal Whale",
+   "name": "Colossal Whale"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Observed Stasis",
+   "name": "Observed Stasis"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Vizier of Many Faces",
+   "name": "Vizier of Many Faces"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Universal Surveillance",
+   "name": "Universal Surveillance"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Horadar el hechizo",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Mecan navegante",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Countersculpt",
+   "name": "Countersculpt"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Trampa de hechizos",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Pym Particles",
+   "name": "Pym Particles"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Agency Outfitter",
+   "name": "Agency Outfitter"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Hypnotic Sprite",
+   "name": "Hypnotic Sprite"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Old Fat Spider Can't See Me",
+   "name": "Old Fat Spider Can't See Me"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Sound the Trumpets",
+   "name": "Sound the Trumpets"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Dig Through Time",
+   "name": "Dig Through Time"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Forgotten Creation",
+   "name": "Forgotten Creation"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Raise the Palisade",
+   "name": "Raise the Palisade"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Transcendent Dragon",
+   "name": "Transcendent Dragon"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Voracious Bibliophile",
+   "name": "Voracious Bibliophile"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Archmage Emeritus",
+   "name": "Archmage Emeritus"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Haughty Djinn",
+   "name": "Haughty Djinn"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Tetsuko Umezawa, Fugitive",
+   "name": "Tetsuko Umezawa, Fugitive"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Mystic Confluence",
+   "name": "Mystic Confluence"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Plea for Power",
+   "name": "Plea for Power"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Mobile Clone",
+   "name": "Mobile Clone"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Trap the Trespassers",
+   "name": "Trap the Trespassers"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Sphinx of False Conclusions",
+   "name": "Sphinx of False Conclusions"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Insight Engine",
+   "name": "Insight Engine"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Bandada frustradora",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Coche volador de S.H.I.E.L.D.",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "West Coast Expansion",
+   "name": "West Coast Expansion"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Devastation Tide",
+   "name": "Devastation Tide"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Crashing Wave",
+   "name": "Crashing Wave"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Adiós del Vinoerrante",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Consejeros del gobernador",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Sed de conocimiento",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Learn from the Past",
+   "name": "Learn from the Past"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Thranduil's Decree",
+   "name": "Thranduil's Decree"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Anomalía de fractales",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Fractalizar",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Ember Island Production",
+   "name": "Ember Island Production"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Way of the Mind Sculptor",
+   "name": "Way of the Mind Sculptor"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Tezzeret's Gambit",
+   "name": "Tezzeret's Gambit"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Thirst for Knowledge",
+   "name": "Thirst for Knowledge"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Thrummingbird",
+   "name": "Thrummingbird"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Plan for All Outcomes",
+   "name": "Plan for All Outcomes"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Scrounging Skyray",
+   "name": "Scrounging Skyray"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Elfo timonel de la balsa",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Knowledge Seeker",
+   "name": "Knowledge Seeker"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Micromancer",
+   "name": "Micromancer"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Tifón de tiburones",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Variable Chaser",
+   "name": "Variable Chaser"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Epifanía oculta",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Sublime Epiphany",
+   "name": "Sublime Epiphany"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Transmutación masiva",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Destino sintético",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Narset's Reversal",
+   "name": "Narset's Reversal"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Fae of Wishes",
+   "name": "Fae of Wishes"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Ancestral Vision",
+   "name": "Ancestral Vision"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Mechan Assembler",
+   "name": "Mechan Assembler"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Way of the Cryomancer",
+   "name": "Way of the Cryomancer"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Realidad o ficción",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Paradox Shaper",
+   "name": "Paradox Shaper"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Fear of Impostors",
+   "name": "Fear of Impostors"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Alzar el vuelo",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Misión antropológica",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Plan para todo desenlace",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Way of the Mind Sculptor",
+   "name": "Way of the Mind Sculptor"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Lake-town Mariners",
+   "name": "Lake-town Mariners"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Hada non grata",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Sueños elevados",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Way of the Cryomancer",
+   "name": "Way of the Cryomancer"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Council's Deliberation",
+   "name": "Council's Deliberation"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Reconnaissance Mission",
+   "name": "Reconnaissance Mission"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Plan for All Outcomes",
+   "name": "Plan for All Outcomes"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "The Prima Vista",
+   "name": "The Prima Vista"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Old Fat Spider Can't See Me",
+   "name": "Old Fat Spider Can't See Me"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Campus Composer",
+   "name": "Campus Composer"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Muse Seeker",
+   "name": "Muse Seeker"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Memory Guardian",
+   "name": "Memory Guardian"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Perfected Theory",
+   "name": "Perfected Theory"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Contraesculpir",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Helimetralleta",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Way of the Mind Sculptor",
+   "name": "Way of the Mind Sculptor"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Alzar el vuelo",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Flujo de conocimiento",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Ajani imparable",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Thor, dios del trueno",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Thor, God of Thunder",
+   "name": "Thor, God of Thunder"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Tiburón costero saltador",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Decreto de Thranduil",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Ecuación divergente",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Marineros de la Ciudad del Lago",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Elfo timonel de la balsa",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Feldon, excavador de Rónom",
+   "lang": "es"
+  }
+ ]
+}
