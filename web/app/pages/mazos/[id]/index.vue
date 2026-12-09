@@ -871,7 +871,7 @@ details[open] .lnk { visibility: hidden; }
 .mleg { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11px; padding: 8px 0; }
 .mgroup { margin-top: 10px; }
 .mghead { border-top: 1px solid var(--ink); padding: 10px 0 4px; align-items: center; }
-.mrow { display: grid; grid-template-columns: minmax(0, 1.3fr) 18px minmax(0, 1.3fr) 150px 120px 70px 90px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--ln); }
+.mrow { display: grid; grid-template-columns: minmax(0, 1.3fr) 18px minmax(0, 1.3fr) 140px 170px 70px 90px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--ln); }
 .mrow.dim { opacity: .45; }
 .mcard { all: unset; display: inline-flex; gap: 8px; align-items: center; cursor: zoom-in; min-width: 0; }
 .mcard b { text-decoration: underline dotted; text-underline-offset: 3px; }

@@ -152,7 +152,7 @@ function stratText(t: any) {
           <tbody>
             <tr v-for="{ s, i } in g.items" :key="s.id" class="gitem" tabindex="0" @click="open(i)" @keydown.enter="open(i)">
               <td class="w-art"><img v-if="s.cardInfo?.oracleId" :src="`/img/art_crop/${s.cardInfo.oracleId}`" alt="" class="art" loading="lazy"><span v-else class="art" /></td>
-              <td><b>{{ s.card }}</b> <span v-for="r in s.roles_in ?? []" :key="r" class="chip">{{ r }}</span><span v-if="s.kind" class="small gsub" :style="{ color: KIND_STYLE[s.kind] }">{{ kindText(s) }}</span><span class="small muted gsub">{{ s.out ? `sale ${s.out.name}` : 'llena un hueco' }}</span></td>
+              <td><b><CardLink :name="s.card" /></b> <span v-for="r in s.roles_in ?? []" :key="r" class="chip">{{ r }}</span><span v-if="s.kind" class="small gsub" :style="{ color: KIND_STYLE[s.kind] }">{{ kindText(s) }}</span><span class="small muted gsub"><template v-if="s.out">sale <CardLink :name="s.out.name" /></template><template v-else>llena un hueco</template></span></td>
               <td class="num r" style="color: var(--ac)">{{ fmtNum(s.gain, true) }}</td>
             </tr>
           </tbody>
@@ -170,13 +170,13 @@ function stratText(t: any) {
       <div class="info">
         <p class="code" :style="{ color: ink(sel.deck_identity ?? '') }">Entra en {{ sel.deck.split(',')[0] }} · {{ sel.roles_in?.length ? sel.roles_in.join(' + ') : sel.role_label }}<template v-if="sel.in.deficit.role"> · tienes {{ sel.in.deficit.have }}/{{ sel.in.deficit.avg }}</template></p>
         <p v-if="sel.kind" class="kindtag" :style="{ borderColor: KIND_STYLE[sel.kind], color: KIND_STYLE[sel.kind] }">{{ kindText(sel) }}<template v-if="sel.kind === 'mejora'"> · reemplaza una carta de la misma función por una mejor; no suma {{ sel.kind_roles.join(', ') }}</template></p>
-        <h2 class="ptitle">{{ sel.card }}</h2>
+        <h2 class="ptitle"><CardLink :name="sel.card" :card="{ name: sel.card, ...(sel.cardInfo ?? {}) }" /></h2>
         <div v-if="outOptions.length" class="outs">
           <p class="code muted">¿Cuál sale? · elige una</p>
           <div class="outopts" role="radiogroup" aria-label="Carta que sale">
             <div v-for="(o, k) in outOptions" :key="o.name" class="outopt" :class="{ on: chosenOut?.name === o.name }">
               <button type="button" role="radio" :aria-checked="chosenOut?.name === o.name" @click="outPick = k">
-                <b>{{ o.name }}</b><span class="num">{{ fmtNum(o.gain, true) }}</span>
+                <b><CardLink :name="o.name" /></b><span class="num">{{ fmtNum(o.gain, true) }}</span>
                 <span class="small muted">{{ k === 0 ? 'la que más mejora' : (o.why?.[0] ?? '') }}</span>
               </button>
               <button v-if="me?.admin" type="button" class="keepl" :title="`No volver a proponer sacar ${o.name}`" @click="keepOut(o.name)">Me gusta, no la saques</button>
@@ -264,7 +264,7 @@ function stratText(t: any) {
           <table class="queue">
             <tbody>
               <tr v-for="(q, k) in queue.slice(0, 4)" :key="q.id" tabindex="0" @click="go(k + 1)" @keydown.enter="go(k + 1)">
-                <td class="code muted">{{ pad(idx + k + 2) }}</td><td><b>{{ q.card }}</b></td>
+                <td class="code muted">{{ pad(idx + k + 2) }}</td><td><b><CardLink :name="q.card" /></b></td>
                 <td class="code" :style="{ color: ink(q.deck_identity ?? '') }">→ {{ q.deck.split(',')[0] }}<span v-if="q.kind" class="small gsub" :style="{ color: KIND_STYLE[q.kind], textTransform: 'none', letterSpacing: 0 }">{{ kindText(q) }}</span></td>
                 <td class="num r" style="color: var(--ac)">{{ fmtNum(q.gain, true) }}</td>
               </tr>

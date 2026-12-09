@@ -70,7 +70,7 @@ const confirmUndo = ref(false)
         <tr v-for="i in shown" :key="i.id">
           <td><span class="chip" :class="STATUS[i.status][1]">{{ STATUS[i.status][0] }}</span><br><span class="small muted">foto {{ i.photo ?? '—' }}</span></td>
           <td>
-            <b>{{ i.name ?? i.raw ?? 'Sin nombre' }}</b>
+            <b><CardLink v-if="i.name" :name="i.name" /><template v-else>{{ i.raw ?? 'Sin nombre' }}</template></b>
             <span v-if="i.raw && i.name && i.raw !== i.name" class="small muted"> · leí «{{ i.raw }}»</span>
             <br v-if="i.note"><span v-if="i.note" class="small">{{ i.note }}</span>
             <div v-if="editable && i.status !== 'ok'" class="fix">

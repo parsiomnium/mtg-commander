@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { data: me } = useMe()
+const { index: cvIndex, list: cvList } = useCardView()
 const route = useRoute()
 const { data: sugg } = useApi('/api/suggestions', { query: { status: 'conteo' }, key: 'nav-sugg', default: () => ({ counts: {} as Record<string, number> }) })
 const { data: decks } = useApi('/api/decks', { key: 'nav-decks', default: () => ({ fx: null, freeClp: 0, decks: [] as any[] }) })
@@ -38,6 +39,7 @@ const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: an
       </div>
     </header>
     <slot />
+    <CardByName v-model:index="cvIndex" :list="cvList" />
     <nav class="mob" aria-label="Secciones">
       <NuxtLink v-for="l in links" :key="l.to" :to="l.to" :class="{ on: active(l.to) }"><Icon :name="l.icon" :size="20" />{{ l.label }}</NuxtLink>
     </nav>
