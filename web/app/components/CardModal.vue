@@ -37,7 +37,7 @@ const scryfall = computed(() => props.card ? `https://scryfall.com/search?q=${en
         </div>
         <table class="kv">
           <tbody>
-            <tr><th>Inclusión con el comandante</th><td class="num">{{ fmtPct(card.inclusion) }}</td></tr>
+            <tr v-if="card.inclusion !== undefined"><th>Inclusión con el comandante</th><td class="num">{{ fmtPct(card.inclusion) }}</td></tr>
             <tr v-if="card.synergy != null"><th>Sinergia</th><td><SynergyChip :value="card.synergy" show-number /></td></tr>
             <tr><th>Precio</th><td class="num">{{ fmtClp(card.clp) }}</td></tr>
           </tbody>

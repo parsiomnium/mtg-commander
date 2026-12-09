@@ -1,6 +1,7 @@
 // Colección paginada (pensada para 3.000+ cartas): pestañas, filtros, totales, «le sirve a» e historial.
 const PAGE = 50
 const TABS = ['libres', 'en_mazos', 'todas', 'repetidas', 'sirven', 'historial'] as const
+const TYPES: Record<string, string> = { criatura: 'Creature', instantaneo: 'Instant', conjuro: 'Sorcery', artefacto: 'Artifact', encantamiento: 'Enchantment', planeswalker: 'Planeswalker', tierra: 'Land', legendaria: 'Legendary', batalla: 'Battle' }
 const ROLES = ['ramp', 'robo', 'removal', 'wipes', 'proteccion', 'tutores', 'counters']
 
 export default defineEventHandler(async (event) => {
@@ -10,6 +11,7 @@ export default defineEventHandler(async (event) => {
   const q = String(qs.q ?? '').trim().slice(0, 60)
   const color = /^[WUBRGC]$/.test(String(qs.color ?? '')) ? String(qs.color) : ''
   const role = ROLES.includes(String(qs.role)) || qs.role === 'ninguna' ? String(qs.role) : ''
+  const type = TYPES[String(qs.type ?? '')] ? String(qs.type) : ''
   const sort = ['precio', 'nombre', 'cantidad'].includes(String(qs.sort)) ? String(qs.sort) : 'precio'
   const page = Math.max(1, Math.floor(Number(qs.page) || 1))
   const uid = view.id
@@ -68,6 +70,7 @@ export default defineEventHandler(async (event) => {
   if (q) { where.push('(b.name LIKE ? OR c.type_line LIKE ? OR c.oracle_text LIKE ?)'); wp.push(`%${q}%`, `%${q}%`, `%${q}%`) }
   if (color === 'C') where.push("COALESCE(c.color_identity, '') = ''")
   else if (color) { where.push('c.color_identity LIKE ?'); wp.push(`%${color}%`) }
+  if (type) { where.push('c.type_line LIKE ?'); wp.push(`%${TYPES[type]}%`) }
   if (role === 'ninguna') where.push("COALESCE(c.roles_override, c.roles, '[]') = '[]'")
   else if (role) { where.push('COALESCE(c.roles_override, c.roles) LIKE ?'); wp.push(`%"${role}"%`) }
   const order = sort === 'nombre' ? 'b.name' : sort === 'cantidad' ? 'COALESCE(inv.free, 0) DESC, b.name' : 'p.usd IS NULL, p.usd DESC, b.name'
@@ -78,7 +81,7 @@ export default defineEventHandler(async (event) => {
   const params = [uid, uid, ...baseParams[tab]!, ...wp]
   const total = (await first<{ n: number }>(event, from.replace('%COLS%', 'COUNT(*) AS n'), ...params))?.n ?? 0
   const rows = await all<any>(event, from.replace('%COLS%', `b.name, COALESCE(inv.free, 0) AS free, COALESCE(dk.q, 0) AS indeck, dk.decks,
-      c.oracle_id, c.type_line, c.color_identity, COALESCE(c.roles_override, c.roles) AS roles, p.usd`) + ` ORDER BY ${order} LIMIT ? OFFSET ?`,
+      c.oracle_id, c.type_line, c.mana_cost, c.oracle_text, c.game_changer, c.color_identity, COALESCE(c.roles_override, c.roles) AS roles, p.usd`) + ` ORDER BY ${order} LIMIT ? OFFSET ?`,
   ...params, PAGE, (page - 1) * PAGE)
   // «Le sirve a»: sugerencias abiertas de estas cartas (máximo 50 nombres por consulta)
   const names = rows.map(r => r.name)
@@ -89,7 +92,7 @@ export default defineEventHandler(async (event) => {
   return {
     tab, stats, counts, lotes, page, pages: Math.max(1, Math.ceil(total / PAGE)), total,
     rows: rows.map(r => ({
-      name: r.name, free: r.free, inDecks: r.indeck, oracleId: r.oracle_id, type: r.type_line, colors: r.color_identity ?? '',
+      name: r.name, free: r.free, inDecks: r.indeck, oracleId: r.oracle_id, type: r.type_line, manaCost: r.mana_cost, text: r.oracle_text, gameChanger: !!r.game_changer, colors: r.color_identity ?? '',
       roles: parseJSON<string[]>(r.roles, []),
       decks: (r.decks ? String(r.decks).split(';;') : []).map((x: string) => { const [id, ...n] = x.split('|'); return { id: Number(id), name: n.join('|') } }),
       clp: r.usd != null && fx ? Math.round(r.usd * fx.clp_per_usd) : null,

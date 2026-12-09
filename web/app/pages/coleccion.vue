@@ -10,6 +10,7 @@ const TABS = [
   { key: 'repetidas', label: 'Repetidas' }, { key: 'sirven', label: 'Le sirven a un mazo' }, { key: 'historial', label: 'Historial' },
 ]
 const ROLE_OPTS = [['', 'Todas'], ['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wipes', 'Wipes'], ['proteccion', 'Protección'], ['tutores', 'Tutores'], ['ninguna', 'Sin función']]
+const TYPE_OPTS = [['', 'Todos'], ['criatura', 'Criatura'], ['instantaneo', 'Instantáneo'], ['conjuro', 'Conjuro'], ['artefacto', 'Artefacto'], ['encantamiento', 'Encantamiento'], ['planeswalker', 'Planeswalker'], ['tierra', 'Tierra'], ['legendaria', 'Legendaria'], ['batalla', 'Batalla']]
 const COLORS = ['W', 'U', 'B', 'R', 'G', 'C']
 const ROLE_LABEL: Record<string, string> = { ramp: 'Ramp', robo: 'Robo', removal: 'Removal', wipes: 'Wipes', proteccion: 'Protección', tutores: 'Tutores', counters: 'Counters' }
 const COLOR_NAME: Record<string, string> = { W: 'Blanco', U: 'Azul', B: 'Negro', R: 'Rojo', G: 'Verde', C: 'Incoloro' }
@@ -17,7 +18,7 @@ const COLOR_NAME: Record<string, string> = { W: 'Blanco', U: 'Azul', B: 'Negro',
 // El estado vive en la URL: se puede volver atrás y compartir
 const state = computed(() => ({
   tab: String(route.query.tab ?? 'libres'), q: String(route.query.q ?? ''), color: String(route.query.color ?? ''),
-  role: String(route.query.role ?? ''), sort: String(route.query.sort ?? 'precio'), page: Number(route.query.page ?? 1),
+  role: String(route.query.role ?? ''), type: String(route.query.type ?? ''), sort: String(route.query.sort ?? 'precio'), page: Number(route.query.page ?? 1),
 }))
 function setQ(patch: Record<string, string | number>) {
   const next: Record<string, any> = { ...route.query, ...patch }
@@ -39,6 +40,13 @@ async function step(name: string, current: number, d: number) {
   err.value = ''; busy.value = name
   try { await adminCall('/api/admin/inventory', { method: 'PUT', body: { card: name, freeQty: Math.max(0, current + d) } }); await refresh() } catch (e: any) { err.value = e.message } finally { busy.value = '' }
 }
+// Modal de carta (el mismo de los mazos)
+const modalList = ref<any[]>([]), modalIdx = ref(-1)
+function openCard(list: any[], i: number) { modalList.value = list; modalIdx.value = i }
+
+// ¿Dónde está una carta?
+const where = ref('')
+const { data: found, pending: finding } = useApi('/api/cards/find', { query: { q: where }, watch: [where], immediate: false, default: () => ({ results: [] as any[] }) })
 const fmtN = (n: number) => new Intl.NumberFormat('es-CL').format(n)
 const fmtClp = (n: number | null) => n == null ? '—' : '$' + new Intl.NumberFormat('es-CL').format(n)
 const pct = computed(() => Math.min(100, Math.round((data.value.stats.loaded / (data.value.stats.target || 1)) * 100)))
@@ -69,6 +77,23 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
       <div><b class="big">{{ fmtClp(data.stats.valueFreeClp) }}</b><span class="code muted">valor de las libres</span></div>
     </div>
 
+    <section class="where">
+      <label class="field">
+        <span class="code muted">¿Dónde está una carta?</span>
+        <input v-model.lazy="where" type="search" placeholder="Escribe el nombre y presiona Enter" autocomplete="off">
+      </label>
+      <div v-if="where && found.results.length" class="card wres">
+        <div v-for="(c, i) in found.results" :key="c.name" class="wrow">
+          <button type="button" class="nameb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(found.results, i)"><b>{{ c.name }}</b></button>
+          <span class="small muted">
+            <NuxtLink v-for="d in c.decks" :key="d.id" :to="`/mazos/${d.id}`" class="dk">{{ short(d.name) }}</NuxtLink>
+            <template v-if="c.free">{{ c.decks.length ? '· ' : '' }}{{ c.free }} libre{{ c.free > 1 ? 's' : '' }}</template>
+          </span>
+        </div>
+      </div>
+      <p v-else-if="where && !finding" class="muted small">No está en ningún mazo ni en tus copias libres registradas.</p>
+    </section>
+
     <nav class="tabs" aria-label="Vistas de la colección">
       <button v-for="t in TABS" :key="t.key" type="button" :class="{ on: state.tab === t.key }" :aria-current="state.tab === t.key ? 'page' : undefined" @click="setQ({ tab: t.key })">
         {{ t.label }} <span class="muted">{{ fmtN(data.counts[t.key] ?? 0) }}</span>
@@ -95,15 +120,19 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
         <span class="code muted">Función</span>
         <button v-for="[k, l] in ROLE_OPTS" :key="k" type="button" class="rbtn" :class="{ on: state.role === k }" :aria-pressed="state.role === k" @click="setQ({ role: k })">{{ l }}</button>
       </div>
+      <div class="roles" role="group" aria-label="Tipo de carta">
+        <span class="code muted">Tipo</span>
+        <button v-for="[k, l] in TYPE_OPTS" :key="k" type="button" class="rbtn" :class="{ on: state.type === k }" :aria-pressed="state.type === k" @click="setQ({ type: k })">{{ l }}</button>
+      </div>
       <p v-if="err" class="note err" role="alert">{{ err }}</p>
       <p class="code muted meta">{{ fmtN(data.total) }} cartas{{ data.pages > 1 ? ` · página ${data.page} de ${data.pages}` : '' }}{{ pending ? ' · cargando…' : '' }}</p>
 
       <div class="card desk"><div class="scroll"><table>
         <thead><tr><th /><th>Carta</th><th>Color</th><th>Función</th><th>Libres</th><th>En mazos</th><th class="r">Precio</th><th>Le sirve a</th></tr></thead>
         <tbody>
-          <tr v-for="c in data.rows" :key="c.name">
-            <td class="th"><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" :alt="''" loading="lazy" width="34" height="47"><span v-else class="ph" /></td>
-            <td><b>{{ c.name }}</b><br><span class="small muted">{{ (c.type ?? 'Sin datos aún').split('—')[0] }}</span></td>
+          <tr v-for="(c, i) in data.rows" :key="c.name">
+            <td class="th"><button type="button" class="gopen" :aria-label="`Ver ${c.name} en grande`" @click="openCard(data.rows, i)"><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" :alt="''" loading="lazy" width="34" height="47"><span v-else class="ph" /></button></td>
+            <td><button type="button" class="nameb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(data.rows, i)"><b>{{ c.name }}</b></button><br><span class="small muted">{{ (c.type ?? 'Sin datos aún').split('—')[0] }}</span></td>
             <td><ManaPips :identity="c.colors" :size="12" /></td>
             <td><span v-for="r in c.roles" :key="r" class="chip">{{ ROLE_LABEL[r] ?? r }}</span><span v-if="!c.roles.length" class="muted small">—</span></td>
             <td>
@@ -122,10 +151,10 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
       </table></div></div>
 
       <div class="mob">
-        <div v-for="c in data.rows" :key="c.name" class="mrow">
-          <img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" />
+        <div v-for="(c, i) in data.rows" :key="c.name" class="mrow">
+          <button type="button" class="gopen" :aria-label="`Ver ${c.name} en grande`" @click="openCard(data.rows, i)"><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" /></button>
           <div class="mmain">
-            <b>{{ c.name }}</b>
+            <button type="button" class="nameb" @click="openCard(data.rows, i)"><b>{{ c.name }}</b></button>
             <div class="mtags"><span v-for="r in c.roles" :key="r" class="chip">{{ ROLE_LABEL[r] ?? r }}</span><span v-for="s in c.serves.slice(0, 1)" :key="s.deckId" class="chip ok">{{ short(s.deck) }} +{{ Math.round(s.gain) }}</span></div>
             <span class="small muted">{{ fmtClp(c.clp) }}{{ c.decks.length ? ' · en ' + c.decks.map((d: any) => short(d.name)).join(', ') : '' }}</span>
           </div>
@@ -149,6 +178,8 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
         <NuxtLink v-if="l.batch_id" :to="`/lotes/${l.batch_id}`" class="small">Ver lote</NuxtLink><span v-else />
       </div>
     </div>
+
+    <CardByName v-model:index="modalIdx" :list="modalList" />
 
     <nav v-if="data.pages > 1" class="pager" aria-label="Páginas">
       <button type="button" class="btn link" :disabled="state.page <= 1" @click="setQ({ page: state.page - 1 })">← Anterior</button>
@@ -185,6 +216,15 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
 .rbtn { flex: none; white-space: nowrap; font: 700 12px/1 var(--code); text-transform: uppercase; letter-spacing: .05em; border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 8px 10px; cursor: pointer; min-height: 34px; }
 .rbtn.on { background: var(--ink); color: var(--bg); }
 .meta { margin: 16px 0 8px; }
+.where { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
+.where .field { display: flex; flex-direction: column; gap: 6px; }
+.where input { min-height: 44px; }
+.wres { padding: 6px 14px; }
+.wrow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--ln); flex-wrap: wrap; }
+.wrow:last-child { border-bottom: 0; }
+.nameb { all: unset; cursor: zoom-in; text-decoration: underline dotted; text-underline-offset: 3px; }
+.nameb:focus-visible, .gopen:focus-visible { outline: 2px solid var(--ac); }
+.gopen { all: unset; cursor: zoom-in; display: block; }
 .th img, .ph { display: block; width: 34px; height: 47px; border-radius: 3px; background: var(--ln); }
 .dk { margin-right: 8px; color: var(--ink); }
 .stepper { display: inline-flex; align-items: center; gap: 8px; }

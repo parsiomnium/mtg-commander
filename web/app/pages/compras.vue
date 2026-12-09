@@ -15,6 +15,8 @@ async function dislikeNew(name: string) {
   err.value = ''
   try { await adminCall('/api/admin/prefs', { method: 'PUT', body: { card: name, pref: 'no_me_gusta' } }); await refreshNews() } catch (e: any) { err.value = e.message }
 }
+const modalList = ref<any[]>([]), modalIdx = ref(-1)
+function openCard(list: any[], i: number) { modalList.value = list; modalIdx.value = i }
 const inList = computed(() => new Set(data.value.items.map((i: any) => i.name)))
 const card = ref(''), err = ref('')
 async function add() {
@@ -46,8 +48,8 @@ async function remove(name: string) {
       <div class="scroll"><table v-if="data.items.length">
         <thead><tr><th>Carta</th><th>Para</th><th class="r">Precio</th><th class="r hide-sm">Desde que la agregaste</th><th /></tr></thead>
         <tbody>
-          <tr v-for="i in data.items" :key="i.name">
-            <td>{{ i.name }}<span v-if="i.source === 'scryfall'" class="small muted"> · precio de respaldo</span></td>
+          <tr v-for="(i, n) in data.items" :key="i.name">
+            <td><button type="button" class="nameb" :aria-label="`Ver ${i.name} en grande`" @click="openCard(data.items, n)">{{ i.name }}</button><span v-if="i.source === 'scryfall'" class="small muted"> · precio de respaldo</span></td>
             <td class="small muted">{{ i.deck ?? '—' }}</td>
             <td class="r num">{{ fmtClp(i.clp) }}</td>
             <td class="r num hide-sm" :style="{ color: i.change == null ? 'var(--mu)' : i.change <= -10 ? 'var(--gd)' : i.change >= 10 ? 'var(--wn)' : 'var(--mu)' }">{{ i.change == null ? '—' : (i.change > 0 ? '+' : '') + i.change + '%' }}</td>
@@ -63,9 +65,9 @@ async function remove(name: string) {
       <div v-else class="scroll"><table>
         <thead><tr><th /><th>Carta</th><th>Mazo</th><th class="hide-sm">Estrategia</th><th class="r">Se juega</th><th class="r">Precio</th><th /></tr></thead>
         <tbody>
-          <tr v-for="c in news.newCards" :key="c.deckId + c.name">
-            <td style="width: 44px"><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" width="36" height="50" loading="lazy" style="display: block; width: 36px; height: 50px; object-fit: cover; border-radius: 2px"></td>
-            <td><b>{{ c.name }}</b></td>
+          <tr v-for="(c, n) in news.newCards" :key="c.deckId + c.name">
+            <td style="width: 44px"><button type="button" class="gopen" :aria-label="`Ver ${c.name} en grande`" @click="openCard(news.newCards, n)"><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" width="36" height="50" loading="lazy" style="display: block; width: 36px; height: 50px; object-fit: cover; border-radius: 2px"></button></td>
+            <td><button type="button" class="nameb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(news.newCards, n)"><b>{{ c.name }}</b></button></td>
             <td class="code"><NuxtLink :to="`/mazos/${c.deckId}`" style="color: var(--ink)">{{ c.deck }}</NuxtLink></td>
             <td class="small muted hide-sm">{{ c.theme ?? 'general' }}</td>
             <td class="r num">{{ fmtPct(c.inclusion) }}</td>
@@ -79,10 +81,14 @@ async function remove(name: string) {
         </tbody>
       </table></div>
     </section>
+    <CardByName v-model:index="modalIdx" :list="modalList" />
   </main>
 </template>
 
 <style scoped>
 .add { flex: 1 1 240px; min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: var(--sf); }
 .r { text-align: right; }
+.nameb { all: unset; cursor: zoom-in; text-decoration: underline dotted; text-underline-offset: 3px; }
+.gopen { all: unset; cursor: zoom-in; display: block; }
+.nameb:focus-visible, .gopen:focus-visible { outline: 2px solid var(--ac); }
 </style>

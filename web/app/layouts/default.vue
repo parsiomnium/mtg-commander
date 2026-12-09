@@ -2,7 +2,7 @@
 const { data: me } = useMe()
 const route = useRoute()
 const { data: sugg } = useApi('/api/suggestions', { query: { status: 'conteo' }, key: 'nav-sugg', default: () => ({ counts: {} as Record<string, number> }) })
-const { data: decks } = useApi('/api/decks', { key: 'nav-decks', default: () => ({ fx: null, decks: [] as any[] }) })
+const { data: decks } = useApi('/api/decks', { key: 'nav-decks', default: () => ({ fx: null, freeClp: 0, decks: [] as any[] }) })
 const links = [
   { to: '/', label: 'Mazos', icon: 'mazos' },
   { to: '/sugerencias', label: 'Sugerencias', icon: 'sugerencias' },
@@ -11,7 +11,8 @@ const links = [
 ]
 const active = (to: string) => (to === '/' ? route.path === '/' || route.path.startsWith('/mazos') : route.path.startsWith(to))
 const newCount = computed(() => sugg.value?.counts?.nueva ?? 0)
-const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: any) => a + (d.clp ?? 0), 0))
+// Valor de la colección: lo que está en mazos + las copias libres
+const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: any) => a + (d.clp ?? 0), 0) + ((decks.value as any)?.freeClp ?? 0))
 </script>
 
 <template>

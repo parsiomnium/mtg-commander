@@ -1,11 +1,9 @@
 <script setup lang="ts">
 useHead({ title: 'Mis mazos' })
-const q = ref('')
-// En paralelo: las tres consultas no dependen entre sí
-const [{ data }, { data: news }, { data: found }] = await Promise.all([
+// En paralelo: las consultas no dependen entre sí
+const [{ data }, { data: news }] = await Promise.all([
   useApi('/api/decks', { default: () => ({ fx: null, decks: [] as any[] }) }),
   useApi('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) }),
-  useApi('/api/collection', { query: { q }, watch: [q], default: () => ({ results: [] as any[] }) }),
 ])
 const main = computed(() => data.value.decks.filter((d: any) => d.tier === 'principal'))
 const rest = computed(() => data.value.decks.filter((d: any) => d.tier !== 'principal'))
@@ -52,17 +50,6 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
       </div>
     </div>
 
-    <label class="field search">
-      <span>¿Dónde está una carta?</span>
-      <input v-model.lazy="q" type="search" placeholder="Escribe el nombre y presiona Enter" autocomplete="off">
-    </label>
-    <div v-if="q && found.results.length" class="card">
-      <div v-for="c in found.results" :key="c.name" class="between">
-        <strong>{{ c.name }}</strong>
-        <span class="small muted">{{ c.decks.map((d: any) => d.name).join(', ') }}<template v-if="c.free"> · {{ c.free }} libre(s)</template></span>
-      </div>
-    </div>
-    <p v-else-if="q" class="muted small">No está en ningún mazo ni en tus copias libres registradas.</p>
 
     <section v-if="main.length" class="stack">
       <p class="code muted sec">A · Principales</p>
