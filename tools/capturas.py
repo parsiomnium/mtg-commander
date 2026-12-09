@@ -25,6 +25,8 @@ PAGES = [
     ("13-sugerencias", "Sugerencias · una a la vez", "/sugerencias", None),
     ("14-sugerencias-global", "Sugerencias · vista global", "/sugerencias", "Vista global"),
     ("15-coleccion", "Colección · libres", "/coleccion", None),
+    ("15c-coleccion-filtro-abierto", "Colección · menú de filtros abierto", "/coleccion", "uno:.ddb"),
+    ("15d-coleccion-filtrada", "Colección · filtrada (robo + criatura)", "/coleccion?tab=todas&role=robo&type=criatura", None),
     ("15b-coleccion-mazos", "Colección · en mazos", "/coleccion?tab=en_mazos", None),
     ("16-compras", "Compras", "/compras", None),
     ("17-nuevo-mazo", "Agregar mazo", "/mazos/nuevo", None),
@@ -50,6 +52,9 @@ with sync_playwright() as p:
                 if action and action.startswith("click:"):
                     pg.locator(action[6:]).nth(3).click()
                     pg.wait_for_timeout(2000)
+                elif action and action.startswith("uno:"):
+                    pg.locator(action[4:]).locator("visible=true").first.click()
+                    pg.wait_for_timeout(1200)
                 elif action and action.startswith("fila:"):
                     pg.locator("tr.frow", has_text=action[5:]).first.click()
                     pg.wait_for_timeout(2500)
@@ -59,7 +64,7 @@ with sync_playwright() as p:
             except Exception as e:  # noqa: BLE001
                 print("acción falló", vid, size, e)
             # Carga perezosa de imágenes: recorre la página antes de capturar
-            if not (action or "").startswith("click:"): pg.evaluate("""async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)) } window.scrollTo(0, 0) }""")
+            if not (action or "").startswith(("click:", "uno:")): pg.evaluate("""async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)) } window.scrollTo(0, 0) }""")
             pg.wait_for_timeout(800)
             pg.screenshot(path=f"capturas/{size}-{vid}.png", full_page=True, type="png")
             height = pg.evaluate("document.documentElement.scrollHeight")
