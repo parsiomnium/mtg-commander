@@ -43,7 +43,7 @@ Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña d
 - Una tinta por mazo según su identidad de color; azul #1F3BFF = acción; naranjo #FF4A1C = aviso.
 - Letras: Archivo ancha en mayúsculas para títulos; **Courier Prime** para códigos y números (la eligió ella); Archivo normal para leer.
 - Detalles que le gustan: códigos tipo `KWIA-001 / WG`, código de barras chico, íconos pixel de funciones. La terminal (negro con verde lima) solo para el registro del job.
-- Arte del comandante como parte del diseño; valor de la colección **discreto**; solo el logo (emblema), sin nombre.
+- Arte del comandante como parte del diseño; valor de la colección **discreto**; en la página solo el logo (emblema). Nombre del proyecto: **Manálisis** (maná + análisis), solo en la pestaña del navegador junto al logo como ícono.
 - Debe verse bien en celular **sin cambiar el escritorio**: columnas secundarias con `.hide-sm`. Revisar con el workflow **Capturas** (publica PNG en la rama `capturas`; `git clone -b capturas`).
 - Canvas de diseño y propuestas: artifact "Propuesta visual: analizador de mazos Commander" (slug 3d7303aa-12c1-46b4-bbad-4f423f50d60a; páginas v1–v5, Colección, Colección ordenada, Fuentes de maná). Generadores en `design/v4gen/*.py` fuera del repo: si no están, se rehacen.
 
