@@ -1,0 +1,959 @@
+{
+ "user": "jaz",
+ "label": "Lote 9 · artefactos, tierras y showcase",
+ "photos": 48,
+ "note": "48 fotos en 3 tandas: piedras de maná, tierras utilitarias y duales, instantáneos y carpeta negra de showcase. Gobernador de la Ciudad del Lago tiene escrito a mano «(Italian) (Crucible of Worlds)»: puede ser proxy.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Sol Ring",
+   "name": "Sol Ring"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Sol Ring",
+   "name": "Sol Ring"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Boros Signet",
+   "name": "Boros Signet"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Azorius Signet",
+   "name": "Azorius Signet"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Izzet Signet",
+   "name": "Izzet Signet"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Sello ízzet",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Arcane Signet",
+   "name": "Arcane Signet"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Commander's Sphere",
+   "name": "Commander's Sphere"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Refractor de energía",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Relic of Legends",
+   "name": "Relic of Legends"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Coveted Jewel",
+   "name": "Coveted Jewel"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Talisman of Progress",
+   "name": "Talisman of Progress"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Talismán del progreso",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Talismán de creatividad",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Linterna cromática",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Hendealmas de Tarrian",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Fellwar Stone",
+   "name": "Fellwar Stone"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Rhonas's Monument",
+   "name": "Rhonas's Monument"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Talisman of Hierarchy",
+   "name": "Talisman of Hierarchy"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Estrella cromática",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Solar Array",
+   "name": "Solar Array"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Astral Cornucopia",
+   "name": "Astral Cornucopia"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Infernal Idol",
+   "name": "Infernal Idol"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Model of Unity",
+   "name": "Model of Unity"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Charcoal Diamond",
+   "name": "Charcoal Diamond"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Cristal de Ketria",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Room of Refuge",
+   "name": "Room of Refuge"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Terramorphic Expanse",
+   "name": "Terramorphic Expanse"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Pasaje de leyenda",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Gaseous Anomaly",
+   "name": "Gaseous Anomaly"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Tome of Legends",
+   "name": "Tome of Legends"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Tome of Legends",
+   "name": "Tome of Legends"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Murmuring Volume",
+   "name": "Murmuring Volume"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Murmuring Volume",
+   "name": "Murmuring Volume"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Starting Column",
+   "name": "Starting Column"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Ticket Turbotubes",
+   "name": "Ticket Turbotubes"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Avengers Tower",
+   "name": "Avengers Tower"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Nesting Grounds",
+   "name": "Nesting Grounds"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Perilous Landscape",
+   "name": "Perilous Landscape"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Excavación de Tocasia",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Arena de combate de Hexhaven",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Field of Ruin",
+   "name": "Field of Ruin"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Reinos eclipsados",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Arena de combate de Hexhaven",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Senda de los ancestros",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Huerto exótico",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Cueva hobbit",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Riveteers Overlook",
+   "name": "Riveteers Overlook"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Rogue's Passage",
+   "name": "Rogue's Passage"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Scavenger Grounds",
+   "name": "Scavenger Grounds"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Bonders' Enclave",
+   "name": "Bonders' Enclave"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Witch's Clinic",
+   "name": "Witch's Clinic"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Temple of the False God",
+   "name": "Temple of the False God"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Terrenos expansivos",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "War Room",
+   "name": "War Room"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Torre de mando",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Ash Barrens",
+   "name": "Ash Barrens"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Cueva hobbit",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Demolition Field",
+   "name": "Demolition Field"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Paisaje peligroso",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Barren Moor",
+   "name": "Barren Moor"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Ash Barrens",
+   "name": "Ash Barrens"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Murky Sewer",
+   "name": "Murky Sewer"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "High Market",
+   "name": "High Market"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Geier Reach Sanitarium",
+   "name": "Geier Reach Sanitarium"
+  },
+  {
+   "photo": 21,
+   "quantity": 1,
+   "raw": "Mystic Monastery",
+   "name": "Mystic Monastery"
+  },
+  {
+   "photo": 21,
+   "quantity": 1,
+   "raw": "Arcane Sanctum",
+   "name": "Arcane Sanctum"
+  },
+  {
+   "photo": 21,
+   "quantity": 1,
+   "raw": "Paisaje contaminado",
+   "lang": "es"
+  },
+  {
+   "photo": 21,
+   "quantity": 1,
+   "raw": "Savage Lands",
+   "name": "Savage Lands"
+  },
+  {
+   "photo": 22,
+   "quantity": 1,
+   "raw": "Shivan Reef",
+   "name": "Shivan Reef"
+  },
+  {
+   "photo": 22,
+   "quantity": 1,
+   "raw": "Cascade Bluffs",
+   "name": "Cascade Bluffs"
+  },
+  {
+   "photo": 22,
+   "quantity": 1,
+   "raw": "Sulfur Falls",
+   "name": "Sulfur Falls"
+  },
+  {
+   "photo": 22,
+   "quantity": 1,
+   "raw": "Respiraderos de vapor",
+   "lang": "es"
+  },
+  {
+   "photo": 23,
+   "quantity": 1,
+   "raw": "Temple Garden",
+   "name": "Temple Garden"
+  },
+  {
+   "photo": 23,
+   "quantity": 1,
+   "raw": "Anexo de Flosvigoris",
+   "lang": "es"
+  },
+  {
+   "photo": 24,
+   "quantity": 1,
+   "raw": "Skycloud Expanse",
+   "name": "Skycloud Expanse"
+  },
+  {
+   "photo": 24,
+   "quantity": 1,
+   "raw": "Orilla turbulenta",
+   "lang": "es"
+  },
+  {
+   "photo": 24,
+   "quantity": 1,
+   "raw": "Adarkar Wastes",
+   "name": "Adarkar Wastes"
+  },
+  {
+   "photo": 24,
+   "quantity": 1,
+   "raw": "Manantial de la pradera",
+   "lang": "es"
+  },
+  {
+   "photo": 25,
+   "quantity": 1,
+   "raw": "Capilla aislada",
+   "lang": "es"
+  },
+  {
+   "photo": 25,
+   "quantity": 1,
+   "raw": "Isolated Chapel",
+   "name": "Isolated Chapel"
+  },
+  {
+   "photo": 25,
+   "quantity": 1,
+   "raw": "Brezal fétido",
+   "lang": "es"
+  },
+  {
+   "photo": 25,
+   "quantity": 1,
+   "raw": "Cuevas de Koilos",
+   "lang": "es"
+  },
+  {
+   "photo": 26,
+   "quantity": 1,
+   "raw": "Terreno aplastador",
+   "lang": "es"
+  },
+  {
+   "photo": 26,
+   "quantity": 1,
+   "raw": "Rootbound Crag",
+   "name": "Rootbound Crag"
+  },
+  {
+   "photo": 26,
+   "quantity": 1,
+   "raw": "Cinder Glade",
+   "name": "Cinder Glade"
+  },
+  {
+   "photo": 27,
+   "quantity": 1,
+   "raw": "Glacial Fortress",
+   "name": "Glacial Fortress"
+  },
+  {
+   "photo": 27,
+   "quantity": 1,
+   "raw": "Portal místico",
+   "lang": "es"
+  },
+  {
+   "photo": 28,
+   "quantity": 1,
+   "raw": "Radiant Summit",
+   "name": "Radiant Summit"
+  },
+  {
+   "photo": 28,
+   "quantity": 1,
+   "raw": "Refugio en la cima",
+   "lang": "es"
+  },
+  {
+   "photo": 28,
+   "quantity": 1,
+   "raw": "Cima radiante",
+   "lang": "es"
+  },
+  {
+   "photo": 28,
+   "quantity": 1,
+   "raw": "Clifftop Retreat",
+   "name": "Clifftop Retreat"
+  },
+  {
+   "photo": 29,
+   "quantity": 1,
+   "raw": "Rugged Prairie",
+   "name": "Rugged Prairie"
+  },
+  {
+   "photo": 29,
+   "quantity": 1,
+   "raw": "Cumbre Cráneo de Dragón",
+   "lang": "es"
+  },
+  {
+   "photo": 29,
+   "quantity": 1,
+   "raw": "Battlefield Forge",
+   "name": "Battlefield Forge"
+  },
+  {
+   "photo": 29,
+   "quantity": 1,
+   "raw": "Dragonskull Summit",
+   "name": "Dragonskull Summit"
+  },
+  {
+   "photo": 30,
+   "quantity": 1,
+   "raw": "Drannith Ruins",
+   "name": "Drannith Ruins"
+  },
+  {
+   "photo": 30,
+   "quantity": 1,
+   "raw": "Drannith Ruins",
+   "name": "Drannith Ruins"
+  },
+  {
+   "photo": 30,
+   "quantity": 1,
+   "raw": "Territorio inexplorado",
+   "lang": "es"
+  },
+  {
+   "photo": 30,
+   "quantity": 1,
+   "raw": "Anomalía espacial",
+   "lang": "es"
+  },
+  {
+   "photo": 31,
+   "quantity": 1,
+   "raw": "Giant Growth",
+   "name": "Giant Growth"
+  },
+  {
+   "photo": 31,
+   "quantity": 1,
+   "raw": "Cultivate",
+   "name": "Cultivate"
+  },
+  {
+   "photo": 31,
+   "quantity": 1,
+   "raw": "Odre de maestra",
+   "lang": "es"
+  },
+  {
+   "photo": 32,
+   "quantity": 1,
+   "raw": "Clash of Wills",
+   "name": "Clash of Wills"
+  },
+  {
+   "photo": 32,
+   "quantity": 1,
+   "raw": "Gobernador de la Ciudad del Lago",
+   "lang": "es",
+   "note": "marcada a mano «(Italian) (Crucible of Worlds)»: puede ser un proxy",
+   "status": "duda"
+  },
+  {
+   "photo": 33,
+   "quantity": 1,
+   "raw": "Espacio común magnífico",
+   "lang": "es"
+  },
+  {
+   "photo": 34,
+   "quantity": 1,
+   "raw": "Amo de Páramos de Neblina",
+   "lang": "es"
+  },
+  {
+   "photo": 34,
+   "quantity": 1,
+   "raw": "Evolving Wilds",
+   "name": "Evolving Wilds"
+  },
+  {
+   "photo": 34,
+   "quantity": 1,
+   "raw": "Ash Barrens",
+   "name": "Ash Barrens"
+  },
+  {
+   "photo": 34,
+   "quantity": 1,
+   "raw": "Path of Ancestry",
+   "name": "Path of Ancestry"
+  },
+  {
+   "photo": 35,
+   "quantity": 1,
+   "raw": "Mind Stone",
+   "name": "Mind Stone"
+  },
+  {
+   "photo": 35,
+   "quantity": 1,
+   "raw": "Boon-Bringer Valkyrie",
+   "name": "Boon-Bringer Valkyrie"
+  },
+  {
+   "photo": 35,
+   "quantity": 1,
+   "raw": "The Wind Crystal",
+   "name": "The Wind Crystal"
+  },
+  {
+   "photo": 35,
+   "quantity": 1,
+   "raw": "Tyvar, luchador exultante",
+   "lang": "es"
+  },
+  {
+   "photo": 36,
+   "quantity": 1,
+   "raw": "Condena",
+   "lang": "es"
+  },
+  {
+   "photo": 36,
+   "quantity": 1,
+   "raw": "Bontu's Monument",
+   "name": "Bontu's Monument"
+  },
+  {
+   "photo": 36,
+   "quantity": 1,
+   "raw": "Recalibrate",
+   "name": "Recalibrate"
+  },
+  {
+   "photo": 37,
+   "quantity": 1,
+   "raw": "Confusticate and Bebother",
+   "name": "Confusticate and Bebother"
+  },
+  {
+   "photo": 37,
+   "quantity": 1,
+   "raw": "Consider",
+   "name": "Consider"
+  },
+  {
+   "photo": 37,
+   "quantity": 1,
+   "raw": "Deny Entry",
+   "name": "Deny Entry"
+  },
+  {
+   "photo": 37,
+   "quantity": 1,
+   "raw": "Anular invocación",
+   "lang": "es"
+  },
+  {
+   "photo": 38,
+   "quantity": 1,
+   "raw": "Organizar",
+   "lang": "es"
+  },
+  {
+   "photo": 38,
+   "quantity": 1,
+   "raw": "Reproche de Teferi",
+   "lang": "es"
+  },
+  {
+   "photo": 38,
+   "quantity": 1,
+   "raw": "Counterspell",
+   "name": "Counterspell"
+  },
+  {
+   "photo": 38,
+   "quantity": 1,
+   "raw": "Opt",
+   "name": "Opt"
+  },
+  {
+   "photo": 39,
+   "quantity": 1,
+   "raw": "Vínculo espiritual",
+   "lang": "es"
+  },
+  {
+   "photo": 39,
+   "quantity": 1,
+   "raw": "Skull Skaab",
+   "name": "Skull Skaab"
+  },
+  {
+   "photo": 40,
+   "quantity": 1,
+   "raw": "Dismantling Wave",
+   "name": "Dismantling Wave"
+  },
+  {
+   "photo": 40,
+   "quantity": 1,
+   "raw": "Final profetizado",
+   "lang": "es"
+  },
+  {
+   "photo": 40,
+   "quantity": 1,
+   "raw": "Final magnífico",
+   "lang": "es"
+  },
+  {
+   "photo": 40,
+   "quantity": 1,
+   "raw": "Surgical Precision",
+   "name": "Surgical Precision"
+  },
+  {
+   "photo": 41,
+   "quantity": 1,
+   "raw": "April, Reporter of the Weird",
+   "name": "April, Reporter of the Weird"
+  },
+  {
+   "photo": 41,
+   "quantity": 1,
+   "raw": "Skyknight Squire",
+   "name": "Skyknight Squire"
+  },
+  {
+   "photo": 41,
+   "quantity": 1,
+   "raw": "Técnica del último ronin",
+   "lang": "es"
+  },
+  {
+   "photo": 41,
+   "quantity": 1,
+   "raw": "Karai's Technique",
+   "name": "Karai's Technique"
+  },
+  {
+   "photo": 42,
+   "quantity": 1,
+   "raw": "Hall of Storm Giants",
+   "name": "Hall of Storm Giants"
+  },
+  {
+   "photo": 42,
+   "quantity": 1,
+   "raw": "Guidelight Pathmaker",
+   "name": "Guidelight Pathmaker"
+  },
+  {
+   "photo": 42,
+   "quantity": 1,
+   "raw": "Serra Angel",
+   "name": "Serra Angel"
+  },
+  {
+   "photo": 43,
+   "quantity": 1,
+   "raw": "Obosh, the Preypiercer",
+   "name": "Obosh, the Preypiercer"
+  },
+  {
+   "photo": 43,
+   "quantity": 1,
+   "raw": "Jegantha, the Wellspring",
+   "name": "Jegantha, the Wellspring"
+  },
+  {
+   "photo": 43,
+   "quantity": 1,
+   "raw": "Kaheera, the Orphanguard",
+   "name": "Kaheera, the Orphanguard"
+  },
+  {
+   "photo": 43,
+   "quantity": 1,
+   "raw": "Kaheera, the Orphanguard",
+   "name": "Kaheera, the Orphanguard"
+  },
+  {
+   "photo": 44,
+   "quantity": 1,
+   "raw": "Unholy Annex // Ritual Chamber",
+   "name": "Unholy Annex // Ritual Chamber"
+  },
+  {
+   "photo": 44,
+   "quantity": 1,
+   "raw": "Arclight Phoenix",
+   "name": "Arclight Phoenix"
+  },
+  {
+   "photo": 45,
+   "quantity": 1,
+   "raw": "Ajani's Anguish",
+   "name": "Ajani's Anguish"
+  },
+  {
+   "photo": 45,
+   "quantity": 1,
+   "raw": "巫師の天啓",
+   "name": "Shamanic Revelation",
+   "note": "Impresa en japonés"
+  },
+  {
+   "photo": 45,
+   "quantity": 1,
+   "raw": "Crusader of Odric",
+   "name": "Crusader of Odric"
+  },
+  {
+   "photo": 45,
+   "quantity": 1,
+   "raw": "Song of the Worldsoul",
+   "name": "Song of the Worldsoul"
+  },
+  {
+   "photo": 45,
+   "quantity": 1,
+   "raw": "Biblioteca embrujada",
+   "lang": "es"
+  },
+  {
+   "photo": 45,
+   "quantity": 1,
+   "raw": "Kolaghan Warmonger",
+   "name": "Kolaghan Warmonger"
+  },
+  {
+   "photo": 46,
+   "quantity": 1,
+   "raw": "Agonasaur Rex",
+   "name": "Agonasaur Rex"
+  },
+  {
+   "photo": 46,
+   "quantity": 1,
+   "raw": "Mindspring Merfolk",
+   "name": "Mindspring Merfolk"
+  },
+  {
+   "photo": 46,
+   "quantity": 1,
+   "raw": "Burnout Bashtronaut",
+   "name": "Burnout Bashtronaut"
+  },
+  {
+   "photo": 47,
+   "quantity": 1,
+   "raw": "Demonic Junker",
+   "name": "Demonic Junker"
+  },
+  {
+   "photo": 47,
+   "quantity": 1,
+   "raw": "Haunted Hellride",
+   "name": "Haunted Hellride"
+  },
+  {
+   "photo": 48,
+   "quantity": 1,
+   "raw": "Sunlit Marsh",
+   "name": "Sunlit Marsh"
+  },
+  {
+   "photo": 48,
+   "quantity": 1,
+   "raw": "Wedding Announcement",
+   "name": "Wedding Announcement"
+  },
+  {
+   "photo": 48,
+   "quantity": 1,
+   "raw": "Rocco, Street Chef",
+   "name": "Rocco, Street Chef"
+  }
+ ]
+}
