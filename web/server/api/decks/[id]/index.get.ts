@@ -48,6 +48,15 @@ export default defineEventHandler(async (event) => {
   const total = cards.reduce((a, c) => a + c.quantity, 0)
   const usd = cards.reduce((a, c) => a + ((c.card as any)?.usd ?? 0) * c.quantity, 0)
   const nonBasic = mainCards.filter(c => !BASIC_LANDS.has(c.name))
+  const roles = computeRoles(mainCards, roleAvgs, roleRanges(roleAvgs,
+    themeList.map(t => parseJSON<Record<string, number> | null>(t.role_avgs, null)).filter((x): x is Record<string, number> => !!x)))
+  const manaBase = computeManaBase(cards, deck.color_identity)
+  // Cambios de maná (tierras que faltan y fuentes de color), calculados al día con la lista actual
+  const mana = await manaPlan(event, {
+    userId: deck.user_id, slug, identity: deck.color_identity, cards, mb: manaBase, roles,
+    keeps: new Set(keepRows.map(k => k.card_name)),
+    inclusion: new Map(edhCards.map(e => [e.card_name, e.inclusion])), clp,
+  })
 
   return {
     deck: {
@@ -82,10 +91,10 @@ export default defineEventHandler(async (event) => {
     analysis: {
       curve: computeCurve(mainCards),
       colors: computeColors(cards, deck.color_identity),
-      roles: computeRoles(mainCards, roleAvgs, roleRanges(roleAvgs,
-        themeList.map(t => parseJSON<Record<string, number> | null>(t.role_avgs, null)).filter((x): x is Record<string, number> => !!x))),
-      manaBase: computeManaBase(cards, deck.color_identity),
+      roles,
+      manaBase,
     },
+    manaPlan: mana,
     salt: {
       total: Math.round(saltRows.reduce((a, r) => a + r.salt, 0) * 10) / 10,
       cards: saltRows.slice(0, 8).map(r => ({ name: r.card_name, salt: r.salt })),
