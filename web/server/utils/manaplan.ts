@@ -48,7 +48,9 @@ export async function manaPlan(event: H3Event, opts: {
   const deckTypes = (ty: string) => main.reduce((a, c) => a + ((c.card?.type_line ?? (BASIC_TYPE[BASICS[c.name] ?? ''] ?? '')).includes(ty) || c.name === ty ? c.quantity : 0), 0)
 
   const have: Record<string, number> = Object.fromEntries(mb.colors.map((c: any) => [c.color, c.sources + c.rocks]))
-  const need: Record<string, number> = Object.fromEntries(mb.colors.map((c: any) => [c.color, c.need || 0]))
+  // Igual que la vista: si faltan más de 6, el problema es una carta exigente (se atrasa), no la base de maná
+  const need: Record<string, number> = Object.fromEntries(mb.colors.map((c: any) => [c.color,
+    c.need && c.need - (c.sources + c.rocks) <= 6 ? c.need : 0]))
   const short = () => colors.filter(c => need[c]! > have[c]!)
   const startShort = Object.fromEntries(short().map(c => [c, need[c]! - have[c]!]))
   const landMin = (mb.suggestedLands ?? 0) - 1
@@ -137,7 +139,10 @@ export async function manaPlan(event: H3Event, opts: {
       const sh = short()
       return deckLands.filter(l => l.left > 0 && !produces(l.produced).some(c => sh.includes(c))
         && produces(l.produced).every(c => have[c]! - 1 >= need[c]!))
+        // Sale primero lo siempre girado, después básicas del color que sobra; tierras útiles sin color, al final
         .sort((a, b) => (b.tier === 4 ? 1 : 0) - (a.tier === 4 ? 1 : 0)
+          || (BASICS[b.c.name] ? 1 : 0) - (BASICS[a.c.name] ? 1 : 0)
+          || (produces(b.produced).length ? 1 : 0) - (produces(a.produced).length ? 1 : 0)
           || Math.max(...produces(b.produced).map(c => have[c]! - need[c]!), 0) - Math.max(...produces(a.produced).map(c => have[c]! - need[c]!), 0)
           || b.tier - a.tier)[0]
     }
