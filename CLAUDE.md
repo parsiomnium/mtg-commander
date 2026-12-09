@@ -86,3 +86,11 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Fotos: ella manda fotos en el chat → Claude lee las cartas y sube `lotes/lote-NNN.json` (formato en `job/mtgjob/lotes.py`) → workflow «Lotes de colección» crea el lote **pendiente** (y trae datos de Scryfall) → ella revisa en `/lotes/<id>` y aprieta «Agregar». Se puede deshacer.
 - Agregar = un `db.batch` con INSERT agrupados (16 cartas por sentencia) + 1 fila en `collection_log`; luego pide análisis.
 - Nombres de reglas en `name`; si la foto muestra un nombre alternativo, ponerlo en `raw` y marcar `status: "duda"` con `options`.
+
+## Cambios de maná (Avisos del mazo)
+- `web/server/utils/manaplan.ts`, calculado al abrir el mazo (siempre al día). Si faltan tierras (bajo Karsten − 1) o fuentes de un color (déficit ≤ 6, igual que la vista), propone **cambios, no agregados**.
+- Faltan tierras: entra una tierra, sale un hechizo de una función **sobre el rango** (nunca `deck_keeps`). Faltan fuentes: tierra por tierra (sale primero lo siempre girado y básicas de colores que sobran; nunca baja un color corto) + 1 ramp por ramp con copia libre.
+- Nivel de tierra por texto: 1 enderezada · 2 condición fácil (shock, slow, check ≥ 80 % en turno 2) · 3 difícil (fast, reveal) · 4 siempre girada (al final, atenuada). Preferencia ella: enderezadas primero.
+- Candidatas: copias libres → básicas → tierras de EDHREC del comandante (Compras). «Aplicar» = `POST /api/admin/decks/[id]/swap` (edita la lista o manda a Compras).
+- Avisos va después de Probabilidades/Bracket. Barras de Base de maná muestran rayado el efecto de los cambios.
+- Toda carta nombrada debe abrir su ficha: `<CardLink name>` + modal global en el layout (`useCardView`).
