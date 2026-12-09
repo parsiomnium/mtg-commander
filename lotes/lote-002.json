@@ -1,0 +1,1049 @@
+{
+ "user": "jaz",
+ "label": "Lote 2 · carpeta blanca",
+ "photos": 20,
+ "note": "Carpeta de blancas: 20 páginas. Foto 9 tiene 7 cartas puestas al revés (solo se ve el dorso): no se cargaron. Cantidad 1 por casilla.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Haunted Dead",
+   "name": "Haunted Dead"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Nube aterradora de murciélagos",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Muerte familiar",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Undead Augur",
+   "name": "Undead Augur"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Consumed by Greed",
+   "name": "Consumed by Greed"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Marchesa's Decree",
+   "name": "Marchesa's Decree"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Eternal Taskmaster",
+   "name": "Eternal Taskmaster"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Circle of Power",
+   "name": "Circle of Power"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Lord of the Accursed",
+   "name": "Lord of the Accursed"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Capitana Marvel, guardiana de la Tierra",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "God-Eternal Oketra",
+   "name": "God-Eternal Oketra"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Alisaie Leveilleur",
+   "name": "Alisaie Leveilleur"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Dack Fayden, la Mano Amiga",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Black Widow, Intel Expert",
+   "name": "Black Widow, Intel Expert"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Thancred Waters",
+   "name": "Thancred Waters"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Boromir, Warden of the Tower",
+   "name": "Boromir, Warden of the Tower"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Momo, Friendly Flier",
+   "name": "Momo, Friendly Flier"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Falcon and Redwing",
+   "name": "Falcon and Redwing"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Spider-UK",
+   "name": "Spider-UK"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Elspeth, campeona del sol",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Tomik, mago de la ley orzhov",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Captain Mar-Vell, Space-Born",
+   "name": "Captain Mar-Vell, Space-Born"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "La Niña Rescate, socorrista",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Saheeli, Consul of Oversight",
+   "name": "Saheeli, Consul of Oversight"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Brad Boimler, alférez apasionado",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Holograma Janeway",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Angelic Purge",
+   "name": "Angelic Purge"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Final Judgment",
+   "name": "Final Judgment"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Dusk // Dawn",
+   "name": "Dusk // Dawn"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Timeless Dragon",
+   "name": "Timeless Dragon"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "On Wings of Gold",
+   "name": "On Wings of Gold"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Priest of the Crossing",
+   "name": "Priest of the Crossing"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Renewed Solidarity",
+   "name": "Renewed Solidarity"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Wizened Mentor",
+   "name": "Wizened Mentor"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Kindred Judgment",
+   "name": "Kindred Judgment"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Dancer's Chakrams",
+   "name": "Dancer's Chakrams"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Aang's Iceberg",
+   "name": "Aang's Iceberg"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Plan de Bilbo",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "¡Vienen las águilas!",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Thalia, the Survivor",
+   "name": "Thalia, the Survivor"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Daxos, Blessed by the Sun",
+   "name": "Daxos, Blessed by the Sun"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Naufragio consumado",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Metropolis Reformer",
+   "name": "Metropolis Reformer"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Mito de Snapdax",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Germinate Recruits",
+   "name": "Germinate Recruits"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Reya Dawnbringer",
+   "name": "Reya Dawnbringer"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Bofur, Reliable Guardian",
+   "name": "Bofur, Reliable Guardian"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Teyo, as en escudos luminosos",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Master Piandao",
+   "name": "Master Piandao"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Colleen Wing, Street Samurai",
+   "name": "Colleen Wing, Street Samurai"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Dáin, señor de las Colinas de Hierro",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Yuriko, Blade of the Mighty",
+   "name": "Yuriko, Blade of the Mighty"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Danitha, Espada de Esperanza",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Temblor, agente de S.H.I.E.L.D.",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Germinate Recruits",
+   "name": "Germinate Recruits"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Day of Judgment",
+   "name": "Day of Judgment"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Vanquish the Horde",
+   "name": "Vanquish the Horde"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Search the Premises",
+   "name": "Search the Premises"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Caída solar",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Austere Command",
+   "name": "Austere Command"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Tempest Technique",
+   "name": "Tempest Technique"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Hildibrand Manderville",
+   "name": "Hildibrand Manderville"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Avenge",
+   "name": "Avenge"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Summon: Good King Mog XII",
+   "name": "Summon: Good King Mog XII"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Angel of Sanctions",
+   "name": "Angel of Sanctions"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "ラバブリンクの冒険者",
+   "name": "Lavabrink Venturer",
+   "note": "Impresa en japonés"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "An Unexpected Party",
+   "name": "An Unexpected Party"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Angel of the Ruins",
+   "name": "Angel of the Ruins"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Heroic Return",
+   "name": "Heroic Return"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Return to the Light Realms",
+   "name": "Return to the Light Realms"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Perilous Snare",
+   "name": "Perilous Snare"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Organic Extinction",
+   "name": "Organic Extinction"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Rutherford, Upgraded Ensign",
+   "name": "Rutherford, Upgraded Ensign"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Exorcise",
+   "name": "Exorcise"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Kindred Judgment",
+   "name": "Kindred Judgment"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Monastery Mentor",
+   "name": "Monastery Mentor"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Aligned Heart",
+   "name": "Aligned Heart"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Starlight Spectacular",
+   "name": "Starlight Spectacular"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Moogles' Valor",
+   "name": "Moogles' Valor"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Settle the Wreckage",
+   "name": "Settle the Wreckage"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Amparo del clachán",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Patrolling Peacemaker",
+   "name": "Patrolling Peacemaker"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Methods of the Mighty",
+   "name": "Methods of the Mighty"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Espadas en guadañas",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Your Fate Ends Here",
+   "name": "Your Fate Ends Here"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Petrificar con la luz del sol",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Swords to Plowshares",
+   "name": "Swords to Plowshares"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Red estática",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Swords to Plowshares",
+   "name": "Swords to Plowshares"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Cast Out",
+   "name": "Cast Out"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Teeming Dragonstorm",
+   "name": "Teeming Dragonstorm"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Rally the Peasants",
+   "name": "Rally the Peasants"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Colmena de Skrelv",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Ocaso del sol blanco",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Golpe marcial",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Fumigate",
+   "name": "Fumigate"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Defender los yermos",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Incorporador antagónico",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Cantaesperanza inspiradora",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Una fiesta inesperada",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Cleansing Nova",
+   "name": "Cleansing Nova"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Perimeter Enforcer",
+   "name": "Perimeter Enforcer"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Cloudspire Captain",
+   "name": "Cloudspire Captain"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Canyon Vaulter",
+   "name": "Canyon Vaulter"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Tune Up",
+   "name": "Tune Up"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Refute Destiny",
+   "name": "Refute Destiny"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Senda del mentor",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Detention Chariot",
+   "name": "Detention Chariot"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Way of the Mentor",
+   "name": "Way of the Mentor"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Celebrate the Mountain-king",
+   "name": "Celebrate the Mountain-king"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Impostor de la bandada",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Aspirante de Kinsbaile",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Lamentador bajo la luna",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Respuesta protectora",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Respuesta protectora",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Dispatch",
+   "name": "Dispatch"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Obsequio del lanino eterno",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Obsequio del lanino eterno",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Estudio primario",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Mausoleum Guard",
+   "name": "Mausoleum Guard"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Refute Destiny",
+   "name": "Refute Destiny"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Herrera de las Colinas de Hierro",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Cambio de cuna",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Corteza de Dóran",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Unswerving Sloth",
+   "name": "Unswerving Sloth"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Festival del clachán",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Personificar",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Golpe pírrico",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Thraben Watcher",
+   "name": "Thraben Watcher"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "All-Fates Stalker",
+   "name": "All-Fates Stalker"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Fantasma de Iliria",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Generous Revival",
+   "name": "Generous Revival"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Minero del Gran Desierto",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Rally for the Throne",
+   "name": "Rally for the Throne"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "A 70 000 años luz de casa",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Seam Rip",
+   "name": "Seam Rip"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Southern Air Temple",
+   "name": "Southern Air Temple"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Sunstar Lightsmith",
+   "name": "Sunstar Lightsmith"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "壮麗な金角獣",
+   "name": "Majestic Auricorn",
+   "note": "Impresa en japonés"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "古代の守護神、キングシーザー",
+   "name": "Huntmaster Liger",
+   "note": "Impresa en japonés"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "El fin de tu destino",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Lake-town Toymaker",
+   "name": "Lake-town Toymaker"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Llamaespíritus entusiasta",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Slayer of the Wicked",
+   "name": "Slayer of the Wicked"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Armario de trajes",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Sundial, Dawn Tyrant",
+   "name": "Sundial, Dawn Tyrant"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Persekithdor",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Guía de los Meandros",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Imbuidora de la trama mental",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Splitskin Doll",
+   "name": "Splitskin Doll"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Espaldapiedra cargado",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Trampera del Lagrimaerrante",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Team Avatar",
+   "name": "Team Avatar"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Celebrate the Mountain-king",
+   "name": "Celebrate the Mountain-king"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Scavenger Hunt",
+   "name": "Scavenger Hunt"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Triunfo político",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Aang, último maestro del aire",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Soaring Stoneglider",
+   "name": "Soaring Stoneglider"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Daydream",
+   "name": "Daydream"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "USS Excelsior, nave puntera",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Refute Destiny",
+   "name": "Refute Destiny"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Stand Up for Yourself",
+   "name": "Stand Up for Yourself"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Mentora de visión perspicaz",
+   "lang": "es"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Lita, huerfanita anfibia",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Cabradora tormentosa",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Kinsbaile Aspirant",
+   "name": "Kinsbaile Aspirant"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Lier, Disciple of the Drowned",
+   "name": "Lier, Disciple of the Drowned"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Petrificar con la luz del sol",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Capitán de los Torrenubosa",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "El regreso del Rey de la Montaña",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Sinergista de los Lumiguía",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Revoke Existence",
+   "name": "Revoke Existence"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Final profetizado",
+   "lang": "es"
+  }
+ ]
+}
