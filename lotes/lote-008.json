@@ -1,0 +1,848 @@
+{
+ "user": "jaz",
+ "label": "Lote 8 · carpeta incolora",
+ "photos": 17,
+ "note": "Incoloras y artefactos. Cartas vistas a trasluz (Buscacaminos foto 1, Wickersmith's Tools foto 7, Quinjet y Lifecraft foto 17) contadas una vez. 10 cartas al revés no se cargaron.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Omnath, centro del vacío",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Codie, Ravenous Codex",
+   "name": "Codie, Ravenous Codex"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Vision, Synthezoid Avenger",
+   "name": "Vision, Synthezoid Avenger"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Anticausal Vestige",
+   "name": "Anticausal Vestige"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Traxos, Scourge Eternal",
+   "name": "Traxos, Scourge Eternal"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Jengi, reina de los dulces",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Energybending",
+   "name": "Energybending"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Emrakul, el Fin Severo",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Recua de ponis",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Old Thrush",
+   "name": "Old Thrush"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Viejo zorzal",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Perro grande de pelambre gris",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Ave del tejado",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Abundant Maw",
+   "name": "Abundant Maw"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Arcaico resentido",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Old Thrush",
+   "name": "Old Thrush"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Buscacaminos cambiaformas",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Metalwork Colossus",
+   "name": "Metalwork Colossus"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Living Library",
+   "name": "Living Library"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "H.E.R.B.I.E. Scout Unit",
+   "name": "H.E.R.B.I.E. Scout Unit"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Guardián de la Hora del Silencio",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Camera Launcher",
+   "name": "Camera Launcher"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Picomimbre buscador",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Segador de Ashnod",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Crystalline Crawler",
+   "name": "Crystalline Crawler"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Gleaming Barrier",
+   "name": "Gleaming Barrier"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Deslumbrador cambiante",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Huevo misterioso",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Rancorous Archaic",
+   "name": "Rancorous Archaic"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Locthwain Gargoyle",
+   "name": "Locthwain Gargoyle"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Biblioplex Tomekeeper",
+   "name": "Biblioplex Tomekeeper"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Arcaico resentido",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Coloso cargaprofunda",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Aparecido de arcilla",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Secuaz chatarreño",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Walking Sarcophagus",
+   "name": "Walking Sarcophagus"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Viv Vision, Teen Synthezoid",
+   "name": "Viv Vision, Teen Synthezoid"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Harvest Hand",
+   "name": "Harvest Hand"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "A.I.M. Synthoids",
+   "name": "A.I.M. Synthoids"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Afterthought Sentry",
+   "name": "Afterthought Sentry"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Afterthought Sentry",
+   "name": "Afterthought Sentry"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Threefold Thunderhulk",
+   "name": "Threefold Thunderhulk"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Hangarback Walker",
+   "name": "Hangarback Walker"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Mindless Automaton",
+   "name": "Mindless Automaton"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Etched Oracle",
+   "name": "Etched Oracle"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Jade-Cast Sentinel",
+   "name": "Jade-Cast Sentinel"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Grim Poppet",
+   "name": "Grim Poppet"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Geistcatcher's Rig",
+   "name": "Geistcatcher's Rig"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Ultron Drone",
+   "name": "Ultron Drone"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Pilgrim's Eye",
+   "name": "Pilgrim's Eye"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Living Library",
+   "name": "Living Library"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Baluarte costero",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Myr de paladio",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Titán quebrador",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Gólem precursor",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Guardatomos de la Biblioplex",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Mensajero de combate",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Baluarte costero",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Destructor de Mishra",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Picomimbre buscador",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Biblioteca viva",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Aetherjacket",
+   "name": "Aetherjacket"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Aparecido de arcilla",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Coloso cargaprofunda",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Pebetero de Tocasia",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Autómata relámpago",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Núcleo de firdoch",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Thrumming Hivepool",
+   "name": "Thrumming Hivepool"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Phoenix Down",
+   "name": "Phoenix Down"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Lux Artillery",
+   "name": "Lux Artillery"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Endless Atlas",
+   "name": "Endless Atlas"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Adaptive Training Post",
+   "name": "Adaptive Training Post"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Titan Forge",
+   "name": "Titan Forge"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Lux Cannon",
+   "name": "Lux Cannon"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Moxite Refinery",
+   "name": "Moxite Refinery"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Wickersmith's Tools",
+   "name": "Wickersmith's Tools"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Pebetero de Tocasia",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Matriz de los Lumiguía",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Roca del gigante",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Scrap Compactor",
+   "name": "Scrap Compactor"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Key to the Side-Door",
+   "name": "Key to the Side-Door"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Mesa de investigación de Mishra",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Pentad Prism",
+   "name": "Pentad Prism"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Racers' Scoreboard",
+   "name": "Racers' Scoreboard"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Bastón proteico",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Conversor de divisas",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Volumen de Jalum",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Enfermería",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "God-Pharaoh's Gift",
+   "name": "God-Pharaoh's Gift"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Mirror of Galadriel",
+   "name": "Mirror of Galadriel"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Maskwood Nexus",
+   "name": "Maskwood Nexus"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Soul-Guide Lantern",
+   "name": "Soul-Guide Lantern"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Gate to the Afterlife",
+   "name": "Gate to the Afterlife"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Golem Foundry",
+   "name": "Golem Foundry"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Metalspinner's Puzzleknot",
+   "name": "Metalspinner's Puzzleknot"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Guidelight Matrix",
+   "name": "Guidelight Matrix"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Bandera bendita por el alba",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Puca's Eye",
+   "name": "Puca's Eye"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Núcleo de curvatura",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Thaumaton Torpedo",
+   "name": "Thaumaton Torpedo"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Investigator's Journal",
+   "name": "Investigator's Journal"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Lucky Clover",
+   "name": "Lucky Clover"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Angel's Tomb",
+   "name": "Angel's Tomb"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Sickbay",
+   "name": "Sickbay"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Nevinyrral's Disk",
+   "name": "Nevinyrral's Disk"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Mesa de investigación de Mishra",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Garra excavadora",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "La flecha negra",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Hulkbuster Armor",
+   "name": "Hulkbuster Armor"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Gavel of the Righteous",
+   "name": "Gavel of the Righteous"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Meteor Sword",
+   "name": "Meteor Sword"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Iron Man Armor",
+   "name": "Iron Man Armor"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Pico de los enanos",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Traje de poder thran",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Well-Worn Spatula",
+   "name": "Well-Worn Spatula"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Balamb Garden, Airborne",
+   "name": "Balamb Garden, Airborne"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Avengers Quinjet",
+   "name": "Avengers Quinjet"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Lifecraft Engine",
+   "name": "Lifecraft Engine"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Dependable Quinjet",
+   "name": "Dependable Quinjet"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Marshals' Pathcruiser",
+   "name": "Marshals' Pathcruiser"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Pizza con todo",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Lanzadera de clase F",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Exilio de Zuko",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Sala de vigilancia",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Lothlórien Blade",
+   "name": "Lothlórien Blade"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Sage's Nouliths",
+   "name": "Sage's Nouliths"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Corona mentespejo",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Hero's Blade",
+   "name": "Hero's Blade"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Medic's Kitesail",
+   "name": "Medic's Kitesail"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Fishing Pole",
+   "name": "Fishing Pole"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Kyoshi Battle Fan",
+   "name": "Kyoshi Battle Fan"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Vibranium Energy Daggers",
+   "name": "Vibranium Energy Daggers"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Daga de estalactita",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Darksteel Axe",
+   "name": "Darksteel Axe"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Manriki-Gusari",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Tricorder",
+   "name": "Tricorder"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Pizza con todo",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Traje de poder thran",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Fáser de tipo 2",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Velacometa médica",
+   "lang": "es"
+  }
+ ]
+}
