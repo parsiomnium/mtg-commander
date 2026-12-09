@@ -310,6 +310,24 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(p["Vanilla"]["verdict"], "propia")
         self.assertEqual(p["Extra"]["verdict"], "sin_razon")
 
+    def test_lote_from_file(self):
+        import tempfile, json as _j
+        from mtgjob.lotes import import_dir
+        self.pipe.run()
+        known = next(n for n, c in self.pipe.card_rows().items() if not c.get("is_land"))
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "lote-001.json").write_text(_j.dumps({"user": "jaz", "label": "Lote 1", "photos": 2, "items": [
+                {"photo": 1, "raw": known, "name": known, "quantity": 2},
+                {"photo": 1, "raw": "Carta Inventada", "name": "Carta Inventada Que No Existe"},
+                {"photo": 2, "raw": None, "status": "no", "note": "No se lee"}]}))
+            self.assertEqual(import_dir(self.pipe, d), 1)
+            self.assertEqual(import_dir(self.pipe, d), 0)  # no se carga dos veces
+        items = self.db.query("SELECT card_name, status, quantity FROM import_items ORDER BY pos")
+        self.assertEqual([i["status"] for i in items], ["ok", "duda", "no"])
+        self.assertEqual(items[0]["quantity"], 2)
+        # Crear el lote no toca la colección: se agrega desde la web
+        self.assertFalse(self.db.query("SELECT 1 FROM inventory WHERE card_name = ?", [known]))
+
     def test_inventory_changes_source(self):
         self.db.execute("INSERT INTO inventory (card_name, free_qty, known, source, updated_at) "
                         "VALUES ('Cultivate', 1, 1, 'respuesta', 'x')")

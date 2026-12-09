@@ -80,3 +80,9 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Intercambio entra/sale evaluado con rangos de funciones (min–máx entre promedio general y estrategias): P = fuera de rango + 0,25·|n − típico|. Se descarta si deja alguna función más fuera de rango. Mazo donante igual (si queda fuera de rango, no se ofrece mover).
 - 2 alternativas extra para sacar; explicación en `detail.explain`. `deck_keeps` («la elegí a propósito») nunca sale.
 - Insight `picks` = «Tus elecciones propias» (cartas <10 % o sin dato, con veredicto).
+
+## Colección y carga desde fotos (migración 0009)
+- `/coleccion`: pestañas (libres, en mazos, todas, repetidas, le sirven, historial), filtros color/función/orden y 50 por página; todo en la URL.
+- Fotos: ella manda fotos en el chat → Claude lee las cartas y sube `lotes/lote-NNN.json` (formato en `job/mtgjob/lotes.py`) → workflow «Lotes de colección» crea el lote **pendiente** (y trae datos de Scryfall) → ella revisa en `/lotes/<id>` y aprieta «Agregar». Se puede deshacer.
+- Agregar = un `db.batch` con INSERT agrupados (16 cartas por sentencia) + 1 fila en `collection_log`; luego pide análisis.
+- Nombres de reglas en `name`; si la foto muestra un nombre alternativo, ponerlo en `raw` y marcar `status: "duda"` con `options`.
