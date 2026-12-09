@@ -51,6 +51,7 @@ export async function manaPlan(event: H3Event, opts: {
   // Igual que la vista: si faltan más de 6, el problema es una carta exigente (se atrasa), no la base de maná
   const need: Record<string, number> = Object.fromEntries(mb.colors.map((c: any) => [c.color,
     c.need && c.need - (c.sources + c.rocks) <= 6 ? c.need : 0]))
+  const origNeed: Record<string, number> = Object.fromEntries(mb.colors.map((c: any) => [c.color, c.need || 0]))
   const short = () => colors.filter(c => need[c]! > have[c]!)
   const startShort = Object.fromEntries(short().map(c => [c, need[c]! - have[c]!]))
   const landMin = (mb.suggestedLands ?? 0) - 1
@@ -85,7 +86,7 @@ export async function manaPlan(event: H3Event, opts: {
   const used = new Set<string>()
   const score = (c: Cand) => {
     const sh = short()
-    return [c.tier, -produces(c.produced).filter(x => sh.includes(x)).length, c.src === 'compra' ? 1 : 0, c.clp ?? 0]
+    return [c.tier, -produces(c.produced).filter(x => sh.includes(x)).length, -produces(c.produced).length, c.src === 'compra' ? 1 : 0, c.clp ?? 0]
   }
   const cmp = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! - b[i]!; return 0 }
   const bestIn = (filter: (c: Cand) => boolean) => [...pool.values()].filter(c => filter(c) && (BASICS[c.name] || !used.has(c.name)))
@@ -138,7 +139,7 @@ export async function manaPlan(event: H3Event, opts: {
     const pickOut = () => {
       const sh = short()
       return deckLands.filter(l => l.left > 0 && !produces(l.produced).some(c => sh.includes(c))
-        && produces(l.produced).every(c => have[c]! - 1 >= need[c]!))
+        && produces(l.produced).every(c => have[c]! - 1 >= Math.max(need[c]!, origNeed[c]!)))
         // Sale primero lo siempre girado, después básicas del color que sobra; tierras útiles sin color, al final
         .sort((a, b) => (b.tier === 4 ? 1 : 0) - (a.tier === 4 ? 1 : 0)
           || (BASICS[b.c.name] ? 1 : 0) - (BASICS[a.c.name] ? 1 : 0)
