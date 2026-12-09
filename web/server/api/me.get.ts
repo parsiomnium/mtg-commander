@@ -25,5 +25,6 @@ export default defineEventHandler(async (event) => {
     // Estado del análisis: pedido (esperando), analizando (job corriendo) o listo
     analysis: lastRun && !lastRun.finished_at ? 'analizando' : asked && (!lastRun || asked > lastRun.started_at) ? 'pedido' : 'listo',
     analysisRequestedAt: asked,
+    analysisImmediate: !!envVar(event, 'GH_DISPATCH_TOKEN'),
   }
 })
