@@ -48,12 +48,24 @@ export default defineEventHandler(async (event) => {
   const total = cards.reduce((a, c) => a + c.quantity, 0)
   const usd = cards.reduce((a, c) => a + ((c.card as any)?.usd ?? 0) * c.quantity, 0)
   const nonBasic = mainCards.filter(c => !BASIC_LANDS.has(c.name))
-  const roles = computeRoles(mainCards, roleAvgs, roleRanges(roleAvgs,
-    themeList.map(t => parseJSON<Record<string, number> | null>(t.role_avgs, null)).filter((x): x is Record<string, number> => !!x)))
-  const manaBase = computeManaBase(cards, deck.color_identity)
+  // Perfil de estrategia (motores del comandante): ajusta rangos, funciones y tierras recomendadas
+  const profile = readProfile(deck.profile, cards.filter(c => c.section === 'commander').map(c => (c.card as any)?.oracle_text))
+  const ranges = roleRanges(roleAvgs,
+    themeList.map(t => parseJSON<Record<string, number> | null>(t.role_avgs, null)).filter((x): x is Record<string, number> => !!x))
+  if (profile.draw.on && ranges.robo) ranges.robo = { ...ranges.robo, lo: Math.max(0, ranges.robo.lo - profile.draw.robo_less) }
+  const roles = computeRoles(mainCards, roleAvgs, ranges).map((r) => {
+    if (r.key === 'ramp' && profile.mana.on) return { ...r, have: r.have + profile.mana.ramp_equiv, engine: { label: profile.mana.label, n: profile.mana.ramp_equiv } }
+    if (r.key === 'robo' && profile.draw.on) return { ...r, engine: { label: `${profile.draw.label}: mínimo −${profile.draw.robo_less}`, n: 0 } }
+    return r
+  })
+  const manaBase: any = computeManaBase(cards, deck.color_identity)
+  manaBase.formulaLands = manaBase.suggestedLands
+  if (profile.mana.on) manaBase.suggestedLands -= profile.mana.lands_less
+  manaBase.engine = profile.mana.on ? { label: profile.mana.label, lands_less: profile.mana.lands_less } : null
+  manaBase.fewLands = profile.few_lands
   // Cambios de maná (tierras que faltan y fuentes de color), calculados al día con la lista actual
   const mana = await manaPlan(event, {
-    userId: deck.user_id, slug, identity: deck.color_identity, cards, mb: manaBase, roles,
+    userId: deck.user_id, slug, identity: deck.color_identity, cards, mb: manaBase, roles, profile,
     keeps: new Set(keepRows.map(k => k.card_name)),
     inclusion: new Map(edhCards.map(e => [e.card_name, e.inclusion])), clp,
   })
@@ -95,6 +107,7 @@ export default defineEventHandler(async (event) => {
       manaBase,
     },
     manaPlan: mana,
+    profile,
     salt: {
       total: Math.round(saltRows.reduce((a, r) => a + r.salt, 0) * 10) / 10,
       cards: saltRows.slice(0, 8).map(r => ({ name: r.card_name, salt: r.salt })),

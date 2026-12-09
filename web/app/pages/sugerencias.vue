@@ -10,11 +10,12 @@ const roleFilter = ref('')
 const roleOptions = computed(() => [...new Set(data.value.suggestions.flatMap((s: any) => s.roles_in?.length ? s.roles_in : ['Sin función']))].sort())
 const list = computed(() => data.value.suggestions.filter((s: any) => (!deckFilter.value || s.deck === deckFilter.value)
   && (!roleFilter.value || (s.roles_in?.length ? s.roles_in : ['Sin función']).includes(roleFilter.value))))
-const KIND_STYLE: Record<string, string> = { falta: 'var(--gd)', sobra: 'var(--ac)', mejora: 'var(--mu)', otra: 'var(--mu)' }
+const KIND_STYLE: Record<string, string> = { falta: 'var(--gd)', sobra: 'var(--ac)', mejora: 'var(--mu)', otra: 'var(--mu)', directa: 'var(--ac)' }
 function kindText(s: any) {
   if (!s.kind) return ''
   if (s.kind === 'falta') return `Te falta ${s.kind_roles.join(', ')}`
   if (s.kind === 'sobra') return `Baja ${s.kind_roles.join(', ')} (sobra)`
+  if (s.kind === 'directa') return `Mejora directa · ${(s.direct ?? [])[0] ?? ''}`
   if (s.kind === 'mejora') return `Mejor ${s.kind_roles.join(', ')} · misma cantidad`
   return 'Mejora general'
 }

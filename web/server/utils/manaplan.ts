@@ -36,7 +36,7 @@ export function landTier(text: string | null | undefined, deckTypes: (t: string)
 export async function manaPlan(event: H3Event, opts: {
   userId: number, slug: string, identity: string, cards: DeckCard[], mb: any,
   roles: { key: string, have: number, lo: number | null, hi: number | null }[], keeps: Set<string>,
-  inclusion: Map<string, number>, clp: (usd: number | null | undefined) => number | null,
+  inclusion: Map<string, number>, clp: (usd: number | null | undefined) => number | null, profile?: any,
 }) {
   const { cards, mb, identity } = opts
   const colors = [...'WUBRG'].filter(c => identity.includes(c))
@@ -56,8 +56,10 @@ export async function manaPlan(event: H3Event, opts: {
   const startShort = Object.fromEntries(short().map(c => [c, need[c]! - have[c]!]))
   const landMin = (mb.suggestedLands ?? 0) - 1
   let lands = mb.lands as number
-  const landDef = Math.max(0, landMin - lands)
-  if (!landDef && !Object.keys(startShort).length) return null
+  const landDef = opts.profile?.few_lands ? 0 : Math.max(0, landMin - lands)
+  // Motor de maná del comandante: si ya alcanzan las tierras, mostrar en qué gastar el maná que sobra
+  const surplus = !!opts.profile?.mana?.on && lands >= (mb.suggestedLands ?? 0)
+  if (!landDef && !Object.keys(startShort).length && !surplus) return null
 
   // Candidatas: copias libres (tierras y ramp barato que dan color) + tierras de EDHREC para comprar + básicas
   const cols = `c.name, c.oracle_id, c.oracle_text, c.type_line, c.produced_mana, c.color_identity, c.cmc, c.is_land,
@@ -176,5 +178,18 @@ export async function manaPlan(event: H3Event, opts: {
       info: 'Cambios tierra por tierra (o ramp por ramp): las funciones no se mueven. Primero las que entran enderezadas.', swaps })
   }
 
+  if (surplus) {
+    const sinkRows = await all<any>(event, `SELECT c.name, c.oracle_id, c.oracle_text, c.type_line, c.color_identity, c.mana_cost, e.inclusion,
+        (SELECT COALESCE(SUM(free_qty), 0) FROM inventory WHERE user_id = ? AND card_name = c.name) AS free
+      FROM edhrec_cards e JOIN cards c ON c.name = e.card_name
+      WHERE e.slug = ? AND c.is_land = 0 AND (c.mana_cost LIKE '%{X}%' OR c.oracle_text LIKE '%{X}:%' OR c.oracle_text LIKE '%{X}, {T}%')
+      ORDER BY e.inclusion DESC LIMIT 40`, opts.userId, opts.slug)
+    const sinks = sinkRows.filter(r => !inDeck.has(r.name) && inIdentity(r.color_identity))
+      .sort((a, b) => (b.free > 0 ? 1 : 0) - (a.free > 0 ? 1 : 0) || b.inclusion - a.inclusion).slice(0, 5)
+      .map(r => ({ name: r.name, oracleId: r.oracle_id, text: r.oracle_text, type: r.type_line, free: r.free, inclusion: r.inclusion }))
+    if (sinks.length) groups.push({ kind: 'gasto', title: 'Te sobra maná: en qué gastarlo',
+      info: `Tu motor (${opts.profile.mana.label}) da maná extra y ya tienes las tierras que necesitas. En vez de más tierras, cartas con X de las más jugadas con tu comandante; primero las que tienes libres.`,
+      swaps: [], sinks })
+  }
   return { groups, after: { colors: Object.fromEntries(colors.map(c => [c, have[c]])), lands } }
 }

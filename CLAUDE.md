@@ -98,3 +98,8 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Candidatas: copias libres → básicas → tierras de EDHREC del comandante (Compras). «Aplicar» = `POST /api/admin/decks/[id]/swap` (edita la lista o manda a Compras).
 - Avisos va después de Probabilidades/Bracket. Barras de Base de maná muestran rayado el efecto de los cambios.
 - Toda carta nombrada debe abrir su ficha: `<CardLink name>` + modal global en el layout (`useCardView`).
+
+## Perfil de estrategia y mejora directa (migración 0010)
+- `decks.profile` (JSON; NULL = detectado del texto del comandante): motor de maná (cuenta como N ramp y resta N tierras recomendadas), motor de robo (baja el mínimo de Robo), «pocas tierras a propósito» (apaga el aviso). Kwia: lotus al ganar vida, una vez por turno → 4 ramp, −3 tierras (editable en Estrategia). Misma lógica en `web/server/utils/profile.ts` y `job/mtgjob/profile.py`.
+- Con motor de maná y tierras suficientes, Avisos muestra «Te sobra maná: en qué gastarlo» (cartas con X, libres primero).
+- Mejora directa (`Engine.direct`): carta propia que cumple todas las funciones y etiquetas de una del mazo, sin costar más ni perder el cuerpo, y además cuesta menos / suma función / suma etiqueta de estrategia / es instantánea. Hasta 4 por mazo, aunque las funciones estén en rango. Etiqueta «Mejora directa».

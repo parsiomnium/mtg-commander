@@ -11,6 +11,7 @@ from .config import (BRACKET_TAGS, DEFAULT_SETTINGS, MIN_THEME_DECKS, MIN_THEME_
 from .db import Database
 from .decklist import BASIC_LANDS, slugify
 from .tags import card_tags, strategy_tags
+from . import profile as deck_profile
 from .engine import Context, Deck, Engine
 
 
@@ -439,11 +440,16 @@ class Pipeline:
             cmd_tags: set[str] = set()
             for c in d["commander_list"]:
                 cmd_tags |= card_tags(cards.get(c))
+            # Perfil de estrategia: motor de robo baja el mínimo de Robo; motor de maná suma ramp (en el motor)
+            prof = deck_profile.read(d.get("profile"), [(cards.get(c) or {}).get("oracle_text") for c in d["commander_list"]])
+            if prof["draw"]["on"] and "robo" in ranges:
+                ranges["robo"] = {**ranges["robo"], "lo": max(0, ranges["robo"]["lo"] - prof["draw"]["robo_less"])}
             objs.append(Deck(id=d["id"], name=d["name"], tier=d["tier"], commanders=d["commander_list"],
                              identity=d["color_identity"], cards=d["main"],
                              slug=slug, bracket=level, themes=themes, ranges=ranges,
                              strategy_tags=strategy_tags([t["name"] for t in themes], d.get("strategy_note")),
                              commander_tags=cmd_tags, kept=kept.get(d["id"], set()),
+                             ramp_bonus=prof["mana"]["ramp_equiv"] if prof["mana"]["on"] else 0,
                              combos_almost=extra.get(d["id"], {}).get("almost", [])))
         return Engine(objs, Context(cards, edhrec, meta, inventory, prices, self.settings(), disliked))
 

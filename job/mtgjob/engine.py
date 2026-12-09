@@ -39,6 +39,7 @@ class Deck:
     strategy_tags: set[str] = field(default_factory=set)   # etiquetas que sirven a la estrategia (elegida o escrita)
     commander_tags: set[str] = field(default_factory=set)
     kept: set[str] = field(default_factory=set)            # «la elegí a propósito»: nunca se propone sacarla
+    ramp_bonus: int = 0                                    # perfil: el motor de maná cuenta como N cartas de ramp
 
     @property
     def total(self) -> int:
@@ -93,16 +94,21 @@ class Engine:
         self._roles_have: dict[int, dict[str, int]] = {}
         self._terms: dict[tuple[str, int], dict] = {}
         self._tags: dict[str, set[str]] = {}
+        self._roles_cache: dict[str, list[str]] = {}
         for d in decks:
             rows = [(n, q, ctx.cards.get(n)) for n, q in d.cards.items()]
             self._roles_have[d.id] = role_counts(rows)
+            if d.ramp_bonus:
+                self._roles_have[d.id]["ramp"] = self._roles_have[d.id].get("ramp", 0) + d.ramp_bonus
             if not d.ranges:  # sin estrategias con datos: el rango es el promedio general
                 avgs = ctx.edhrec_meta.get(d.slug or "", {}).get("role_avgs", {})
                 d.ranges = {r: {"lo": v, "hi": v, "typ": v} for r, v in avgs.items() if r in ROLE_TAGS}
 
     # --- piezas del puntaje -------------------------------------------------
     def roles(self, name: str) -> list[str]:
-        return card_roles(self.ctx.cards.get(name))
+        if name not in self._roles_cache:
+            self._roles_cache[name] = card_roles(self.ctx.cards.get(name))
+        return self._roles_cache[name]
 
     def terms(self, name: str, deck: Deck) -> dict:
         key = (name, deck.id)
@@ -247,9 +253,97 @@ class Engine:
                 found.append(self._detail(name, target, t_in, best, swaps[1:3]))
             # Primero lo que le falta al mazo, luego bajar lo que sobra, luego mejoras en la misma función.
             found.sort(key=lambda s: (s["priority"], -s["gain"]))
-            out.extend(found[:per_deck])
+            picked = found[:per_deck]
+            # Mejoras directas (carta por carta): aparecen aunque las funciones estén en rango
+            have_names = {s["card"] for s in picked}
+            direct = [d for d in self.direct(target, owned, pool) if d["card"] not in have_names]
+            out.extend(picked + direct[:self.DIRECT_PER_DECK])
         out.sort(key=lambda s: (s["priority"], -s["gain"]))
         return out[:total]
+
+    # --- mejora directa -------------------------------------------------------------
+    DIRECT_PER_DECK = 4
+    _SPEED = ("Instant",)
+
+    def _fast(self, card: dict) -> bool:
+        return any(t in (card.get("type_line") or "") for t in self._SPEED) or "flash" in (card.get("oracle_text") or "").lower()
+
+    def _tags_of(self, name: str) -> set[str]:
+        if name not in self._tags:
+            self._tags[name] = card_tags(self.ctx.cards.get(name))
+        return self._tags[name]
+
+    def direct_reasons(self, name: str, x: str, deck: Deck) -> tuple[float, list[str]] | None:
+        """¿`name` hace lo mismo que `x` y además es mejor? Devuelve (bono, motivos) o None."""
+        c, cx = self.ctx.cards.get(name), self.ctx.cards.get(x)
+        if not c or not cx:
+            return None
+        r_in, r_out = set(self.roles(name)), set(self.roles(x))
+        if not r_out or not r_out <= r_in:
+            return None                     # no cumple todas las tareas de la que sale
+        t_in, t_out = self._tags_of(name), self._tags_of(x)
+        if not t_out <= t_in:
+            return None                     # la que sale hace algo (etiqueta) que la nueva no
+        if "Creature" in (cx.get("type_line") or "") and "Creature" not in (c.get("type_line") or ""):
+            return None                     # se pierde el cuerpo
+        cmc_in, cmc_out = c.get("cmc") or 0, cx.get("cmc") or 0
+        if cmc_in > cmc_out:
+            return None
+        bonus, why = 0.0, []
+        if cmc_in < cmc_out:
+            d = cmc_out - cmc_in
+            bonus += 8 * d
+            why.append(f"hace lo mismo por {d:g} menos de maná")
+        extra_roles = sorted(r_in - r_out)
+        if extra_roles:
+            bonus += 10 * len(extra_roles)
+            why.append("además " + ", ".join(ROLE_LABELS.get(r, r) for r in extra_roles))
+        extra_strat = sorted((t_in - t_out) & (deck.strategy_tags | deck.commander_tags | commander_match(t_in, deck.commander_tags)))
+        if extra_strat:
+            bonus += 10 * len(extra_strat)
+            why.append("además " + ", ".join(TAG_LABELS[t] for t in extra_strat) + " (tu estrategia)")
+        if self._fast(c) and not self._fast(cx):
+            bonus += 5
+            why.append("es instantáneo")
+        if not why:
+            return None
+        return bonus, why
+
+    def direct(self, target: Deck, owned: set[str], pool: list[str]) -> list[dict]:
+        found: dict[str, dict] = {}
+        for name in owned:
+            card = self.ctx.cards.get(name)
+            if not card or name in self.ctx.disliked or name in target.cards or name in target.commanders:
+                continue
+            if not _legal(card, target) or card.get("is_land") or not self.roles(name):
+                continue
+            if card.get("game_changer") and (target.bracket <= 2 or (target.bracket == 3 and self._gc_count(target) >= 3)):
+                continue
+            if target.bracket <= 3 and self._completes_two_card_combo(name, target):
+                continue
+            t_in = self.terms(name, target)
+            best = None
+            for x in pool:
+                r = self.direct_reasons(name, x, target)
+                if not r:
+                    continue
+                bal = self.balance(target, name, x)
+                if bal["worse"]:
+                    continue
+                t_out = self.terms(x, target)
+                gain = round(self._weight(target) * (r[0] + 0.3 * (t_in["core"] - t_out["core"]) + bal["value"]), 2)
+                if gain < self.min_gain:
+                    continue
+                if not best or gain > best["gain"]:
+                    best = {"x": x, "t_out": t_out, "bal": bal, "gain": gain, "why": r[1]}
+            if best:
+                d = self._detail(name, target, t_in, best, [])
+                d.update({"priority": 2, "kind": "directa", "kind_label": "Mejora directa", "kind_roles": [],
+                          "direct": best["why"]})
+                d["explain"]["in"] = [f"frente a {best['x']}: " + " · ".join(best["why"])] + d["explain"]["in"]
+                d["calc"] = f"{self._weight(target):g} × (mejora directa + 0,3 × diferencia de valor + balance {best['bal']['value']:g})"
+                found[name] = d
+        return sorted(found.values(), key=lambda s: -s["gain"])
 
     KINDS = {0: ("falta", "Cubre lo que falta"), 1: ("sobra", "Baja lo que sobra"),
              2: ("mejora", "Mejora en la misma función"), 3: ("otra", "Mejora general")}

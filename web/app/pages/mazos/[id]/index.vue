@@ -74,6 +74,18 @@ function openMana(c: any) {
     .map((x: any) => ({ ...x, img: x.oracleId ? null : basicImg(x.name)?.replace('/img/p/normal/', '/img/p/large/') }))
   manaModalList.value = all; manaModalIdx.value = all.findIndex((x: any) => x.name === c.name)
 }
+// Perfil de estrategia (Estrategia → «Cómo funciona tu mazo»)
+const prof = ref<any>({ mana: { on: false, ramp_equiv: 4, lands_less: 3 }, draw: { on: false, robo_less: 2 }, few_lands: false })
+watch(() => (data.value as any)?.profile, (p) => { if (p) prof.value = JSON.parse(JSON.stringify({ mana: p.mana, draw: p.draw, few_lands: p.few_lands })) }, { immediate: true })
+const savingProf = ref(false), profMsg = ref('')
+async function saveProfile() {
+  savingProf.value = true; profMsg.value = ''
+  try {
+    await adminCall(`/api/admin/decks/${id.value}/profile`, { body: prof.value })
+    await refresh()
+    profMsg.value = 'Guardado. El análisis ya lo usa; las sugerencias se actualizan en el próximo análisis.'
+  } catch (e: any) { profMsg.value = e?.data?.statusMessage ?? 'No se pudo guardar' } finally { savingProf.value = false }
+}
 const busySwap = ref('')
 const applySwap = (s: any) => act(async () => {
   busySwap.value = s.in.name
@@ -174,10 +186,11 @@ function mbVerdict(c: any) {
 const landsText = computed(() => {
   const m = data.value?.analysis.manaBase
   if (!m) return ''
+  if (m.fewLands) return 'Pocas tierras a propósito'
   const d = m.lands - m.suggestedLands
   return Math.abs(d) <= 1 ? 'OK' : d < 0 ? `Suma ${-d - 1} tierra${-d - 1 > 1 ? 's' : ''}` : `Sobran ${d - 1} tierra${d - 1 > 1 ? 's' : ''}`
 })
-const landsOk = computed(() => { const m = data.value?.analysis.manaBase; return m ? Math.abs(m.lands - m.suggestedLands) <= 1 : true })
+const landsOk = computed(() => { const m = data.value?.analysis.manaBase; return m ? m.fewLands || Math.abs(m.lands - m.suggestedLands) <= 1 : true })
 const probRows = computed(() => {
   const d = data.value
   if (!d) return []
@@ -358,7 +371,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               <template v-for="r in data.analysis.roles" :key="r.key">
               <tr class="frow" :class="{ open: openRole === r.key }" tabindex="0" role="button" :aria-expanded="openRole === r.key" @click="toggleRole(r.key)" @keydown.enter.prevent="toggleRole(r.key)" @keydown.space.prevent="toggleRole(r.key)">
                 <td><PixelIcon :name="r.key" /></td>
-                <td class="nowrap"><b>{{ r.label }}</b><span class="small muted fwhat">{{ roleSub(r) }}</span></td>
+                <td class="nowrap"><b>{{ r.label }}</b><span class="small muted fwhat">{{ roleSub(r) }}</span><span v-if="r.engine" class="small fwhat" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por tu motor` : r.engine.label }}</span></td>
                 <td class="num fnum">{{ r.have }}<span class="muted">/{{ r.avg ?? '—' }}</span></td>
                 <td class="fbarcell"><RoleBar :r="r" :max="maxRole" :color="verdict(r).short ? 'var(--wn)' : 'var(--d-accent)'" /></td>
                 <td class="num small rng"><template v-if="r.rangeSources >= 2"><span class="muted">{{ r.lo }}–{{ r.hi }}</span> · {{ r.avg ?? '—' }}</template><template v-else>{{ r.avg ?? '—' }}</template></td>
@@ -375,6 +388,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <button v-for="r in data.analysis.roles" :key="r.key" type="button" class="fcard" @click="toggleRole(r.key)">
               <span class="fchead"><PixelIcon :name="r.key" :size="18" /><b>{{ r.label }}</b><span class="tag" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdictShort(r) }}</span><span class="muted">›</span></span>
               <RoleBar :r="r" :max="maxRole" :color="verdict(r).short ? 'var(--wn)' : 'var(--d-accent)'" />
+              <span v-if="r.engine" class="small" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por tu motor` : r.engine.label }}</span>
               <span class="fcfoot code"><span><b>{{ r.have }}</b> tienes<template v-if="r.rangeSources >= 2"> · rango {{ r.lo }}–{{ r.hi }}</template><template v-else-if="r.avg != null"> · típico {{ r.avg }}</template></span><span>{{ r.split ? roleSub(r) : '' }}</span></span>
             </button>
           </div>
@@ -420,8 +434,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <span class="bar mbg"><s v-if="landsAfter > data.analysis.manaBase.lands" class="aft" :style="{ width: Math.min(100, landsAfter / landMax * 100) + '%' }" /><i :style="{ width: Math.min(100, data.analysis.manaBase.lands / landMax * 100) + '%', background: landsOk ? 'var(--ink)' : 'var(--wn)' }" /><b class="rbox" :style="{ left: ((data.analysis.manaBase.suggestedLands - 1) / landMax * 100) + '%', width: (2 / landMax * 100) + '%' }" /></span>
             <div class="between mbfoot">
               <span class="tag" :style="{ color: landsOk ? colors.accent : 'var(--wn)' }">{{ landsText }}<a v-if="landsAfter > data.analysis.manaBase.lands" href="#avisos-mana" class="mlink"> · ver cambios ↓</a></span>
-              <span class="small muted row" style="gap: 6px">Karsten <InfoTip label="Fórmula de tierras">Tierras sugeridas = 31,42 + 3,13 × coste medio ({{ fmtNum(data.analysis.manaBase.avgMv) }}) − 0,28 × cartas baratas de ramp o robo ({{ data.analysis.manaBase.cheap }}). Frank Karsten, para mazos de 99.</InfoTip></span>
+              <span class="small muted row" style="gap: 6px">Karsten <InfoTip label="Fórmula de tierras">Tierras sugeridas = 31,42 + 3,13 × coste medio ({{ fmtNum(data.analysis.manaBase.avgMv) }}) − 0,28 × cartas baratas de ramp o robo ({{ data.analysis.manaBase.cheap }}). Frank Karsten, para mazos de 99.<template v-if="data.analysis.manaBase.engine"> Da {{ data.analysis.manaBase.formulaLands }}; se restan {{ data.analysis.manaBase.engine.lands_less }} por tu motor de maná ({{ data.analysis.manaBase.engine.label }}).</template></InfoTip></span>
             </div>
+            <p v-if="data.analysis.manaBase.engine" class="small" :style="{ color: colors.accent, margin: '4px 0 0' }">Ajustado por tu motor: −{{ data.analysis.manaBase.engine.lands_less }} tierras · <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace>cambiar</NuxtLink></p>
           </div>
         </section>
         <section class="card">
@@ -483,8 +498,13 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <div v-if="data.manaPlan" id="avisos-mana" class="mplan">
           <div class="mleg code muted"><span style="color: var(--gd)">● Enderezada</span><span style="color: var(--gd)">◐ Condición fácil</span><span style="color: #C98A00">◐ Condición difícil</span><span style="color: var(--wn)">○ Siempre girada</span><span>Toca una carta para ver su ficha</span></div>
           <div v-for="g in data.manaPlan.groups" :key="g.kind" class="mgroup">
-            <div class="between mghead"><span class="code" style="color: var(--wn)">{{ g.title }} <InfoTip :label="g.title">{{ g.info }}</InfoTip></span><span class="code muted hide-sm">Entra ⇄ Sale</span></div>
+            <div class="between mghead"><span class="code" :style="{ color: g.kind === 'gasto' ? colors.accent : 'var(--wn)' }">{{ g.title }} <InfoTip :label="g.title">{{ g.info }}</InfoTip></span><span class="code muted hide-sm">Entra ⇄ Sale</span></div>
             <p v-if="g.empty" class="small muted">{{ g.empty }}</p>
+            <div v-for="k in g.sinks ?? []" :key="k.name" class="mrow sinkrow">
+              <CardLink :name="k.name" :card="k" :list="g.sinks"><span class="mcard"><img v-if="k.oracleId" :src="`/img/small/${k.oracleId}`" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" /><b>{{ k.name }}</b></span></CardLink>
+              <span class="small muted">{{ (k.type ?? '').split('—')[0] }} · {{ Math.round(k.inclusion) }} % con tu comandante</span>
+              <span class="code msrc" :style="{ color: k.free ? 'var(--gd)' : 'var(--mu)' }">{{ k.free ? 'Libre' : 'No la tienes' }}</span>
+            </div>
             <div v-for="(s, i) in g.swaps" :key="g.kind + i" class="mrow" :class="{ dim: s.in.tier === 4 }">
               <button type="button" class="mcard" :aria-label="`Ver ${s.in.name}`" @click="openMana(s.in)"><img v-if="cardImg(s.in)" :src="cardImg(s.in)!" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" /><b>{{ s.in.name }}</b></button>
               <span class="muted marrow" aria-hidden="true">⇄</span>
@@ -636,6 +656,18 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Estrategia -->
     <section v-else-if="tab === 'estrategia'" class="stack">
+      <section class="card">
+        <div class="between"><h2>Cómo funciona tu mazo</h2><span class="code muted">{{ data.profile.saved ? 'Confirmado por ti' : 'Detectado del comandante' }}</span></div>
+        <p class="small muted">Lo leí del texto del comandante. Confírmalo o corrígelo: cambia la base de maná, las funciones y las sugerencias.</p>
+        <div class="peng">
+          <label class="prow"><input v-model="prof.mana.on" type="checkbox" :disabled="!canEdit"><span><b>Motor de maná</b><span class="small muted">{{ data.profile.mana.label || 'El comandante (u otra pieza central) genera maná extra' }}</span></span></label>
+          <div v-if="prof.mana.on" class="pnums small"><label>Cuenta como <input v-model.number="prof.mana.ramp_equiv" type="number" min="0" max="20" :disabled="!canEdit"> cartas de ramp</label><label>Resta <input v-model.number="prof.mana.lands_less" type="number" min="0" max="10" :disabled="!canEdit"> tierras recomendadas</label></div>
+          <label class="prow"><input v-model="prof.draw.on" type="checkbox" :disabled="!canEdit"><span><b>Motor de robo</b><span class="small muted">{{ data.profile.draw.label || 'El comandante roba cartas por sí solo' }}</span></span></label>
+          <div v-if="prof.draw.on" class="pnums small"><label>Baja el mínimo de Robo en <input v-model.number="prof.draw.robo_less" type="number" min="0" max="8" :disabled="!canEdit"></label></div>
+          <label class="prow"><input v-model="prof.few_lands" type="checkbox" :disabled="!canEdit"><span><b>Pocas tierras a propósito</b><span class="small muted">Nunca avisar que faltan tierras en este mazo</span></span></label>
+        </div>
+        <div v-if="canEdit" class="row" style="gap: 10px; margin-top: 12px"><button type="button" class="btn primary small" :disabled="savingProf" @click="saveProfile">{{ savingProf ? 'Guardando…' : 'Guardar' }}</button><span v-if="profMsg" class="small muted">{{ profMsg }}</span></div>
+      </section>
       <section class="card">
         <h2>Tu estrategia</h2>
         <p class="small muted">Las estrategias son los temas de EDHREC para este comandante. Al elegir una, sus números aparecen como columna aparte (al lado de los generales) en las opciones por función y en las sugerencias. No cambian ningún puntaje: solo te dan el dato.</p>
@@ -873,6 +905,13 @@ details[open] .lnk { visibility: hidden; }
 .mghead { border-top: 1px solid var(--ink); padding: 10px 0 4px; align-items: center; }
 .mrow { display: grid; grid-template-columns: minmax(0, 1.3fr) 18px minmax(0, 1.3fr) 140px 170px 70px 90px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--ln); }
 .mrow.dim { opacity: .45; }
+.peng { display: flex; flex-direction: column; margin-top: 8px; }
+.prow { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--ln); cursor: pointer; }
+.prow input { width: 18px; height: 18px; margin-top: 2px; }
+.prow > span { display: flex; flex-direction: column; gap: 2px; }
+.pnums { display: flex; gap: 18px; flex-wrap: wrap; padding: 0 0 10px 32px; }
+.pnums input { width: 56px; min-height: 32px; margin: 0 4px; }
+.sinkrow { grid-template-columns: minmax(0, 1.3fr) 1fr 110px; }
 .mcard { all: unset; display: inline-flex; gap: 8px; align-items: center; cursor: zoom-in; min-width: 0; }
 .mcard b { text-decoration: underline dotted; text-underline-offset: 3px; }
 .mcard:focus-visible { outline: 2px solid var(--ac); }

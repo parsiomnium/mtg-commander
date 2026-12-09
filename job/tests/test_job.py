@@ -365,3 +365,33 @@ class PipelineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DirectTest(unittest.TestCase):
+    def test_direct_improvement_and_profile(self):
+        """Mejora directa: misma función por menos maná / con algo más; el motor de maná suma ramp."""
+        from mtgjob.engine import Context, Deck, Engine
+        from mtgjob import profile
+        def c(n, roles, cmc, text="", t="Sorcery"):
+            return {"name": n, "is_land": 0, "roles": json.dumps(roles), "color_identity": "W", "legal_commander": 1,
+                    "oracle_text": text, "cmc": cmc, "type_line": t}
+        cards = {"Old": c("Old", ["removal"], 4, "Destroy target creature."),
+                 "Cheap": c("Cheap", ["removal"], 2, "Destroy target creature.", "Instant"),
+                 "Pricey": c("Pricey", ["removal"], 5, "Destroy target creature."),
+                 "Kwia": c("Kwia", [], 6, "Whenever you gain life, create a Lotus artifact token (once per turn).", "Creature")}
+        settings = {"weight_inclusion": .5, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        ctx = Context(cards, {"k": {}}, {"k": {"num_decks": 100, "role_avgs": {"removal": 1}}},
+                      {"Cheap": {"known": 1, "free_qty": 1}, "Pricey": {"known": 1, "free_qty": 1}}, {}, settings)
+        prof = profile.read(None, [cards["Kwia"]["oracle_text"]])
+        self.assertTrue(prof["mana"]["on"])
+        self.assertEqual(prof["mana"]["ramp_equiv"], 4)
+        deck = Deck(1, "Kwia", "principal", ["Kwia"], "W", {"Old": 1, "Plains": 98}, slug="k",
+                    ranges={"removal": {"lo": 1, "hi": 1, "typ": 1}}, ramp_bonus=4)
+        eng = Engine([deck], ctx)
+        self.assertEqual(eng._roles_have[1]["ramp"], 4)
+        got = {s["card"]: s for s in eng.suggest()}
+        self.assertIn("Cheap", got)
+        self.assertEqual(got["Cheap"]["kind"], "directa")
+        self.assertEqual(got["Cheap"]["out"]["name"], "Old")
+        self.assertNotIn("Pricey", got)   # cuesta más: no es mejora directa
