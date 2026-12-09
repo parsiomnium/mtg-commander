@@ -218,6 +218,7 @@ class Engine:
 
     def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
         out: list[dict] = []
+        directs: list[dict] = []
         owned = self.owned_names()
         for target in self.decks:
             if not target.slug or target.slug not in self.ctx.edhrec:
@@ -257,9 +258,11 @@ class Engine:
             # Mejoras directas (carta por carta): aparecen aunque las funciones estén en rango
             have_names = {s["card"] for s in picked}
             direct = [d for d in self.direct(target, owned, pool) if d["card"] not in have_names]
-            out.extend(picked + direct[:self.DIRECT_PER_DECK])
+            out.extend(picked)
+            directs.extend(direct[:self.DIRECT_PER_DECK])
         out.sort(key=lambda s: (s["priority"], -s["gain"]))
-        return out[:total]
+        # Las mejoras directas no compiten por el tope general (si no, lo que falta en otros mazos las tapa)
+        return out[:total] + sorted(directs, key=lambda s: -s["gain"])
 
     # --- mejora directa -------------------------------------------------------------
     DIRECT_PER_DECK = 4
