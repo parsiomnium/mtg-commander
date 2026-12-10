@@ -16,13 +16,13 @@ NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "x
 
 DRAWBACKS = {
     "exilia cartas propias": r"exile the top \w+ cards? of your library",
-    "pierde vida": r"\byou lose \d+ life|\bpay \d+ life|\blose life equal",
-    "descarta": r"\bdiscard",
+    "pierde vida": r"\blose (?:\d+|x|\w+) life|\bpay \d+ life|\blose life equal",
+    "descarta": r"(?<!player )(?<!opponent )\bdiscards?\b",
     "se sacrifica": r"sacrifice (?:~|this|it)\b",
     "se va al fondo": r"on the bottom of (?:its owner's|your) library",
     "entra girada": r"enters (?:the battlefield )?tapped",
-    "beneficia al rival": r"(?:its|that creature's|that permanent's) controller (?:gains|may search|creates|draws|searches)|"
-                          r"that player (?:gains|draws|creates|may search)",
+    "beneficia al rival": r"(?:its|that \w+'s) controller (?:may )?(?:gains?|search|creates?|draws?|puts?|scry)|"
+                          r"that player (?:may )?(?:gains?|draws?|creates?|search|puts?)|each opponent (?:may )?(?:draws?|gains?|creates?)",
     "costo adicional": r"as an additional cost",
     "solo una vez": r"once each turn|activate only once|activate only as a sorcery",
     "te hace daño": r"deals \d+ damage to you",
@@ -78,38 +78,91 @@ def _scope(phrase: str) -> set[str]:
     return {w for w in SCOPE_WORDS if w in p}
 
 
+_N = r"(a|an|one|two|three|four|five)"
+_MAIN = {
+    "counter": re.compile(r"counter target ([a-z ,]*?)spell( unless its controller pays \{\d\})?\."),
+    "removal": re.compile(r"(exile|destroy) target ([a-z ,-]+?)\."),
+    "bounce": re.compile(r"return target ([a-z ,-]+?) to its owner's hand\."),
+    "tutor": re.compile(r"search your library for (?:a|an) ([a-z ,-]*?)card,(?: reveal it,)? (?:and )?put (?:it|that card) "
+                        r"(into your hand|on top of your library|onto the battlefield)(?:, then shuffle| then shuffle)?\."),
+    "draw": re.compile(r"(?:you )?draws? " + _N + r" cards?\."),
+    "rock": re.compile(r"\{t\}: add ([^.]+)\."),
+}
+
+
+def sentences(card: dict) -> list[str]:
+    out = []
+    for line in clean(card).lower().split("\n"):
+        for s in re.split(r"(?<=\.)\s+", line.strip()):
+            s = s.strip()
+            if s and s not in ("then shuffle.", "shuffle."):
+                out.append(s if s.endswith(".") else s + ".")
+    return out
+
+
+def _main(card: dict) -> tuple[str, dict, int] | None:
+    """Habilidad principal leída entera (oración exacta): tipo, datos e índice de la oración."""
+    t = _types(card)
+    spell = "Instant" in t or "Sorcery" in t
+    rock = "Artifact" in t and "Creature" not in t
+    for i, s in enumerate(sentences(card)):
+        if spell and (m := _MAIN["counter"].fullmatch(s)):
+            return "counter", {"scope": m.group(1).strip() or "any", "soft": bool(m.group(2))}, i
+        if spell and (m := _MAIN["removal"].fullmatch(s)):
+            return "removal", {"rank": 3 if m.group(1) == "exile" else 2, "scope": _scope(m.group(2))}, i
+        if spell and (m := _MAIN["bounce"].fullmatch(s)):
+            return "removal", {"rank": 1, "scope": _scope(m.group(1))}, i
+        if spell and (m := _MAIN["tutor"].fullmatch(s)):
+            what = m.group(1).strip()
+            if "land" in what:
+                return None                                   # buscar tierras = ramp, no tutor
+            dest = {"on top of your library": 1, "into your hand": 2, "onto the battlefield": 3}[m.group(2)]
+            return "tutor", {"scope": what or "any", "dest": dest}, i
+        if spell and (m := _MAIN["draw"].fullmatch(s)):
+            return "draw", {"n": NUM[m.group(1)]}, i
+        if rock and _MAIN["rock"].fullmatch(s):
+            n, colors = 0, set()
+            for s2 in sentences(card):                        # todas las habilidades «{T}: Add…» juntas
+                if not (m := _MAIN["rock"].fullmatch(s2)):
+                    continue
+                add = m.group(1)
+                if re.search(r"\bx\b|for each|where", add):
+                    return None                               # maná variable: no se compara
+                any_c = "any color" in add
+                colors |= set("WUBRG") if any_c else {c for c in "WUBRG" if "{" + c.lower() + "}" in add}
+                n = max(n, 1 if any_c or " or " in add else max(1, len(re.findall(r"\{[wubrgc]\}", add))))
+            return "rock", {"n": n, "colors": colors}, i
+        if (m := re.search(r"whenever you cast (?:a|an) ([a-z ]+?) spell, (?:you may )?draw a card\.$", s)):
+            return "engine", {"trigger": m.group(1).strip()}, i
+    return None
+
+
 def category(card: dict) -> tuple[str, dict] | None:
     """Tipo de carta comparable y sus datos; None = no se compara (demasiado distinta para leerla bien)."""
     if not card or card.get("is_land"):
         return None
-    t, text = _types(card), clean(card)
-    low = text.lower()
-    spell = "Instant" in t or "Sorcery" in t
-    if spell and re.search(r"(?:destroy|exile) (?:all|each)|all creatures get -|each creature", low):
-        return None                                           # wipes: demasiado variados
-    if spell and (m := re.search(r"counter target ([a-z ,]*?)spell", low)):
-        return "counter", {"scope": m.group(1).strip() or "any", "soft": "unless its controller pays" in low}
-    if spell and (m := re.search(r"\b(exile|destroy) target ([a-z ,-]+?)(?:\.|,| an opponent| you don't| with| that)", low)):
-        return "removal", {"rank": 3 if m.group(1) == "exile" else 2, "scope": _scope(m.group(2))}
-    if spell and (m := re.search(r"return target ([a-z ,-]+?) to (?:its|their) owner's hand", low)):
-        return "removal", {"rank": 1, "scope": _scope(m.group(1))}
-    if spell and (m := re.search(r"search your library for (?:a|an) ([a-z ,-]*?)card(?:s)?[^.]*?(into your hand|on top of your library|onto the battlefield)", low)):
-        what = m.group(1).strip()
-        if "land" in what:
-            return None                                       # buscar tierras = ramp, no tutor
-        dest = {"on top of your library": 1, "into your hand": 2, "onto the battlefield": 3}[m.group(2)]
-        return "tutor", {"scope": what or "any", "dest": dest}
-    if spell and (m := re.search(r"\bdraws? (a|an|one|two|three|four|five|x) cards?", low)) and "target" not in low:
-        return "draw", {"n": NUM[m.group(1)]}
-    if "Artifact" in t and "Creature" not in t and (m := re.search(r"\{t\}: add ([^.]+)", low)):
-        add = m.group(1)
-        any_c = "any color" in add
-        colors = set("WUBRG") if any_c else {c for c in "WUBRG" if "{" + c.lower() + "}" in add}
-        n = 1 if any_c or " or " in add else max(1, len(re.findall(r"\{[wubrgc]\}", add)))
-        return "rock", {"n": n, "colors": colors}
-    if (m := re.search(r"whenever you cast (?:a|an) ([a-z ]+?) spell,[^.]*\bdraw", low)):
-        return "engine", {"trigger": m.group(1).strip()}
-    return None
+    if re.search(r"choose (?:one|two)|\bkicker\b|\boverload\b|\bentwine\b|\bbuyback\b|\bflashback\b|//", (card.get("oracle_text") or "") + (card.get("name") or ""), re.I):
+        return None                                           # modales o con modos extra: no se leen bien
+    m = _main(card)
+    return (m[0], m[1]) if m else None
+
+
+def extras(card: dict) -> set[str]:
+    """Oraciones que no son la habilidad principal."""
+    m = _main(card)
+    if m and m[0] == "rock":
+        return {s for s in sentences(card) if not _MAIN["rock"].fullmatch(s)}
+    return {s for i, s in enumerate(sentences(card)) if not m or i != m[2]}
+
+
+def mana_value(card: dict) -> float:
+    cost = card.get("mana_cost") or ""
+    if not cost:
+        return float(card.get("cmc") or 0)
+    n = 0
+    for sym in re.findall(r"\{([^}]+)\}", cost):
+        n += int(sym) if sym.isdigit() else (0 if sym in ("X", "Y") else 1)
+    return float(n)
 
 
 def _count_trigger(trigger: str, deck_cards: list[dict]) -> int:
@@ -135,16 +188,10 @@ def compare(c_in: dict, c_out: dict, deck_cards: list[dict], identity: str) -> d
     if not cat_in or not cat_out or cat_in[0] != cat_out[0]:
         return None
     kind, a, b = cat_in[0], cat_in[1], cat_out[1]
-    # Habilidad por habilidad: cada habilidad extra de la que sale tiene que estar también en la que entra
-    lines_in = {ln.strip().lower() for ln in clean(c_in).split("\n") if ln.strip()}
-    for ln in (x.strip() for x in clean(c_out).split("\n")):
-        if not ln:
-            continue
-        sub = category({**c_out, "oracle_text": ln, "name": ""})
-        if sub and sub[0] == kind:
-            continue                                           # es la habilidad principal: se compara abajo
-        if ln.lower() not in lines_in:
-            return None
+    # Habilidad por habilidad: todo lo extra de la que sale tiene que estar también en la que entra
+    ex_in, ex_out = extras(c_in), extras(c_out)
+    if any(not any(rx.search(x) for rx in _DRAW_RX.values()) for x in ex_out - ex_in):
+        return None                                            # solo puede faltar lo que era desventaja
     # Nada que perder: desventajas, restricciones, velocidad, colores, costo
     d_in, d_out = drawbacks(c_in), drawbacks(c_out)
     if d_in - d_out or narrow(c_in) - narrow(c_out):
@@ -154,7 +201,7 @@ def compare(c_in: dict, c_out: dict, deck_cards: list[dict], identity: str) -> d
     p_in, p_out = pips(c_in), pips(c_out)
     if any(p_in[c] > p_out[c] for c in "WUBRG"):
         return None
-    cmc_in, cmc_out = c_in.get("cmc") or 0, c_out.get("cmc") or 0
+    cmc_in, cmc_out = mana_value(c_in), mana_value(c_out)
     if cmc_in > cmc_out or "{X}" in (c_in.get("mana_cost") or "") or "{X}" in (c_out.get("mana_cost") or ""):
         return None
     why, bonus, strict = [], 0.0, False
@@ -216,5 +263,5 @@ def compare(c_in: dict, c_out: dict, deck_cards: list[dict], identity: str) -> d
         why.append("es instantáneo"); bonus += 5
     if not why:
         return None
-    confident = strict and kind != "engine"
+    confident = strict and kind != "engine" and not (ex_in - ex_out)
     return {"bonus": bonus, "why": why, "confidence": "alta" if confident else "revisar", "category": kind}
