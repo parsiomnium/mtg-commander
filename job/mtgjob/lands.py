@@ -40,7 +40,7 @@ def useful(produced: str | None, identity: str) -> set[str]:
 # Tierras con desventajas que no se proponen (se sacrifican, rebotan otra tierra, etc.)
 _BAD = re.compile(r"sacrifice (this|~)|return a land you control|sacrifice it|enters tapped\. .*sacrifice|"
                   r"doesn't untap|deals? \d+ damage to you(?! for)|spend this mana only|could produce|"
-                  r"pay \{\d\}|\{\d\}, \{t\}: add", re.I)
+                  r"pay \{\d\}|\{[^}]+\}, \{t\}: add", re.I)
 
 
 def bad(text: str | None) -> bool:

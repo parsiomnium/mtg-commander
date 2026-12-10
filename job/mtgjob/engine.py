@@ -480,6 +480,8 @@ class Engine:
             c = cards.get(n)
             if n in BASIC_LANDS or not c or not c.get("is_land") or n in target.kept:
                 continue
+            if re.search(r"Artifact|Creature|Legendary", c.get("type_line") or ""):
+                continue                                    # tierras artefacto/criatura/legendarias: su tipo puede importar
             if not lands_mod.useful(c.get("produced_mana"), target.identity) or not lands_mod.plain(c.get("oracle_text"), n):
                 continue                                    # tierras utilitarias (Reliquary Tower, Evolving Wilds…): no se tocan
             tr, why = lands_mod.tier(c.get("oracle_text"), basic_types, basics)
