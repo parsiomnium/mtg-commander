@@ -17,6 +17,7 @@ PAGES = [
     ("06-mazo-estrategia", "Mazo (Ingris) · Estrategia", "/mazos/9?tab=estrategia", None),
     ("07-mazo-partidas", "Mazo (Kwia) · Partidas", "/mazos/1?tab=partidas", None),
     ("08-mazo-edhrec", "Mazo (Kwia) · EDHREC", "/mazos/1?tab=edhrec", None),
+    ("08b-mazo-edhrec-ficha", "Mazo (Kwia) · EDHREC ficha", "/mazos/1?tab=edhrec", "uno:.tile-card .img"),
     ("09-mazo-cartas", "Mazo (Kwia) · Cartas", "/mazos/1?tab=cartas", None),
     ("09b-mazo-carta-grande", "Mazo (Kwia) · Carta en grande", "/mazos/1?tab=cartas", "click:.gopen"),
     ("10-mazo-bitacora", "Mazo (Kwia) · Bitácora", "/mazos/1?tab=bitacora", None),
