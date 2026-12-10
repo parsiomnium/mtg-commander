@@ -56,6 +56,9 @@ const via = ref<'' | 'copia' | 'mover' | 'comprar'>('')
 const donorId = ref<number | null>(null)
 const outTo = ref<'libre' | 'donante'>('libre')
 const donorSel = computed(() => (sel.value?.donors ?? []).find((d: any) => d.deck_id === donorId.value) ?? null)
+// Antes del watch inmediato (si no, falla en el servidor al abrir /sugerencias directo)
+const allowedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) => d.allowed))
+const blockedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) => !d.allowed))
 function pickVia(v: 'copia' | 'mover' | 'comprar', d: number | null = null) { via.value = v; donorId.value = d; outTo.value = 'libre' }
 watch(() => [sel.value?.id, sel.value?.source?.status], () => {
   const s = sel.value
@@ -109,8 +112,6 @@ const later = () => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`
 const dislike = () => act(() => adminCall('/api/admin/prefs', { method: 'PUT', body: { card: sel.value.card, pref: 'no_me_gusta', reason: reason.value } }), `No me gusta: ${sel.value.card} no vuelve a aparecer en ningún mazo (se deshace en Ajustes).`)
 const reopen = () => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'reabrir' } }), 'Reabierta.')
 const n = (v: number | null | undefined) => fmtNum(v)
-const allowedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) => d.allowed))
-const blockedDonors = computed(() => (sel.value?.donors ?? []).filter((d: any) => !d.allowed))
 const progress = computed(() => (list.value.length ? ((idx.value + 1) / list.value.length) * 100 : 0))
 const segs = computed(() => Math.min(list.value.length, 60))
 const segOn = computed(() => Math.round(progress.value / 100 * segs.value))

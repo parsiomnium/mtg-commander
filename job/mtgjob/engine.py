@@ -472,10 +472,11 @@ class Engine:
         basics = sum(q for n, q in target.cards.items() if n in BASIC_LANDS)
         # Tierras del mazo que pueden salir: básicas (la del color con más copias) y no básicas no elegidas a propósito
         outs = []
+        # Cada básica de los colores del mazo con 2+ copias (la de más copias primero)
         by_color = sorted(((q, n) for n, q in target.cards.items() if n in BASIC_LANDS and lands_mod.BASIC_OF.get(n.replace("Snow-Covered ", "")) in colors), reverse=True)
-        if by_color and by_color[0][0] >= 4:
-            n = by_color[0][1]
-            outs.append({"x": n, "tier": 1, "useful": {lands_mod.BASIC_OF[n.replace("Snow-Covered ", "")]}, "why": "básica"})
+        for q, n in by_color:
+            if q >= 2:
+                outs.append({"x": n, "tier": 1, "useful": {lands_mod.BASIC_OF[n.replace("Snow-Covered ", "")]}, "why": "básica", "q": q})
         for n in target.cards:
             c = cards.get(n)
             if n in BASIC_LANDS or not c or not c.get("is_land") or n in target.kept:
@@ -501,7 +502,7 @@ class Engine:
             t_in, why_in = lands_mod.tier(c.get("oracle_text"), basic_types, basics)
             if t_in > 2:
                 continue                                    # solo tierras que entran enderezadas o con condición fácil
-            best = None
+            options = []
             for o in outs:
                 if (name, o["x"]) in self.ctx.direct_rejects:
                     continue
@@ -510,16 +511,28 @@ class Engine:
                 # Más colores (aunque entre con condición fácil) o mismos colores y entra antes
                 if more_cols < 0 or not o["useful"] <= u_in or (more_cols == 0 and faster <= 0) or faster < -1:
                     continue
-                score = 8 * more_cols + 6 * faster
-                if not best or score > best["score"]:
-                    best = {**o, "score": score, "more": more_cols, "faster": faster}
-            if not best:
+                score = 8 * more_cols + 6 * faster + (0.1 * o.get("q", 0))   # entre básicas, la de más copias
+                options.append({**o, "score": score, "more": more_cols, "faster": faster})
+            if not options:
                 continue
+            options.sort(key=lambda o: -o["score"])
             t_terms = self.terms(name, target)
+
+            def as_swap(o):
+                t_o = self.terms(o["x"], target)
+                g = round(self._weight(target) * (o["score"] + 0.3 * (t_terms["core"] - t_o["core"])), 2)
+                return {"x": o["x"], "t_out": t_o, "bal": {"value": 0.0, "worse": [], "changes": []}, "gain": g}
+            best = options[0]
             t_out = self.terms(best["x"], target)
             gain = round(self._weight(target) * (best["score"] + 0.3 * (t_terms["core"] - t_out["core"])), 2)
             if gain < self.min_gain:
                 continue
+            # Otras que pueden salir (para elegir): siempre al menos una básica si la hay
+            rest = options[1:]
+            alts = rest[:3]
+            basic = next((o for o in rest if o["x"] in BASIC_LANDS), None)
+            if basic and basic not in alts:
+                alts = alts[:2] + [basic]
             why = []
             if best["more"] > 0:
                 why.append(f"da {len(u_in)} colores del mazo ({''.join(sorted(u_in, key='WUBRG'.index))}) en vez de {len(best['useful'])}")
@@ -528,7 +541,7 @@ class Engine:
             elif best["x"] in BASIC_LANDS:
                 why.append(why_in)
             pick = {"x": best["x"], "t_out": t_out, "bal": {"value": 0.0, "worse": [], "changes": []}, "gain": gain}
-            d = self._detail(name, target, t_terms, pick, [])
+            d = self._detail(name, target, t_terms, pick, [as_swap(o) for o in alts])
             inv = self.ctx.inventory.get(name) or {}
             if not inv.get("free_qty") and not any(x["allowed"] for x in d.get("donors", [])):
                 continue                                    # no hay copia libre ni mazo que pueda cederla

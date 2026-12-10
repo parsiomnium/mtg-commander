@@ -479,6 +479,7 @@ class LandUpgradeTest(unittest.TestCase):
         eng = Engine([kwia], ctx)
         ups = eng.land_upgrades(kwia, eng.owned_names())
         self.assertEqual([(u["card"], u["out"]["name"]) for u in ups], [("Canopy Vista", "Tranquil Expanse")])  # sale la que siempre entra girada
+        self.assertEqual([a["name"] for a in ups[0]["alternatives"]], ["Forest", "Plains"])          # se puede elegir una básica
         kwia2 = Deck(2, "Kwia", "principal", ["Kwia"], "GW", {"Plains": 8, "Forest": 14})
         eng2 = Engine([kwia2], ctx)
         ups = eng2.land_upgrades(kwia2, eng2.owned_names())
