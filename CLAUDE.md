@@ -117,3 +117,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 ## Prioridad de secundarios (dic 2026)
 - `decks.priority` (migración 0014; 1 = más prioridad, NULL = sin orden). Inicio → «Ordenar prioridad» (↑↓, `POST /api/admin/decks/order`), columna «Prio.» y orden por defecto.
 - Motor: peso secundario × (1 + 0,5·(k−1−pos)/(k−1)) → primero ×1,5, último ×1, sin orden ×1. `_can_donate`: un secundario no cede a otro con menos prioridad o sin orden.
+
+## Mejora de tierra (dic 2026)
+- `Engine.land_upgrades` + `job/mtgjob/lands.py` (tier igual a `landTier` de manaplan.ts; «two or more basic lands» = tier 2 con ≥10 básicas). Kind `tierra`, prioridad 2, hasta 3 por mazo, fuera del tope general como las directas.
+- Entra: tierra disponible (copia libre o donante permitido), ≥2 colores del mazo, tier ≤ 2, sin desventajas (`lands.bad`). Sale: no básica peor (tier/colores) o la básica del color con más copias (≥4). Puntaje 8×colores extra + 6×entra antes. «No es mejora» la veta (direct_rejects).

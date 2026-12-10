@@ -20,6 +20,7 @@ import re
 from dataclasses import dataclass, field
 
 from . import direct as direct_mod
+from . import lands as lands_mod
 from .analysis import card_roles, role_counts
 from .config import ROLE_LABELS, ROLE_TAGS, SMALL_SAMPLE
 from .decklist import BASIC_LANDS
@@ -280,6 +281,8 @@ class Engine:
             direct = [d for d in self.direct(target, owned, pool) if d["card"] not in have_names]
             out.extend(picked)
             directs.extend(direct[:self.DIRECT_PER_DECK])
+            have_names |= {d["card"] for d in direct}
+            directs.extend([d for d in self.land_upgrades(target, owned) if d["card"] not in have_names][:self.LANDS_PER_DECK])
         out.sort(key=lambda s: (s["priority"], -s["gain"]))
         # Las mejoras directas no compiten por el tope general (si no, lo que falta en otros mazos las tapa)
         return out[:total] + sorted(directs, key=lambda s: -s["gain"])
@@ -453,6 +456,84 @@ class Engine:
                 d["calc"] = f"{self._weight(target):g} × (mejora directa + 0,3 × diferencia de valor + balance {best['bal']['value']:g})"
                 found[name] = d
         return sorted(found.values(), key=lambda s: (s["confidence"] != "alta", -s["gain"]))
+
+    # --- mejora de tierra --------------------------------------------------------------
+    LANDS_PER_DECK = 3
+
+    def land_upgrades(self, target: Deck, owned: set[str]) -> list[dict]:
+        """Tierra por tierra: una tierra disponible mejor que una del mazo (más colores útiles o entra enderezada).
+        No cambia la cantidad de tierras ni las funciones."""
+        colors = set(target.identity)
+        if len(colors) < 2:
+            return []
+        cards = self.ctx.cards
+        basic_types = {b: sum(q for n, q in target.cards.items() if b in ((cards.get(n) or {}).get("type_line") or n))
+                       for b in lands_mod.BASIC_TYPES}
+        basics = sum(q for n, q in target.cards.items() if n in BASIC_LANDS)
+        # Tierras del mazo que pueden salir: básicas (la del color con más copias) y no básicas no elegidas a propósito
+        outs = []
+        by_color = sorted(((q, n) for n, q in target.cards.items() if n in BASIC_LANDS and lands_mod.BASIC_OF.get(n.replace("Snow-Covered ", "")) in colors), reverse=True)
+        if by_color and by_color[0][0] >= 4:
+            n = by_color[0][1]
+            outs.append({"x": n, "tier": 1, "useful": {lands_mod.BASIC_OF[n.replace("Snow-Covered ", "")]}, "why": "básica"})
+        for n in target.cards:
+            c = cards.get(n)
+            if n in BASIC_LANDS or not c or not c.get("is_land") or n in target.kept:
+                continue
+            tr, why = lands_mod.tier(c.get("oracle_text"), basic_types, basics)
+            outs.append({"x": n, "tier": tr, "useful": lands_mod.useful(c.get("produced_mana"), target.identity), "why": why})
+        if not outs:
+            return []
+        found = []
+        for name in owned:
+            c = cards.get(name)
+            if not c or not c.get("is_land") or name in target.cards or name in self.ctx.disliked or not _legal(c, target):
+                continue
+            if lands_mod.bad(c.get("oracle_text")):
+                continue
+            u_in = lands_mod.useful(c.get("produced_mana"), target.identity)
+            if len(u_in) < 2:
+                continue
+            t_in, why_in = lands_mod.tier(c.get("oracle_text"), basic_types, basics)
+            if t_in > 2:
+                continue                                    # solo tierras que entran enderezadas o con condición fácil
+            best = None
+            for o in outs:
+                if (name, o["x"]) in self.ctx.direct_rejects:
+                    continue
+                more_cols = len(u_in) - len(o["useful"])
+                faster = o["tier"] - t_in
+                # Más colores (aunque entre con condición fácil) o mismos colores y entra antes
+                if more_cols < 0 or not o["useful"] <= u_in or (more_cols == 0 and faster <= 0) or faster < -1:
+                    continue
+                score = 8 * more_cols + 6 * faster
+                if not best or score > best["score"]:
+                    best = {**o, "score": score, "more": more_cols, "faster": faster}
+            if not best:
+                continue
+            t_terms = self.terms(name, target)
+            t_out = self.terms(best["x"], target)
+            gain = round(self._weight(target) * (best["score"] + 0.3 * (t_terms["core"] - t_out["core"])), 2)
+            if gain < self.min_gain:
+                continue
+            why = []
+            if best["more"] > 0:
+                why.append(f"da {len(u_in)} colores del mazo ({''.join(sorted(u_in, key='WUBRG'.index))}) en vez de {len(best['useful'])}")
+            if best["faster"] > 0:
+                why.append(f"{why_in}; la que sale: {best['why']}")
+            elif best["x"] in BASIC_LANDS:
+                why.append(why_in)
+            pick = {"x": best["x"], "t_out": t_out, "bal": {"value": 0.0, "worse": [], "changes": []}, "gain": gain}
+            d = self._detail(name, target, t_terms, pick, [])
+            inv = self.ctx.inventory.get(name) or {}
+            if not inv.get("free_qty") and not any(x["allowed"] for x in d.get("donors", [])):
+                continue                                    # no hay copia libre ni mazo que pueda cederla
+            d.update({"priority": 2, "kind": "tierra", "kind_label": "Mejora de tierra", "kind_roles": [],
+                      "direct": why, "confidence": "alta", "direct_category": "land"})
+            d["explain"]["in"] = [f"frente a {best['x']}: " + " · ".join(why)] + d["explain"]["in"]
+            d["calc"] = f"{self._weight(target):g} × (8 × colores extra + 6 × entra antes + 0,3 × diferencia de valor)"
+            found.append(d)
+        return sorted(found, key=lambda s: -s["gain"])
 
     KINDS = {0: ("falta", "Cubre lo que falta"), 1: ("sobra", "Baja lo que sobra"),
              2: ("mejora", "Mejora en la misma función"), 3: ("otra", "Mejora general")}

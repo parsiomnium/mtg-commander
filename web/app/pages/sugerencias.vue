@@ -10,12 +10,13 @@ const roleFilter = ref('')
 const roleOptions = computed(() => [...new Set(data.value.suggestions.flatMap((s: any) => s.roles_in?.length ? s.roles_in : ['Sin función']))].sort())
 const list = computed(() => data.value.suggestions.filter((s: any) => (!deckFilter.value || s.deck === deckFilter.value)
   && (!roleFilter.value || (s.roles_in?.length ? s.roles_in : ['Sin función']).includes(roleFilter.value))))
-const KIND_STYLE: Record<string, string> = { falta: 'var(--gd)', sobra: 'var(--ac)', mejora: 'var(--mu)', otra: 'var(--mu)', directa: 'var(--ac)', revisar: 'var(--mu)' }
+const KIND_STYLE: Record<string, string> = { falta: 'var(--gd)', sobra: 'var(--ac)', mejora: 'var(--mu)', otra: 'var(--mu)', directa: 'var(--ac)', tierra: 'var(--gd)', revisar: 'var(--mu)' }
 function kindText(s: any) {
   if (!s.kind) return ''
   if (s.kind === 'falta') return `Falta ${s.kind_roles.join(', ')}`
   if (s.kind === 'sobra') return `Baja ${s.kind_roles.join(', ')} (sobra)`
   if (s.kind === 'directa') return `Mejora directa${s.confidence === 'revisar' ? ' (revisar)' : ''} · ${(s.direct ?? []).join(', ')}`
+  if (s.kind === 'tierra') return `Mejora de tierra · ${(s.direct ?? []).join(', ')}`
   if (s.kind === 'mejora') return `Mejor ${s.kind_roles.join(', ')} · misma cantidad`
   return 'Mejora general'
 }
@@ -257,7 +258,7 @@ function stratText(t: any) {
         <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
           <input v-model="reason" class="reason" placeholder="Motivo para descartar (opcional)" aria-label="Motivo para descartar">
           <div class="two"><button class="btn" type="button" @click="later">Posponer 7d</button><button class="btn" type="button" @click="discard">Descartar</button></div>
-          <button v-if="sel.kind === 'directa'" class="btn" type="button" @click="notBetter">No es mejora</button>
+          <button v-if="sel.kind === 'directa' || sel.kind === 'tierra'" class="btn" type="button" @click="notBetter">No es mejora</button>
           <button class="btn" type="button" title="No volver a sugerir esta carta en ningún mazo" @click="dislike">No me gusta esta carta</button>
         </div>
         <div v-else class="actions"><span class="small muted">Estado: {{ sel.status }}{{ sel.statusReason ? ` · ${sel.statusReason}` : '' }}</span><button class="btn" type="button" @click="reopen">Reabrir</button></div>

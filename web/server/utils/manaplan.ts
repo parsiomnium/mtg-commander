@@ -20,6 +20,10 @@ export function landTier(text: string | null | undefined, deckTypes: (t: string)
   if (!/enters( the battlefield)? tapped|it enters tapped/i.test(t)) return { tier: 1, why: 'Entra enderezada' }
   if (/unless you have two or more opponents/i.test(t)) return { tier: 1, why: 'Con 2+ oponentes entra enderezada' }
   if (/you may pay 2 life/i.test(t)) return { tier: 2, why: 'Enderezada pagando 2 vidas' }
+  if (/unless you control two or more basic lands/i.test(t)) {
+    const basics = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'].reduce((a, b) => a + deckTypes(b), 0)
+    return basics >= 10 ? { tier: 2, why: 'Enderezada con 2 básicas' } : { tier: 3, why: 'Pide 2 básicas y hay pocas' }
+  }
   if (/unless you control two or more other lands/i.test(t)) return { tier: 2, why: 'Enderezada desde el turno 3' }
   if (/unless you control two or fewer other lands/i.test(t)) return { tier: 3, why: 'Girada desde el turno 4' }
   const chk = /unless you control an? (\w+)(?: or an? (\w+))?/i.exec(t)

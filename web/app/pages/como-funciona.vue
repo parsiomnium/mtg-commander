@@ -123,6 +123,12 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
       <p class="small muted">Confianza <b>alta</b> cuando la diferencia es clara; <b>revisar</b> cuando conviene mirarla (van al final). «No es mejora» la saca para siempre y baja el puntaje de las parecidas.</p>
     </section>
 
+    <!-- 5c · Mejora de tierra -->
+    <section class="card">
+      <h2>Mejora de tierra</h2>
+      <p class="small muted">Tierra por tierra, sin cambiar la cantidad de tierras ni las funciones. Entra una tierra disponible (copia libre o de un mazo que puede cederla) que da más colores del mazo o entra antes, y sale la peor: primero una que siempre entra girada, si no una básica del color con más copias. Solo se proponen tierras que entran enderezadas o con condición fácil (por ejemplo, Canopy Vista con 10+ básicas en el mazo).</p>
+    </section>
+
     <!-- 6 · Perfil -->
     <section class="card">
       <h2>Perfil de estrategia</h2>

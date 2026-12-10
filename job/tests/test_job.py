@@ -458,3 +458,28 @@ class PriorityTest(unittest.TestCase):
         self.assertTrue(eng._can_donate(free, c))
         self.assertTrue(eng._can_donate(c, main))
         self.assertFalse(eng._can_donate(main, a))
+
+
+class LandUpgradeTest(unittest.TestCase):
+    def test_canopy_vista_for_basic(self):
+        from mtgjob.engine import Context, Deck, Engine
+        def land(n, prod, text, tl="Land"):
+            return {"name": n, "is_land": 1, "produced_mana": prod, "oracle_text": text, "type_line": tl, "color_identity": prod, "legal_commander": 1}
+        cards = {
+            "Canopy Vista": land("Canopy Vista", "GW", "({T}: Add {G} or {W}.)\nThis land enters tapped unless you control two or more basic lands.", "Land — Forest Plains"),
+            "Scoured Barrens": land("Scoured Barrens", "WB", "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {B}."),
+            "Tranquil Expanse": land("Tranquil Expanse", "GW", "This land enters tapped.\n{T}: Add {G} or {W}.\nCycling {2}"),
+            "Plains": land("Plains", "W", "", "Basic Land — Plains"), "Forest": land("Forest", "G", "", "Basic Land — Forest"),
+        }
+        settings = {"weight_inclusion": .5, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        inv = {"Canopy Vista": {"known": True, "free_qty": 1}}
+        ctx = Context(cards, {}, {}, inv, {}, settings)
+        kwia = Deck(1, "Kwia", "principal", ["Kwia"], "GW", {"Plains": 8, "Forest": 14, "Tranquil Expanse": 1})
+        eng = Engine([kwia], ctx)
+        ups = eng.land_upgrades(kwia, eng.owned_names())
+        self.assertEqual([(u["card"], u["out"]["name"]) for u in ups], [("Canopy Vista", "Tranquil Expanse")])  # sale la que siempre entra girada
+        kwia2 = Deck(2, "Kwia", "principal", ["Kwia"], "GW", {"Plains": 8, "Forest": 14})
+        eng2 = Engine([kwia2], ctx)
+        ups = eng2.land_upgrades(kwia2, eng2.owned_names())
+        self.assertEqual([(u["card"], u["out"]["name"]) for u in ups], [("Canopy Vista", "Forest")])
