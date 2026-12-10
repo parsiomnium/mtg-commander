@@ -108,3 +108,8 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 ## Guía y perfiles
 - `/como-funciona`: guía visual de datos, cálculos y sugerencias (enlace arriba y en Ajustes). Mantenerla al día si cambia un cálculo.
 - 10-12-2026: Lathliss (11) y Quintorius (12) pasaron al perfil de Kshu (migración 0011).
+
+## Compras y fichas (dic 2026)
+- `<CardTile>` ya no tiene «Qué hace»: imagen y nombre abren la ficha global (`useCardView`), con `list` para navegar entre cartas.
+- Pestaña EDHREC del mazo: botón «+ Compras» en «Muy jugadas…» (`/api/admin/wishlist` con deckId); muestra «✓ En compras».
+- Lista de compras con estado (migración 0013: `wishlist.status` pendiente/comprada/en_camino/llego + `status_at`). Arriba «Falta comprar» (solo pendientes) y conteo por estado; orden por estado.

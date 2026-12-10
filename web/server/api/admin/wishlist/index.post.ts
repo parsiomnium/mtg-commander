@@ -1,8 +1,13 @@
-// Agrega o quita una carta de la lista de compras. { card, deckId?, note?, remove? }
+// Agrega o quita una carta de la lista de compras, o cambia su estado. { card, deckId?, note?, remove?, status? }
 export default defineEventHandler(async (event) => {
   const me = await requireAdmin(event)
-  const body = await readBody<{ card: string, deckId?: number | null, note?: string, remove?: boolean }>(event)
+  const body = await readBody<{ card: string, deckId?: number | null, note?: string, remove?: boolean, status?: string }>(event)
   if (!body?.card?.trim()) throw createError({ statusCode: 400, statusMessage: 'Falta la carta' })
+  if (body.status) {
+    if (!['pendiente', 'comprada', 'en_camino', 'llego'].includes(body.status)) throw createError({ statusCode: 400, statusMessage: 'Estado no válido' })
+    await run(event, 'UPDATE wishlist SET status = ?, status_at = ? WHERE user_id = ? AND card_name = ?', body.status, nowIso(), me.id, body.card)
+    return { ok: true }
+  }
   if (body.remove) {
     await run(event, 'DELETE FROM wishlist WHERE user_id = ? AND card_name = ?', me.id, body.card)
     return { ok: true }

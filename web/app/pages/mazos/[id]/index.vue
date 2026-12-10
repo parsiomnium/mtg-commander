@@ -20,6 +20,13 @@ const MANA: Record<string, string> = { W: 'Blanco', U: 'Azul', B: 'Negro', R: 'R
 const LIST_LABEL: Record<string, string> = { game_changers: 'Game Changers', tutores: 'Tutores', turnos_extra: 'Turnos extra', combos_2: 'Combos de 2 cartas', destruccion_tierras: 'Destrucción masiva de tierras' }
 
 const msg = ref(''), err = ref('')
+// Lista de compras: para marcar las cartas que ya están y agregar desde EDHREC
+const { data: shop, refresh: refreshShop } = await useApi('/api/shopping', { default: () => ({ items: [] as any[] }) })
+const wish = computed(() => new Set((shop.value?.items ?? []).map((i: any) => i.name)))
+async function addWish(card: string) {
+  msg.value = ''; err.value = ''
+  try { await adminCall('/api/admin/wishlist', { body: { card, deckId: Number(id.value), note: 'Desde EDHREC' } }); await refreshShop(); msg.value = `${card} agregada a Compras` } catch (e: any) { err.value = e.message }
+}
 async function act(fn: () => Promise<unknown>, ok = '') {
   msg.value = ''; err.value = ''
   try { await fn(); msg.value = ok; await refresh() } catch (e: any) { err.value = e.message }
@@ -476,7 +483,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <p class="small muted">La lista se respeta tal cual; esto es solo información. Son las que menos pierde el mazo al sacarlas: cuenta EDHREC (sin dato = neutro, no 0), la estrategia del mazo, si activan al comandante y cómo quedan las funciones. Las que marcaste «la elegí a propósito» nunca aparecen.</p>
             <p v-if="data.cuts.tied" class="note warn">{{ data.cuts.tied }} cartas empatan{{ data.cuts.no_edhrec_data ? ' sin datos en EDHREC para este comandante' : '' }}: los datos no permiten elegir entre ellas, así que eliges tú {{ data.cuts.tie_slots }}{{ data.cuts.recommended ? ` (además de las ${data.cuts.recommended} con menos encaje)` : '' }}.</p>
             <div class="cards-grid">
-              <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type" :dim="!c.recommended && !c.tied">
+              <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :type="c.type" :dim="!c.recommended && !c.tied" :list="data.cuts.candidates">
                 <span v-if="c.recommended" class="chip warn">Menor encaje</span>
                 <span v-else-if="c.tied" class="chip">Empatada · decisión manual</span>
                 <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
@@ -698,11 +705,13 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       <template v-else>
         <section class="card">
           <h2>Muy jugadas con este comandante y que no están en el mazo</h2>
-          <p class="small muted">Barra = % de {{ data.edhrec.numDecks.toLocaleString('es-CL') }} mazos que la juegan<span v-if="data.edhrec.smallSample"> · muestra pequeña: tómalo con cuidado</span>. Toca la imagen para ver qué hace.</p>
+          <p class="small muted">Barra = % de {{ data.edhrec.numDecks.toLocaleString('es-CL') }} mazos que la juegan<span v-if="data.edhrec.smallSample"> · muestra pequeña: tómalo con cuidado</span>. Toca la carta para ver su ficha.</p>
           <div class="cards-grid">
-            <CardTile v-for="c in data.edhrec.popularMissing" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type">
+            <CardTile v-for="c in data.edhrec.popularMissing" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :type="c.type" :list="data.edhrec.popularMissing">
               <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
               <div class="row"><SynergyChip :value="c.synergy" /><span class="small num">{{ fmtClp(c.clp) }}</span></div>
+              <span v-if="wish.has(c.name)" class="code small good">✓ En compras</span>
+              <button v-else type="button" class="obtn" style="align-self: flex-start" @click="canEdit ? addWish(c.name) : askEdit()">+ Compras</button>
             </CardTile>
           </div>
         </section>
@@ -714,7 +723,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               <button v-for="f in PICK_FILTERS" :key="f.key" type="button" role="radio" :aria-checked="pickFilter === f.key" :class="{ on: pickFilter === f.key }" @click="pickFilter = f.key">{{ f.label }} {{ pickCount(f.key) }}</button>
             </div>
             <div class="cards-grid">
-              <CardTile v-for="c in shownPicks" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type">
+              <CardTile v-for="c in shownPicks" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :type="c.type" :list="shownPicks">
                 <span class="chip" :class="c.verdict === 'sin_razon' ? 'warn' : 'ok'">{{ VERDICT[c.verdict] }}</span>
                 <span class="small"><b>EDHREC:</b> {{ c.inclusion == null ? 'sin registro con este comandante' : `${fmtPct(c.inclusion)} de los mazos` }}</span>
                 <span v-for="t in c.themes" :key="t.name" class="small good">Estrategia {{ t.name }}: {{ fmtPct(t.inclusion) }}</span>

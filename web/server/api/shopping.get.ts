@@ -3,15 +3,15 @@ export default defineEventHandler(async (event) => {
   const fx = await latestFx(event)
   const view = await viewUser(event)
   const items = await all<any>(event, `
-    SELECT w.card_name, w.note, w.created_at, w.deck_id, w.base_usd, d.name AS deck, p.usd, p.source
+    SELECT w.card_name, w.note, w.created_at, w.status, w.status_at, w.deck_id, w.base_usd, d.name AS deck, p.usd, p.source
     FROM wishlist w LEFT JOIN decks d ON d.id = w.deck_id LEFT JOIN prices p ON p.card_name = w.card_name
-    WHERE w.user_id = ? ORDER BY p.usd DESC`, view.id)
+    WHERE w.user_id = ? ORDER BY CASE w.status WHEN 'pendiente' THEN 0 WHEN 'comprada' THEN 1 WHEN 'en_camino' THEN 2 ELSE 3 END, p.usd DESC`, view.id)
   const building = await all<any>(event, `
     SELECT d.id, d.name, (SELECT COALESCE(SUM(quantity), 0) FROM deck_cards WHERE version_id = d.current_version_id) AS total
     FROM decks d WHERE d.user_id = ?`, view.id)
   const clp = (usd: number | null) => (usd && fx ? Math.round(usd * fx.clp_per_usd) : null)
   const list = items.map(i => ({
-    name: i.card_name, deckId: i.deck_id, deck: i.deck, note: i.note, usd: i.usd, clp: clp(i.usd), source: i.source,
+    name: i.card_name, status: i.status ?? 'pendiente', statusAt: i.status_at, deckId: i.deck_id, deck: i.deck, note: i.note, usd: i.usd, clp: clp(i.usd), source: i.source,
     baseClp: clp(i.base_usd),
     // Cambio desde que se agregó a la lista (negativo = bajó)
     change: i.base_usd && i.usd ? Math.round((i.usd / i.base_usd - 1) * 100) : null,
@@ -21,6 +21,9 @@ export default defineEventHandler(async (event) => {
     items: list,
     totalUsd: Math.round(list.reduce((a, i) => a + (i.usd ?? 0), 0) * 100) / 100,
     totalClp: list.reduce((a, i) => a + (i.clp ?? 0), 0),
+    // Lo que falta comprar y lo ya comprado (comprada, en camino o llegó)
+    pendingClp: list.filter(i => i.status === 'pendiente').reduce((a, i) => a + (i.clp ?? 0), 0),
+    counts: Object.fromEntries(['pendiente', 'comprada', 'en_camino', 'llego'].map(k => [k, list.filter(i => i.status === k).length])),
     withoutPrice: list.filter(i => !i.usd).length,
     drops: list.filter(i => i.change != null && i.change <= -10),
     building: building.filter(b => b.total < 100).map(b => ({ id: b.id, name: b.name, missing: 100 - b.total })),
