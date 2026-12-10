@@ -100,7 +100,7 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
         <li><span class="num fn">2</span><b>Qué sale</b><span class="small muted">La carta del mazo que menos aporta. Nunca una marcada «elegida a propósito».</span></li>
         <li><span class="num fn">3</span><b>Filtro de funciones</b><span class="small muted">Si el cambio deja alguna función más fuera de rango, se descarta. Si la carta viene de otro mazo, ese mazo tampoco puede quedar peor.</span></li>
         <li><span class="num fn">4</span><b>Filtro de bracket</b><span class="small muted">No sugiere Game Changers que rompan el bracket ni combos de 2 cartas en brackets 3 o menos.</span></li>
-        <li><span class="num fn">5</span><b>Ganancia</b><span class="small muted formula-s">peso del mazo × (valor que entra − valor que sale + mejora del balance) · Principal pesa 3, Secundario 1</span></li>
+        <li><span class="num fn">5</span><b>Ganancia</b><span class="small muted formula-s">peso del mazo × (valor que entra − valor que sale + mejora del balance) · Principal pesa 3, Secundario 1 (los secundarios ordenados por prioridad: el primero 1,5 y el último 1)</span></li>
       </ol>
       <div class="kinds">
         <span class="chip" style="color: var(--gd)">Falta</span><span class="small">cubre una función bajo el rango</span>

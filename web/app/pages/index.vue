@@ -1,7 +1,8 @@
 <script setup lang="ts">
 useHead({ title: 'Mis mazos' })
 // En paralelo: las consultas no dependen entre sí
-const [{ data }, { data: news }] = await Promise.all([
+const { data: me } = useMe()
+const [{ data, refresh }, { data: news }] = await Promise.all([
   useApi('/api/decks', { default: () => ({ fx: null, decks: [] as any[] }) }),
   useApi('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) }),
 ])
@@ -18,14 +19,34 @@ const sizeNote = (d: any) => (d.total === 100 ? '' : d.total < 100 ? `faltan ${1
 
 // Tabla de secundarios ordenable
 const view = useCookie<'tabla' | 'galeria'>('vista_mazos', { default: () => 'tabla' })
-const sortKey = ref<'name' | 'total' | 'bracket' | 'clp' | 'suggestions'>('name')
+const sortKey = ref<'priority' | 'name' | 'total' | 'bracket' | 'clp' | 'suggestions'>('priority')
 const sortDir = ref(1)
 function sortBy(k: typeof sortKey.value) { if (sortKey.value === k) sortDir.value *= -1; else { sortKey.value = k; sortDir.value = k === 'name' ? 1 : -1 } }
 const sorted = computed(() => [...rest.value].sort((a: any, b: any) => {
-  const va = a[sortKey.value] ?? -1, vb = b[sortKey.value] ?? -1
+  const miss = sortKey.value === 'priority' ? 999 : -1      // sin prioridad: al final
+  const va = a[sortKey.value] ?? miss, vb = b[sortKey.value] ?? miss
   return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * sortDir.value
 }))
-const COLS = [['name', 'Mazo'], ['total', 'Cartas'], ['bracket', 'Bracket'], ['clp', 'Valor'], ['suggestions', 'Sug.']] as const
+const COLS = [['priority', 'Prio.'], ['name', 'Mazo'], ['total', 'Cartas'], ['bracket', 'Bracket'], ['clp', 'Valor'], ['suggestions', 'Sug.']] as const
+// Ordenar prioridad de los secundarios (solo en el perfil propio)
+const canOrder = computed(() => !!me.value?.admin && (!me.value?.viewing || me.value.viewing.id === me.value.user?.id))
+const ordering = ref(false), order = ref<any[]>([]), orderErr = ref(''), saving = ref(false)
+function startOrder() {
+  order.value = [...rest.value].sort((a: any, b: any) => (a.priority ?? 999) - (b.priority ?? 999) || a.name.localeCompare(b.name))
+  orderErr.value = ''; ordering.value = true
+}
+function move(i: number, d: number) {
+  const j = i + d
+  if (j < 0 || j >= order.value.length) return
+  const l = [...order.value];[l[i], l[j]] = [l[j], l[i]]; order.value = l
+}
+async function saveOrder() {
+  saving.value = true; orderErr.value = ''
+  try {
+    await adminCall('/api/admin/decks/order', { body: { ids: order.value.map((d: any) => d.id) } })
+    await refresh(); ordering.value = false; sortKey.value = 'priority'; sortDir.value = 1
+  } catch (e: any) { orderErr.value = e.message } finally { saving.value = false }
+}
 const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' : ' ↓') : '')
 </script>
 
@@ -84,8 +105,29 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
             <button type="button" role="radio" :aria-checked="view === 'tabla'" :class="{ on: view === 'tabla' }" @click="view = 'tabla'">Tabla</button>
             <button type="button" role="radio" :aria-checked="view === 'galeria'" :class="{ on: view === 'galeria' }" @click="view = 'galeria'">Galería</button>
           </span>
+          <button v-if="canOrder && rest.length > 1 && !ordering" type="button" class="code lnkb" @click="startOrder">Ordenar prioridad</button>
           <NuxtLink to="/mazos/nuevo" class="code">+ Agregar mazo</NuxtLink>
         </span>
+      </div>
+      <div v-if="ordering" class="card order">
+        <p class="small muted">Arriba = más prioridad. En las sugerencias, el primero pesa ×1,5 y el último ×1, y un mazo no le cede cartas a otro con menos prioridad.</p>
+        <ol class="olist">
+          <li v-for="(d, i) in order" :key="d.id" class="orow">
+            <span class="num opos">{{ i + 1 }}</span>
+            <span class="thumb" :style="{ backgroundImage: art(d) }" aria-hidden="true" />
+            <b class="oname">{{ short(d.name) }}</b>
+            <span class="obtns">
+              <button type="button" class="obtn" :disabled="i === 0" :aria-label="`Subir ${short(d.name)}`" @click="move(i, -1)">↑</button>
+              <button type="button" class="obtn" :disabled="i === order.length - 1" :aria-label="`Bajar ${short(d.name)}`" @click="move(i, 1)">↓</button>
+            </span>
+          </li>
+        </ol>
+        <p v-if="orderErr" class="note err" role="alert">{{ orderErr }}</p>
+        <div class="row">
+          <button type="button" class="btn primary" :disabled="saving" @click="saveOrder">{{ saving ? 'Guardando…' : 'Guardar orden' }}</button>
+          <button type="button" class="btn" @click="ordering = false">Cancelar</button>
+        </div>
+        <p class="small muted">Las sugerencias usan el orden nuevo desde el próximo «Actualizar análisis» o el job diario.</p>
       </div>
       <div v-if="view === 'tabla'" class="scroll">
         <table class="dtable">
@@ -102,6 +144,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
             <tr v-for="d in sorted" :key="d.id">
               <td class="code muted hide-sm">{{ String(d.id).padStart(3, '0') }}</td>
               <td><NuxtLink :to="`/mazos/${d.id}`" class="thumb" :style="{ backgroundImage: art(d) }" :aria-label="short(d.name)" /></td>
+              <td class="num">{{ d.priority ?? '—' }}</td>
               <td><NuxtLink :to="`/mazos/${d.id}`" class="dlink"><b>{{ short(d.name) }}</b></NuxtLink></td>
               <td class="num">{{ d.total }}<span v-if="sizeNote(d)" style="color: var(--wn)" class="hide-sm"> · {{ sizeNote(d) }}</span></td>
               <td class="num">B{{ d.bracket ?? '—' }}<span v-if="d.playsAs && d.playsAs !== d.bracket" class="muted"> / B{{ d.playsAs }}</span></td>
@@ -115,7 +158,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
       <div v-else class="rest-grid">
         <NuxtLink v-for="d in sorted" :key="d.id" :to="`/mazos/${d.id}`" class="tilecard">
           <div class="art" :style="{ backgroundImage: art(d) }" />
-          <p class="code" :style="{ color: deckColors(d.identity).accent }">{{ deckCode(d) }}</p>
+          <p class="code" :style="{ color: deckColors(d.identity).accent }">{{ d.priority ? `#${d.priority} · ` : '' }}{{ deckCode(d) }}</p>
           <b>{{ short(d.name) }}</b>
           <span class="num small">{{ d.total }} · B{{ d.bracket ?? '—' }} · {{ fmtClp(d.clp) }}</span>
         </NuxtLink>
@@ -146,6 +189,17 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
 .hfoot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 6px; }
 .w-n { width: 48px; }
 .w-a { width: 62px; }
+.lnkb { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ac); text-decoration: underline; text-underline-offset: 3px; }
+.order { gap: 10px; }
+.olist { list-style: none; margin: 0; padding: 0; }
+.orow { display: grid; grid-template-columns: 28px 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--ln); }
+.opos { font-weight: 700; }
+.orow .thumb { display: block; width: 52px; height: 36px; background-size: cover; background-position: center 30%; }
+.oname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obtns { display: flex; gap: 6px; }
+.obtn { font: 700 14px/1 var(--code); border: 1px solid var(--ink); background: transparent; color: var(--ink); width: 40px; height: 40px; cursor: pointer; }
+.obtn:disabled { opacity: .25; cursor: default; }
+.obtn:not(:disabled):hover { background: var(--ink); color: var(--bg); }
 .sort { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
 .thumb { display: block; width: 48px; height: 32px; background-size: cover; background-position: center 30%; }
 .dlink { color: var(--ink); text-decoration: none; }

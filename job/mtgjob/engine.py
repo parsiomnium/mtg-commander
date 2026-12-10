@@ -43,6 +43,7 @@ class Deck:
     commander_tags: set[str] = field(default_factory=set)
     kept: set[str] = field(default_factory=set)            # «la elegí a propósito»: nunca se propone sacarla
     ramp_bonus: int = 0                                    # perfil: el motor de maná cuenta como N cartas de ramp
+    priority: int | None = None                            # orden entre secundarios (1 = más prioridad)
 
     @property
     def total(self) -> int:
@@ -158,10 +159,24 @@ class Engine:
                 "deficit": best, "core": round(core, 2), "fit": round(core + self.g * best["value"], 2)}
 
     def _weight(self, deck: Deck) -> float:
-        return self.tier_w.get(deck.tier, 1.0)
+        return round(self.tier_w.get(deck.tier, 1.0) * self._prio_factor(deck), 3)
+
+    def _prio_factor(self, deck: Deck) -> float:
+        """Secundarios ordenados: el primero pesa ×1,5 y el último ×1; los sin orden, ×1."""
+        if deck.tier == "principal" or deck.priority is None:
+            return 1.0
+        ranked = sorted(d.priority for d in self.decks if d.tier != "principal" and d.priority is not None)
+        k = len(ranked)
+        pos = ranked.index(deck.priority)
+        return 1.5 if k == 1 else 1 + 0.5 * (k - 1 - pos) / (k - 1)
 
     def _can_donate(self, donor: Deck, target: Deck) -> bool:
-        return donor.tier != "principal" or target.tier == "principal"
+        if donor.tier == "principal":
+            return target.tier == "principal"
+        if target.tier == "principal" or donor.priority is None:
+            return True
+        # Entre secundarios: uno con más prioridad no le da cartas a uno con menos (o sin orden)
+        return target.priority is not None and target.priority < donor.priority
 
     def _completes_two_card_combo(self, name: str, deck: Deck) -> bool:
         return any(c["missing"] == [name] and len(c["cards"]) == 2 for c in deck.combos_almost)
@@ -526,7 +541,8 @@ class Engine:
             allowed = self._can_donate(a, target)
             blocked = None
             if not allowed:
-                blocked = f"{a.name} es Principal y {target.name} es Secundario"
+                blocked = (f"{a.name} es Principal y {target.name} es Secundario" if a.tier == "principal"
+                           else f"{a.name} tiene más prioridad que {target.name}")
             elif bal_a["worse"]:
                 allowed, blocked = False, f"{a.name} quedaría fuera de rango en " + ", ".join(ROLE_LABELS.get(r, r) for r in bal_a["worse"])
             elif net < self.min_gain:

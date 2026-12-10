@@ -436,3 +436,25 @@ class DirectCompareTest(unittest.TestCase):
                     C("Sythis, Harvest's Hand", "{G}{W}", 2, "Legendary Enchantment Creature — Nymph", "Whenever you cast an enchantment spell, you gain 1 life and draw a card."),
                     [C("x", "{G}", 1, "Creature — Elf", "")] * 30, "WG")
         self.assertIsNone(r)   # cuesta más
+
+
+class PriorityTest(unittest.TestCase):
+    def test_weights_and_donors(self):
+        from mtgjob.engine import Context, Deck, Engine
+        settings = {"weight_inclusion": .5, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        ctx = Context({}, {}, {}, {}, {}, settings)
+        mk = lambda i, tier, p: Deck(i, f"D{i}", tier, [f"C{i}"], "G", {}, priority=p)
+        main, a, b, c, free = mk(1, "principal", None), mk(2, "secundario", 1), mk(3, "secundario", 2), mk(4, "secundario", 3), mk(5, "secundario", None)
+        eng = Engine([main, a, b, c, free], ctx)
+        self.assertEqual(eng._weight(a), 1.5)
+        self.assertEqual(eng._weight(b), 1.25)
+        self.assertEqual(eng._weight(c), 1.0)
+        self.assertEqual(eng._weight(free), 1.0)
+        self.assertEqual(eng._weight(main), 3)
+        self.assertFalse(eng._can_donate(a, b))     # el de más prioridad no le da al de menos
+        self.assertTrue(eng._can_donate(b, a))
+        self.assertFalse(eng._can_donate(a, free))
+        self.assertTrue(eng._can_donate(free, c))
+        self.assertTrue(eng._can_donate(c, main))
+        self.assertFalse(eng._can_donate(main, a))

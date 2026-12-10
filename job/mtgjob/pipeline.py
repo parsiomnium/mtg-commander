@@ -450,6 +450,7 @@ class Pipeline:
                              strategy_tags=strategy_tags([t["name"] for t in themes], d.get("strategy_note")),
                              commander_tags=cmd_tags, kept=kept.get(d["id"], set()),
                              ramp_bonus=prof["mana"]["ramp_equiv"] if prof["mana"]["on"] else 0,
+                             priority=d.get("priority"),
                              combos_almost=extra.get(d["id"], {}).get("almost", [])))
         rej = self.db.query("SELECT card_name, out_name, category FROM direct_rejects WHERE user_id = ?", [uid])
         cats: dict[str, int] = {}

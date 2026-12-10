@@ -113,3 +113,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - `<CardTile>` ya no tiene «Qué hace»: imagen y nombre abren la ficha global (`useCardView`), con `list` para navegar entre cartas.
 - Pestaña EDHREC del mazo: botón «+ Compras» en «Muy jugadas…» (`/api/admin/wishlist` con deckId); muestra «✓ En compras».
 - Lista de compras con estado (migración 0013: `wishlist.status` pendiente/comprada/en_camino/llego + `status_at`). Arriba «Falta comprar» (solo pendientes) y conteo por estado; orden por estado.
+
+## Prioridad de secundarios (dic 2026)
+- `decks.priority` (migración 0014; 1 = más prioridad, NULL = sin orden). Inicio → «Ordenar prioridad» (↑↓, `POST /api/admin/decks/order`), columna «Prio.» y orden por defecto.
+- Motor: peso secundario × (1 + 0,5·(k−1−pos)/(k−1)) → primero ×1,5, último ×1, sin orden ×1. `_can_donate`: un secundario no cede a otro con menos prioridad o sin orden.
