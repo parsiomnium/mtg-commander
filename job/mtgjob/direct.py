@@ -17,11 +17,11 @@ NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "x
 DRAWBACKS = {
     "exilia cartas propias": r"exile the top \w+ cards? of your library",
     "pierde vida": r"\blose (?:\d+|x|\w+) life|\bpay \d+ life|\blose life equal",
-    "descarta": r"(?<!player )(?<!opponent )\bdiscards?\b",
+    "descarta": r"(?<!player )(?<!opponent )(?<!then )\bdiscards?\b",
     "se sacrifica": r"sacrifice (?:~|this|it)\b",
     "se va al fondo": r"on the bottom of (?:its owner's|your) library",
     "entra girada": r"enters (?:the battlefield )?tapped",
-    "beneficia al rival": r"(?:its|that \w+'s) controller (?:may )?(?:gains?|search|creates?|draws?|puts?|scry)|"
+    "beneficia al rival": r"(?:its|that \w+'s) controller (?:may )?(?:gains?|search|creates?|draws?|puts?|scry|investigates)|"
                           r"that player (?:may )?(?:gains?|draws?|creates?|search|puts?)|each opponent (?:may )?(?:draws?|gains?|creates?)",
     "costo adicional": r"as an additional cost",
     "solo una vez": r"once each turn|activate only once|activate only as a sorcery",
