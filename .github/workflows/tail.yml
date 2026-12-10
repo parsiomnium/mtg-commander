@@ -1,0 +1,40 @@
+name: Ver errores del Worker
+
+# Diagnóstico: escucha los logs del Worker mientras pide una ruta y muestra los errores.
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: Ruta a pedir
+        default: /sugerencias
+
+jobs:
+  tail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Logs
+        working-directory: web
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            export CLOUDFLARE_ACCOUNT_ID=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts?per_page=5" | python3 -c "import json,sys; print(json.load(sys.stdin)['result'][0]['id'])")
+          fi
+          npx -y wrangler@4 tail mtg-commander --format json > /tmp/tail.log 2>&1 &
+          sleep 25
+          for i in 1 2; do curl -s -o /dev/null -w "%{http_code}\n" "https://mtg-commander.parsiomnium.workers.dev${{ inputs.path }}"; sleep 3; done
+          sleep 8; kill %1 || true
+          python3 - <<'PY'
+          import json
+          raw = open('/tmp/tail.log').read()
+          print(raw[:400])
+          for chunk in raw.split('\n{'):
+              if 'exceptions' in chunk or '"level": "error"' in chunk or 'error' in chunk.lower():
+                  print(chunk[:3000]); print('----')
+          PY
