@@ -463,6 +463,8 @@ class Engine:
     def land_upgrades(self, target: Deck, owned: set[str]) -> list[dict]:
         """Tierra por tierra: una tierra disponible mejor que una del mazo (más colores útiles o entra enderezada).
         No cambia la cantidad de tierras ni las funciones."""
+        if not hasattr(self, "land_log"):
+            self.land_log = []
         colors = set(target.identity)
         if len(colors) < 2:
             return []
@@ -514,18 +516,23 @@ class Engine:
                 score = 8 * more_cols + 6 * faster + (0.1 * o.get("q", 0))   # entre básicas, la de más copias
                 options.append({**o, "score": score, "more": more_cols, "faster": faster})
             if not options:
+                self.land_log.append(f"{target.name[:12]} · {name}: ninguna tierra peor para sacar")
                 continue
             options.sort(key=lambda o: -o["score"])
             t_terms = self.terms(name, target)
 
+            def core(o, t_o):
+                return 0.0 if o["x"] in BASIC_LANDS else t_o["core"]
+
             def as_swap(o):
                 t_o = self.terms(o["x"], target)
-                g = round(self._weight(target) * (o["score"] + 0.3 * (t_terms["core"] - t_o["core"])), 2)
+                g = round(self._weight(target) * (o["score"] + 0.3 * (t_terms["core"] - core(o, t_o))), 2)
                 return {"x": o["x"], "t_out": t_o, "bal": {"value": 0.0, "worse": [], "changes": []}, "gain": g}
             best = options[0]
             t_out = self.terms(best["x"], target)
-            gain = round(self._weight(target) * (best["score"] + 0.3 * (t_terms["core"] - t_out["core"])), 2)
+            gain = round(self._weight(target) * (best["score"] + 0.3 * (t_terms["core"] - core(best, t_out))), 2)
             if gain < self.min_gain:
+                self.land_log.append(f"{target.name[:12]} · {name}: ganancia baja {gain} frente a {best['x']}")
                 continue
             # Otras que pueden salir (para elegir): siempre al menos una básica si la hay
             rest = options[1:]
@@ -544,6 +551,8 @@ class Engine:
             d = self._detail(name, target, t_terms, pick, [as_swap(o) for o in alts])
             inv = self.ctx.inventory.get(name) or {}
             if not inv.get("free_qty") and not any(x["allowed"] for x in d.get("donors", [])):
+                self.land_log.append(f"{target.name[:12]} · {name}: sin copia libre ni mazo que la ceda "
+                                     + "; ".join(f"{x['deck'][:12]}: {x['blocked']}" for x in d.get("donors", [])))
                 continue                                    # no hay copia libre ni mazo que pueda cederla
             d.update({"priority": 2, "kind": "tierra", "kind_label": "Mejora de tierra", "kind_roles": [],
                       "direct": why, "confidence": "alta", "direct_category": "land"})

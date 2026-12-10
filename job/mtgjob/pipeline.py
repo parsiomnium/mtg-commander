@@ -577,6 +577,8 @@ class Pipeline:
                 suggestions += mine
                 self.store_insights(engine, decks, members)
                 self.say(f"Sugerencias persona {uid}: {len(mine)}")
+                for line in getattr(engine, "land_log", [])[:40]:
+                    print(f"  tierra · {line}")
             self.store_suggestions(suggestions)
             self.say(f"Sugerencias: {len(suggestions)}")
         except Exception:  # noqa: BLE001
