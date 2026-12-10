@@ -30,7 +30,7 @@ const short = (n: string) => n.split(',')[0]
       <template v-if="loaded">
         <span>{{ card.free ? `${card.free} libre${card.free > 1 ? 's' : ''}` : 'sin copias libres' }}</span>
         <NuxtLink v-for="d in card.decks" :key="d.id" :to="`/mazos/${d.id}`" @click="emit('update:index', -1)">{{ short(d.name) }}{{ d.quantity > 1 ? ` ×${d.quantity}` : '' }}</NuxtLink>
-        <span v-if="!card.free && !card.decks?.length" class="muted">no la tienes</span>
+        <span v-if="!card.free && !card.decks?.length" class="muted">no está en la colección</span>
       </template>
       <span v-else class="muted">cargando…</span>
     </div>

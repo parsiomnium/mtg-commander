@@ -383,7 +383,7 @@ class Engine:
         extra_strat = sorted((t_in - t_out) & (deck.strategy_tags | deck.commander_tags | commander_match(t_in, deck.commander_tags)))
         if extra_strat:
             bonus += 10 * len(extra_strat)
-            why.append("además " + ", ".join(TAG_LABELS[t] for t in extra_strat) + " (tu estrategia)")
+            why.append("además " + ", ".join(TAG_LABELS[t] for t in extra_strat) + " (estrategia del mazo)")
         if self._fast(c) and not self._fast(cx):
             bonus += 5
             why.append("es instantáneo")
@@ -457,9 +457,9 @@ class Engine:
             if h["inclusion"] >= 20:
                 why.append(f"en el {h['inclusion']:.0f} % de los mazos {h['name']}")
         if t["strategy_tags"] and not any(h["inclusion"] >= 20 for h in t["themes"]):
-            why.append("sirve a tu estrategia: " + ", ".join(x["label"] for x in t["strategy_tags"]))
+            why.append("sirve a la estrategia del mazo: " + ", ".join(x["label"] for x in t["strategy_tags"]))
         if t["commander_tags"]:
-            why.append("activa a tu comandante: " + ", ".join(x["label"] for x in t["commander_tags"]))
+            why.append("activa al comandante: " + ", ".join(x["label"] for x in t["commander_tags"]))
         return why
 
     def _why_out(self, x: str, t: dict, bal: dict, deck: Deck) -> list[str]:
@@ -469,14 +469,14 @@ class Engine:
         elif t["inclusion"] < 15:
             why.append(f"poco jugada ({t['inclusion']:.0f} %)")
         if not t["strategy_tags"] and not any(h["inclusion"] >= 20 for h in t["themes"]) and t["strategy"] == 0:
-            why.append("no sirve a tu estrategia")
+            why.append("no sirve a la estrategia del mazo")
         if not t["commander_tags"]:
             why.append("no activa al comandante")
         for r in self.roles(x):
             rg = deck.ranges.get(r)
             have = self._roles_have.get(deck.id, {}).get(r, 0)
             if rg and have > rg["hi"]:
-                why.append(f"te sobra {ROLE_LABELS.get(r, r)} ({have}, rango {rg['lo']:g}–{rg['hi']:g})")
+                why.append(f"sobra {ROLE_LABELS.get(r, r)} ({have}, rango {rg['lo']:g}–{rg['hi']:g})")
         return why
 
     @staticmethod

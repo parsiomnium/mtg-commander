@@ -59,8 +59,8 @@ async function remove(name: string) {
       </table></div>
     </section>
     <section id="nuevas" class="card">
-      <h2>Cartas nuevas para tus comandantes</h2>
-      <p class="small muted">Lista «New Cards» de EDHREC para cada comandante y para las estrategias que elegiste, sin las que ya tienes en ese mazo. Se actualiza cada día.</p>
+      <h2>Cartas nuevas para los comandantes</h2>
+      <p class="small muted">Lista «New Cards» de EDHREC para cada comandante y para las estrategias elegidas, sin las que ya están en ese mazo. Se actualiza cada día.</p>
       <p v-if="!news.newCards.length" class="small muted">Nada nuevo por ahora.</p>
       <div v-else class="scroll"><table>
         <thead><tr><th /><th>Carta</th><th>Mazo</th><th class="hide-sm">Estrategia</th><th class="r">Se juega</th><th class="r">Precio</th><th /></tr></thead>

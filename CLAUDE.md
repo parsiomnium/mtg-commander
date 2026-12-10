@@ -7,6 +7,7 @@ Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña d
 - Dueña: jugadora chilena de Commander (MTG). Escribe en español; responde en **español de Chile, corto y directo**. No lee respuestas largas: lo esencial primero, sin repetir pasos.
 - Quiere hacer **lo mínimo posible a mano**: haz tú el trabajo (git, deploy, workflows) y avísale solo lo que necesita saber.
 - Pide **propuesta antes de cambios grandes** ("no te adelantes"). Las preguntas van en el chat, nunca dentro de documentos.
+- **Textos de la web en tono neutro o en función del mazo** («Falta Robo», «el mazo tiene…»), nunca «tú/tu/te»: la usan varias personas.
 - La web es una **herramienta de datos, no decide por ella**. Ella juega y decide; su criterio y sus gustos mandan. Cada recomendación muestra números, fuente y motivo. "Si una carta tiene 100 % pero no me gusta, no me interesa."
 
 ## Producción
@@ -28,7 +29,7 @@ Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña d
 ## Decisiones del producto
 
 - **Mazos:** 13. Niveles solo **Principal** y **Secundario**. Un Principal solo cede cartas a otro Principal.
-- **Bracket oficial** (calculado con criterios oficiales) separado de **"lo juego en"**. Kwia Vigorbloom e Ingris Stingerquill se juegan en bracket 3.
+- **Bracket oficial** (criterios oficiales). El selector «lo juego en» se quitó de la web (10-12-2026); el valor guardado (`bracket_override`, Kwia e Ingris = 3) aún lo usa el motor para filtrar Game Changers.
 - **No empujar combos** (no le gustan). Sí le gustan tutores y turnos extra. El plan de bracket es seleccionable (2, 3 o 4).
 - **Tamaño real respetado:** Ingris tiene 110 cartas; las cartas para llegar a 100 son solo información (desplegable en "Avisos").
 - **Sugerencias:** "agregar X al mazo B, sale Y". De dónde sacar X: copia libre conocida → si no se sabe, preguntar una vez "¿tienes otra copia?" y recordar → si no, mostrar "comprar" (Card Kingdom en CLP) y "mover desde mazo A" (ganancia neta) lado a lado; decide ella. Nunca asumir que una carta se mueve sola.
@@ -103,3 +104,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - `decks.profile` (JSON; NULL = detectado del texto del comandante): motor de maná (cuenta como N ramp y resta N tierras recomendadas), motor de robo (baja el mínimo de Robo), «pocas tierras a propósito» (apaga el aviso). Kwia: lotus al ganar vida, una vez por turno → 4 ramp, −3 tierras (editable en Estrategia). Misma lógica en `web/server/utils/profile.ts` y `job/mtgjob/profile.py`.
 - Con motor de maná y tierras suficientes, Avisos muestra «Te sobra maná: en qué gastarlo» (cartas con X, libres primero).
 - Mejora directa (`Engine.direct`): carta propia que cumple todas las funciones y etiquetas de una del mazo, sin costar más ni perder el cuerpo, y además cuesta menos / suma función / suma etiqueta de estrategia / es instantánea. Hasta 4 por mazo, aunque las funciones estén en rango. Etiqueta «Mejora directa».
+
+## Guía y perfiles
+- `/como-funciona`: guía visual de datos, cálculos y sugerencias (enlace arriba y en Ajustes). Mantenerla al día si cambia un cálculo.
+- 10-12-2026: Lathliss (11) y Quintorius (12) pasaron al perfil de Kshu (migración 0011).

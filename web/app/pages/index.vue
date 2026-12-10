@@ -38,8 +38,8 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
       </button>
     </div>
     <div v-if="news.newCards.length || news.drops.length" class="newsline">
-      <NuxtLink v-if="news.newCards.length" to="/compras#nuevas" class="code"><span style="color: var(--ac)">● {{ news.newCards.length }} cartas nuevas</span> para tus comandantes ›</NuxtLink>
-      <NuxtLink v-if="news.drops.length" to="/compras" class="code"><span style="color: var(--gd)">↓ {{ news.drops.length }} bajaron de precio</span> en tu lista de compras ›</NuxtLink>
+      <NuxtLink v-if="news.newCards.length" to="/compras#nuevas" class="code"><span style="color: var(--ac)">● {{ news.newCards.length }} cartas nuevas</span> para los comandantes ›</NuxtLink>
+      <NuxtLink v-if="news.drops.length" to="/compras" class="code"><span style="color: var(--gd)">↓ {{ news.drops.length }} bajaron de precio</span> en la lista de compras ›</NuxtLink>
     </div>
     <div v-if="showSplit" class="card split">
       <p class="code muted">Card Kingdom, impresión más barata · dólar {{ data.fx ? `$${fmtNum(data.fx.clp_per_usd)} (${fmtDate(data.fx.date)})` : 'sin datos' }}</p>
@@ -63,7 +63,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
             <table class="spec">
               <tbody>
                 <tr><td class="code muted">Cartas</td><td class="num">{{ d.total }} <span v-if="sizeNote(d)" style="color: var(--wn)">({{ sizeNote(d) }})</span></td></tr>
-                <tr><td class="code muted">Bracket of. / juegas</td><td class="num">B{{ d.bracket ?? '—' }} / B{{ d.playsAs ?? d.bracket ?? '—' }}</td></tr>
+                <tr><td class="code muted">Bracket oficial</td><td class="num">B{{ d.bracket ?? '—' }}</td></tr>
                 <tr><td class="code muted">Valor</td><td class="num">{{ fmtClp(d.clp) }}</td></tr>
               </tbody>
             </table>

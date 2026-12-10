@@ -36,7 +36,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
         <p class="code muted">Toca un encabezado para ordenar</p>
       </div>
       <p v-if="err" class="note err">{{ err }}</p>
-      <p v-if="!data.options.length" class="small muted">No hay cartas de {{ label.toLowerCase() }} en los datos de EDHREC para este comandante (o ya las tienes todas).</p>
+      <p v-if="!data.options.length" class="small muted">No hay cartas de {{ label.toLowerCase() }} en los datos de EDHREC para este comandante (o el mazo ya las tiene todas).</p>
       <div v-else class="scroll">
         <table class="otable">
           <thead>
@@ -45,7 +45,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
               <th class="r"><button type="button" class="sort" @click="sortBy('inclusion')">{{ short }} %{{ arrow('inclusion') }}</button></th>
               <th v-for="t in data.themes" :key="t.theme" class="r"><button type="button" class="sort" @click="sortBy('t:' + t.theme)">{{ t.name }} %{{ arrow('t:' + t.theme) }}</button></th>
               <th class="r hide-sm"><button type="button" class="sort" @click="sortBy('synergy')">Sinergia{{ arrow('synergy') }}</button></th>
-              <th>La tienes</th>
+              <th>En la colección</th>
               <th class="r"><button type="button" class="sort" @click="sortBy('clp')">Precio{{ arrow('clp') }}</button></th>
               <th class="w-x" />
             </tr>
@@ -78,7 +78,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
       <p class="small muted">✕ = no me gusta: no vuelve a aparecer en ningún mazo (se deshace en Ajustes).</p>
 
       <template v-if="data.mine.length">
-        <p class="code" style="margin-top: 10px">Tus cartas de {{ label }} · de menos a más jugada con {{ short }}</p>
+        <p class="code" style="margin-top: 10px">Cartas del mazo de {{ label }} · de menos a más jugada con {{ short }}</p>
         <div class="scroll">
           <table class="otable">
             <thead><tr><th>Carta</th><th class="r">{{ short }} %</th><th v-for="t in data.themes" :key="t.theme" class="r">{{ t.name }} %</th><th class="r">Sinergia</th></tr></thead>

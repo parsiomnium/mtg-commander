@@ -35,10 +35,10 @@ async function addAll() {
   const r: any = await call({ action: 'agregar' })
   if (r?.ok) msg.value = `Listo: ${r.added} copias libres agregadas. ${r.analysis?.immediate ? 'El análisis ya partió: en unos minutos aparecen en las sugerencias.' : 'Aparecen en las sugerencias con el próximo análisis.'}`
 }
-const undo = () => call({ action: 'deshacer' }, 'Lote deshecho: se restaron esas copias de tu colección.')
+const undo = () => call({ action: 'deshacer' }, 'Lote deshecho: se restaron esas copias de la colección.')
 const discard = () => call({ action: 'descartar' }, 'Lote descartado.')
 const STATUS: Record<string, [string, string]> = { ok: ['✓ Segura', 'good'], duda: ['? Revisar', 'warnc'], no: ['✕ Sin leer', 'bad'] }
-const BSTATUS: Record<string, string> = { pendiente: 'Pendiente de revisar', agregado: 'Agregado a tu colección', deshecho: 'Deshecho', descartado: 'Descartado' }
+const BSTATUS: Record<string, string> = { pendiente: 'Pendiente de revisar', agregado: 'Agregado a la colección', deshecho: 'Deshecho', descartado: 'Descartado' }
 const confirmUndo = ref(false)
 </script>
 
@@ -49,7 +49,7 @@ const confirmUndo = ref(false)
       <h1>{{ data.batch.label }} · {{ active.length }} cartas</h1>
       <span class="code" :class="{ muted: data.batch.status !== 'pendiente' }">{{ BSTATUS[data.batch.status] }}</span>
     </div>
-    <p class="muted">{{ data.batch.photos ? `${data.batch.photos} fotos · ` : '' }}Leí las cartas de tus fotos. Revisa solo lo amarillo y lo rojo; lo verde está seguro.</p>
+    <p class="muted">{{ data.batch.photos ? `${data.batch.photos} fotos · ` : '' }}Cartas leídas de las fotos. Revisar solo lo amarillo y lo rojo; lo verde está seguro.</p>
 
     <div class="sum">
       <span class="chip good">{{ counts.ok }} seguras</span>
@@ -65,7 +65,7 @@ const confirmUndo = ref(false)
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
 
     <div class="card"><div class="scroll"><table>
-      <thead><tr><th>Estado</th><th>Carta</th><th>Cantidad</th><th class="hide-sm">Ya en tu colección</th><th /></tr></thead>
+      <thead><tr><th>Estado</th><th>Carta</th><th>Cantidad</th><th class="hide-sm">Ya en la colección</th><th /></tr></thead>
       <tbody>
         <tr v-for="i in shown" :key="i.id">
           <td><span class="chip" :class="STATUS[i.status][1]">{{ STATUS[i.status][0] }}</span><br><span class="small muted">foto {{ i.photo ?? '—' }}</span></td>
@@ -103,7 +103,7 @@ const confirmUndo = ref(false)
     <p v-if="!shown.length" class="small muted">Nada en este grupo.</p>
 
     <div v-if="editable" class="apply">
-      <span>Se agregan <b>{{ counts.copies }} copias libres</b> a tu colección. Queda en el historial como «{{ data.batch.label }}».</span>
+      <span>Se agregan <b>{{ counts.copies }} copias libres</b> a la colección. Queda en el historial como «{{ data.batch.label }}».</span>
       <span class="row">
         <button class="btn" type="button" :disabled="busy" @click="discard">Descartar lote</button>
         <button class="btn primary" type="button" :disabled="busy || counts.duda + counts.no > 0" @click="addAll">{{ counts.duda + counts.no > 0 ? `Revisa ${counts.duda + counts.no} primero` : `Agregar ${counts.copies} a la colección` }}</button>
@@ -111,7 +111,7 @@ const confirmUndo = ref(false)
     </div>
     <div v-else-if="data.canEdit && data.batch.status === 'agregado'" class="apply">
       <span class="small muted">Agregado el {{ new Date(data.batch.appliedAt).toLocaleString('es-CL') }}.</span>
-      <span v-if="confirmUndo" class="row"><span class="small">¿Restar estas {{ counts.copies }} copias de tu colección?</span><button class="btn" type="button" :disabled="busy" @click="undo">Sí, deshacer</button><button class="btn link" type="button" @click="confirmUndo = false">No</button></span>
+      <span v-if="confirmUndo" class="row"><span class="small">¿Restar estas {{ counts.copies }} copias de la colección?</span><button class="btn" type="button" :disabled="busy" @click="undo">Sí, deshacer</button><button class="btn link" type="button" @click="confirmUndo = false">No</button></span>
       <button v-else class="btn" type="button" @click="confirmUndo = true">Deshacer lote</button>
     </div>
   </main>

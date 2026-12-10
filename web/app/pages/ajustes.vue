@@ -40,6 +40,7 @@ async function save() {
 <template>
   <main class="wrap" style="max-width: 720px">
     <h1>Ajustes</h1>
+    <NuxtLink to="/como-funciona" class="code">Cómo funciona la web →</NuxtLink>
     <section class="card">
       <h2>Perfiles</h2>
       <p class="small muted">Todos los perfiles se pueden mirar; cada persona edita solo lo suyo. Máximo {{ me?.maxUsers }}.</p>
@@ -71,8 +72,8 @@ async function save() {
       <p v-if="err" class="note err" role="alert">{{ err }}</p>
     </section>
     <section class="card">
-      <h2>Cartas que no te gustan</h2>
-      <p class="small muted">No se sugieren ni aparecen como opción en ningún mazo. Si te arrepientes, deshazlo aquí.</p>
+      <h2>Cartas descartadas («no me gusta»)</h2>
+      <p class="small muted">No se sugieren ni aparecen como opción en ningún mazo. Se puede deshacer aquí.</p>
       <p v-if="!prefs.prefs.length" class="small muted">Ninguna por ahora. Se marcan con «No me gusta» en Sugerencias o con ✕ en las opciones de una función.</p>
       <table v-else>
         <tbody>

@@ -5,7 +5,7 @@ const pct = (v: number) => `${Math.min(100, (v / Math.max(1, props.max)) * 100)}
 </script>
 
 <template>
-  <span class="rb" role="img" :aria-label="`${r.label}: tienes ${r.have}${r.rangeSources >= 2 ? `, rango ${r.lo} a ${r.hi}` : ''}${r.avg != null ? `, típico ${r.avg}` : ''}`">
+  <span class="rb" role="img" :aria-label="`${r.label}: ${r.have} en el mazo${r.rangeSources >= 2 ? `, rango ${r.lo} a ${r.hi}` : ''}${r.avg != null ? `, típico ${r.avg}` : ''}`">
     <i class="fill" :style="{ width: pct(r.have), background: color }" />
     <b v-if="r.rangeSources >= 2 && r.hi > 0" class="box" :style="{ left: pct(r.lo), width: `max(4px, ${pct(Math.max(r.hi - r.lo, 0))})` }" />
     <em v-if="r.avg" class="typ" :style="{ left: `calc(${pct(r.avg)} - 1px)` }" />

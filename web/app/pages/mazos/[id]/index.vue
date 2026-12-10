@@ -51,8 +51,8 @@ const removeCard = (name: string) => act(async () => {
   await adminCall(`/api/admin/decks/${id.value}/cards`, { body: { remove: name } }); confirmOut.value = null
 }, 'Carta sacada. Haz el mismo cambio en Moxfield.')
 // Tus elecciones propias
-const PICK_FILTERS = [{ key: 'sin_razon', label: 'Sin razón clara' }, { key: 'justificada', label: 'Se justifican' }, { key: 'propia', label: 'Elegidas por ti' }, { key: 'todas', label: 'Todas' }]
-const VERDICT: Record<string, string> = { sin_razon: 'Sin razón clara · candidata a salir', justificada: 'Se justifica', propia: 'La elegiste a propósito' }
+const PICK_FILTERS = [{ key: 'sin_razon', label: 'Sin razón clara' }, { key: 'justificada', label: 'Se justifican' }, { key: 'propia', label: 'Elegidas a propósito' }, { key: 'todas', label: 'Todas' }]
+const VERDICT: Record<string, string> = { sin_razon: 'Sin razón clara · candidata a salir', justificada: 'Se justifica', propia: 'Elegida a propósito' }
 const pickFilter = ref('sin_razon')
 const pickCount = (k: string) => (data.value?.picks?.cards ?? []).filter((c: any) => k === 'todas' || c.verdict === k).length
 const shownPicks = computed(() => (data.value?.picks?.cards ?? []).filter((c: any) => pickFilter.value === 'todas' || c.verdict === pickFilter.value))
@@ -156,18 +156,18 @@ async function stepBasic(name: string, d: 1 | -1) {
   basicBusy.value = false
 }
 const heroBg = computed(() => data.value?.deck.commanderOid ? `url(/img/art_crop/${data.value.deck.commanderOid}), ${colors.value.art}` : colors.value.art)
-const ROLE_WHAT: Record<string, string> = { ramp: 'acelerar tu maná', robo: 'robar más cartas', removal: 'sacar una amenaza', wipes: 'limpiar la mesa', proteccion: 'cuidar lo tuyo', tutores: 'buscar una carta', counters: 'anular un hechizo' }
+const ROLE_WHAT: Record<string, string> = { ramp: 'acelerar el maná', robo: 'robar más cartas', removal: 'sacar una amenaza', wipes: 'limpiar la mesa', proteccion: 'proteger lo propio', tutores: 'buscar una carta', counters: 'anular un hechizo' }
 function verdict(r: any) {
   // Con rango (mazo promedio general + estrategias de EDHREC): bajo el mínimo = te faltan; sobre el máximo = sobran.
   if (r.rangeSources >= 2 && r.hi > 0) {
-    if (r.have < r.lo) return { text: `Te faltan ${r.lo - r.have}`, short: true, none: false }
+    if (r.have < r.lo) return { text: `Faltan ${r.lo - r.have}`, short: true, none: false }
     if (r.have > r.hi) return { text: `+${r.have - r.hi} sobre el rango`, short: false, none: false }
     return { text: 'Dentro del rango', short: false, none: false }
   }
   if (r.avg == null) return { text: `${r.have} · sin promedio`, short: false, none: true }
   const diff = r.have - r.avg
   if (r.avg === 0) return { text: r.have ? `${r.have} · no es común` : 'No se usa', short: false, none: true }
-  if (diff < 0) return { text: `Te faltan ${-diff}`, short: true, none: false }
+  if (diff < 0) return { text: `Faltan ${-diff}`, short: true, none: false }
   if (diff === 0) return { text: 'Justo lo normal', short: false, none: false }
   return { text: `+${diff} sobre lo normal`, short: false, none: false }
 }
@@ -286,7 +286,7 @@ function toggleTheme(t: string) {
 const saveStrategy = () => {
   if (!canEdit.value) return askEdit()
   return act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { themes: draftThemes.value, strategyNote: draftNote.value } }),
-    'Estrategia guardada. Si elegiste una nueva, sus datos llegan con la próxima actualización diaria.')
+    'Estrategia guardada. Si se eligió una nueva, sus datos llegan con la próxima actualización diaria.')
 }
 const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: string) => d.split(',')[0]).join(', ')}`] : []), ...(c.free ? [`${c.free} libre(s)`] : [])].join(' · ')
 </script>
@@ -308,7 +308,6 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <tbody>
           <tr><td class="code muted">Cartas</td><td class="num big" :style="{ color: data.deck.total !== 100 ? 'var(--wn)' : undefined }">{{ data.deck.total }}</td></tr>
           <tr><td class="code muted">Bracket oficial</td><td class="num big">B{{ official ?? '—' }}</td></tr>
-          <tr><td class="code muted">Lo juegas en</td><td class="num big">B{{ playsAs ?? official ?? '—' }}</td></tr>
           <tr><td class="code muted">Valor</td><td class="num big">{{ fmtClp(data.deck.clp) }}</td></tr>
           <tr><td class="code muted">Actualizado</td><td class="num">{{ fmtDate(data.deck.updatedAt) }}</td></tr>
         </tbody>
@@ -330,7 +329,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       </div>
       <div class="mstats">
         <div><span class="code muted">Cartas</span><b class="num" :style="{ color: data.deck.total !== 100 ? 'var(--wn)' : undefined }">{{ data.deck.total }}{{ data.deck.total === 100 ? ' ✓' : '' }}</b></div>
-        <div><span class="code muted">Bracket</span><b class="num">B{{ official ?? '—' }}{{ playsAs && playsAs !== official ? ` → juega B${playsAs}` : '' }}</b></div>
+        <div><span class="code muted">Bracket</span><b class="num">B{{ official ?? '—' }}</b></div>
         <div><span class="code muted">Valor</span><b class="num">{{ fmtClp(data.deck.clp) }}</b></div>
         <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace><span class="code muted">Estrategia</span><b class="code" :style="{ color: chosenThemes.length ? colors.accent : 'var(--mu)', fontSize: '12px' }">{{ chosenThemes.length ? chosenThemes.map((t: any) => t.name).join(' + ') : 'Elegir ›' }}</b></NuxtLink>
       </div>
@@ -340,9 +339,6 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     <div v-if="canEdit" class="row">
       <label class="field inline">Nivel
         <select :value="data.deck.tier" @change="setTier(($event.target as HTMLSelectElement).value)"><option value="principal">Principal</option><option value="secundario">Secundario</option></select>
-      </label>
-      <label class="field inline">Lo juego en bracket
-        <select :value="playsAs ?? ''" @change="setPlaysAs(($event.target as HTMLSelectElement).value)"><option value="">Igual al oficial</option><option v-for="b in [1, 2, 3, 4, 5]" :key="b" :value="b">{{ b }}</option></select>
       </label>
     </div>
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
@@ -360,18 +356,18 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <section class="card wide">
           <div class="between"><h2>Funciones</h2><span class="code muted">{{ data.edhrec ? `vs ${data.edhrec.numDecks.toLocaleString('es-CL')} mazos · EDHREC` : 'EDHREC aún sin datos' }}</span></div>
           <div class="legend">
-            <span><i class="lg-have" /> <span class="code">Tus cartas</span></span>
+            <span><i class="lg-have" /> <span class="code">Cartas del mazo</span></span>
             <span><i class="lg-box" /> <span class="code">Rango normal</span></span>
             <span><i class="lg-typ" /> <span class="code">Lo típico</span></span>
             <span><i class="lg-low" /> <span class="code">Bajo el rango</span></span>
           </div>
           <div class="scroll fdesk"><table class="ftable">
-            <thead><tr><th class="w-i" /><th>Tarea</th><th>Tienes</th><th>Comparado con lo normal</th><th>Rango · típico</th><th>Veredicto</th></tr></thead>
+            <thead><tr><th class="w-i" /><th>Tarea</th><th>En el mazo</th><th>Comparado con lo normal</th><th>Rango · típico</th><th>Veredicto</th></tr></thead>
             <tbody>
               <template v-for="r in data.analysis.roles" :key="r.key">
               <tr class="frow" :class="{ open: openRole === r.key }" tabindex="0" role="button" :aria-expanded="openRole === r.key" @click="toggleRole(r.key)" @keydown.enter.prevent="toggleRole(r.key)" @keydown.space.prevent="toggleRole(r.key)">
                 <td><PixelIcon :name="r.key" /></td>
-                <td class="nowrap"><b>{{ r.label }}</b><span class="small muted fwhat">{{ roleSub(r) }}</span><span v-if="r.engine" class="small fwhat" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por tu motor` : r.engine.label }}</span></td>
+                <td class="nowrap"><b>{{ r.label }}</b><span class="small muted fwhat">{{ roleSub(r) }}</span><span v-if="r.engine" class="small fwhat" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por el motor` : r.engine.label }}</span></td>
                 <td class="num fnum">{{ r.have }}<span class="muted">/{{ r.avg ?? '—' }}</span></td>
                 <td class="fbarcell"><RoleBar :r="r" :max="maxRole" :color="verdict(r).short ? 'var(--wn)' : 'var(--d-accent)'" /></td>
                 <td class="num small rng"><template v-if="r.rangeSources >= 2"><span class="muted">{{ r.lo }}–{{ r.hi }}</span> · {{ r.avg ?? '—' }}</template><template v-else>{{ r.avg ?? '—' }}</template></td>
@@ -388,8 +384,8 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <button v-for="r in data.analysis.roles" :key="r.key" type="button" class="fcard" @click="toggleRole(r.key)">
               <span class="fchead"><PixelIcon :name="r.key" :size="18" /><b>{{ r.label }}</b><span class="tag" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdictShort(r) }}</span><span class="muted">›</span></span>
               <RoleBar :r="r" :max="maxRole" :color="verdict(r).short ? 'var(--wn)' : 'var(--d-accent)'" />
-              <span v-if="r.engine" class="small" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por tu motor` : r.engine.label }}</span>
-              <span class="fcfoot code"><span><b>{{ r.have }}</b> tienes<template v-if="r.rangeSources >= 2"> · rango {{ r.lo }}–{{ r.hi }}</template><template v-else-if="r.avg != null"> · típico {{ r.avg }}</template></span><span>{{ r.split ? roleSub(r) : '' }}</span></span>
+              <span v-if="r.engine" class="small" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por el motor` : r.engine.label }}</span>
+              <span class="fcfoot code"><span><b>{{ r.have }}</b> en el mazo<template v-if="r.rangeSources >= 2"> · rango {{ r.lo }}–{{ r.hi }}</template><template v-else-if="r.avg != null"> · típico {{ r.avg }}</template></span><span>{{ r.split ? roleSub(r) : '' }}</span></span>
             </button>
           </div>
           <p class="fnote small">
@@ -413,7 +409,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <section class="card">
           <div class="between" style="align-items: center"><h2>Base de maná</h2><InfoTip label="Cómo se calcula la base de maná">«A tiempo» es la probabilidad exacta de tener los símbolos de esa carta en su turno (su coste), sin mulligan ni ramp que busca tierras. La raya marca las fuentes necesarias para lograrlo el 90 % de las veces. Fuentes = tierras que dan el color + cartas de coste 2 o menos que lo producen. Tierras sugeridas: fórmula de Frank Karsten para 99 cartas.</InfoTip></div>
           <div class="legend">
-            <span><i class="lg-ink" /> <span class="code">Tienes</span></span>
+            <span><i class="lg-ink" /> <span class="code">En el mazo</span></span>
             <span><i class="lg-typ" /> <span class="code">Para el 90 %</span></span>
           </div>
           <div v-for="c in data.analysis.manaBase.colors" :key="c.color" class="mb">
@@ -434,9 +430,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <span class="bar mbg"><s v-if="landsAfter > data.analysis.manaBase.lands" class="aft" :style="{ width: Math.min(100, landsAfter / landMax * 100) + '%' }" /><i :style="{ width: Math.min(100, data.analysis.manaBase.lands / landMax * 100) + '%', background: landsOk ? 'var(--ink)' : 'var(--wn)' }" /><b class="rbox" :style="{ left: ((data.analysis.manaBase.suggestedLands - 1) / landMax * 100) + '%', width: (2 / landMax * 100) + '%' }" /></span>
             <div class="between mbfoot">
               <span class="tag" :style="{ color: landsOk ? colors.accent : 'var(--wn)' }">{{ landsText }}<a v-if="landsAfter > data.analysis.manaBase.lands" href="#avisos-mana" class="mlink"> · ver cambios ↓</a></span>
-              <span class="small muted row" style="gap: 6px">Karsten <InfoTip label="Fórmula de tierras">Tierras sugeridas = 31,42 + 3,13 × coste medio ({{ fmtNum(data.analysis.manaBase.avgMv) }}) − 0,28 × cartas baratas de ramp o robo ({{ data.analysis.manaBase.cheap }}). Frank Karsten, para mazos de 99.<template v-if="data.analysis.manaBase.engine"> Da {{ data.analysis.manaBase.formulaLands }}; se restan {{ data.analysis.manaBase.engine.lands_less }} por tu motor de maná ({{ data.analysis.manaBase.engine.label }}).</template></InfoTip></span>
+              <span class="small muted row" style="gap: 6px">Karsten <InfoTip label="Fórmula de tierras">Tierras sugeridas = 31,42 + 3,13 × coste medio ({{ fmtNum(data.analysis.manaBase.avgMv) }}) − 0,28 × cartas baratas de ramp o robo ({{ data.analysis.manaBase.cheap }}). Frank Karsten, para mazos de 99.<template v-if="data.analysis.manaBase.engine"> Da {{ data.analysis.manaBase.formulaLands }}; se restan {{ data.analysis.manaBase.engine.lands_less }} por el motor de maná ({{ data.analysis.manaBase.engine.label }}).</template></InfoTip></span>
             </div>
-            <p v-if="data.analysis.manaBase.engine" class="small" :style="{ color: colors.accent, margin: '4px 0 0' }">Ajustado por tu motor: −{{ data.analysis.manaBase.engine.lands_less }} tierras · <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace>cambiar</NuxtLink></p>
+            <p v-if="data.analysis.manaBase.engine" class="small" :style="{ color: colors.accent, margin: '4px 0 0' }">Ajustado por el motor del mazo: −{{ data.analysis.manaBase.engine.lands_less }} tierras · <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace>cambiar</NuxtLink></p>
           </div>
         </section>
         <section class="card">
@@ -457,7 +453,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </section>
         <section class="card">
           <h2>Bracket oficial {{ official ?? '—' }}</h2>
-          <p class="small muted">Solo cuenta los criterios oficiales; no mide la sinergia ni lo fuerte que rinde el mazo. {{ playsAs ? `Tú lo juegas en bracket ${playsAs}.` : '' }}</p>
+          <p class="small muted">Solo cuenta los criterios oficiales; no mide la sinergia ni lo fuerte que rinde el mazo.</p>
           <p v-if="!data.bracket" class="note warn">Se calcula en el próximo job diario.</p>
           <div v-for="c in data.bracket?.criteria ?? []" :key="c.key" class="line">
             <div class="between"><span>{{ c.label }}</span><b class="num" :style="{ color: c.count && c.key !== 'tutores' ? 'var(--wn)' : 'var(--gd)' }">{{ c.count }}</b></div>
@@ -477,17 +473,17 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <details v-if="data.cuts && !size.ok" class="aviso">
           <summary><span class="code" style="color: var(--wn)">{{ size.text }}</span><span class="code lnk">Ver cuáles sacar ▸</span></summary>
           <div class="stack" style="padding-top: 8px">
-            <p class="small muted">Tu lista se respeta tal cual; esto es solo información. Son las que menos pierde el mazo al sacarlas: cuenta EDHREC (sin dato = neutro, no 0), tu estrategia, si activan al comandante y cómo quedan las funciones. Las que marcaste «la elegí a propósito» nunca aparecen.</p>
+            <p class="small muted">La lista se respeta tal cual; esto es solo información. Son las que menos pierde el mazo al sacarlas: cuenta EDHREC (sin dato = neutro, no 0), la estrategia del mazo, si activan al comandante y cómo quedan las funciones. Las que marcaste «la elegí a propósito» nunca aparecen.</p>
             <p v-if="data.cuts.tied" class="note warn">{{ data.cuts.tied }} cartas empatan{{ data.cuts.no_edhrec_data ? ' sin datos en EDHREC para este comandante' : '' }}: los datos no permiten elegir entre ellas, así que eliges tú {{ data.cuts.tie_slots }}{{ data.cuts.recommended ? ` (además de las ${data.cuts.recommended} con menos encaje)` : '' }}.</p>
             <div class="cards-grid">
               <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type" :dim="!c.recommended && !c.tied">
                 <span v-if="c.recommended" class="chip warn">Menor encaje</span>
-                <span v-else-if="c.tied" class="chip">Empatada · decides tú</span>
+                <span v-else-if="c.tied" class="chip">Empatada · decisión manual</span>
                 <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
                 <SynergyChip :value="c.synergy" />
                 <span v-if="c.why?.length" class="small">{{ c.why.join(' · ') }}</span>
-                <span v-for="x in c.surplus" :key="x.role" class="small" style="color: var(--gd)">{{ ROLE_LABEL[x.role] }}: tienes {{ x.have }}, lo normal {{ x.avg }}</span>
-                <span v-for="x in c.needed" :key="x.role" class="small" style="color: var(--wn)">{{ ROLE_LABEL[x.role] }}: tienes {{ x.have }}, lo normal {{ x.avg }}</span>
+                <span v-for="x in c.surplus" :key="x.role" class="small" style="color: var(--gd)">{{ ROLE_LABEL[x.role] }}: {{ x.have }} en el mazo, lo normal {{ x.avg }}</span>
+                <span v-for="x in c.needed" :key="x.role" class="small" style="color: var(--wn)">{{ ROLE_LABEL[x.role] }}: {{ x.have }} en el mazo, lo normal {{ x.avg }}</span>
               </CardTile>
             </div>
           </div>
@@ -502,8 +498,8 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <p v-if="g.empty" class="small muted">{{ g.empty }}</p>
             <div v-for="k in g.sinks ?? []" :key="k.name" class="mrow sinkrow">
               <CardLink :name="k.name" :card="k" :list="g.sinks"><span class="mcard"><img v-if="k.oracleId" :src="`/img/small/${k.oracleId}`" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" /><b>{{ k.name }}</b></span></CardLink>
-              <span class="small muted">{{ (k.type ?? '').split('—')[0] }} · {{ Math.round(k.inclusion) }} % con tu comandante</span>
-              <span class="code msrc" :style="{ color: k.free ? 'var(--gd)' : 'var(--mu)' }">{{ k.free ? 'Libre' : 'No la tienes' }}</span>
+              <span class="small muted">{{ (k.type ?? '').split('—')[0] }} · {{ Math.round(k.inclusion) }} % con este comandante</span>
+              <span class="code msrc" :style="{ color: k.free ? 'var(--gd)' : 'var(--mu)' }">{{ k.free ? 'Libre' : 'No está en la colección' }}</span>
             </div>
             <div v-for="(s, i) in g.swaps" :key="g.kind + i" class="mrow" :class="{ dim: s.in.tier === 4 }">
               <button type="button" class="mcard" :aria-label="`Ver ${s.in.name}`" @click="openMana(s.in)"><img v-if="cardImg(s.in)" :src="cardImg(s.in)!" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" /><b>{{ s.in.name }}</b></button>
@@ -564,7 +560,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
       <section class="card">
         <h2>Combos (Commander Spellbook)</h2>
-        <p class="small muted">Informativo: los combos que ya están en el mazo y los que quedan a una carta. Las sugerencias no te empujan a completarlos. Toca uno para ver cómo funciona.</p>
+        <p class="small muted">Informativo: los combos que ya están en el mazo y los que quedan a una carta. Las sugerencias no empujan a completarlos. Toca uno para ver cómo funciona.</p>
         <p v-if="!data.combos.length" class="small muted">Sin combos registrados.</p>
         <template v-for="g in comboGroups" :key="g.kind">
           <p v-if="g.items.length" class="code muted cgroup">{{ g.label }} · {{ g.items.length }}</p>
@@ -579,7 +575,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               <div>
                 <p class="code muted">Piezas y dónde deben estar</p>
                 <ul class="clist">
-                  <li v-for="u in c.uses" :key="u.name"><b :style="{ color: c.missing.includes(u.name) ? 'var(--wn)' : undefined }">{{ u.name }}</b> <span class="small muted">· {{ zonesEs(u.zones) }}{{ c.missing.includes(u.name) ? ' · te falta' : '' }}</span></li>
+                  <li v-for="u in c.uses" :key="u.name"><b :style="{ color: c.missing.includes(u.name) ? 'var(--wn)' : undefined }">{{ u.name }}</b> <span class="small muted">· {{ zonesEs(u.zones) }}{{ c.missing.includes(u.name) ? ' · falta' : '' }}</span></li>
                   <li v-for="r in c.requires" :key="r"><b>{{ r }}</b> <span class="small muted">· pieza genérica</span></li>
                 </ul>
               </div>
@@ -618,7 +614,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <div class="gstats">
           <div><p class="code muted">Partidas</p><p class="h big">{{ data.games.played }}</p></div>
           <div><p class="code muted">Ganadas</p><p class="h big" :style="{ color: colors.accent }">{{ data.games.won }}</p></div>
-          <div><p class="code muted">% victorias</p><p class="h big">{{ data.games.winRate == null ? '—' : data.games.winRate + '%' }}</p><p v-if="data.games.expected" class="code muted">Esperable ~{{ data.games.expected }}% con tus mesas</p></div>
+          <div><p class="code muted">% victorias</p><p class="h big">{{ data.games.winRate == null ? '—' : data.games.winRate + '%' }}</p><p v-if="data.games.expected" class="code muted">Esperable ~{{ data.games.expected }}% con estas mesas</p></div>
           <div><p class="code muted">Gana en</p><p class="h big">{{ data.games.avgWinTurn ? 'T' + fmtNum(data.games.avgWinTurn) : '—' }}</p><p class="code muted">Turno promedio</p></div>
         </div>
       </section>
@@ -657,7 +653,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     <!-- Estrategia -->
     <section v-else-if="tab === 'estrategia'" class="stack">
       <section class="card">
-        <div class="between"><h2>Cómo funciona tu mazo</h2><span class="code muted">{{ data.profile.saved ? 'Confirmado por ti' : 'Detectado del comandante' }}</span></div>
+        <div class="between"><h2>Cómo funciona el mazo</h2><span class="code muted">{{ data.profile.saved ? 'Confirmado' : 'Detectado del comandante' }}</span></div>
         <p class="small muted">Lo leí del texto del comandante. Confírmalo o corrígelo: cambia la base de maná, las funciones y las sugerencias.</p>
         <div class="peng">
           <label class="prow"><input v-model="prof.mana.on" type="checkbox" :disabled="!canEdit"><span><b>Motor de maná</b><span class="small muted">{{ data.profile.mana.label || 'El comandante (u otra pieza central) genera maná extra' }}</span></span></label>
@@ -669,18 +665,18 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <div v-if="canEdit" class="row" style="gap: 10px; margin-top: 12px"><button type="button" class="btn primary small" :disabled="savingProf" @click="saveProfile">{{ savingProf ? 'Guardando…' : 'Guardar' }}</button><span v-if="profMsg" class="small muted">{{ profMsg }}</span></div>
       </section>
       <section class="card">
-        <h2>Tu estrategia</h2>
+        <h2>Estrategia del mazo</h2>
         <p class="small muted">Las estrategias son los temas de EDHREC para este comandante. Al elegir una, sus números aparecen como columna aparte (al lado de los generales) en las opciones por función y en las sugerencias. No cambian ningún puntaje: solo te dan el dato.</p>
-        <label class="field">En tus palabras (opcional)
+        <label class="field">Descripción en palabras propias (opcional)
           <textarea v-model="draftNote" rows="2" maxlength="500" placeholder="Ej.: gano vidas para generar maná y bajar criaturas enormes" style="font-family: var(--font); font-size: 16px; min-height: 70px" />
         </label>
       </section>
       <section class="card">
-        <div class="between"><h2>Parecido de tu mazo con cada estrategia</h2><span class="code muted">EDHREC · {{ data.themes.list.length }} estrategias</span></div>
-        <p class="small muted">Parecido = cuántas de las cartas características de esa estrategia (las que se juegan bastante más ahí que en el comandante en general) ya están en tu mazo. Se calcula para las estrategias más jugadas y las que elijas.</p>
+        <div class="between"><h2>Parecido del mazo con cada estrategia</h2><span class="code muted">EDHREC · {{ data.themes.list.length }} estrategias</span></div>
+        <p class="small muted">Parecido = cuántas de las cartas características de esa estrategia (las que se juegan bastante más ahí que en el comandante en general) ya están en el mazo. Se calcula para las estrategias más jugadas y las que elijas.</p>
         <p v-if="!data.themes.list.length" class="note warn">Las estrategias se descargan en la próxima actualización diaria.</p>
         <div v-else class="scroll"><table>
-          <thead><tr><th class="w-i" /><th>Estrategia</th><th class="r hide-sm">Mazos</th><th>Parecido con tu mazo</th><th class="hide-sm">Tus cartas características</th></tr></thead>
+          <thead><tr><th class="w-i" /><th>Estrategia</th><th class="r hide-sm">Mazos</th><th>Parecido con el mazo</th><th class="hide-sm">Cartas características del mazo</th></tr></thead>
           <tbody>
             <tr v-for="t in themeRows" :key="t.theme" class="trow" @click="toggleTheme(t.theme)">
               <td><input type="checkbox" :checked="draftThemes.includes(t.theme)" :aria-label="`Elegir ${t.name}`" @click.stop="toggleTheme(t.theme)"></td>
@@ -701,7 +697,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       <p v-if="!data.edhrec" class="note warn">EDHREC se descarga en el próximo job diario.</p>
       <template v-else>
         <section class="card">
-          <h2>Muy jugadas con este comandante y que no tienes</h2>
+          <h2>Muy jugadas con este comandante y que no están en el mazo</h2>
           <p class="small muted">Barra = % de {{ data.edhrec.numDecks.toLocaleString('es-CL') }} mazos que la juegan<span v-if="data.edhrec.smallSample"> · muestra pequeña: tómalo con cuidado</span>. Toca la imagen para ver qué hace.</p>
           <div class="cards-grid">
             <CardTile v-for="c in data.edhrec.popularMissing" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :text="c.text" :type="c.type">
@@ -711,8 +707,8 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           </div>
         </section>
         <section class="card">
-          <h2>Tus elecciones propias</h2>
-          <p class="small muted">Cartas que EDHREC registra poco (menos de {{ data.picks.low }} %) o nada con este comandante. Que no tenga dato no la hace mala: aquí ves si se justifica por tu estrategia, por el comandante o por la función que cubre.</p>
+          <h2>Elecciones propias</h2>
+          <p class="small muted">Cartas que EDHREC registra poco (menos de {{ data.picks.low }} %) o nada con este comandante. Que no tenga dato no la hace mala: aquí ves si se justifica por la estrategia, por el comandante o por la función que cubre.</p>
           <template v-if="data.picks.ready">
             <div class="seg" role="radiogroup" aria-label="Filtrar">
               <button v-for="f in PICK_FILTERS" :key="f.key" type="button" role="radio" :aria-checked="pickFilter === f.key" :class="{ on: pickFilter === f.key }" @click="pickFilter = f.key">{{ f.label }} {{ pickCount(f.key) }}</button>
@@ -722,9 +718,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
                 <span class="chip" :class="c.verdict === 'sin_razon' ? 'warn' : 'ok'">{{ VERDICT[c.verdict] }}</span>
                 <span class="small"><b>EDHREC:</b> {{ c.inclusion == null ? 'sin registro con este comandante' : `${fmtPct(c.inclusion)} de los mazos` }}</span>
                 <span v-for="t in c.themes" :key="t.name" class="small good">Estrategia {{ t.name }}: {{ fmtPct(t.inclusion) }}</span>
-                <span v-if="!c.themes.length && c.strategy_tags.length" class="small good">Sirve a tu estrategia: {{ c.strategy_tags.map((x: any) => x.label).join(', ') }}</span>
+                <span v-if="!c.themes.length && c.strategy_tags.length" class="small good">Sirve a la estrategia: {{ c.strategy_tags.map((x: any) => x.label).join(', ') }}</span>
                 <span v-if="c.commander_tags.length" class="small good">Activa a {{ data.deck.commanders[0].split(',')[0] }}: {{ c.commander_tags.map((x: any) => x.label).join(', ') }}</span>
-                <span v-for="r in c.roles" :key="r.role" class="small" :class="{ good: r.status === 'falta', bad: r.status === 'sobra' }">{{ ROLE_LABEL[r.role] }}: {{ r.status === 'falta' ? 'te falta' : r.status === 'sobra' ? 'te sobra' : 'en rango' }} ({{ r.have }}, rango {{ r.lo }}–{{ r.hi }})</span>
+                <span v-for="r in c.roles" :key="r.role" class="small" :class="{ good: r.status === 'falta', bad: r.status === 'sobra' }">{{ ROLE_LABEL[r.role] }}: {{ r.status === 'falta' ? 'falta' : r.status === 'sobra' ? 'sobra' : 'en rango' }} ({{ r.have }}, rango {{ r.lo }}–{{ r.hi }})</span>
                 <span v-if="c.keepReason" class="small muted">«{{ c.keepReason }}»</span>
                 <template v-if="canEdit">
                   <div v-if="keepOpen === c.name" class="keepbox">

@@ -35,6 +35,7 @@ const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: an
         </label>
         <NuxtLink v-if="!me?.user" to="/editar" class="code tl">Entrar</NuxtLink>
         <button v-else-if="!me?.admin" type="button" class="code tl linkish" @click="viewProfile(me.user.slug)">Ir a mi perfil</button>
+        <NuxtLink to="/como-funciona" class="code tl hide-sm">Cómo funciona</NuxtLink>
         <NuxtLink to="/ajustes" class="code tl" aria-label="Ajustes"><Icon name="ajustes" /></NuxtLink>
       </div>
     </header>

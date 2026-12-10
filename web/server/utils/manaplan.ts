@@ -129,8 +129,8 @@ export async function manaPlan(event: H3Event, opts: {
         ['T', ...produces(inn.produced)]) })
     }
     groups.push({ kind: 'tierras', title: `Faltan ${landDef} tierra${landDef > 1 ? 's' : ''}`,
-      info: 'Para sumar tierras sale un hechizo de una función sobre el rango, nunca uno que elegiste a propósito.',
-      empty: swaps.length ? null : 'Ninguna función está sobre el rango: elige tú qué hechizo sacar.', swaps })
+      info: 'Para sumar tierras sale un hechizo de una función sobre el rango, nunca uno marcado «elegida a propósito».',
+      empty: swaps.length ? null : 'Ninguna función está sobre el rango: hay que elegir a mano qué hechizo sacar.', swaps })
   }
 
   // B · Faltan fuentes de un color: tierra por tierra (y ramp por ramp con copias libres)
@@ -187,8 +187,8 @@ export async function manaPlan(event: H3Event, opts: {
     const sinks = sinkRows.filter(r => !inDeck.has(r.name) && inIdentity(r.color_identity))
       .sort((a, b) => (b.free > 0 ? 1 : 0) - (a.free > 0 ? 1 : 0) || b.inclusion - a.inclusion).slice(0, 5)
       .map(r => ({ name: r.name, oracleId: r.oracle_id, text: r.oracle_text, type: r.type_line, free: r.free, inclusion: r.inclusion }))
-    if (sinks.length) groups.push({ kind: 'gasto', title: 'Te sobra maná: en qué gastarlo',
-      info: `Tu motor (${opts.profile.mana.label}) da maná extra y ya tienes las tierras que necesitas. En vez de más tierras, cartas con X de las más jugadas con tu comandante; primero las que tienes libres.`,
+    if (sinks.length) groups.push({ kind: 'gasto', title: 'Sobra maná: en qué gastarlo',
+      info: `El motor del mazo (${opts.profile.mana.label}) da maná extra y el mazo ya tiene las tierras que necesita. En vez de más tierras, cartas con X de las más jugadas con este comandante; primero las copias libres.`,
       swaps: [], sinks })
   }
   return { groups, after: { colors: Object.fromEntries(colors.map(c => [c, have[c]])), lands } }

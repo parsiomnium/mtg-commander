@@ -39,7 +39,7 @@ const changeCount = computed(() => preview.value ? Object.keys(preview.value.add
     <button class="btn" type="button" :disabled="!text.trim() || busy" @click="check">Revisar cambios</button>
     <p v-if="error" class="note err" role="alert">{{ error }}</p>
     <p v-if="saved" class="note ok" role="status">
-      {{ saved.status === 'sin cambios' ? 'La lista no tiene cambios.' : 'Guardada como versión nueva. Las cartas que salieron quedaron como copias libres en tu inventario.' }}
+      {{ saved.status === 'sin cambios' ? 'La lista no tiene cambios.' : 'Guardada como versión nueva. Las cartas que salieron quedaron como copias libres en la colección.' }}
       <NuxtLink :to="`/mazos/${id}`">Ver el mazo</NuxtLink>
     </p>
 

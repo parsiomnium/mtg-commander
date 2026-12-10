@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
         await run(event, 'INSERT INTO wishlist (user_id, card_name, deck_id, note, created_at, base_usd) VALUES (?,?,?,?,?,(SELECT usd FROM prices WHERE card_name = ?)) ON CONFLICT(user_id, card_name) DO NOTHING',
           me.id, s.card_name, s.deck_id, 'Desde una sugerencia', ts, s.card_name)
       }
-      return { ok: true, done, reminder: body.via === 'comprar' ? 'Quedó en la lista de compras. Cuando la tengas, agrégala al mazo.' : 'Listas actualizadas aquí. Haz el mismo cambio en Moxfield y con las cartas físicas.' }
+      return { ok: true, done, reminder: body.via === 'comprar' ? 'Quedó en la lista de compras. Cuando esté en la colección, agregarla al mazo.' : 'Listas actualizadas aquí. Hacer el mismo cambio en Moxfield y con las cartas físicas.' }
     }
     case 'descartar':
       await run(event, "UPDATE suggestions SET status = 'descartada', status_reason = ?, updated_at = ? WHERE id = ?", body.reason?.trim() || null, ts, id)

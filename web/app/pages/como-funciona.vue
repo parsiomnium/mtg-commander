@@ -1,0 +1,158 @@
+<script setup lang="ts">
+// Guía visual: de dónde salen los datos, qué calcula el análisis y cómo se arma cada sugerencia.
+useHead({ title: 'Cómo funciona' })
+const STEPS = [
+  { n: '01', t: 'Datos', d: 'Scryfall (texto y funciones de cada carta), EDHREC (qué juegan los mazos de cada comandante), Commander Spellbook (combos), Card Kingdom (precios) y la colección cargada.' },
+  { n: '02', t: 'Análisis del mazo', d: 'Funciones, base de maná, probabilidades y bracket, comparados con los mazos del mismo comandante.' },
+  { n: '03', t: 'Sugerencias', d: 'Cambios «entra X, sale Y» que acercan el mazo a sus rangos sin empeorar ninguna función.' },
+  { n: '04', t: 'Decisión', d: 'Cada sugerencia muestra números, fuente y motivo. Se aplica, se pospone o se descarta: la web no cambia nada sola.' },
+]
+const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wipes', 'Wipes'], ['proteccion', 'Protección'], ['tutores', 'Tutores'], ['counters', 'Counters']]
+</script>
+
+<template>
+  <main class="wrap guide">
+    <header>
+      <p class="code muted">Guía</p>
+      <h1>Cómo funciona</h1>
+      <p class="lead">Qué datos usa la web, qué calcula y cómo llega a cada sugerencia.</p>
+    </header>
+
+    <!-- 1 · Flujo -->
+    <section class="card">
+      <h2>El recorrido</h2>
+      <ol class="flow">
+        <li v-for="s in STEPS" :key="s.n"><span class="num fn">{{ s.n }}</span><b>{{ s.t }}</b><span class="small muted">{{ s.d }}</span></li>
+      </ol>
+      <p class="small muted">El análisis corre solo cada día a las 06:23 (Chile) y cuando se aprieta «Actualizar análisis».</p>
+    </section>
+
+    <!-- 2 · Funciones -->
+    <section class="card">
+      <h2>Funciones del mazo</h2>
+      <div class="two">
+        <div class="stack">
+          <p>Cada carta cumple tareas: <span v-for="[k, l] in ROLES" :key="k" class="chip">{{ l }}</span></p>
+          <p class="small muted">Salen de las etiquetas de Scryfall, afinadas leyendo el texto (por ejemplo, Robo cuenta solo si el dueño del mazo roba de verdad). Una función mal asignada se corrige en la pestaña Cartas.</p>
+          <p class="small muted">El <b>rango</b> va del mínimo al máximo entre el promedio de los mazos del comandante en EDHREC y el promedio de cada estrategia elegida. El <b>típico</b> es el promedio general.</p>
+        </div>
+        <figure class="fig">
+          <svg viewBox="0 0 420 150" role="img" aria-label="Ejemplo: Robo con 9 cartas, rango 10 a 15, típico 12">
+            <text x="0" y="16" class="t">Robo · ejemplo</text>
+            <rect x="0" y="40" width="420" height="22" fill="#D8D8D1" />
+            <rect x="168" y="40" width="84" height="22" fill="#E4F2DF" stroke="#2FA52A" />
+            <rect x="0" y="46" width="151" height="10" fill="#FF4A1C" />
+            <line x1="202" y1="32" x2="202" y2="70" stroke="#141414" stroke-width="2" />
+            <text x="168" y="88" class="s">rango 10–15</text>
+            <text x="196" y="28" class="s">típico 12</text>
+            <text x="0" y="88" class="s" fill="#FF4A1C">el mazo: 9 · faltan 1</text>
+            <text x="0" y="122" class="s">0</text><text x="400" y="122" class="s">25</text>
+          </svg>
+          <figcaption class="small muted">Bajo el rango = falta · dentro = bien · sobre el rango = sobra.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3 · Base de maná -->
+    <section class="card">
+      <h2>Base de maná</h2>
+      <div class="two">
+        <div class="stack">
+          <p class="formula">Tierras = 31,42 + 3,13 × coste medio − 0,28 × cartas baratas de ramp y robo</p>
+          <p class="small muted">Fórmula de Frank Karsten para Commander. Si el comandante tiene un <b>motor de maná</b> (por ejemplo, un lotus al ganar vida), se restan tierras y el motor cuenta como ramp. Se configura en Estrategia → «Cómo funciona el mazo».</p>
+          <p class="small muted"><b>Fuentes por color:</b> cuántas tierras y piedras dan cada color, frente a las necesarias para lanzar a tiempo, el 90 % de las veces, la carta más exigente de ese color.</p>
+        </div>
+        <figure class="fig">
+          <svg viewBox="0 0 420 150" role="img" aria-label="Ejemplo: azul con 22 fuentes, con cambios 25, se necesitan 26">
+            <text x="0" y="16" class="t">Azul · fuentes</text>
+            <rect x="0" y="40" width="420" height="16" fill="#D8D8D1" />
+            <rect x="0" y="40" width="300" height="16" fill="url(#rayas)" />
+            <rect x="0" y="40" width="264" height="16" fill="#FF4A1C" />
+            <line x1="312" y1="30" x2="312" y2="66" stroke="#141414" stroke-width="2" />
+            <defs><pattern id="rayas" width="7" height="16" patternUnits="userSpaceOnUse"><rect width="4" height="16" fill="#1F3BFF" /></pattern></defs>
+            <text x="0" y="84" class="s" fill="#FF4A1C">tiene 22</text><text x="230" y="84" class="s" fill="#1F3BFF">con cambios 25</text><text x="300" y="26" class="s">necesita 26</text>
+            <text x="0" y="120" class="s">Los cambios propuestos son tierra por tierra:</text><text x="0" y="138" class="s">enderezadas primero, siempre giradas al final.</text>
+          </svg>
+        </figure>
+      </div>
+      <div class="tiers">
+        <span><b style="color: var(--gd)">●</b> Entra enderezada</span><span><b style="color: var(--gd)">◐</b> Condición fácil (se cumple ≥ 80 % en turno 2)</span><span><b style="color: #C98A00">◐</b> Condición difícil</span><span><b style="color: var(--wn)">○</b> Siempre girada</span>
+      </div>
+    </section>
+
+    <!-- 4 · Valor de una carta -->
+    <section class="card">
+      <h2>Valor de una carta en un mazo</h2>
+      <p class="formula">valor = 0,5 × inclusión + 0,5 × sinergia + 0,3 × estrategia + 10 si activa al comandante</p>
+      <div class="terms">
+        <div><b>Inclusión</b><span class="small muted">% de mazos del comandante que la juegan (EDHREC). Sin dato cuenta como 10, no como 0.</span></div>
+        <div><b>Sinergia</b><span class="small muted">Cuánto más se juega con este comandante que en general.</span></div>
+        <div><b>Estrategia</b><span class="small muted">Uso en las estrategias elegidas o etiquetas del texto que calzan con ellas (gana vida, crea fichas…).</span></div>
+        <div><b>Comandante</b><span class="small muted">+10 si dispara la habilidad del comandante.</span></div>
+      </div>
+    </section>
+
+    <!-- 5 · Cómo nace una sugerencia -->
+    <section class="card">
+      <h2>Cómo nace una sugerencia</h2>
+      <ol class="flow vert">
+        <li><span class="num fn">1</span><b>Candidatas</b><span class="small muted">Copias libres de la colección, cartas de otros mazos del mismo perfil y, al final, cartas para comprar.</span></li>
+        <li><span class="num fn">2</span><b>Qué sale</b><span class="small muted">La carta del mazo que menos aporta. Nunca una marcada «elegida a propósito».</span></li>
+        <li><span class="num fn">3</span><b>Filtro de funciones</b><span class="small muted">Si el cambio deja alguna función más fuera de rango, se descarta. Si la carta viene de otro mazo, ese mazo tampoco puede quedar peor.</span></li>
+        <li><span class="num fn">4</span><b>Filtro de bracket</b><span class="small muted">No sugiere Game Changers que rompan el bracket ni combos de 2 cartas en brackets 3 o menos.</span></li>
+        <li><span class="num fn">5</span><b>Ganancia</b><span class="small muted formula-s">peso del mazo × (valor que entra − valor que sale + mejora del balance) · Principal pesa 3, Secundario 1</span></li>
+      </ol>
+      <div class="kinds">
+        <span class="chip" style="color: var(--gd)">Falta</span><span class="small">cubre una función bajo el rango</span>
+        <span class="chip" style="color: var(--ac)">Sobra</span><span class="small">baja una función sobre el rango</span>
+        <span class="chip" style="color: var(--ac)">Mejora directa</span><span class="small">carta por carta: hace lo mismo y además es mejor (en ajuste)</span>
+        <span class="chip">Mejora</span><span class="small">mejor carta en la misma función</span>
+      </div>
+    </section>
+
+    <!-- 6 · Perfil -->
+    <section class="card">
+      <h2>Perfil de estrategia</h2>
+      <p class="small muted">Lee el texto del comandante y detecta motores: maná extra (cuenta como ramp y baja las tierras recomendadas), robo propio (baja el mínimo de Robo) o «pocas tierras a propósito» (apaga el aviso). Se confirma o corrige en la pestaña Estrategia de cada mazo.</p>
+    </section>
+
+    <!-- 7 · Lo que no hace -->
+    <section class="card">
+      <h2>Lo que la web no decide</h2>
+      <ul class="small">
+        <li>No cambia listas sin que se apriete «Aplicar».</li>
+        <li>No empuja combos ni sugiere cartas descartadas con «no me gusta».</li>
+        <li>No mide qué tan fuerte rinde un mazo en la mesa: compara con lo que juegan otros y con la estrategia elegida.</li>
+      </ul>
+    </section>
+  </main>
+</template>
+
+<style scoped>
+.lead { font-size: 18px; max-width: 60ch; }
+.flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: x; }
+.flow li { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px 14px 0; border-top: 3px solid var(--ink); position: relative; }
+.flow:not(.vert) li:not(:last-child)::after { content: '→'; position: absolute; right: 6px; top: 10px; font-weight: 700; }
+.flow.vert { grid-template-columns: 1fr; }
+.flow.vert li { border-top: 1px solid var(--ln); padding: 10px 0; display: grid; grid-template-columns: 36px 160px 1fr; align-items: baseline; }
+.fn { color: var(--ac); font-size: 18px; }
+.two { display: grid; grid-template-columns: 1fr 420px; gap: 36px; align-items: start; }
+.fig { margin: 0; }
+.fig svg { width: 100%; height: auto; }
+.fig .t { font: 700 12px var(--code); text-transform: uppercase; letter-spacing: .05em; fill: var(--ink); }
+.fig .s { font: 700 11px var(--code); fill: var(--mu); }
+.formula { font-family: var(--code); font-weight: 700; font-size: 15px; border-left: 3px solid var(--ac); padding: 8px 12px; background: var(--sf); margin: 0; }
+.formula-s { font-family: var(--code); }
+.terms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.terms > div { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--ln); padding-top: 8px; }
+.tiers { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; }
+.kinds { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 8px; justify-items: start; }
+@media (max-width: 800px) {
+  .flow { grid-template-columns: 1fr; }
+  .flow:not(.vert) li::after { display: none; }
+  .flow.vert li { grid-template-columns: 30px 1fr; }
+  .flow.vert li > :last-child { grid-column: 2; }
+  .two { grid-template-columns: 1fr; }
+  .terms { grid-template-columns: 1fr 1fr; }
+}
+</style>

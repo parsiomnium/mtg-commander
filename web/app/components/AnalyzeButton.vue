@@ -28,7 +28,7 @@ onBeforeUnmount(() => clearInterval(timer))
       {{ state === 'pedido' ? 'Análisis pedido…' : state === 'analizando' ? 'Analizando…' : 'Actualizar análisis' }}
     </button>
     <span class="small muted">
-      <template v-if="state === 'pedido'">{{ (me as any)?.analysisImmediate ? 'Parte en menos de 1 min y tarda ~3.' : 'Parte en 10 a 20 min y tarda ~3.' }} Puedes cerrar la página.</template>
+      <template v-if="state === 'pedido'">{{ (me as any)?.analysisImmediate ? 'Parte en menos de 1 min y tarda ~3.' : 'Parte en 10 a 20 min y tarda ~3.' }} Se puede cerrar la página.</template>
       <template v-else-if="state === 'analizando'">Tarda unos 3 minutos.</template>
       <template v-else>Último: {{ last }}</template>
     </span>
