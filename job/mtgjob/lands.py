@@ -39,8 +39,24 @@ def useful(produced: str | None, identity: str) -> set[str]:
 
 # Tierras con desventajas que no se proponen (se sacrifican, rebotan otra tierra, etc.)
 _BAD = re.compile(r"sacrifice (this|~)|return a land you control|sacrifice it|enters tapped\. .*sacrifice|"
-                  r"doesn't untap|deals? \d+ damage to you(?! for)", re.I)
+                  r"doesn't untap|deals? \d+ damage to you(?! for)|spend this mana only|could produce|"
+                  r"pay \{\d\}|\{\d\}, \{t\}: add", re.I)
 
 
 def bad(text: str | None) -> bool:
     return bool(_BAD.search(text or ""))
+
+
+# Oraciones que no cambian lo que hace una tierra de colores (todo lo demás = tierra utilitaria: no se saca)
+_PLAIN = re.compile(r"^\(?\{t\}: add [^.]*\.\)?$|^(this land|~|it) enters (the battlefield )?tapped.*$|^as (this land|~) enters.*$|"
+                    r"^when (this land|~) enters, you gain 1 life\.$|^cycling \{.*$|^\(\{t\}: add [^)]*\)$", re.I)
+
+
+def plain(text: str | None, name: str = "") -> bool:
+    """Tierra que solo da maná de colores (sin otra habilidad útil): se puede reemplazar por otra mejor."""
+    t = (text or "").replace(name, "~") if name else (text or "")
+    for line in t.split("\n"):
+        for s in re.split(r"(?<=\.)\s+(?=[A-Z({])", line.strip()):
+            if s and not _PLAIN.match(s.strip()):
+                return False
+    return True

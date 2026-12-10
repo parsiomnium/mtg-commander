@@ -120,4 +120,4 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 
 ## Mejora de tierra (dic 2026)
 - `Engine.land_upgrades` + `job/mtgjob/lands.py` (tier igual a `landTier` de manaplan.ts; «two or more basic lands» = tier 2 con ≥10 básicas). Kind `tierra`, prioridad 2, hasta 3 por mazo, fuera del tope general como las directas.
-- Entra: tierra disponible (copia libre o donante permitido), ≥2 colores del mazo, tier ≤ 2, sin desventajas (`lands.bad`). Sale: no básica peor (tier/colores) o la básica del color con más copias (≥4). Puntaje 8×colores extra + 6×entra antes. «No es mejora» la veta (direct_rejects).
+- Entra: tierra disponible (copia libre o donante permitido), ≥2 colores del mazo, tier ≤ 2, sin desventajas (`lands.bad`). Sale: no básica «simple» (`lands.plain`: solo maná, entra girada, gana 1 vida, ciclo; utilitarias nunca) peor (tier/colores) o la básica del color con más copias (≥4). Puntaje 8×colores extra + 6×entra antes. «No es mejora» la veta (direct_rejects).
