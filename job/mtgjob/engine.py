@@ -549,6 +549,7 @@ class Engine:
                 why.append(why_in)
             pick = {"x": best["x"], "t_out": t_out, "bal": {"value": 0.0, "worse": [], "changes": []}, "gain": gain}
             d = self._detail(name, target, t_terms, pick, [as_swap(o) for o in alts])
+            self._land_donors(d, name, gain)
             inv = self.ctx.inventory.get(name) or {}
             if not inv.get("free_qty") and not any(x["allowed"] for x in d.get("donors", [])):
                 self.land_log.append(f"{target.name[:12]} · {name}: sin copia libre ni mazo que la ceda "
@@ -560,6 +561,29 @@ class Engine:
             d["calc"] = f"{self._weight(target):g} × (8 × colores extra + 6 × entra antes + 0,3 × diferencia de valor)"
             found.append(d)
         return sorted(found, key=lambda s: -s["gain"])
+
+    def _land_donors(self, d: dict, name: str, gain: float) -> None:
+        """Una tierra que se mueve: el mazo que la cede recibe una básica, y pierde solo lo que vale esa tierra ahí
+        (colores y si entra enderezada), no su porcentaje en EDHREC."""
+        c = self.ctx.cards.get(name) or {}
+        by_id = {x.id: x for x in self.decks}
+        for don in d.get("donors", []):
+            a = by_id.get(don["deck_id"])
+            if not a or not self._can_donate(a, by_id[d["deck_id"]]):
+                continue
+            basics = [(q, n) for n, q in a.cards.items() if n in BASIC_LANDS]
+            types = {b: sum(q for n, q in a.cards.items() if b in ((self.ctx.cards.get(n) or {}).get("type_line") or n))
+                     for b in lands_mod.BASIC_TYPES}
+            u = lands_mod.useful(c.get("produced_mana"), a.identity)
+            tr, _ = lands_mod.tier(c.get("oracle_text"), types, sum(q for q, _ in basics))
+            pick = sorted((q, n) for q, n in basics if lands_mod.BASIC_OF.get(n.replace("Snow-Covered ", "")) in (u or set(a.identity)))
+            basic = pick[-1][1] if pick else next((b for b, col in lands_mod.BASIC_OF.items() if col in (u or set(a.identity))), "Wastes")
+            loss = round(don["weight"] * max(0, 8 * (len(u) - 1) - 6 * (tr - 1)), 2)
+            net = round(gain - loss, 2)
+            don.update({"loss": loss, "back": 0.0, "x_back": False, "balance": 0.0, "net": net, "basic_back": basic,
+                        "allowed": net >= self.min_gain,
+                        "blocked": None if net >= self.min_gain else f"{a.name} pierde casi lo mismo que gana {d['deck']}"})
+        d.get("donors", []).sort(key=lambda x: (-x["allowed"], -x["net"]))
 
     KINDS = {0: ("falta", "Cubre lo que falta"), 1: ("sobra", "Baja lo que sobra"),
              2: ("mejora", "Mejora en la misma función"), 3: ("otra", "Mejora general")}

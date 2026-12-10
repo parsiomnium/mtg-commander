@@ -72,7 +72,10 @@ const planLines = computed(() => {
   if (!s) return []
   if (via.value === 'comprar') return [`${s.card} va a la lista de compras. ${short(s.deck)} no cambia hasta que la tengas.`]
   const lines = []
-  if (via.value === 'mover' && donorSel.value) lines.push(`${short(donorSel.value.deck)}: sale ${s.card}${outTo.value === 'donante' && outName.value ? `, entra ${outName.value}` : ''}`)
+  if (via.value === 'mover' && donorSel.value) {
+    const back = outTo.value === 'donante' && outName.value ? outName.value : donorSel.value.basic_back
+    lines.push(`${short(donorSel.value.deck)}: sale ${s.card}${back ? `, entra ${back}` : ''}`)
+  }
   lines.push(`${short(s.deck)}: entra ${s.card}${outName.value ? `, sale ${outName.value}` : ''}`)
   if (outName.value && !(via.value === 'mover' && outTo.value === 'donante')) lines.push(`${outName.value} queda como copia libre`)
   lines.push('Se guarda como versión nueva en el historial de cada mazo')

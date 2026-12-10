@@ -19,11 +19,13 @@ export default defineEventHandler(async (event) => {
         if (!donorId) throw createError({ statusCode: 400, statusMessage: 'Falta el mazo desde el que se mueve' })
         await requireDeckOwner(event, donorId)
         const donor = await first<{ name: string }>(event, 'SELECT name FROM decks WHERE id = ?', donorId)
-        const back = body.outTo === 'donante' && out
-        await editDeckCards(event, me.id, donorId, { remove: [s.card_name], add: back ? [out] : [] },
-          `Sugerencia: ${s.card_name} se va a ${deck?.name}${back ? `, entra ${out}` : ''}`,
-          { [s.card_name]: `Movida a ${deck?.name}`, ...(back ? { [out]: `Viene de ${deck?.name}` } : {}) })
-        done.push(`${donor?.name}: sale ${s.card_name}${back ? `, entra ${out}` : ''}`)
+        // Tierra que se mueve: el mazo que la cede recibe una básica (viene en la sugerencia)
+        const basic = (parseJSON<any>(s.detail, {}).donors ?? []).find((d: any) => d.deck_id === donorId)?.basic_back as string | undefined
+        const back = body.outTo === 'donante' && out ? out : basic
+        await editDeckCards(event, me.id, donorId, { remove: [s.card_name], add: back ? [back] : [] },
+          `Sugerencia: ${s.card_name} se va a ${deck?.name}${back ? `, entra ${back}` : ''}`,
+          { [s.card_name]: `Movida a ${deck?.name}`, ...(back ? { [back]: basic === back ? 'Reemplaza la tierra cedida' : `Viene de ${deck?.name}` } : {}) })
+        done.push(`${donor?.name}: sale ${s.card_name}${back ? `, entra ${back}` : ''}`)
       }
       if (body.via === 'copia' || body.via === 'mover') {
         const moved = body.via === 'mover' && body.outTo === 'donante'
