@@ -105,9 +105,22 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
       <div class="kinds">
         <span class="chip" style="color: var(--gd)">Falta</span><span class="small">cubre una función bajo el rango</span>
         <span class="chip" style="color: var(--ac)">Sobra</span><span class="small">baja una función sobre el rango</span>
-        <span class="chip" style="color: var(--ac)">Mejora directa</span><span class="small">carta por carta: hace lo mismo y además es mejor (en ajuste)</span>
+        <span class="chip" style="color: var(--ac)">Mejora directa</span><span class="small">carta por carta: hace lo mismo y además es mejor (ver abajo)</span>
         <span class="chip">Mejora</span><span class="small">mejor carta en la misma función</span>
       </div>
+    </section>
+
+    <!-- 5b · Mejora directa -->
+    <section class="card">
+      <h2>Mejora directa</h2>
+      <p class="small muted">Compara una carta del mazo con otra de la colección del mismo tipo: removal de un objetivo, contrahechizo, tutor, robo directo, piedra de maná o motor de robo por lanzar hechizos. Las criaturas con habilidades propias no se comparan: casi nunca hacen «lo mismo».</p>
+      <div class="terms">
+        <div><b>Hace todo lo que hace la otra</b><span class="small muted">Habilidad por habilidad: alcance, fuerza, destino, cantidad de maná o cartas.</span></div>
+        <div><b>Sin desventajas nuevas</b><span class="small muted">Exiliar la biblioteca, sacrificarse, perder vida, descartar, ir al fondo, entrar girada, restricciones como «no artefacto».</span></div>
+        <div><b>Se puede lanzar igual</b><span class="small muted">No cuesta más, no pide más símbolos de un color y no es más lenta (conjuro en vez de instantáneo).</span></div>
+        <div><b>Medida en el mazo</b><span class="small muted">Un motor de robo se mide con cuántas cartas del mazo lo activan. Si con el comandante se juega mucho más la que sale, no se propone.</span></div>
+      </div>
+      <p class="small muted">Confianza <b>alta</b> cuando la diferencia es clara; <b>revisar</b> cuando conviene mirarla (van al final). «No es mejora» la saca para siempre y baja el puntaje de las parecidas.</p>
     </section>
 
     <!-- 6 · Perfil -->

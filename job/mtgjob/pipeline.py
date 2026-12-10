@@ -451,7 +451,13 @@ class Pipeline:
                              commander_tags=cmd_tags, kept=kept.get(d["id"], set()),
                              ramp_bonus=prof["mana"]["ramp_equiv"] if prof["mana"]["on"] else 0,
                              combos_almost=extra.get(d["id"], {}).get("almost", [])))
-        return Engine(objs, Context(cards, edhrec, meta, inventory, prices, self.settings(), disliked))
+        rej = self.db.query("SELECT card_name, out_name, category FROM direct_rejects WHERE user_id = ?", [uid])
+        cats: dict[str, int] = {}
+        for r in rej:
+            if r.get("category"):
+                cats[r["category"]] = cats.get(r["category"], 0) + 1
+        return Engine(objs, Context(cards, edhrec, meta, inventory, prices, self.settings(), disliked,
+                                    {(r["card_name"], r["out_name"]) for r in rej}, cats))
 
     def store_suggestions(self, suggestions: list[dict]) -> None:
         ts = now()

@@ -395,3 +395,44 @@ class DirectTest(unittest.TestCase):
         self.assertEqual(got["Cheap"]["kind"], "directa")
         self.assertEqual(got["Cheap"]["out"]["name"], "Old")
         self.assertNotIn("Pricey", got)   # cuesta más: no es mejora directa
+
+
+class DirectCompareTest(unittest.TestCase):
+    def c(self, name, cost, cmc, t, text):
+        return {"name": name, "mana_cost": cost, "cmc": cmc, "type_line": t, "oracle_text": text, "is_land": 0}
+
+    def test_bad_pairs_rejected(self):
+        from mtgjob.direct import compare
+        C = self.c
+        deck = [C("x", "{G}", 1, "Creature — Elf", "")] * 30 + [C("y", "{W}", 1, "Enchantment", "")] * 4
+        pairs = [
+            (C("Unlucky Cabbage Merchant", "{1}{G}", 2, "Creature — Human Citizen", "When this creature enters, create a Food token. Whenever you sacrifice a Food, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle. If you do, put this creature on the bottom of its owner's library."),
+             C("Hexhaven Invigorator", "{G}{G}{G}{G}", 4, "Creature — Chimera Horror", "Vigilance\nWhenever this creature is dealt damage, you may search your library for up to that many land cards, put them onto the battlefield tapped, then shuffle.")),
+            (C("Staff of the Storyteller", "{1}{W}", 2, "Artifact", "When this artifact enters, create a 1/1 white Spirit creature token with flying.\nWhenever you create one or more creature tokens, put a story counter on this artifact.\n{W}, {T}, Remove a story counter from this artifact: Draw a card."),
+             C("Elemental Bond", "{2}{G}", 3, "Enchantment", "Whenever a creature you control with power 3 or greater enters, draw a card.")),
+            (C("Sythis, Harvest's Hand", "{G}{W}", 2, "Legendary Enchantment Creature — Nymph", "Whenever you cast an enchantment spell, you gain 1 life and draw a card."),
+             C("Beast Whisperer", "{2}{G}{G}", 4, "Creature — Elf Druid", "Whenever you cast a creature spell, draw a card.")),
+            (C("Demonic Bargain", "{2}{B}", 3, "Sorcery", "Exile the top thirteen cards of your library, then search your library for a card. Put that card into your hand, then shuffle."),
+             C("Diabolic Tutor", "{2}{B}{B}", 4, "Sorcery", "Search your library for a card, put that card into your hand, then shuffle.")),
+            (C("Go for the Throat", "{1}{B}", 2, "Instant", "Destroy target nonartifact creature."),
+             C("Murder", "{1}{B}{B}", 3, "Instant", "Destroy target creature.")),
+        ]
+        for a, b in pairs:
+            self.assertIsNone(compare(a, b, deck, "WUBRG"), f"{a['name']} no debería mejorar a {b['name']}")
+
+    def test_good_pairs(self):
+        from mtgjob.direct import compare
+        C = self.c
+        r = compare(C("Arcane Signet", "{2}", 2, "Artifact", "{T}: Add one mana of any color in your commander's color identity."),
+                    C("Mind Stone", "{2}", 2, "Artifact", "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card."), [], "WG")
+        self.assertIsNone(r)   # Mind Stone además roba: Signet no hace todo
+        r = compare(C("Swords to Plowshares", "{W}", 1, "Instant", "Exile target creature. Its controller gains life equal to its power."),
+                    C("Journey to Nowhere", "{1}{W}", 2, "Enchantment", "When this enchantment enters, exile target creature."), [], "W")
+        self.assertIsNone(r)   # una es instantáneo y la otra encantamiento: tipos distintos
+        r = compare(C("Counterspell", "{U}{U}", 2, "Instant", "Counter target spell."),
+                    C("Cancel", "{1}{U}{U}", 3, "Instant", "Counter target spell."), [], "U")
+        self.assertEqual(r["confidence"], "alta")
+        r = compare(C("Beast Whisperer", "{2}{G}{G}", 4, "Creature — Elf Druid", "Whenever you cast a creature spell, draw a card."),
+                    C("Sythis, Harvest's Hand", "{G}{W}", 2, "Legendary Enchantment Creature — Nymph", "Whenever you cast an enchantment spell, you gain 1 life and draw a card."),
+                    [C("x", "{G}", 1, "Creature — Elf", "")] * 30, "WG")
+        self.assertIsNone(r)   # cuesta más

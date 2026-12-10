@@ -39,6 +39,14 @@ export default defineEventHandler(async (event) => {
       }
       return { ok: true, done, reminder: body.via === 'comprar' ? 'Quedó en la lista de compras. Cuando esté en la colección, agregarla al mazo.' : 'Listas actualizadas aquí. Hacer el mismo cambio en Moxfield y con las cartas físicas.' }
     }
+    case 'no_mejora': {
+      // Mejora directa rechazada: ese par no vuelve y los pares del mismo tipo bajan de puntaje
+      const detail = parseJSON<any>(s.detail, {})
+      await run(event, `INSERT INTO direct_rejects (user_id, card_name, out_name, category, created_at) VALUES (?,?,?,?,?)
+        ON CONFLICT(user_id, card_name, out_name) DO NOTHING`, me.id, s.card_name, s.out_name ?? '', detail.direct_category ?? null, ts)
+      await run(event, "UPDATE suggestions SET status = 'descartada', status_reason = 'No es mejora', updated_at = ? WHERE id = ?", ts, id)
+      return { ok: true }
+    }
     case 'descartar':
       await run(event, "UPDATE suggestions SET status = 'descartada', status_reason = ?, updated_at = ? WHERE id = ?", body.reason?.trim() || null, ts, id)
       return { ok: true }

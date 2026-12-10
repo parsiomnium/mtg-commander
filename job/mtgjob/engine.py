@@ -16,8 +16,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+
 from dataclasses import dataclass, field
 
+from . import direct as direct_mod
 from .analysis import card_roles, role_counts
 from .config import ROLE_LABELS, ROLE_TAGS, SMALL_SAMPLE
 from .decklist import BASIC_LANDS
@@ -60,6 +62,8 @@ class Context:
     prices: dict[str, dict]                        # nombre -> {usd, source}
     settings: dict[str, float]
     disliked: set[str] = field(default_factory=set)   # cartas que no le gustan: nunca se sugieren
+    direct_rejects: set[tuple[str, str]] = field(default_factory=set)   # pares (entra, sale) marcados «no es mejora»
+    reject_cats: dict[str, int] = field(default_factory=dict)           # cuántos rechazos por tipo de carta
 
 
 def _legal(card: dict | None, deck: Deck) -> bool:
@@ -392,12 +396,14 @@ class Engine:
         return bonus, why
 
     def direct(self, target: Deck, owned: set[str], pool: list[str]) -> list[dict]:
+        """Mejoras directas carta por carta (ver `direct.py`). Las de confianza «revisar» van al final."""
+        deck_cards = [self.ctx.cards[n] for n in target.cards if n in self.ctx.cards]
         found: dict[str, dict] = {}
         for name in owned:
             card = self.ctx.cards.get(name)
             if not card or name in self.ctx.disliked or name in target.cards or name in target.commanders:
                 continue
-            if not _legal(card, target) or card.get("is_land") or not self.roles(name):
+            if not _legal(card, target) or card.get("is_land") or not direct_mod.category(card):
                 continue
             if card.get("game_changer") and (target.bracket <= 2 or (target.bracket == 3 and self._gc_count(target) >= 3)):
                 continue
@@ -406,28 +412,32 @@ class Engine:
             t_in = self.terms(name, target)
             best = None
             for x in pool:
-                r = self.direct_reasons(name, x, target)
+                if (name, x) in self.ctx.direct_rejects:
+                    continue
+                r = direct_mod.compare(card, self.ctx.cards.get(x) or {}, deck_cards, target.identity)
                 if not r:
+                    continue
+                t_out = self.terms(x, target)
+                # Con este comandante la que sale se juega mucho más: señal fuerte en contra
+                if t_out["edhrec"] and t_out["inclusion"] >= max(5.0, 2 * t_in["inclusion"]):
                     continue
                 bal = self.balance(target, name, x)
                 if bal["worse"]:
                     continue
-                t_out = self.terms(x, target)
-                if t_in["core"] < t_out["core"] - 2:
-                    continue                # con este comandante la que sale rinde más (EDHREC/estrategia)
-                gain = round(self._weight(target) * (r[0] + 0.3 * (t_in["core"] - t_out["core"]) + bal["value"]), 2)
+                penalty = 8 * self.ctx.reject_cats.get(r["category"], 0)
+                gain = round(self._weight(target) * (r["bonus"] + 0.3 * (t_in["core"] - t_out["core"]) + bal["value"] - penalty), 2)
                 if gain < self.min_gain:
                     continue
                 if not best or gain > best["gain"]:
-                    best = {"x": x, "t_out": t_out, "bal": bal, "gain": gain, "why": r[1]}
+                    best = {"x": x, "t_out": t_out, "bal": bal, "gain": gain, **r}
             if best:
                 d = self._detail(name, target, t_in, best, [])
-                d.update({"priority": 2, "kind": "directa", "kind_label": "Mejora directa", "kind_roles": [],
-                          "direct": best["why"]})
+                d.update({"priority": 2 if best["confidence"] == "alta" else 4, "kind": "directa", "kind_label": "Mejora directa",
+                          "kind_roles": [], "direct": best["why"], "confidence": best["confidence"], "direct_category": best["category"]})
                 d["explain"]["in"] = [f"frente a {best['x']}: " + " · ".join(best["why"])] + d["explain"]["in"]
                 d["calc"] = f"{self._weight(target):g} × (mejora directa + 0,3 × diferencia de valor + balance {best['bal']['value']:g})"
                 found[name] = d
-        return sorted(found.values(), key=lambda s: -s["gain"])
+        return sorted(found.values(), key=lambda s: (s["confidence"] != "alta", -s["gain"]))
 
     KINDS = {0: ("falta", "Cubre lo que falta"), 1: ("sobra", "Baja lo que sobra"),
              2: ("mejora", "Mejora en la misma función"), 3: ("otra", "Mejora general")}

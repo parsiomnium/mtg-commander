@@ -10,12 +10,12 @@ const roleFilter = ref('')
 const roleOptions = computed(() => [...new Set(data.value.suggestions.flatMap((s: any) => s.roles_in?.length ? s.roles_in : ['Sin función']))].sort())
 const list = computed(() => data.value.suggestions.filter((s: any) => (!deckFilter.value || s.deck === deckFilter.value)
   && (!roleFilter.value || (s.roles_in?.length ? s.roles_in : ['Sin función']).includes(roleFilter.value))))
-const KIND_STYLE: Record<string, string> = { falta: 'var(--gd)', sobra: 'var(--ac)', mejora: 'var(--mu)', otra: 'var(--mu)', directa: 'var(--ac)' }
+const KIND_STYLE: Record<string, string> = { falta: 'var(--gd)', sobra: 'var(--ac)', mejora: 'var(--mu)', otra: 'var(--mu)', directa: 'var(--ac)', revisar: 'var(--mu)' }
 function kindText(s: any) {
   if (!s.kind) return ''
   if (s.kind === 'falta') return `Falta ${s.kind_roles.join(', ')}`
   if (s.kind === 'sobra') return `Baja ${s.kind_roles.join(', ')} (sobra)`
-  if (s.kind === 'directa') return `Mejora directa · ${(s.direct ?? [])[0] ?? ''}`
+  if (s.kind === 'directa') return `Mejora directa${s.confidence === 'revisar' ? ' (revisar)' : ''} · ${(s.direct ?? []).join(', ')}`
   if (s.kind === 'mejora') return `Mejor ${s.kind_roles.join(', ')} · misma cantidad`
   return 'Mejora general'
 }
@@ -102,6 +102,7 @@ const keepOut = (name: string) => act(async () => {
   await adminCall(`/api/admin/decks/${sel.value.deck_id}/keep`, { body: { card: name, keep: true } })
   hiddenOuts.value.push(`${sel.value.deck_id}|${name}`); outPick.value = 0
 }, `Listo: ${name} no se volverá a proponer para salir de ese mazo.`)
+const notBetter = () => act(async () => { await adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'no_mejora' } }) }, 'Anotado: ese cambio no vuelve y los parecidos bajan de puntaje.')
 const discard = () => act(async () => { await adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'descartar', reason: reason.value } }); reason.value = '' }, 'Descartada: no vuelve mientras sus números no cambien.')
 const later = () => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'posponer', days: 7 } }), 'Pospuesta 7 días.')
 const dislike = () => act(() => adminCall('/api/admin/prefs', { method: 'PUT', body: { card: sel.value.card, pref: 'no_me_gusta', reason: reason.value } }), `No me gusta: ${sel.value.card} no vuelve a aparecer en ningún mazo (se deshace en Ajustes).`)
@@ -153,7 +154,7 @@ function stratText(t: any) {
           <tbody>
             <tr v-for="{ s, i } in g.items" :key="s.id" class="gitem" tabindex="0" @click="open(i)" @keydown.enter="open(i)">
               <td class="w-art"><img v-if="s.cardInfo?.oracleId" :src="`/img/art_crop/${s.cardInfo.oracleId}`" alt="" class="art" loading="lazy"><span v-else class="art" /></td>
-              <td><b><CardLink :name="s.card" /></b> <span v-for="r in s.roles_in ?? []" :key="r" class="chip">{{ r }}</span><span v-if="s.kind" class="small gsub" :style="{ color: KIND_STYLE[s.kind] }">{{ kindText(s) }}</span><span class="small muted gsub"><template v-if="s.out">sale <CardLink :name="s.out.name" /></template><template v-else>llena un hueco</template></span></td>
+              <td><b><CardLink :name="s.card" /></b> <span v-for="r in s.roles_in ?? []" :key="r" class="chip">{{ r }}</span><span v-if="s.kind" class="small gsub" :style="{ color: KIND_STYLE[s.confidence === 'revisar' ? 'revisar' : s.kind] }">{{ kindText(s) }}</span><span class="small muted gsub"><template v-if="s.out">sale <CardLink :name="s.out.name" /></template><template v-else>llena un hueco</template></span></td>
               <td class="num r" style="color: var(--ac)">{{ fmtNum(s.gain, true) }}</td>
             </tr>
           </tbody>
@@ -256,6 +257,7 @@ function stratText(t: any) {
         <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
           <input v-model="reason" class="reason" placeholder="Motivo para descartar (opcional)" aria-label="Motivo para descartar">
           <div class="two"><button class="btn" type="button" @click="later">Posponer 7d</button><button class="btn" type="button" @click="discard">Descartar</button></div>
+          <button v-if="sel.kind === 'directa'" class="btn" type="button" @click="notBetter">No es mejora</button>
           <button class="btn" type="button" title="No volver a sugerir esta carta en ningún mazo" @click="dislike">No me gusta esta carta</button>
         </div>
         <div v-else class="actions"><span class="small muted">Estado: {{ sel.status }}{{ sel.statusReason ? ` · ${sel.statusReason}` : '' }}</span><button class="btn" type="button" @click="reopen">Reabrir</button></div>
