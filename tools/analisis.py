@@ -162,6 +162,26 @@ def main() -> None:
         print(f"   {v:4d}  {n}  -> {dn}  (USD {u:.2f})")
 
     print("=" * 100)
+    print("7. GAME CHANGERS en la colección, combos y tamaño de muestra EDHREC")
+    gcs = {}
+    for n, r in inv.items():
+        if r.get("free_qty") and (cards.get(n) or {}).get("game_changer"):
+            gcs.setdefault(n, []).append(f"libre×{r['free_qty']}")
+    for x in eng.decks:
+        for n in x.cards:
+            if (cards.get(n) or {}).get("game_changer"):
+                gcs.setdefault(n, []).append(x.name.split(",")[0][:16])
+    for n, w in sorted(gcs.items()):
+        print(f"   GC {n} [{(cards.get(n) or {}).get('color_identity') or 'C'}]: {', '.join(w)}")
+    for r in db.query("SELECT deck_id, kind, cards FROM combos WHERE kind = 'incluido'"):
+        if r["deck_id"] in by_id:
+            print(f"   combo en {by_id[r['deck_id']].name[:20]}: {r['cards']}")
+    for x in eng.decks:
+        m = eng.ctx.edhrec_meta.get(x.slug or "", {}) if hasattr(eng.ctx, "edhrec_meta") else {}
+        print(f"   EDHREC {x.name[:24]}: {m.get('num_decks', '?')} mazos, {len(eng.ctx.edhrec.get(x.slug or '', {}))} cartas")
+    print(f"   Copias libres en total: {sum(r.get('free_qty') or 0 for r in inv.values())} ({sum(1 for r in inv.values() if r.get('free_qty'))} distintas)")
+
+    print("=" * 100)
     print("6. LEGENDARIAS LIBRES (posibles comandantes nuevos)")
     leg = []
     for n, r in inv.items():
