@@ -452,12 +452,9 @@ class PriorityTest(unittest.TestCase):
         self.assertEqual(eng._weight(c), 1.0)
         self.assertEqual(eng._weight(free), 1.0)
         self.assertEqual(eng._weight(main), 3)
-        self.assertFalse(eng._can_donate(a, b))     # el de más prioridad no le da al de menos
-        self.assertTrue(eng._can_donate(b, a))
-        self.assertFalse(eng._can_donate(a, free))
-        self.assertTrue(eng._can_donate(free, c))
-        self.assertTrue(eng._can_donate(c, main))
-        self.assertFalse(eng._can_donate(main, a))
+        self.assertTrue(eng._can_donate(a, b))      # decide la ganancia neta, no el tipo de mazo
+        self.assertTrue(eng._can_donate(main, a))
+        self.assertFalse(eng._can_donate(a, a))
 
 
 class LandUpgradeTest(unittest.TestCase):

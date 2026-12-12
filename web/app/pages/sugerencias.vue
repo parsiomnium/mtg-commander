@@ -257,7 +257,7 @@ function stratText(t: any) {
           </div>
           <button v-if="sel.source.status !== 'preguntar'" class="btn link" type="button" @click="setCopy(null)">Cambiar respuesta sobre la copia libre</button>
         </template>
-        <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck.split(',')[0] }}: {{ d.blocked ?? `es Principal y ${sel.deck} es Secundario` }}.</p>
+        <p v-for="d in blockedDonors" :key="'b' + d.deck_id" class="small muted">No se ofrece mover desde {{ d.deck.split(',')[0] }}: {{ d.blocked ?? 'no conviene' }}.</p>
 
         <div v-if="sel.status === 'nueva' || sel.status === 'pospuesta'" class="actions">
           <input v-model="reason" class="reason" placeholder="Motivo para descartar (opcional)" aria-label="Motivo para descartar">

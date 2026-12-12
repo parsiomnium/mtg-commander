@@ -172,12 +172,9 @@ class Engine:
         return 1.5 if k == 1 else 1 + 0.5 * (k - 1 - pos) / (k - 1)
 
     def _can_donate(self, donor: Deck, target: Deck) -> bool:
-        if donor.tier == "principal":
-            return target.tier == "principal"
-        if target.tier == "principal" or donor.priority is None:
-            return True
-        # Entre secundarios: uno con más prioridad no le da cartas a uno con menos (o sin orden)
-        return target.priority is not None and target.priority < donor.priority
+        """Cualquier mazo puede ceder a cualquier otro: decide la ganancia neta (los pesos ya dan la prioridad:
+        un Principal pesa ×3, así que solo cede si la carta rinde bastante más en el otro mazo)."""
+        return donor.id != target.id
 
     def _completes_two_card_combo(self, name: str, deck: Deck) -> bool:
         return any(c["missing"] == [name] and len(c["cards"]) == 2 for c in deck.combos_almost)
@@ -237,6 +234,8 @@ class Engine:
         gain = round(self._weight(deck) * (t_in["core"] - (t_out["core"] if t_out else 0.0) + bal["value"]), 2)
         return {"x": x, "t_out": t_out, "bal": bal, "gain": gain}
 
+    SURE_PER_DECK = 3
+
     def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
         out: list[dict] = []
         directs: list[dict] = []
@@ -284,8 +283,16 @@ class Engine:
             have_names |= {d["card"] for d in direct}
             directs.extend([d for d in self.land_upgrades(target, owned) if d["card"] not in have_names][:self.LANDS_PER_DECK])
         out.sort(key=lambda s: (s["priority"], -s["gain"]))
+        # Cada mazo tiene asegurado su top 3 (si no, lo que falta en otros mazos tapa las mejoras de los que están bien)
+        keep, seen = [], {}
+        for s in out:
+            if seen.get(s["deck_id"], 0) < self.SURE_PER_DECK:
+                keep.append(s)
+                seen[s["deck_id"]] = seen.get(s["deck_id"], 0) + 1
+        rest = [s for s in out if s not in keep][:max(0, total - len(keep))]
+        out = sorted(keep + rest, key=lambda s: (s["priority"], -s["gain"]))
         # Las mejoras directas no compiten por el tope general (si no, lo que falta en otros mazos las tapa)
-        return out[:total] + sorted(directs, key=lambda s: -s["gain"])
+        return out + sorted(directs, key=lambda s: -s["gain"])
 
     # --- mejora directa -------------------------------------------------------------
     DIRECT_PER_DECK = 4
@@ -671,13 +678,11 @@ class Engine:
             net = round(gain - loss + back + bal_v, 2)
             allowed = self._can_donate(a, target)
             blocked = None
-            if not allowed:
-                blocked = (f"{a.name} es Principal y {target.name} es Secundario" if a.tier == "principal"
-                           else f"{a.name} tiene más prioridad que {target.name}")
-            elif bal_a["worse"]:
+            if bal_a["worse"]:
                 allowed, blocked = False, f"{a.name} quedaría fuera de rango en " + ", ".join(ROLE_LABELS.get(r, r) for r in bal_a["worse"])
             elif net < self.min_gain:
-                allowed, blocked = False, f"{a.name} pierde casi lo mismo que gana {target.name}"
+                allowed, blocked = False, (f"{a.name} pierde más de lo que gana {target.name}" if net < 0
+                                           else f"{a.name} pierde casi lo mismo que gana {target.name}")
             donors.append({"deck_id": a.id, "deck": a.name, "tier": a.tier, "weight": w_a,
                            "allowed": allowed, "blocked": blocked, "terms": t_a, "loss": loss,
                            "back": back, "x_back": x_back, "balance": bal_v, "balance_text": self._bal_text(bal_a), "net": net})

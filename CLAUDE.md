@@ -28,7 +28,7 @@ Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña d
 
 ## Decisiones del producto
 
-- **Mazos:** 13. Niveles solo **Principal** y **Secundario**. Un Principal solo cede cartas a otro Principal.
+- **Mazos:** 13. Niveles solo **Principal** y **Secundario**. Cualquier mazo cede a cualquier otro si la ganancia neta (pesada: Principal ×3) es positiva (dic 2026).
 - **Bracket oficial** (criterios oficiales). El selector «lo juego en» se quitó de la web (10-12-2026); el valor guardado (`bracket_override`, Kwia e Ingris = 3) aún lo usa el motor para filtrar Game Changers.
 - **No empujar combos** (no le gustan). Sí le gustan tutores y turnos extra. El plan de bracket es seleccionable (2, 3 o 4).
 - **Tamaño real respetado:** Ingris tiene 110 cartas; las cartas para llegar a 100 son solo información (desplegable en "Avisos").
@@ -116,7 +116,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 
 ## Prioridad de secundarios (dic 2026)
 - `decks.priority` (migración 0014; 1 = más prioridad, NULL = sin orden). Inicio → «Ordenar prioridad» (↑↓, `POST /api/admin/decks/order`), columna «Prio.» y orden por defecto.
-- Motor: peso secundario × (1 + 0,5·(k−1−pos)/(k−1)) → primero ×1,5, último ×1, sin orden ×1. `_can_donate`: un secundario no cede a otro con menos prioridad o sin orden.
+- Motor: peso secundario × (1 + 0,5·(k−1−pos)/(k−1)) → primero ×1,5, último ×1, sin orden ×1. `_can_donate` permite todo; decide la ganancia neta. Cada mazo tiene su top 3 asegurado antes del tope de 60 (`SURE_PER_DECK`).
 
 ## Mejora de tierra (dic 2026)
 - `Engine.land_upgrades` + `job/mtgjob/lands.py` (tier igual a `landTier` de manaplan.ts; «two or more basic lands» = tier 2 con ≥10 básicas). Kind `tierra`, prioridad 2, hasta 3 por mazo, fuera del tope general como las directas.
