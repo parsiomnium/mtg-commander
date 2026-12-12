@@ -694,6 +694,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </div>
         <div v-if="canEdit" class="row" style="gap: 10px; margin-top: 12px"><button type="button" class="btn primary small" :disabled="savingProf" @click="saveProfile">{{ savingProf ? 'Guardando…' : 'Guardar' }}</button><span v-if="profMsg" class="small muted">{{ profMsg }}</span></div>
       </section>
+      <MechanicsPanel :deck-id="Number(id)" :can-edit="canEdit" />
       <section class="card">
         <h2>Estrategia del mazo</h2>
         <p class="small muted">Las estrategias son los temas de EDHREC para este comandante. Al elegir una, sus números aparecen como columna aparte (al lado de los generales) en las opciones por función y en las sugerencias. No cambian ningún puntaje: solo te dan el dato.</p>

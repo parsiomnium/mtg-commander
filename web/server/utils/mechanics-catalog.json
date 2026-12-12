@@ -1,0 +1,50 @@
+{
+ "infectar": {
+  "label": "Infectar",
+  "q": "(keyword:infect or o:\"gains infect\" or o:\"have infect\" or o:\"has infect\")"
+ },
+ "proliferar": {
+  "label": "Proliferar",
+  "q": "o:proliferate"
+ },
+ "veneno": {
+  "label": "Veneno directo",
+  "q": "o:\"poison counter\" -keyword:infect -keyword:toxic"
+ },
+ "contadores": {
+  "label": "Contadores +1/+1",
+  "q": "o:\"+1/+1 counter\""
+ },
+ "fichas": {
+  "label": "Fichas",
+  "q": "o:create o:token -t:land"
+ },
+ "ganar_vida": {
+  "label": "Ganar vida",
+  "q": "(o:\"you gain\" or o:\"whenever you gain life\" or keyword:lifelink)"
+ },
+ "sacrificio": {
+  "label": "Sacrificio",
+  "q": "(o:\"sacrifice another\" or o:\"whenever another creature you control dies\" or o:\"sacrifice a creature:\")"
+ },
+ "reanimar": {
+  "label": "Reanimar",
+  "q": "o:\"from your graveyard to the battlefield\""
+ },
+ "artefactos": {
+  "label": "Artefactos",
+  "q": "(o:\"artifact spell\" or o:\"whenever an artifact\" or o:\"artifacts you control\" or o:\"for each artifact\")"
+ },
+ "ataque": {
+  "label": "Atacar con muchas",
+  "q": "(o:\"whenever a creature you control attacks\" or o:\"whenever one or more creatures you control attack\" or o:\"creatures you control have haste\")"
+ },
+ "robo": {
+  "label": "Robo",
+  "q": "o:\"draw\" o:\"cards\" -t:land"
+ },
+ "tierras": {
+  "label": "Tierras (landfall)",
+  "q": "(o:landfall or o:\"whenever a land you control enters\" or o:\"play an additional land\")"
+ }
+}

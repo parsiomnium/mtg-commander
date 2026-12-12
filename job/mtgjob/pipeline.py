@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from pathlib import Path
 import traceback
 
 from . import analysis
@@ -67,6 +68,19 @@ class RealSources:
     def mtgjson(self, path):
         from .http import request_json
         return request_json(f"https://mtgjson.com/api/v5/{path}", timeout=120)
+
+    def scryfall_search(self, query, limit=350):
+        import urllib.parse
+        from .http import request_json
+        url = f"https://api.scryfall.com/cards/search?q={urllib.parse.quote(query)}&unique=cards&order=edhrec"
+        out = []
+        while url and len(out) < limit:
+            res = request_json(url, min_interval=0.6)
+            if not res:
+                break
+            out += res.get("data", [])
+            url = res.get("next_page") if res.get("has_more") else None
+        return out[:limit]
 
     def combos(self, commanders, main):
         from .sources import spellbook
@@ -283,6 +297,39 @@ class Pipeline:
             done += 1
         if done:
             self.say(f"Precons bajados: {done} (faltan {max(0, len(pending) - 120)})")
+
+    # --- mecánicas (Scryfall) --------------------------------------------------------
+    def sync_mechanics(self, decks: list[dict]) -> None:
+        """Cartas que existen para las mecánicas elegidas en cada mazo, por identidad de color (cada 7 días)."""
+        if not hasattr(self.src, "scryfall_search"):
+            return
+        cat = json.loads((Path(__file__).parent / "mechanics.json").read_text())
+        by_id = {d["id"]: d for d in decks}
+        want = set()
+        for r in self.db.query("SELECT deck_id, mechanic FROM deck_mechanics"):
+            d = by_id.get(r["deck_id"])
+            if d and r["mechanic"] in cat:
+                ident = "".join(c for c in "WUBRG" if c in (d.get("color_identity") or ""))
+                want.add((r["mechanic"], ident))
+        week = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        fresh = {(r["mechanic"], r["identity"]) for r in self.db.query(
+            "SELECT mechanic, identity, MIN(fetched_at) AS f FROM mech_cards GROUP BY mechanic, identity") if r["f"] >= week}
+        for mech, ident in sorted(want - fresh):
+            q = f"({cat[mech]['q']}) id<={ident.lower() or 'c'} legal:commander -t:basic"
+            rows = self.src.scryfall_search(q, limit=350)
+            ts = now()
+            self.db.execute("DELETE FROM mech_cards WHERE mechanic = ? AND identity = ?", [mech, ident])
+            out = []
+            for c in rows:
+                face = (c.get("card_faces") or [{}])[0]
+                out.append((mech, ident, c["name"], c.get("oracle_id"), c.get("mana_cost") or face.get("mana_cost"),
+                            c.get("type_line"), (c.get("oracle_text") or face.get("oracle_text") or "")[:600],
+                            float((c.get("prices") or {}).get("usd") or 0) or None, c.get("edhrec_rank"), ts))
+            if out:
+                self.db.upsert("mech_cards", ["mechanic", "identity", "card_name", "oracle_id", "mana_cost", "type_line",
+                                              "oracle_text", "usd", "rank", "fetched_at"], out,
+                               conflict="mechanic,identity,card_name")
+            self.say(f"Mecánica {mech} [{ident}]: {len(out)} cartas")
 
     def precon_cards(self) -> dict[str, dict[str, int]]:
         return {r["file_name"]: json.loads(r["cards"]) for r in self.db.query("SELECT file_name, cards FROM precon_lists")}
@@ -624,6 +671,10 @@ class Pipeline:
             extra = self.sync_combos_and_bracket(decks, members)
             self.sync_extra_cards(members)
             self.sync_basics(decks)
+            try:
+                self.sync_mechanics(decks)
+            except Exception as e:  # noqa: BLE001
+                self.say(f"Mecánicas: {e}")
             try:
                 self.sync_precons(decks)
             except Exception as e:  # noqa: BLE001 — los precons no deben frenar el job

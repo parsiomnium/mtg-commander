@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
   await requireDeckOwner(event, id)
-  const body = await readBody<{ tier?: string, featured?: boolean, precon?: string | null, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
+  const body = await readBody<{ mechanics?: string[], tier?: string, featured?: boolean, precon?: string | null, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
   const ts = nowIso()
   if (body.tier) {
     if (!['principal', 'secundario'].includes(body.tier)) throw createError({ statusCode: 400, statusMessage: 'Nivel inválido' })
@@ -26,6 +26,12 @@ export default defineEventHandler(async (event) => {
     const themes = [...new Set(body.themes.map(t => String(t).trim()).filter(t => /^[a-z0-9-]{1,60}$/.test(t)))].slice(0, 5)
     await run(event, 'DELETE FROM deck_themes WHERE deck_id = ?', id)
     for (const t of themes) await run(event, 'INSERT INTO deck_themes (deck_id, theme) VALUES (?, ?)', id, t)
+  }
+  if (Array.isArray(body.mechanics)) {
+    const ms = [...new Set(body.mechanics.map(String))].filter(m => MECHANICS[m]).slice(0, 4)
+    await run(event, 'DELETE FROM deck_mechanics WHERE deck_id = ?', id)
+    for (const m of ms) await run(event, 'INSERT INTO deck_mechanics (deck_id, mechanic) VALUES (?, ?)', id, m)
+    await requestAnalysis(event)
   }
   if (body.name?.trim()) await run(event, 'UPDATE decks SET name = ?, updated_at = ? WHERE id = ?', body.name.trim(), ts, id)
   return { ok: true }

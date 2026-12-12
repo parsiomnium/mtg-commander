@@ -126,3 +126,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Migración 0016: `decks.featured` (grande en Inicio; separado de `tier`, que da el peso), Oloro pasa a Principal no destacado; `decks.precon` + `precon_index`/`precon_lists` (MTGJSON DeckList.json y decks/<file>.json, `Pipeline.sync_precons`, índice cada 7 días). Las cartas del precon van a `kept` en el motor. Pestaña Cartas: bloque Precon (buscar, comparar, «Volver a poner» con swap src='precon'). `GET /api/precons?q=`.
 - Fórmula: inclusión 0,25 (antes 0,5), estrategia 0,6 (antes 0,3), +8 si cumple una función (`weight_role`), piso de inclusión 10 % también para cartas con dato bajo. Candidatas sin EDHREC entran si tienen función, estrategia o activan al comandante.
 - `tools/analisis.py` + workflow «Informe de mazos»: informe de solo lectura en el log.
+
+## Mecánicas clave (dic 2026)
+- Migración 0018: `deck_mechanics` (hasta 4 por mazo) y `mech_cards` (cartas de Scryfall por mecánica e identidad, cada 7 días, `Pipeline.sync_mechanics`, orden EDHREC). Catálogo en `job/mtgjob/mechanics.json` = `web/server/utils/mechanics-catalog.json` (mantener iguales).
+- Web: `<MechanicsPanel>` en la pestaña Estrategia; `GET /api/decks/[id]/mechanics` cruza con mazo/libres/otros mazos/compras; PATCH del mazo con `mechanics` pide análisis. Ingris quedó con infectar, proliferar y veneno.

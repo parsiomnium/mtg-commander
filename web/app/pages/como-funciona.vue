@@ -130,6 +130,12 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
       <p class="small muted">Tierra por tierra, sin cambiar la cantidad de tierras ni las funciones. Entra una tierra disponible (copia libre o de un mazo que puede cederla) que da más colores del mazo o entra antes, y sale la peor: primero una que siempre entra girada, si no una básica del color con más copias. Solo se proponen tierras que entran enderezadas o con condición fácil (por ejemplo, Canopy Vista con 10+ básicas en el mazo).</p>
     </section>
 
+    <!-- 5d · Mecánicas -->
+    <section class="card">
+      <h2>Mecánicas clave</h2>
+      <p class="small muted">En la pestaña Estrategia se eligen hasta 4 mecánicas del mazo (infectar, proliferar, fichas…). El análisis busca en Scryfall todas las cartas que existen con esa mecánica en los colores del mazo y las cruza con la colección: cuáles están en el mazo, cuáles se tienen en otro lado y cuáles comprar, de la más barata a la más cara.</p>
+    </section>
+
     <!-- 6 · Perfil -->
     <section class="card">
       <h2>Perfil de estrategia</h2>
