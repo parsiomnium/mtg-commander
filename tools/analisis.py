@@ -274,7 +274,7 @@ def sug(db, eng, cards, prefix) -> None:
         if r["out_name"]:
             print(f"   SALE {r['out_name']}: {txt(r['out_name'])}")
             print(f"   por qué sale: {det.get('explain', {}).get('out')}")
-        print(f"   alternativas: {[a['name'] for a in det.get('alternatives', [])]}")
+        print(f"   alternativas: {[(a['name'], a['gain']) for a in det.get('alternatives', [])]}")
 
 
 def scry(inv, eng, q) -> None:
