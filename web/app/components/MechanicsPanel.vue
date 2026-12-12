@@ -36,7 +36,24 @@ async function addWish(m: any, c: any) {
     added.value = [...added.value, c.name]
   } catch (e: any) { err.value = e.message } finally { adding.value = '' }
 }
-const where = (c: any) => (c.where === 'libre' ? `Copia libre${c.free > 1 ? ` ×${c.free}` : ''}` : c.where === 'otro' ? `En ${c.decks.join(', ')}` : c.where === 'mazo' ? 'En el mazo' : '')
+const where = (c: any) => (c.where === 'libre' ? `Copia libre${c.free > 1 ? ` ×${c.free}` : ''}` : c.where === 'otro' ? `En ${c.decks.map((d: any) => d.name).join(', ')}` : c.where === 'mazo' ? 'En el mazo' : '')
+
+// Traer acá: desde otro mazo (queda con el espacio libre) o desde una copia libre; elegir qué sale de este mazo
+const moving = ref(''), moveFrom = ref<number | null>(null), moveOut = ref(''), busy = ref(false)
+function startMove(c: any) {
+  moving.value = c.name; moveOut.value = ''
+  moveFrom.value = c.where === 'otro' ? c.decks[0]?.id ?? null : null
+  msg.value = ''; err.value = ''
+}
+async function doMove(c: any) {
+  busy.value = true; err.value = ''
+  try {
+    const r = await adminCall<any>(`/api/admin/decks/${props.deckId}/move-in`, { body: { card: c.name, fromDeckId: c.where === 'otro' ? moveFrom.value : null, out: moveOut.value || null } })
+    msg.value = `${r.done.join(' · ')}. Haz el mismo cambio con las cartas físicas.`
+    moving.value = ''
+    await refresh()
+  } catch (e: any) { err.value = e.message } finally { busy.value = false }
+}
 </script>
 
 <template>
@@ -67,10 +84,27 @@ const where = (c: any) => (c.where === 'libre' ? `Copia libre${c.free > 1 ? ` ×
           <div class="row" style="gap: 10px; flex-wrap: wrap; align-items: center">
             <span v-if="c.where === 'comprar'" class="num small"><b>{{ c.clp ? fmtClp(c.clp) : 'sin precio' }}</b><span v-if="c.usd" class="muted"> · US${{ c.usd.toFixed(2) }}</span></span>
             <span v-else class="code small" :style="{ color: c.where === 'mazo' ? 'var(--gd)' : 'var(--ac)' }">{{ where(c) }}</span>
+            <button v-if="canEdit && (c.where === 'otro' || c.where === 'libre') && moving !== c.name" type="button" class="obtn" @click="startMove(c)">{{ c.where === 'otro' ? 'Mover acá' : 'Usar acá' }}</button>
             <template v-if="c.where === 'comprar' && canEdit">
               <span v-if="c.wish || added.includes(c.name)" class="code small good">✓ En compras</span>
               <button v-else type="button" class="obtn" :disabled="adding === c.name" @click="addWish(m, c)">{{ adding === c.name ? 'Agregando…' : '+ Compras' }}</button>
             </template>
+          </div>
+          <div v-if="moving === c.name" class="mvbox">
+            <label v-if="c.where === 'otro' && c.decks.length > 1" class="small">Desde
+              <select v-model="moveFrom"><option v-for="d in c.decks" :key="d.id" :value="d.id">{{ d.name }}</option></select>
+            </label>
+            <p v-else-if="c.where === 'otro'" class="small muted">Sale de {{ c.decks[0]?.name }}; ese mazo queda con un espacio libre.</p>
+            <label class="small">Sale de este mazo
+              <select v-model="moveOut">
+                <option value="">Ninguna por ahora (queda con una carta de más)</option>
+                <option v-for="n in data.deckCards" :key="n" :value="n">{{ n }}</option>
+              </select>
+            </label>
+            <div class="row" style="gap: 8px">
+              <button type="button" class="btn primary small" :disabled="busy" @click="doMove(c)">{{ busy ? 'Moviendo…' : 'Confirmar' }}</button>
+              <button type="button" class="btn small" @click="moving = ''">Cancelar</button>
+            </div>
           </div>
         </CardTile>
         <button v-if="total(m) > 15 && !more[m.key]" type="button" class="btn link small" @click="more[m.key] = true">Ver las {{ total(m) }}</button>
@@ -87,6 +121,9 @@ const where = (c: any) => (c.where === 'libre' ? `Copia libre${c.free > 1 ? ` ×
 .mblock { border-top: 2px solid var(--ink); padding-top: 10px; gap: 8px; }
 .mblock h3 { margin: 0; }
 .mtext { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mvbox { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--ink); padding: 10px; margin-top: 4px; }
+.mvbox label { display: flex; flex-direction: column; gap: 4px; }
+.mvbox select { min-height: 38px; max-width: 100%; }
 .obtn { font: 700 12px/1 var(--code); border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 8px 10px; min-height: 34px; cursor: pointer; }
 .obtn:hover { background: var(--ink); color: var(--bg); }
 </style>

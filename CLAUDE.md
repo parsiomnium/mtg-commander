@@ -129,4 +129,4 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 
 ## Mecánicas clave (dic 2026)
 - Migración 0018: `deck_mechanics` (hasta 4 por mazo) y `mech_cards` (cartas de Scryfall por mecánica e identidad, cada 7 días, `Pipeline.sync_mechanics`, orden EDHREC). Catálogo en `job/mtgjob/mechanics.json` = `web/server/utils/mechanics-catalog.json` (mantener iguales).
-- Web: `<MechanicsPanel>` en la pestaña Estrategia; `GET /api/decks/[id]/mechanics` cruza con mazo/libres/otros mazos/compras; PATCH del mazo con `mechanics` pide análisis. Ingris quedó con infectar, proliferar y veneno.
+- Web: `<MechanicsPanel>` en la pestaña Estrategia («Mover acá» desde otro mazo, que queda con el espacio libre, o «Usar acá» una copia libre: `POST /api/admin/decks/[id]/move-in`); `GET /api/decks/[id]/mechanics` cruza con mazo/libres/otros mazos/compras; PATCH del mazo con `mechanics` pide análisis. Ingris quedó con infectar, proliferar y veneno.

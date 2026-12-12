@@ -8,12 +8,14 @@ export default defineEventHandler(async (event) => {
   const ident = 'WUBRG'.split('').filter(c => (deck.color_identity ?? '').includes(c)).join('')
   const chosen = (await all<any>(event, 'SELECT mechanic FROM deck_mechanics WHERE deck_id = ?', id)).map(r => r.mechanic)
   const key = (n: string) => n.split(' // ')[0].toLowerCase()
-  const inDeck = new Set((await all<any>(event, 'SELECT name FROM deck_cards WHERE version_id = ?', deck.current_version_id)).map(r => key(r.name)))
-  const others = new Map<string, string[]>()
-  for (const r of await all<any>(event, `SELECT d.name AS deck, dc.name FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id
+  const deckRows = await all<any>(event, `SELECT dc.name, c.is_land FROM deck_cards dc LEFT JOIN cards c ON c.name = dc.name
+    WHERE dc.version_id = ? AND dc.section = 'main' ORDER BY dc.name`, deck.current_version_id)
+  const inDeck = new Set(deckRows.map(r => key(r.name)))
+  const others = new Map<string, { id: number, name: string }[]>()
+  for (const r of await all<any>(event, `SELECT d.id, d.name AS deck, dc.name FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id
       WHERE d.user_id = ? AND d.id != ?`, deck.user_id, id)) {
     const k = key(r.name)
-    others.set(k, [...(others.get(k) ?? []), r.deck.split(',')[0]])
+    others.set(k, [...(others.get(k) ?? []), { id: r.id, name: r.deck.split(',')[0] }])
   }
   const free = new Map((await all<any>(event, 'SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND free_qty > 0', deck.user_id)).map(r => [key(r.card_name), r.free_qty]))
   const wish = new Set((await all<any>(event, 'SELECT card_name FROM wishlist WHERE user_id = ?', deck.user_id)).map(r => key(r.card_name)))
@@ -37,5 +39,7 @@ export default defineEventHandler(async (event) => {
       cards,
     })
   }
-  return { catalog: Object.entries(MECHANICS).map(([k, v]) => ({ key: k, label: v.label })), chosen, mechanics: out }
+  // Cartas del mazo que pueden salir para hacer espacio (no tierras)
+  const deckCards = deckRows.filter(r => !r.is_land).map(r => r.name)
+  return { deckCards, catalog: Object.entries(MECHANICS).map(([k, v]) => ({ key: k, label: v.label })), chosen, mechanics: out }
 })
