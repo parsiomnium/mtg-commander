@@ -69,6 +69,31 @@ async function scryfallPost(path: string, body: unknown): Promise<Response | nul
   return null
 }
 
+/**
+ * Nombre aproximado → nombre real: primero en la colección del perfil (cartas sueltas o en mazos), luego Scryfall «fuzzy».
+ * Sirve para «sp/dr, piloted peny» → «SP//dr, Piloted by Peni».
+ */
+export async function fuzzyName(event: H3Event, q: string, userId?: number): Promise<string | null> {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '')
+  const n = norm(q)
+  if (userId && n.length >= 3) {
+    const rows = await all<{ name: string }>(event, `SELECT card_name AS name FROM inventory WHERE user_id = ? UNION
+      SELECT dc.name FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id WHERE d.user_id = ?`, userId, userId)
+    const words = q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 2)
+    const hit = rows.find(r => norm(r.name) === n)
+      ?? rows.find(r => norm(r.name).startsWith(n))
+      ?? rows.find(r => words.length > 1 && words.filter(w => norm(r.name).includes(w)).length >= words.length - 1)
+    if (hit) return hit.name
+  }
+  for (let i = 0; i < 3; i++) {
+    const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(q)}`, { headers: { 'User-Agent': UA, Accept: 'application/json' } })
+    if (res.status === 429 || res.status === 503) { await new Promise(r => setTimeout(r, 400 * 2 ** i)); continue }
+    if (!res.ok) return null
+    return ((await res.json()) as any)?.name ?? null
+  }
+  return null
+}
+
 /** Nombres que no se pudieron revisar porque Scryfall estaba ocupado (se aceptan; el job diario los completa). */
 const pending: string[] = []
 export function takePendingNames() { return pending.splice(0) }

@@ -61,13 +61,21 @@ const delNote = (nid: number) => act(() => adminCall(`/api/admin/journal/${nid}`
 // Editar cartas desde la pestaña Cartas: agregar (con autocompletar de Scryfall) o sacar de a una
 const newCard = ref(''), newReason = ref(''), suggestNames = ref<string[]>([]), confirmOut = ref<string | null>(null)
 let acTimer: any
+// Sugerencias: primero cartas de la colección (sueltas o en otros mazos), después Scryfall
+const ownHits = ref<any[]>([])
 watch(newCard, (q) => {
   clearTimeout(acTimer)
-  if (q.trim().length < 3) { suggestNames.value = []; return }
+  if (q.trim().length < 2) { suggestNames.value = []; ownHits.value = []; return }
   acTimer = setTimeout(async () => {
-    try { suggestNames.value = ((await $fetch<any>('https://api.scryfall.com/cards/autocomplete', { query: { q } })).data ?? []).slice(0, 8) } catch { suggestNames.value = [] }
-  }, 250)
+    const [own, sf] = await Promise.all([
+      $fetch<any>('/api/cards/find', { query: { q } }).then(r => r.results ?? []).catch(() => []),
+      q.trim().length >= 3 ? $fetch<any>('https://api.scryfall.com/cards/autocomplete', { query: { q } }).then(r => r.data ?? []).catch(() => []) : Promise.resolve([]),
+    ])
+    ownHits.value = own.filter((r: any) => r.name !== newCard.value).slice(0, 6)
+    suggestNames.value = [...new Set([...own.map((r: any) => r.name), ...sf])].slice(0, 10)
+  }, 200)
 })
+const ownWhere = (r: any) => [r.free ? `${r.free} libre${r.free > 1 ? 's' : ''}` : '', ...r.decks.map((d: any) => d.name.split(',')[0])].filter(Boolean).join(' · ')
 const addCard = async () => {
   let r: any
   await act(async () => {
@@ -828,6 +836,12 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <datalist id="ac-cards"><option v-for="n in suggestNames" :key="n" :value="n" /></datalist>
         <input v-model="newReason" placeholder="Motivo (opcional)" aria-label="Motivo">
         <button class="btn primary" type="submit">Agregar</button>
+        <div v-if="ownHits.length" class="ownhits" role="listbox" aria-label="En tu colección">
+          <span class="code muted small">En tu colección</span>
+          <button v-for="r in ownHits" :key="r.name" type="button" role="option" class="ownhit" @click="newCard = r.name; ownHits = []">
+            <b>{{ r.name }}</b><span class="small muted">{{ ownWhere(r) }}</span>
+          </button>
+        </div>
       </form>
       <template v-if="view === 'galeria'">
         <div v-for="g in groups.filter(x => x.key !== 'Basic')" :key="g.key" class="stack">
@@ -1113,6 +1127,10 @@ details[open] .lnk { visibility: hidden; }
 .addcard input { flex: 1 1 220px; min-height: 44px; }
 .outrow { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
 .precon { gap: 10px; }
+.ownhits { flex: 1 1 100%; display: flex; flex-direction: column; border: 1px solid var(--ink); background: var(--card, var(--bg)); }
+.ownhits > span { padding: 6px 10px 2px; }
+.ownhit { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border: 0; border-top: 1px solid var(--ln); background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.ownhit:hover, .ownhit:focus-visible { background: var(--chg); }
 .pstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .pstats div { display: flex; flex-direction: column; gap: 2px; border-top: 2px solid var(--ink); padding-top: 6px; }
 .pstats b { font-size: 22px; }

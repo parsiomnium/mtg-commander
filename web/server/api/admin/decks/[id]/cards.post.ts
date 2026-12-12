@@ -11,9 +11,14 @@ export default defineEventHandler(async (event) => {
     changed = `sale ${n}`
   }
   if (body?.add) {
-    const n = body.add.trim()
+    let n = body.add.trim()
     takePendingNames()
-    const notFound = await ensureCards(event, [n])
+    let notFound = await ensureCards(event, [n])
+    if (notFound.length) {
+      // Nombre aproximado: buscar en la colección y en Scryfall
+      const guess = await fuzzyName(event, n, me.id)
+      if (guess) { n = guess; notFound = await ensureCards(event, [n]) }
+    }
     const busy = takePendingNames()
     if (notFound.length && !busy.length) throw createError({ statusCode: 400, statusMessage: `Scryfall no reconoce «${n}»` })
     const real = (await first<{ name: string }>(event,
