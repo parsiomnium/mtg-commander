@@ -1,0 +1,130 @@
+{
+ "user": "jaz",
+ "label": "Lote 12 · Aetherdrift",
+ "photos": 3,
+ "note": "3 fotos de Aetherdrift (DFT), casi todas en español. Unidad de respuesta aérea viene 2 veces (dos ilustraciones distintas).",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Marraja merodeadora",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Archidemonio del Shefet",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Pista de carreras de Muraganda",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Nave nodriza de Valor",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Defender a la jinete",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Trasga llavengrasada",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Unidad de respuesta aérea",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Unidad de respuesta aérea",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Doble de potencia",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Abrirse paso",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Pinchazo en marcha",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Patrullero cenagoso",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Horadar el hechizo",
+   "lang": "es",
+   "name": "Spell Pierce"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Mimbrense indómito",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Superar los límites",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Golpe cortés",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Mecacicleta de los Torrenubosa",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Rociada de langostas",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Hojas nómadas",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Umbral de Huesopálido",
+   "lang": "es",
+   "name": "Bleachbone Verge"
+  }
+ ]
+}
