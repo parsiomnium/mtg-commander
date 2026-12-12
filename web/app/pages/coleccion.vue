@@ -117,7 +117,7 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
       </form>
       <div v-if="sugOpen && search.trim().length > 1 && search.trim() !== state.q && (found.length || finding)" id="sugs" class="sugs" role="listbox">
         <button v-for="(c, i) in found" :key="c.name" type="button" class="sug" role="option" @mousedown.prevent @click="pickFound(i)">
-          <b>{{ c.name }}</b>
+          <span><b>{{ c.name }}</b><span v-if="c.printed" class="small muted"> · {{ c.printed }}</span></span>
           <span class="small muted">{{ [...c.decks.map((d: any) => short(d.name)), c.free ? `${c.free} libre${c.free > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') }}</span>
         </button>
         <p v-if="finding && !found.length" class="sug small muted">Buscando…</p>

@@ -85,6 +85,18 @@ export async function fuzzyName(event: H3Event, q: string, userId?: number): Pro
       ?? rows.find(r => words.length > 1 && words.filter(w => norm(r.name).includes(w)).length >= words.length - 1)
     if (hit) return hit.name
   }
+  // Nombre impreso en español (u otro idioma): alias guardados y Scryfall multilingüe
+  const alias = await first<{ name: string }>(event, `SELECT c.name FROM card_names cn JOIN cards c ON c.oracle_id = cn.oracle_id
+    WHERE LOWER(cn.name) = LOWER(?) LIMIT 1`, q)
+  if (alias) return alias.name
+  try {
+    const sp = new URLSearchParams({ q: `"${q.replace(/"/g, '')}" lang:es`, include_multilingual: 'true', unique: 'cards' })
+    const res = await fetch(`https://api.scryfall.com/cards/search?${sp}`, { headers: { 'User-Agent': UA, Accept: 'application/json' } })
+    if (res.ok) {
+      const names = [...new Set((((await res.json()) as any)?.data ?? []).map((c: any) => c.name))]
+      if (names.length === 1) return names[0] as string
+    }
+  } catch { /* sigue con fuzzy */ }
   for (let i = 0; i < 3; i++) {
     const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(q)}`, { headers: { 'User-Agent': UA, Accept: 'application/json' } })
     if (res.status === 429 || res.status === 503) { await new Promise(r => setTimeout(r, 400 * 2 ** i)); continue }

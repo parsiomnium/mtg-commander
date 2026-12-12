@@ -68,14 +68,15 @@ watch(newCard, (q) => {
   if (q.trim().length < 2) { suggestNames.value = []; ownHits.value = []; return }
   acTimer = setTimeout(async () => {
     const [own, sf] = await Promise.all([
-      $fetch<any>('/api/cards/find', { query: { q } }).then(r => r.results ?? []).catch(() => []),
+      $fetch<any>('/api/cards/find', { query: { q } }).then(r => [...(r.results ?? []), ...(r.other ?? [])]).catch(() => []),
       q.trim().length >= 3 ? $fetch<any>('https://api.scryfall.com/cards/autocomplete', { query: { q } }).then(r => r.data ?? []).catch(() => []) : Promise.resolve([]),
     ])
     ownHits.value = own.filter((r: any) => r.name !== newCard.value).slice(0, 6)
     suggestNames.value = [...new Set([...own.map((r: any) => r.name), ...sf])].slice(0, 10)
   }, 200)
 })
-const ownWhere = (r: any) => [r.free ? `${r.free} libre${r.free > 1 ? 's' : ''}` : '', ...r.decks.map((d: any) => d.name.split(',')[0])].filter(Boolean).join(' · ')
+const ownWhere = (r: any) => (r.owned === false ? 'no la tienes'
+  : [r.free ? `${r.free} libre${r.free > 1 ? 's' : ''}` : '', ...r.decks.map((d: any) => d.name.split(',')[0])].filter(Boolean).join(' · '))
 const addCard = async () => {
   let r: any
   await act(async () => {
@@ -837,9 +838,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <input v-model="newReason" placeholder="Motivo (opcional)" aria-label="Motivo">
         <button class="btn primary" type="submit">Agregar</button>
         <div v-if="ownHits.length" class="ownhits" role="listbox" aria-label="En tu colección">
-          <span class="code muted small">En tu colección</span>
+          <span class="code muted small">Coincidencias</span>
           <button v-for="r in ownHits" :key="r.name" type="button" role="option" class="ownhit" @click="newCard = r.name; ownHits = []">
-            <b>{{ r.name }}</b><span class="small muted">{{ ownWhere(r) }}</span>
+            <span><b>{{ r.name }}</b><span v-if="r.printed" class="small muted"> · {{ r.printed }}</span></span><span class="small muted">{{ ownWhere(r) }}</span>
           </button>
         </div>
       </form>
