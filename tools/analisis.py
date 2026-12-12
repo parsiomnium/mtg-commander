@@ -263,6 +263,8 @@ def sug(db, eng, cards, prefix) -> None:
     print(f"Plan: {d.plan} · mecánicas {sorted(d.mechanics)} · piezas fuera del pool: {len(d.cards) - len(eng._out_pool(d))}")
     for f in db.query("SELECT data, computed_at FROM deck_insights WHERE deck_id = ? AND kind = 'plan_filtered'", [d.id]):
         print(f"Filtradas ({f['computed_at']}): " + " | ".join(f"{x['card']}: {x['reason']}" for x in json.loads(f["data"])[:15]))
+    fresh = [x for x in eng.suggest() if x["deck_id"] == d.id]
+    print("Recalculado ahora: " + " | ".join(f"{x['card']}→{(x.get('out') or {}).get('name')} {x['gain']:.0f}" for x in fresh))
     rows = db.query("SELECT card_name, out_name, gain, detail, updated_at FROM suggestions WHERE deck_id = ? AND status = 'nueva' ORDER BY gain DESC", [d.id])
     for r in rows:
         det = json.loads(r["detail"])
