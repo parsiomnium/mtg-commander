@@ -385,6 +385,7 @@ class Engine:
                 ok = [s for s in swaps if s["gain"] >= self.min_gain]
                 pick = next((s for s in ok if s["x"] is None or s["x"] not in taken), None)
                 if pick is None:
+                    self.skipped = getattr(self, "skipped", []) + [(target.id, name, [(s["x"], s["gain"]) for s in swaps[:4]])]
                     continue    # sus salidas ya las usa un cambio mejor: sería el mismo cambio repetido
                 if pick["x"]:
                     taken.add(pick["x"])

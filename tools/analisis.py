@@ -265,6 +265,7 @@ def sug(db, eng, cards, prefix) -> None:
         print(f"Filtradas ({f['computed_at']}): " + " | ".join(f"{x['card']}: {x['reason']}" for x in json.loads(f["data"])[:15]))
     fresh = [x for x in eng.suggest() if x["deck_id"] == d.id]
     print("Recalculado ahora: " + " | ".join(f"{x['card']}→{(x.get('out') or {}).get('name')} {x['gain']:.0f}" for x in fresh))
+    print("Omitidas (salida repetida): " + " | ".join(f"{n}: {sw}" for i, n, sw in getattr(eng, "skipped", []) if i == d.id)[:3000])
     rows = db.query("SELECT card_name, out_name, gain, detail, updated_at FROM suggestions WHERE deck_id = ? AND status = 'nueva' ORDER BY gain DESC", [d.id])
     for r in rows:
         det = json.loads(r["detail"])
