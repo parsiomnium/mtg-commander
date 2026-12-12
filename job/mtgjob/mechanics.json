@@ -9,7 +9,7 @@
  },
  "veneno": {
   "label": "Veneno directo",
-  "q": "o:\"poison counter\" -keyword:infect -keyword:toxic"
+  "q": "o:/gets? (a|one|two|three|x|that many) poison counters?/ -keyword:infect -keyword:toxic"
  },
  "contadores": {
   "label": "Contadores +1/+1",

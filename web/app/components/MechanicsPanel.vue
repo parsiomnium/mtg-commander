@@ -17,12 +17,13 @@ async function save() {
     await refresh(); msg.value = 'Guardado. La lista de cartas se busca en el próximo análisis (unos minutos).'
   } catch (e: any) { err.value = e.message } finally { saving.value = false }
 }
-const view = ref<Record<string, string>>({}), more = ref<Record<string, boolean>>({})
+const view = ref<Record<string, string>>({}), more = ref<Record<string, boolean>>({}), cheap = ref<Record<string, boolean>>({})
 const FILTERS = [['comprar', 'Por comprar'], ['tienes', 'Tienes'], ['mazo', 'En el mazo']] as const
 const shown = (m: any) => {
   const f = view.value[m.key] ?? 'comprar'
   const list = m.cards.filter((c: any) => (f === 'tienes' ? c.where === 'libre' || c.where === 'otro' : c.where === f))
-  const sorted = f === 'comprar' ? [...list].sort((a: any, b: any) => (a.usd ?? 999) - (b.usd ?? 999)) : list
+  // Más jugadas primero (EDHREC); «más baratas» como opción
+  const sorted = cheap.value[m.key] ? [...list].sort((a: any, b: any) => (a.usd ?? 999) - (b.usd ?? 999)) : list
   return more.value[m.key] ? sorted : sorted.slice(0, 15)
 }
 const total = (m: any) => { const f = view.value[m.key] ?? 'comprar'; return f === 'tienes' ? m.counts.libre + m.counts.otro : m.counts[f] }
@@ -54,6 +55,7 @@ const where = (c: any) => (c.where === 'libre' ? `Copia libre${c.free > 1 ? ` ×
         <div class="seg" role="radiogroup" :aria-label="`Filtro de ${m.label}`">
           <button v-for="[k, l] in FILTERS" :key="k" type="button" role="radio" :aria-checked="(view[m.key] ?? 'comprar') === k" :class="{ on: (view[m.key] ?? 'comprar') === k }" @click="view[m.key] = k">{{ l }}</button>
         </div>
+        <label v-if="(view[m.key] ?? 'comprar') === 'comprar'" class="row small" style="gap: 6px; cursor: pointer"><input v-model="cheap[m.key]" type="checkbox"> Más baratas primero (si no, las más jugadas)</label>
         <p v-if="!shown(m).length" class="small muted">Nada aquí.</p>
         <CardTile v-for="c in shown(m)" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :type="c.type" :list="shown(m)">
           <span class="small muted mtext">{{ c.text }}</span>
