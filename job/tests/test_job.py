@@ -595,3 +595,21 @@ class SinkTest(unittest.TestCase):
         eng = Engine([with_engine, without], ctx)
         self.assertEqual(eng.terms("Lifeblood Hydra", with_engine)["sink"], 25.0)
         self.assertEqual(eng.terms("Lifeblood Hydra", without)["sink"], 0.0)
+
+
+class PlanCombatTest(unittest.TestCase):
+    def test_kwia_combat_plan_keeps_creatures(self):
+        """Kwia con plan combate: criaturas que pegan, fichas y cartas con vida no quedan filtradas."""
+        from mtgjob import plan as P
+        plan = {"wins": ["combate"], "wants": ["vida", "ataque"], "spends": [], "protects": ["mano", "criaturas"], "protected": []}
+        crusader = {"oracle_text": "Crusader of Odric's power and toughness are each equal to the number of creatures you control.",
+                    "type_line": "Creature — Human Soldier", "power": "*"}
+        secure = {"oracle_text": "Create X 1/1 white Warrior creature tokens.", "type_line": "Instant"}
+        twilight = {"oracle_text": "You gain X life. Create X 1/1 colorless Phyrexian Mite artifact creature tokens with toxic 1.",
+                    "type_line": "Sorcery"}
+        hydra = {"oracle_text": "This creature enters with X +1/+1 counters on it.", "type_line": "Creature — Hydra",
+                 "power": "0", "mana_cost": "{X}{G}"}
+        for c in (crusader, secure, hydra):
+            self.assertIsNone(P.fit(c, plan, set(), False, False)["off"], c["oracle_text"])
+        self.assertIsNone(P.fit(twilight, plan, set(), True, True)["off"])
+        self.assertIsNone(P.fit({"oracle_text": "Draw a card.", "type_line": "Sorcery"}, plan, set(), False, False, True)["off"])

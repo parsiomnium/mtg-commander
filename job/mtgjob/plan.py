@@ -17,8 +17,9 @@ import re
 # Relojes: cómo gana el mazo. Patrón sobre el texto (sin recordatorios).
 WINS: dict[str, tuple[str, str]] = {
     "veneno": ("Veneno", r"\binfect\b|\btoxic\b|poison counters?|\bproliferate\b"),
-    "combate": ("Daño de combate", r"creatures you control (?:get|have) \+|double strike|additional combat|"
-                                    r"whenever (?:a|one or more) creatures? you control attack"),
+    "combate": ("Daño de combate", r"creatures you control (?:get|have|gain) |double strike|additional combat|"
+                                    r"whenever (?:a|one or more) creatures? you control attack|create[^.]*creature tokens?|"
+                                    r"for each (?:other )?creature you control|\btrample\b|power and toughness"),
     "drenar": ("Drenar vidas", r"(?:each|target) opponent loses \d+ life|each opponent loses|loses life equal|"
                                r"deals? \d+ damage to each opponent"),
     "combo": ("Combo", r"untap (?:target|all|each)|\bcopy\b|infinite|search your library for a card"),
@@ -109,6 +110,13 @@ def wins_of(card: dict | None) -> set[str]:
     out = {k for k, rx in _RX_WIN.items() if rx.search(t)}
     if card and _is_big(card):
         out.add("remates")
+    if card and "Creature" in (card.get("type_line") or ""):
+        try:
+            strong = float(card.get("power") or 0) >= 3
+        except (TypeError, ValueError):
+            strong = True      # poder variable (*, X)
+        if strong or "{X}" in (card.get("mana_cost") or "") or "flying" in t.lower():
+            out.add("combate")  # una criatura que pega (o vuela, o crece con X) empuja el combate
     return out
 
 
@@ -145,7 +153,7 @@ def ignored_drawbacks(plan: dict | None) -> set[str]:
     return out
 
 
-def fit(card: dict | None, plan: dict, mechanics: set[str], has_role: bool, cmd_hit: bool) -> dict:
+def fit(card: dict | None, plan: dict, mechanics: set[str], has_role: bool, cmd_hit: bool, extra_ok: bool = False) -> dict:
     """Encaje de una carta con el plan: puntaje extra, motivos (+/−) y si queda fuera del plan (con motivo)."""
     w, m, res = wins_of(card), mechs_of(card, mechanics), resources_of(card)
     hits_w = sorted(w & set(plan["wins"]))
@@ -175,11 +183,11 @@ def fit(card: dict | None, plan: dict, mechanics: set[str], has_role: bool, cmd_
     uses = bool(res & set(plan["spends"]))
     func = has_role or bool(_RX_FUNC.search(_text(card)))
     off = None
-    if plan["wins"] and not hits_w and not hits_m and not uses and not (card or {}).get("is_land"):
-        if others:
-            # Ni activar al comandante ni una función la salvan: empuja otro reloj (p. ej. atacar con fichas sin infectar)
+    if plan["wins"] and not hits_w and not hits_m and not uses and not extra_ok and not (card or {}).get("is_land"):
+        if others and ("fichas" in others or not (func or cmd_hit)):
+            # Fichas sin infectar en un mazo de veneno: ni activar al comandante la salva (Firebender en Ingris)
             off = "empuja otro reloj (" + ", ".join(names[x] for x in others) + ")"
-        elif not func and not cmd_hit:
+        elif not others and not func and not cmd_hit:
             off = "no empuja el plan ni cumple una función"
     return {"score": round(score, 2), "why": why, "off": off, "plan_hit": bool(hits_w or hits_m)}
 

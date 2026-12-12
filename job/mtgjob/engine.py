@@ -163,8 +163,8 @@ class Engine:
         else:
             cmd_tags = sorted(commander_match(tags, deck.commander_tags)) if name not in deck.commanders else []
         roles = card_roles(card)
-        pf = plan_mod.fit(card, deck.plan, deck.mechanics, bool(roles), bool(cmd_tags)) if deck.plan else None
         sink = self._sink(card) if deck.ramp_bonus else 0.0
+        pf = plan_mod.fit(card, deck.plan, deck.mechanics, bool(roles), bool(cmd_tags), bool(sink)) if deck.plan else None
         core = (self.a * inc_eff + self.b * synergy + self.s_w * strategy + (self.k_w if cmd_tags else 0.0)
                 + (self.r_w if roles else 0.0) + (pf["score"] if pf else 0.0) - (10.0 if pf and pf["off"] else 0.0) + sink)
         # Déficit (solo para mostrar y para mazos en construcción): la función más necesitada que cubre
