@@ -21,6 +21,7 @@ RESERVADOS = ("Captain America",)          # mazos que no se tocan
 
 
 def main() -> None:
+    sys.stdout.reconfigure(line_buffering=True)
     db = open_db(None)
     pipe = Pipeline(db, log=lambda *a: None)
     decks = [d for d in pipe.load_decks() if (d.get("user_id") or 1) == UID]
@@ -57,7 +58,7 @@ def main() -> None:
         val = sum(usd(n) * q for n, q in d.cards.items())
         b = brk.get(d.id, {})
         print(f"{d.id} | {d.name[:28]} | {d.tier} | {d.priority or '-'} | {b.get('computed', '?')}/{raw[d.id].get('bracket_override') or '-'} "
-              f"| {gc} | {d.total()} | {val:.0f} | {avgc:.1f} | {avgi:.1f} | {len(weak)}")
+              f"| {gc} | {d.total} | {val:.0f} | {avgc:.1f} | {avgi:.1f} | {len(weak)}")
 
     print("=" * 100)
     print("2. BRACKET: criterios por mazo (lo que sube el nivel)")
