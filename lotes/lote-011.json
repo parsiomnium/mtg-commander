@@ -1,0 +1,214 @@
+{
+ "user": "jaz",
+ "label": "Lote 11 · Hermanos en guerra, Star Trek y Final Fantasy",
+ "photos": 4,
+ "note": "4 fotos. Hulking Metamorph sale en las fotos 2 y 3 (puede ser la misma carta). Gurgling Anointer: 3 copias en la foto 4.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Fang, Fearless l'Cie",
+   "name": "Fang, Fearless l'Cie"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Random Encounter",
+   "name": "Random Encounter"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Quistis Trepe",
+   "name": "Quistis Trepe"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Eject",
+   "name": "Eject"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Rakdos Firewheeler",
+   "name": "Rakdos Firewheeler"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Ashe, Princess of Dalmasca",
+   "name": "Ashe, Princess of Dalmasca"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Vanguardia fallaji",
+   "name": "Fallaji Vanguard",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Triturador de acero",
+   "name": "Iron-Craw Crusher",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Desmontar",
+   "name": "Defabricate",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Vengador argiviano",
+   "name": "Argivian Avenger",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Liquidadores del Sindicato",
+   "name": "Syndicate Liquidators",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Fantasma de Iliria",
+   "name": "Ghost of Illyria",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Fáser de tipo 2",
+   "name": "Type-2 Phaser",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "El Viajero",
+   "name": "The Traveler",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "V'Ger, intruso",
+   "name": "V'Ger, the Intruder",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Corromper",
+   "name": "Corrupt",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Metamorfo corpulento",
+   "name": "Hulking Metamorph",
+   "lang": "es",
+   "note": "Aparece en las fotos 2 y 3: ¿son 2 copias o la misma carta fotografiada dos veces?"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Carrera armamentística",
+   "name": "Arms Race",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Metamorfo corpulento",
+   "name": "Hulking Metamorph",
+   "lang": "es",
+   "note": "Aparece en las fotos 2 y 3: ¿son 2 copias o la misma carta fotografiada dos veces?"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Secuelas de la calamidad",
+   "name": "Calamity's Wake",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Trilladora de combate",
+   "name": "Combat Thresher",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Talacunas",
+   "name": "Cradle Clearcutter",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Reparar y recargar",
+   "name": "Repair and Recharge",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Rayo aniquilador",
+   "name": "Obliterating Bolt",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Traje de poder thran",
+   "name": "Thran Power Suit",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Golpe a la garganta",
+   "name": "Go for the Throat",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Urza, prodigio de las piedras",
+   "name": "Urza, Powerstone Prodigy",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Consagradora gorgoteante",
+   "name": "Gurgling Anointer",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Consagradora gorgoteante",
+   "name": "Gurgling Anointer",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Consagradora gorgoteante",
+   "name": "Gurgling Anointer",
+   "lang": "es"
+  }
+ ]
+}
