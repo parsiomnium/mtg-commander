@@ -20,7 +20,8 @@ _MAIN_HEADERS = {"deck", "main", "mainboard", "companion"}
 def normalize_name(name: str) -> str:
     name = _SET_SUFFIX.sub("", name)
     name = _MARKERS.sub("", name).strip()
-    if " // " not in name and "/" in name:
+    # «Fire/Ice» → «Fire // Ice»; un «//» pegado es parte del nombre real (SP//dr, Piloted by Peni)
+    if "//" not in name and name.count("/") == 1:
         name = " // ".join(part.strip() for part in name.split("/"))
     return name
 

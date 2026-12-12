@@ -22,7 +22,8 @@ export interface ParsedDeck {
 
 export function normalizeName(name: string): string {
   let n = name.replace(SET_SUFFIX, '').replace(MARKERS, '').trim()
-  if (!n.includes(' // ') && n.includes('/')) n = n.split('/').map(p => p.trim()).join(' // ')
+  // «Fire/Ice» → «Fire // Ice». Un «//» pegado es parte del nombre real (SP//dr, Piloted by Peni) y no se toca.
+  if (!n.includes('//') && /^[^/]+\/[^/]+$/.test(n)) n = n.split('/').map(p => p.trim()).join(' // ')
   return n
 }
 
