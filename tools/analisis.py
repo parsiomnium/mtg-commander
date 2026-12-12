@@ -47,6 +47,10 @@ def main() -> None:
     def incl(n, d):
         return eng.terms(n, d)["inclusion"]
 
+    if SOLO.startswith("mazo:"):
+        for nm in SOLO[5:].split(","):
+            mazo(db, eng, inv, cards, usd, brk, nm.strip())
+        return
     if SOLO.startswith("buscar"):
         buscar(eng, inv, cards)
         return
@@ -234,6 +238,45 @@ def main() -> None:
             leg.append((c.get("color_identity") or "C", n, usd(n)))
     for ci, n, u in sorted(leg):
         print(f"   [{ci}] {n} (USD {u:.2f})")
+
+
+def mazo(db, eng, inv, cards, usd, brk, prefix) -> None:
+    """Detalle de un mazo: cartas con precio, combos, bracket y lo más jugado con su comandante (tenido o no)."""
+    d = next((x for x in eng.decks if x.name.lower().startswith(prefix.lower())), None)
+    if not d:
+        print(f"No encontré {prefix}")
+        return
+    print("=" * 100)
+    print(f"MAZO {d.name} [{d.identity}] nivel {d.tier} · cartas {d.total}")
+    b = brk.get(d.id, {})
+    print(f"Bracket calc {b.get('computed')} · criterios {b.get('criteria')}")
+    have = eng._roles_have.get(d.id, {})
+    print("Funciones: " + " · ".join(f"{r} {have.get(r, 0)} ({rg['lo']:.0f}-{rg['hi']:.0f})" for r, rg in d.ranges.items()))
+    rows = []
+    for n, q in d.cards.items():
+        c = cards.get(n) or {}
+        if c.get("is_land") and usd(n) < 10:
+            continue
+        t = eng.terms(n, d)
+        rows.append((usd(n), n, q, t["core"], t["inclusion"], eng.roles(n), bool(c.get("game_changer"))))
+    print("Cartas (USD CK, valor, incl %, funciones, GC) — ordenadas por precio:")
+    for u, n, q, v, i, r, gc in sorted(rows, reverse=True):
+        print(f"   US${u:7.2f}  {v:6.1f} {i:5.1f}%  {n}{' ×' + str(q) if q > 1 else ''}  {r}{' GC' if gc else ''}")
+    print(f"   >10 USD: {sum(1 for u, *_ in rows if u > 10)} cartas")
+    for r in db.query("SELECT kind, cards, missing, produces FROM combos WHERE deck_id = ? ORDER BY kind", [d.id]):
+        print(f"   combo {r['kind']}: {r['cards']} falta {r['missing']} → {r['produces'][:80]}")
+    owned_all = set(n for n, rr in inv.items() if rr.get("free_qty")) | {c for x in eng.decks for c in x.cards}
+    top = sorted(((rr["inclusion"], nm) for nm, rr in eng.ctx.edhrec.get(d.slug or "", {}).items() if nm not in BASIC_LANDS), reverse=True)[:90]
+    print("Top EDHREC del comandante que NO están en el mazo (incl %, carta, USD, dónde):")
+    for inc, nm in top:
+        if nm in d.cards:
+            continue
+        where = []
+        if (inv.get(nm) or {}).get("free_qty"):
+            where.append("libre")
+        where += [x.name.split(",")[0][:14] for x in eng.decks if nm in x.cards]
+        gc = " GC" if (cards.get(nm) or {}).get("game_changer") else ""
+        print(f"   {inc:5.1f}%  {nm}  US${usd(nm):.2f}{gc}  {', '.join(where) or 'comprar'}")
 
 
 def buscar(eng, inv, cards) -> None:
