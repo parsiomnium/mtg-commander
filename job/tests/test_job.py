@@ -557,3 +557,21 @@ class PreconHistoryTest(unittest.TestCase):
         self.assertTrue(t["precon_echo"])
         self.assertLessEqual(t["inclusion"], 10)
         self.assertEqual(t["synergy"], 0)
+
+
+class TribeTest(unittest.TestCase):
+    def test_commander_tribe(self):
+        """Captain America pide Heroes: una carta que crea fichas no lo activa; un Hero sí."""
+        from mtgjob.engine import Context, Deck, Engine
+        mk = lambda n, tl, tx: {"name": n, "is_land": 0, "roles": "[]", "color_identity": "W", "legal_commander": 1,  # noqa: E731
+                                "oracle_text": tx, "type_line": tl, "cmc": 3}
+        cards = {"Tataru": mk("Tataru", "Legendary Creature — Dwarf Advisor", "create a tapped Treasure token."),
+                 "Fury": mk("Fury", "Legendary Creature — Human Hero", "Hero spells you cast cost {1} less.")}
+        settings = {"weight_inclusion": .25, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        ctx = Context(cards, {"cap": {}}, {"cap": {"num_decks": 100, "role_avgs": {}}}, {}, {}, settings)
+        deck = Deck(7, "Captain", "principal", ["Cap"], "W", {"Fury": 1}, slug="cap", commander_tags={"tokens", "counters"},
+                    tribe={"Hero"})
+        eng = Engine([deck], ctx)
+        self.assertEqual(eng.terms("Tataru", deck)["commander_tags"], [])
+        self.assertEqual(eng.terms("Fury", deck)["commander_tags"][0]["label"], "es Hero")

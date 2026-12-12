@@ -52,6 +52,7 @@ class Deck:
     mechanics: set[str] = field(default_factory=set)       # mecánicas clave (deck_mechanics)
     precon_echo: set[str] = field(default_factory=set)     # cartas del precon de este comandante (EDHREC las infla)
     removed: dict[str, str] = field(default_factory=dict)  # cartas que salieron de este mazo -> fecha (no vuelven solas)
+    tribe: set[str] = field(default_factory=set)           # tipo que pide el comandante («another Hero you control»)
 
     @property
     def total(self) -> int:
@@ -136,7 +137,7 @@ class Engine:
         stats = self.ctx.edhrec.get(deck.slug or "", {}).get(name)
         inclusion = stats["inclusion"] if stats else 0.0
         synergy = stats["synergy"] if stats else 0.0
-        echo = bool(stats) and name in deck.precon_echo
+        echo = bool(stats) and name in deck.precon_echo and name not in deck.cards   # solo las que entrarían
         if echo:   # viene en el precon: los mazos de EDHREC son casi todos el precon, su % no dice que sea buena
             inclusion, synergy = min(inclusion, self.neutral), 0.0
         inc_eff = max(inclusion, self.neutral)            # poco jugada no es mala: piso igual que sin dato
@@ -152,7 +153,12 @@ class Engine:
         strat_tags = sorted(tags & deck.strategy_tags)
         theme_best = max((h["inclusion"] for h in theme_hits), default=0.0)
         strategy = max(theme_best, 50.0 if strat_tags else 0.0)
-        if deck.plan and deck.plan["wants"]:      # con plan: lo que pide el comandante, exacto (fichas ≠ atacar)
+        if deck.tribe and name not in deck.commanders:
+            # Comandante de tipo: solo lo activa una carta de ese tipo (una ficha cualquiera no es un Hero)
+            tl = (card or {}).get("type_line") or ""
+            is_t = any(t in tl for t in deck.tribe) or "changeling" in ((card or {}).get("oracle_text") or "").lower()
+            cmd_tags = ["tribe"] if is_t else []
+        elif deck.plan and deck.plan["wants"]:      # con plan: lo que pide el comandante, exacto (fichas ≠ atacar)
             cmd_tags = sorted(tags & plan_mod.want_tags(deck.plan)) if name not in deck.commanders else []
         else:
             cmd_tags = sorted(commander_match(tags, deck.commander_tags)) if name not in deck.commanders else []
@@ -174,7 +180,8 @@ class Engine:
                 "precon_echo": echo,
                 "strategy": round(strategy, 1), "themes": theme_hits,
                 "strategy_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in strat_tags],
-                "commander_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in cmd_tags],
+                "commander_tags": [{"tag": t, "label": ("es " + "/".join(sorted(deck.tribe))) if t == "tribe" else TAG_LABELS[t]}
+                                   for t in cmd_tags],
                 "plan": {"score": pf["score"], "why": [{"text": t, "ok": ok} for t, ok in pf["why"]], "off": pf["off"],
                          "hit": pf["plan_hit"]} if pf else None,
                 "deficit": best, "core": round(core, 2), "fit": round(core + self.g * best["value"], 2)}

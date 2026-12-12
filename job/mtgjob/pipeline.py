@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from pathlib import Path
 import traceback
 
@@ -582,6 +583,12 @@ class Pipeline:
             if prof["draw"]["on"] and "robo" in ranges:
                 ranges["robo"] = {**ranges["robo"], "lo": max(0, ranges["robo"]["lo"] - prof["draw"]["robo_less"])}
             plan = plan_mod.read(d.get("plan"))
+            tribe: set[str] = set()
+            for c in d["commander_list"]:
+                txt = (cards.get(c) or {}).get("oracle_text") or ""
+                tribe |= set(re.findall(r"\b(?:another|other) ([A-Z][a-z]+) (?:creatures? )?you control", txt))
+                tribe |= set(re.findall(r"\b([A-Z][a-z]+) (?:creature )?spells you cast", txt))
+            tribe -= {"Creature", "Legendary", "Artifact", "Enchantment", "Instant", "Sorcery", "Noncreature"}
             s_tags = strategy_tags([t["name"] for t in themes], d.get("strategy_note"))
             d_kept = set(kept.get(d["id"], set()))
             if plan:   # el plan manda sobre las estrategias de EDHREC; sus piezas protegidas no salen
@@ -591,7 +598,7 @@ class Pipeline:
                              identity=d["color_identity"], cards=d["main"],
                              slug=slug, bracket=d.get("target_bracket") or level, themes=themes, ranges=ranges,
                              strategy_tags=s_tags, plan=plan, mechanics=mechs.get(d["id"], set()),
-                             precon_echo=set().union(*[precon_by_cmd.get(c.split(" // ")[0].lower(), set()) for c in d["commander_list"]]),
+                             tribe=tribe, precon_echo=set().union(*[precon_by_cmd.get(c.split(" // ")[0].lower(), set()) for c in d["commander_list"]]),
                              removed={n: at for n, at in removed.get(d["id"], {}).items() if n not in d["main"]},
                              commander_tags=cmd_tags, kept=d_kept,
                              ramp_bonus=prof["mana"]["ramp_equiv"] if prof["mana"]["on"] else 0,
