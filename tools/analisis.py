@@ -12,7 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "job"))
 
 from mtgjob.__main__ import open_db  # noqa: E402
-from mtgjob.config import BASIC_LANDS, ROLE_LABELS  # noqa: E402
+from mtgjob.config import ROLE_LABELS  # noqa: E402
+from mtgjob.decklist import BASIC_LANDS  # noqa: E402
 from mtgjob.pipeline import Pipeline  # noqa: E402
 
 UID = int(sys.argv[1]) if len(sys.argv) > 1 else 1
