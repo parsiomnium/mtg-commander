@@ -64,6 +64,10 @@ class RealSources:
         from .sources import prices
         return prices.dolar_observado()
 
+    def mtgjson(self, path):
+        from .http import request_json
+        return request_json(f"https://mtgjson.com/api/v5/{path}", timeout=120)
+
     def combos(self, commanders, main):
         from .sources import spellbook
         return spellbook.find_combos(commanders, main)
@@ -237,6 +241,43 @@ class Pipeline:
             "WHERE tc.inclusion >= ? OR tc.is_new = 1", [MIN_THEME_INCLUSION])}
         self.fetch_missing(names)
         self.apply_roles(members)
+
+    # --- precons (MTGJSON) ---------------------------------------------------------
+    MTGJSON = "https://mtgjson.com/api/v5"
+
+    def sync_precons(self, decks: list[dict]) -> None:
+        """Índice de mazos Commander oficiales (cada 7 días) y la lista de los precons marcados en algún mazo."""
+        if not hasattr(self.src, "mtgjson"):
+            return
+        week = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        last = self.db.query("SELECT value FROM settings WHERE key = 'precon_index_at'")
+        if not last or last[0]["value"] < week:
+            res = self.src.mtgjson("DeckList.json")
+            rows = [(d["fileName"], d["name"], d.get("code"), d.get("releaseDate"))
+                    for d in (res or {}).get("data", []) if d.get("type") == "Commander Deck" and d.get("fileName")]
+            if rows:
+                self.db.upsert("precon_index", ["file_name", "name", "code", "release_date"], rows, conflict="file_name")
+                self.db.execute("INSERT INTO settings (key, value) VALUES ('precon_index_at', ?) "
+                                "ON CONFLICT(key) DO UPDATE SET value = excluded.value", [now()])
+                self.say(f"Precons en el índice: {len(rows)}")
+        have = {r["file_name"] for r in self.db.query("SELECT file_name FROM precon_lists")}
+        for f in sorted({d.get("precon") for d in decks if d.get("precon")} - have):
+            res = self.src.mtgjson(f"decks/{f}.json")
+            data = (res or {}).get("data") or {}
+            if not data:
+                self.say(f"Precon {f}: sin datos")
+                continue
+            cmd = [c["name"] for c in data.get("commander", [])]
+            main: dict[str, int] = {}
+            for c in data.get("mainBoard", []):
+                n = c["name"].split(" // ")[0] if c.get("layout") in ("transform", "modal_dfc", "flip", "meld") else c["name"]
+                main[n] = main.get(n, 0) + int(c.get("count") or 1)
+            self.db.upsert("precon_lists", ["file_name", "commanders", "cards", "fetched_at"],
+                           [(f, json.dumps(cmd), json.dumps(main), now())], conflict="file_name")
+            self.say(f"Precon {f}: {sum(main.values())} cartas")
+
+    def precon_cards(self) -> dict[str, dict[str, int]]:
+        return {r["file_name"]: json.loads(r["cards"]) for r in self.db.query("SELECT file_name, cards FROM precon_lists")}
 
     def sync_basics(self, decks: list[dict]) -> None:
         """Arte de las tierras básicas por mazo: arte completo de la edición del comandante (se renueva cada 30 días)."""
@@ -421,6 +462,12 @@ class Pipeline:
         kept: dict[int, set[str]] = {}
         for r in self.db.query("SELECT deck_id, card_name FROM deck_keeps"):
             kept.setdefault(r["deck_id"], set()).add(r["card_name"])
+        # Mazos precon: las cartas de la lista oficial no se proponen para sacar
+        precons = self.precon_cards()
+        for d in decks:
+            if d.get("precon") in precons:
+                front = {n.split(" // ")[0].lower(): n for n in d["main"]}
+                kept.setdefault(d["id"], set()).update(front[k] for k in (n.split(" // ")[0].lower() for n in precons[d["precon"]]) if k in front)
         objs = []
         for d in decks:
             if not d["commander_list"]:
@@ -569,6 +616,10 @@ class Pipeline:
             extra = self.sync_combos_and_bracket(decks, members)
             self.sync_extra_cards(members)
             self.sync_basics(decks)
+            try:
+                self.sync_precons(decks)
+            except Exception as e:  # noqa: BLE001 — los precons no deben frenar el job
+                self.say(f"Precons: {e}")
             # Un motor por persona: las cartas solo se mueven entre mazos de la misma persona.
             suggestions = []
             for uid in sorted({d.get("user_id") or 1 for d in decks}):

@@ -96,6 +96,7 @@ class Engine:
         self.k_w = s.get("weight_commander", 10.0)
         self.c_w = s.get("weight_balance", 10.0)
         self.neutral = s.get("neutral_inclusion", 10.0)
+        self.r_w = s.get("weight_role", 8.0)
         self.tier_w = {"principal": s["tier_weight_principal"], "secundario": s["tier_weight_secundario"]}
         self.min_gain = s["min_gain"]
         self._roles_have: dict[int, dict[str, int]] = {}
@@ -128,7 +129,7 @@ class Engine:
         stats = self.ctx.edhrec.get(deck.slug or "", {}).get(name)
         inclusion = stats["inclusion"] if stats else 0.0
         synergy = stats["synergy"] if stats else 0.0
-        inc_eff = inclusion if stats else self.neutral
+        inc_eff = max(inclusion, self.neutral)            # poco jugada no es mala: piso igual que sin dato
         # Estrategia: uso en las estrategias elegidas; si no hay dato, el texto de la carta
         theme_hits = []
         for t in deck.themes:
@@ -142,11 +143,13 @@ class Engine:
         theme_best = max((h["inclusion"] for h in theme_hits), default=0.0)
         strategy = max(theme_best, 50.0 if strat_tags else 0.0)
         cmd_tags = sorted(commander_match(tags, deck.commander_tags)) if name not in deck.commanders else []
-        core = self.a * inc_eff + self.b * synergy + self.s_w * strategy + (self.k_w if cmd_tags else 0.0)
+        roles = card_roles(card)
+        core = (self.a * inc_eff + self.b * synergy + self.s_w * strategy + (self.k_w if cmd_tags else 0.0)
+                + (self.r_w if roles else 0.0))
         # Déficit (solo para mostrar y para mazos en construcción): la función más necesitada que cubre
         have = self._roles_have.get(deck.id, {})
         best = {"role": None, "have": None, "avg": None, "value": 0.0}
-        for r in card_roles(card):
+        for r in roles:
             rg = deck.ranges.get(r)
             if not rg or not rg["typ"]:
                 continue
@@ -259,7 +262,9 @@ class Engine:
                 if target.bracket <= 3 and self._completes_two_card_combo(name, target):
                     continue
                 t_in = self.terms(name, target)
-                if not t_in["edhrec"] and not t_in["themes"]:
+                # Cartas propias que nadie juega también cuentan si hacen algo para el mazo
+                if not t_in["edhrec"] and not t_in["themes"] and not t_in["strategy_tags"] and not t_in["commander_tags"] \
+                        and not card_roles(card):
                     continue
                 if target.building:
                     swaps = [s for s in [self._swap(name, target, None, t_in)] if s]
@@ -719,7 +724,7 @@ class Engine:
             "gain": gain,
             "calc": f"{w_b:g} × ({t_in['core']:g} − {(t_out['core'] if t_out else 0):g} + balance {bal['value']:g})",
             "weights": {"inclusion": self.a, "synergy": self.b, "strategy": self.s_w, "commander": self.k_w,
-                        "balance": self.c_w, "neutral": self.neutral},
+                        "balance": self.c_w, "neutral": self.neutral, "role": self.r_w},
             "sample": {"num_decks": num, "small": num < SMALL_SAMPLE},
             "source": source, "buy": self.ctx.prices.get(name), "donors": donors, "themes": themes,
         }

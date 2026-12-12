@@ -70,10 +70,32 @@ export default defineEventHandler(async (event) => {
     inclusion: new Map(edhCards.map(e => [e.card_name, e.inclusion])), clp,
   })
 
+  // Precon: diferencias con la lista oficial (por nombre de la cara frontal, sin básicas)
+  let precon: any = null
+  if (deck.precon) {
+    const idx = await first<any>(event, 'SELECT name, code, release_date FROM precon_index WHERE file_name = ?', deck.precon)
+    const list = await first<any>(event, 'SELECT cards FROM precon_lists WHERE file_name = ?', deck.precon)
+    const key = (n: string) => n.split(' // ')[0].toLowerCase()
+    if (list) {
+      const official = parseJSON<Record<string, number>>(list.cards, {})
+      const mine = new Map(mainCards.map(c => [key(c.name), c]))
+      const offKeys = new Set(Object.keys(official).map(key))
+      const missing = Object.keys(official).filter(n => !BASIC_LANDS.has(n) && !mine.has(key(n)))
+      const added = mainCards.filter(c => !BASIC_LANDS.has(c.name) && !offKeys.has(key(c.name))).map(c => c.name)
+      const pinfo = await cardsByName(event, missing)
+      precon = { file: deck.precon, name: idx?.name ?? deck.precon, code: idx?.code ?? null, ready: true,
+        missing: missing.map(n => ({ name: n, oracleId: pinfo.get(n)?.oracle_id ?? null })), added,
+        same: Object.keys(official).filter(n => !BASIC_LANDS.has(n)).length - missing.length }
+    } else {
+      precon = { file: deck.precon, name: idx?.name ?? deck.precon, code: idx?.code ?? null, ready: false, missing: [], added: [], same: 0 }
+    }
+  }
+
   return {
+    precon,
     deck: {
       id: deck.id, slug: deck.slug, name: deck.name, commanders, userId: deck.user_id, owner: ownerRow ? { slug: ownerRow.slug, name: ownerRow.name } : null,
-      canEdit: !!me && me.id === deck.user_id, identity: deck.color_identity, tier: deck.tier,
+      canEdit: !!me && me.id === deck.user_id, identity: deck.color_identity, tier: deck.tier, featured: !!deck.featured, precon: deck.precon ?? null,
       total, building: total < 100, updatedAt: deck.updated_at, bracketOverride: deck.bracket_override,
       usd: Math.round(usd * 100) / 100, clp: clp(usd),
       commanderOid: (cards.find(c => c.section === 'commander')?.card as any)?.oracle_id ?? null,

@@ -4,6 +4,8 @@ const { data: me, refresh } = useMe()
 const FIELDS = [
   ['weight_inclusion', 'Peso de la inclusión (a)', 'Cuánto pesa el % de mazos de EDHREC que juegan la carta.'],
   ['weight_synergy', 'Peso de la sinergia (b)', 'Cuánto pesa que la carta sea propia de ese comandante.'],
+  ['weight_strategy', 'Peso de la estrategia', 'Cuánto pesa que la carta sirva a la estrategia del mazo.'],
+  ['weight_role', 'Bono por cumplir una función', 'Puntos si la carta es ramp, robo, removal, protección…'],
   ['weight_deficit', 'Peso del déficit (g)', 'Cuánto pesa que el mazo esté bajo el promedio en la función de la carta.'],
   ['tier_weight_principal', 'Peso de un mazo Principal', ''],
   ['tier_weight_secundario', 'Peso de un mazo Secundario', ''],

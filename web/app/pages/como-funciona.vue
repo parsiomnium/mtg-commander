@@ -83,12 +83,13 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
     <!-- 4 · Valor de una carta -->
     <section class="card">
       <h2>Valor de una carta en un mazo</h2>
-      <p class="formula">valor = 0,5 × inclusión + 0,5 × sinergia + 0,3 × estrategia + 10 si activa al comandante</p>
+      <p class="formula">valor = 0,25 × inclusión + 0,5 × sinergia + 0,6 × estrategia + 10 si activa al comandante + 8 si cumple una función</p>
       <div class="terms">
-        <div><b>Inclusión</b><span class="small muted">% de mazos del comandante que la juegan (EDHREC). Sin dato cuenta como 10, no como 0.</span></div>
+        <div><b>Inclusión</b><span class="small muted">% de mazos del comandante que la juegan (EDHREC). Pesa poco: popular no es lo mismo que buena en este mazo. Poco jugada o sin dato cuenta como 10.</span></div>
         <div><b>Sinergia</b><span class="small muted">Cuánto más se juega con este comandante que en general.</span></div>
         <div><b>Estrategia</b><span class="small muted">Uso en las estrategias elegidas o etiquetas del texto que calzan con ellas (gana vida, crea fichas…).</span></div>
         <div><b>Comandante</b><span class="small muted">+10 si dispara la habilidad del comandante.</span></div>
+        <div><b>Función</b><span class="small muted">+8 si cumple alguna función (ramp, robo, removal, protección…).</span></div>
       </div>
     </section>
 
@@ -100,7 +101,7 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
         <li><span class="num fn">2</span><b>Qué sale</b><span class="small muted">La carta del mazo que menos aporta. Nunca una marcada «elegida a propósito».</span></li>
         <li><span class="num fn">3</span><b>Filtro de funciones</b><span class="small muted">Si el cambio deja alguna función más fuera de rango, se descarta. Si la carta viene de otro mazo, ese mazo tampoco puede quedar peor.</span></li>
         <li><span class="num fn">4</span><b>Filtro de bracket</b><span class="small muted">No sugiere Game Changers que rompan el bracket ni combos de 2 cartas en brackets 3 o menos.</span></li>
-        <li><span class="num fn">5</span><b>Ganancia</b><span class="small muted formula-s">peso del mazo × (valor que entra − valor que sale + mejora del balance) · Principal pesa 3, Secundario 1 (los secundarios ordenados por prioridad: el primero 1,5 y el último 1). Una carta se mueve entre cualquier par de mazos si la ganancia del que la recibe supera lo que pierde el que la cede</span></li>
+        <li><span class="num fn">5</span><b>Ganancia</b><span class="small muted formula-s">peso del mazo × (valor que entra − valor que sale + mejora del balance) · Principal pesa 3, Secundario 1 (los secundarios ordenados por prioridad: el primero 1,5 y el último 1). Una carta se mueve entre cualquier par de mazos si la ganancia del que la recibe supera lo que pierde el que la cede. «Destacado» solo cambia cómo se ve en Inicio; el peso lo da Principal o Secundario. En un mazo marcado como precon, las cartas de la lista oficial no se proponen para sacar</span></li>
       </ol>
       <div class="kinds">
         <span class="chip" style="color: var(--gd)">Falta</span><span class="small">cubre una función bajo el rango</span>

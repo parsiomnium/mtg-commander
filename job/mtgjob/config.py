@@ -27,16 +27,17 @@ ROLE_LABELS = {
 }
 
 DEFAULT_SETTINGS = {
-    "weight_inclusion": 0.5,
+    "weight_inclusion": 0.25,   # EDHREC es solo apoyo: popular no es lo mismo que buena en tu mazo
     "weight_synergy": 0.5,
     "weight_deficit": 20.0,
     "tier_weight_principal": 3.0,
     "tier_weight_secundario": 1.0,
     "min_gain": 5.0,
-    "weight_strategy": 0.3,     # uso en tus estrategias (0–100) o 50 si el texto sirve a la estrategia
+    "weight_strategy": 0.6,     # uso en tus estrategias (0–100) o 50 si el texto sirve a la estrategia
     "weight_commander": 10.0,   # si la carta activa o aprovecha al comandante
     "weight_balance": 10.0,     # por cada carta que una función queda fuera de rango (+0,25 por alejarse de lo típico)
-    "neutral_inclusion": 10.0,  # inclusión supuesta para cartas sin dato en EDHREC (sin dato no es 0)
+    "neutral_inclusion": 10.0,  # piso de inclusión: una carta poco jugada (o sin dato) no vale menos que esto
+    "weight_role": 8.0,         # la carta cumple alguna función (ramp, robo, removal…)
 }
 
 # Una muestra de EDHREC menor a esto se marca como poco confiable en la web.

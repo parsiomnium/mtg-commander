@@ -31,6 +31,28 @@ async function act(fn: () => Promise<unknown>, ok = '') {
   msg.value = ''; err.value = ''
   try { await fn(); msg.value = ok; await refresh() } catch (e: any) { err.value = e.message }
 }
+// Precon: elegir la lista oficial y volver a poner cartas que faltan
+const pq = ref(''), pOpts = ref<any[]>([]), pBack = ref<Record<string, string>>({})
+let pTimer: any = null
+watch(pq, (q) => {
+  clearTimeout(pTimer)
+  pTimer = setTimeout(async () => {
+    try { pOpts.value = (await $fetch<any>('/api/precons', { query: { q } })).items } catch { pOpts.value = [] }
+  }, 250)
+})
+const setPrecon = (file: string | null) => act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { precon: file } }),
+  file ? 'Precon guardado. La lista oficial se baja con «Actualizar análisis» o el job diario.' : 'Ya no se compara con un precon')
+function pickPrecon() {
+  const o = pOpts.value.find(x => `${x.name} (${x.code ?? ''})` === pq.value || x.name === pq.value)
+  if (o) setPrecon(o.file)
+  else err.value = 'Elige un precon de la lista'
+}
+const putBack = (card: string) => {
+  const out = pBack.value[card]
+  if (!out) { err.value = 'Elige qué carta sale'; return }
+  act(() => adminCall(`/api/admin/decks/${id.value}/swap`, { body: { add: card, remove: out, src: 'precon' } }), `${card} volvió al mazo`)
+}
+const setFeatured = (featured: boolean) => act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { featured } }), featured ? 'Destacado en Inicio' : 'Ya no se destaca en Inicio')
 const setTier = (tier: string) => act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { tier } }), 'Nivel actualizado')
 const setPlaysAs = (v: string) => act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { bracketOverride: v ? Number(v) : null } }), 'Guardado. Las sugerencias lo usan desde el próximo job.')
 const note = ref('')
@@ -347,6 +369,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       <label class="field inline">Nivel
         <select :value="data.deck.tier" @change="setTier(($event.target as HTMLSelectElement).value)"><option value="principal">Principal</option><option value="secundario">Secundario</option></select>
       </label>
+      <label class="row small" style="gap: 8px; cursor: pointer"><input type="checkbox" :checked="(data.deck as any).featured" @change="setFeatured(($event.target as HTMLInputElement).checked)"> Destacado en Inicio</label>
     </div>
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
     <p v-if="err" class="note err" role="alert">{{ err }}</p>
@@ -751,6 +774,46 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Cartas -->
     <section v-else-if="tab === 'cartas'" class="stack">
+      <div v-if="data.precon || canEdit" class="card stack precon">
+        <div class="between" style="align-items: baseline">
+          <h2>Precon</h2>
+          <button v-if="canEdit && data.precon" type="button" class="btn link small" @click="setPrecon(null)">Quitar</button>
+        </div>
+        <template v-if="data.precon">
+          <p class="small"><b>{{ data.precon.name }}</b><span v-if="data.precon.code" class="code muted"> · {{ data.precon.code }}</span></p>
+          <p v-if="!data.precon.ready" class="small muted">La lista oficial se baja con «Actualizar análisis» o el job diario.</p>
+          <template v-else>
+            <div class="pstats">
+              <div><b class="num">{{ data.precon.same }}</b><span class="small muted">iguales al precon</span></div>
+              <div><b class="num" :style="{ color: data.precon.missing.length ? 'var(--wn)' : 'var(--gd)' }">{{ data.precon.missing.length }}</b><span class="small muted">faltan del precon</span></div>
+              <div><b class="num">{{ data.precon.added.length }}</b><span class="small muted">agregadas</span></div>
+            </div>
+            <p class="small muted">Las cartas del precon no se proponen para sacar en las sugerencias.</p>
+            <div v-if="data.precon.missing.length" class="stack" style="gap: 6px">
+              <p class="code muted">Faltan del precon</p>
+              <div v-for="m in data.precon.missing" :key="m.name" class="prow2">
+                <CardTile :name="m.name" :oracle-id="m.oracleId" :list="data.precon.missing">
+                  <div v-if="canEdit && data.precon.added.length" class="row" style="gap: 6px; flex-wrap: wrap">
+                    <select v-model="pBack[m.name]" :aria-label="`Qué sale para que vuelva ${m.name}`" class="psel">
+                      <option value="" disabled>Sale…</option>
+                      <option v-for="a in data.precon.added" :key="a" :value="a">{{ a }}</option>
+                    </select>
+                    <button type="button" class="btn small" @click="putBack(m.name)">Volver a poner</button>
+                  </div>
+                </CardTile>
+              </div>
+            </div>
+            <details v-if="data.precon.added.length"><summary class="code muted">Agregadas ({{ data.precon.added.length }})</summary>
+              <p class="small"><CardLink v-for="(a, i) in data.precon.added" :key="a" :name="a">{{ a }}{{ i < data.precon.added.length - 1 ? ' · ' : '' }}</CardLink></p>
+            </details>
+          </template>
+        </template>
+        <form v-else-if="canEdit" class="row" style="gap: 8px; flex-wrap: wrap" @submit.prevent="pickPrecon">
+          <input v-model="pq" list="precon-opts" placeholder="Buscar precon (nombre o código del set)" aria-label="Precon" style="flex: 1; min-width: 220px">
+          <datalist id="precon-opts"><option v-for="o in pOpts" :key="o.file" :value="`${o.name} (${o.code ?? ''})`">{{ o.date }}</option></datalist>
+          <button class="btn" type="submit">Es este precon</button>
+        </form>
+      </div>
       <div class="seg" role="radiogroup" aria-label="Vista">
         <button type="button" role="radio" :aria-checked="view === 'galeria'" :class="{ on: view === 'galeria' }" @click="view = 'galeria'">Galería</button>
         <button type="button" role="radio" :aria-checked="view === 'lista'" :class="{ on: view === 'lista' }" @click="view = 'lista'">Lista</button>
@@ -1044,6 +1107,11 @@ details[open] .lnk { visibility: hidden; }
 .addcard { display: flex; gap: 8px; flex-wrap: wrap; }
 .addcard input { flex: 1 1 220px; min-height: 44px; }
 .outrow { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.precon { gap: 10px; }
+.pstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pstats div { display: flex; flex-direction: column; gap: 2px; border-top: 2px solid var(--ink); padding-top: 6px; }
+.pstats b { font-size: 22px; }
+.psel { font: 13px var(--sans, inherit); padding: 6px 8px; min-height: 36px; max-width: 220px; }
 .obtn { font: 700 12px/1 var(--code); border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 6px 9px; min-height: 30px; cursor: pointer; }
 .obtn:hover { background: var(--ink); color: var(--bg); }
 .obtn.danger { border-color: var(--wn); color: var(--wn); }

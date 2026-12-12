@@ -1,12 +1,18 @@
-// Cambia nivel de prioridad, bracket en que se juega, nombre, estrategias elegidas o nota de estrategia de un mazo.
+// Cambia nivel de prioridad, destacado en Inicio, precon, bracket en que se juega, nombre, estrategias elegidas o nota de estrategia de un mazo.
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
   await requireDeckOwner(event, id)
-  const body = await readBody<{ tier?: string, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
+  const body = await readBody<{ tier?: string, featured?: boolean, precon?: string | null, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
   const ts = nowIso()
   if (body.tier) {
     if (!['principal', 'secundario'].includes(body.tier)) throw createError({ statusCode: 400, statusMessage: 'Nivel inválido' })
     await run(event, 'UPDATE decks SET tier = ?, updated_at = ? WHERE id = ?', body.tier, ts, id)
+  }
+  if (body.featured !== undefined) await run(event, 'UPDATE decks SET featured = ?, updated_at = ? WHERE id = ?', body.featured ? 1 : 0, ts, id)
+  if (body.precon !== undefined) {
+    const p = body.precon ? String(body.precon).trim() : null
+    if (p && !(await first(event, 'SELECT 1 FROM precon_index WHERE file_name = ?', p))) throw createError({ statusCode: 400, statusMessage: 'Precon desconocido' })
+    await run(event, 'UPDATE decks SET precon = ?, updated_at = ? WHERE id = ?', p, ts, id)
   }
   if (body.bracketOverride !== undefined) {
     const b = body.bracketOverride

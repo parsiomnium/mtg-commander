@@ -1,5 +1,5 @@
 // Pesos del motor y de los niveles. Rigen desde el próximo job diario.
-const KEYS = ['weight_inclusion', 'weight_synergy', 'weight_deficit', 'tier_weight_principal', 'tier_weight_secundario', 'min_gain']
+const KEYS = ['weight_inclusion', 'weight_synergy', 'weight_deficit', 'tier_weight_principal', 'tier_weight_secundario', 'min_gain', 'weight_strategy', 'weight_role']
 
 export default defineEventHandler(async (event) => {
   await requireOwner(event)

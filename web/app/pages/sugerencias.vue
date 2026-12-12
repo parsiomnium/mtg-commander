@@ -222,7 +222,7 @@ function stratText(t: any) {
             </template>
           </tbody>
         </table></div>
-        <p v-if="sel.in.core != null" class="small muted">Valor = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.strategy }} × estrategia + {{ sel.weights.commander }} si activa al comandante. Sin dato en EDHREC cuenta como {{ sel.weights.neutral }} %, no 0. Ganancia = {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
+        <p v-if="sel.in.core != null" class="small muted">Valor = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.strategy }} × estrategia + {{ sel.weights.commander }} si activa al comandante{{ sel.weights.role ? ` + ${sel.weights.role} si cumple una función` : '' }}. Poco jugada o sin dato en EDHREC cuenta como {{ sel.weights.neutral }} %. Ganancia = {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
         <p v-else class="small muted">Encaje = {{ sel.weights.inclusion }} × inclusión + {{ sel.weights.synergy }} × sinergia + {{ sel.weights.deficit }} × déficit · {{ sel.calc }} · muestra {{ sel.sample.num_decks }} mazos{{ sel.sample.small ? ' (pequeña)' : '' }}</p>
 
         <div v-if="sel.history.length || sel.notes.length" class="journal">

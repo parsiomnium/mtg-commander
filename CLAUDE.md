@@ -121,3 +121,8 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 ## Mejora de tierra (dic 2026)
 - `Engine.land_upgrades` + `job/mtgjob/lands.py` (tier igual a `landTier` de manaplan.ts; «two or more basic lands» = tier 2 con ≥10 básicas). Kind `tierra`, prioridad 2, hasta 3 por mazo, fuera del tope general como las directas.
 - Entra: tierra disponible (copia libre o donante permitido), ≥2 colores del mazo, tier ≤ 2, sin desventajas (`lands.bad`). Sale: no básica «simple» (`lands.plain`: solo maná, entra girada, gana 1 vida, ciclo; utilitarias nunca) peor (tier/colores) o la básica del color con más copias (≥4). Puntaje 8×colores extra + 6×entra antes. «No es mejora» la veta (direct_rejects). Opciones de qué sale (alternatives, siempre con una básica). Donante (`_land_donors`): recibe una básica (`basic_back`, la aplica el API) y pierde 8×(colores−1) − 6×(tier−1), no EDHREC. Log «tierra ·» en el job explica las que no salen.
+
+## Precons, destacados y fórmula (dic 2026)
+- Migración 0016: `decks.featured` (grande en Inicio; separado de `tier`, que da el peso), Oloro pasa a Principal no destacado; `decks.precon` + `precon_index`/`precon_lists` (MTGJSON DeckList.json y decks/<file>.json, `Pipeline.sync_precons`, índice cada 7 días). Las cartas del precon van a `kept` en el motor. Pestaña Cartas: bloque Precon (buscar, comparar, «Volver a poner» con swap src='precon'). `GET /api/precons?q=`.
+- Fórmula: inclusión 0,25 (antes 0,5), estrategia 0,6 (antes 0,3), +8 si cumple una función (`weight_role`), piso de inclusión 10 % también para cartas con dato bajo. Candidatas sin EDHREC entran si tienen función, estrategia o activan al comandante.
+- `tools/analisis.py` + workflow «Informe de mazos»: informe de solo lectura en el log.
