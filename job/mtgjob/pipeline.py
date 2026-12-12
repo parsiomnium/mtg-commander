@@ -260,12 +260,17 @@ class Pipeline:
                 self.db.execute("INSERT INTO settings (key, value) VALUES ('precon_index_at', ?) "
                                 "ON CONFLICT(key) DO UPDATE SET value = excluded.value", [now()])
                 self.say(f"Precons en el índice: {len(rows)}")
+        # Lista completa de cada precon (una vez): sirve para comparar y para encontrar el precon por su comandante
         have = {r["file_name"] for r in self.db.query("SELECT file_name FROM precon_lists")}
-        for f in sorted({d.get("precon") for d in decks if d.get("precon")} - have):
+        marked = {d.get("precon") for d in decks if d.get("precon")}
+        pending = [r["file_name"] for r in self.db.query("SELECT file_name FROM precon_index ORDER BY release_date DESC")
+                   if r["file_name"] not in have]
+        pending = sorted(marked - have) + [f for f in pending if f not in marked]
+        done = 0
+        for f in pending[:120]:
             res = self.src.mtgjson(f"decks/{f}.json")
             data = (res or {}).get("data") or {}
             if not data:
-                self.say(f"Precon {f}: sin datos")
                 continue
             cmd = [c["name"] for c in data.get("commander", [])]
             main: dict[str, int] = {}
@@ -274,7 +279,10 @@ class Pipeline:
                 main[n] = main.get(n, 0) + int(c.get("count") or 1)
             self.db.upsert("precon_lists", ["file_name", "commanders", "cards", "fetched_at"],
                            [(f, json.dumps(cmd), json.dumps(main), now())], conflict="file_name")
-            self.say(f"Precon {f}: {sum(main.values())} cartas")
+            self.db.execute("UPDATE precon_index SET commanders = ? WHERE file_name = ?", [json.dumps(cmd), f])
+            done += 1
+        if done:
+            self.say(f"Precons bajados: {done} (faltan {max(0, len(pending) - 120)})")
 
     def precon_cards(self) -> dict[str, dict[str, int]]:
         return {r["file_name"]: json.loads(r["cards"]) for r in self.db.query("SELECT file_name, cards FROM precon_lists")}

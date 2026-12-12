@@ -808,8 +808,12 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             </details>
           </template>
         </template>
-        <form v-else-if="canEdit" class="row" style="gap: 8px; flex-wrap: wrap" @submit.prevent="pickPrecon">
-          <input v-model="pq" list="precon-opts" placeholder="Buscar precon (nombre o código del set)" aria-label="Precon" style="flex: 1; min-width: 220px">
+        <div v-else-if="canEdit && data.preconGuess?.length" class="row" style="gap: 8px; flex-wrap: wrap; align-items: center">
+          <span class="small">Precon con este comandante:</span>
+          <button v-for="g in data.preconGuess" :key="g.file" type="button" class="btn small" @click="setPrecon(g.file)">Es «{{ g.name }}»</button>
+        </div>
+        <form v-if="canEdit && !data.precon" class="row" style="gap: 8px; flex-wrap: wrap" @submit.prevent="pickPrecon">
+          <input v-model="pq" list="precon-opts" placeholder="Buscar precon (nombre, código o comandante)" aria-label="Precon" style="flex: 1; min-width: 220px">
           <datalist id="precon-opts"><option v-for="o in pOpts" :key="o.file" :value="`${o.name} (${o.code ?? ''})`">{{ o.date }}</option></datalist>
           <button class="btn" type="submit">Es este precon</button>
         </form>
