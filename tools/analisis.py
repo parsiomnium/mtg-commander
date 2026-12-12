@@ -182,6 +182,43 @@ def main() -> None:
     print(f"   Copias libres en total: {sum(r.get('free_qty') or 0 for r in inv.values())} ({sum(1 for r in inv.values() if r.get('free_qty'))} distintas)")
 
     print("=" * 100)
+    print("8. PRECONS: parecido de cada mazo con el precon de su comandante")
+    pl = {r["file_name"]: r for r in db.query("SELECT i.file_name, i.name, i.commanders, l.cards FROM precon_index i "
+                                               "JOIN precon_lists l ON l.file_name = i.file_name")}
+    for x in eng.decks:
+        best = None
+        for f, r in pl.items():
+            if x.commanders[0] in json.loads(r["commanders"] or "[]") and "Collector" not in r["name"]:
+                off = {n.split(" // ")[0].lower() for n in json.loads(r["cards"]) if n not in BASIC_LANDS}
+                mine = {n.split(" // ")[0].lower() for n in x.cards if n not in BASIC_LANDS}
+                same = len(off & mine)
+                best = (same, len(off), r["name"], raw[x.id].get("precon"))
+        if best:
+            print(f"   {x.name[:26]}: {best[2]} — {best[0]}/{best[1]} cartas del precon (marcado: {best[3] or 'no'})")
+
+    print("=" * 100)
+    print("9. COPIAS LIBRES por combinación de colores (no tierras) y comandantes libres de esos colores")
+    combos = ["W", "U", "B", "R", "G", "WU", "WB", "WR", "WG", "UB", "UR", "UG", "BR", "BG", "RG",
+              "WUB", "WUR", "WUG", "WBR", "WBG", "WRG", "UBR", "UBG", "URG", "BRG"]
+    free_nl = [(n, set((cards.get(n) or {}).get("color_identity") or "")) for n, r in inv.items()
+               if r.get("free_qty") and cards.get(n) and not cards[n].get("is_land") and n not in BASIC_LANDS]
+    rows = []
+    for c in combos:
+        cs = set(c)
+        pool = [n for n, ci in free_nl if ci <= cs]
+        exact = [n for n, ci in free_nl if ci and ci <= cs and ci & cs]
+        roles = {}
+        for n in pool:
+            for r in eng.roles(n):
+                roles[r] = roles.get(r, 0) + 1
+        cmdrs = [n for n, r in inv.items() if r.get("free_qty") and cards.get(n)
+                 and "Legendary Creature" in (cards[n].get("type_line") or "") and set(cards[n].get("color_identity") or "") == cs]
+        rows.append((len(exact), c, len(pool), roles, cmdrs))
+    for e, c, p, roles, cmdrs in sorted(rows, reverse=True):
+        rs = " ".join(f"{ROLE_LABELS.get(k, k)[:5]}{v}" for k, v in sorted(roles.items()))
+        print(f"   {c:<4} libres jugables {p:4d} (de color {e:4d}) | {rs} | comandantes libres: {', '.join(cmdrs[:6])}")
+
+    return
     print("6. LEGENDARIAS LIBRES (posibles comandantes nuevos)")
     leg = []
     for n, r in inv.items():
