@@ -51,6 +51,10 @@ def main() -> None:
         for nm in SOLO[4:].split(","):
             sug(db, eng, cards, nm.strip())
         return
+    if SOLO.startswith("salidas:"):
+        _, target, src = SOLO.split(":", 2)
+        salidas(db, eng, cards, target.strip(), src.strip())
+        return
     if SOLO.startswith("scry:"):
         scry(inv, eng, SOLO[5:])
         return
@@ -278,6 +282,40 @@ def sug(db, eng, cards, prefix) -> None:
             print(f"   SALE {r['out_name']}: {txt(r['out_name'])}")
             print(f"   por qué sale: {det.get('explain', {}).get('out')}")
         print(f"   alternativas: {[(a['name'], a['gain']) for a in det.get('alternatives', [])]}")
+
+
+def salidas(db, eng, cards, target, src) -> None:
+    """Cartas que salieron de `src` (historial) evaluadas para `target`: por qué entran o no."""
+    t = next(x for x in eng.decks if x.name.lower().startswith(target.lower()))
+    s = next(x for x in eng.decks if x.name.lower().startswith(src.lower()))
+    rows = db.query("SELECT card_name, MAX(created_at) AS at FROM changes WHERE deck_id = ? AND direction = 'out' GROUP BY card_name ORDER BY at DESC", [s.id])
+    owned = eng.owned_names()
+    pool = eng._out_pool(t)
+    print("=" * 100)
+    print(f"SALIERON DE {s.name} → evaluadas para {t.name} (pool de salida {len(pool)} cartas, min_gain {eng.min_gain})")
+    for r in rows[:40]:
+        n = r["card_name"]
+        c = cards.get(n) or {}
+        inv = eng.ctx.inventory.get(n) or {}
+        where = [d.name.split(",")[0][:12] for d in eng.decks if n in d.cards]
+        why = []
+        if n not in owned: why.append("no figura como propia")
+        if n in t.cards: why.append("ya está")
+        if c.get("is_land"): why.append("tierra")
+        if not c: why.append("sin datos de carta")
+        elif set(c.get("color_identity", "")) - set(t.identity): why.append("fuera de colores")
+        if n in t.removed: why.append("salió de este mazo")
+        if eng._over_budget(n, t): why.append("sobre el tope")
+        if c.get("game_changer"): why.append("game changer")
+        tin = eng.terms(n, t) if c else None
+        sw = sorted([x for x in (eng._swap(n, t, x, tin) for x in pool) if x], key=lambda x: -x["gain"])[:3] if tin else []
+        print(f"\n{n} · {r['at'][:10]} · libre {inv.get('free_qty')} · en {where} · {(c.get('type_line') or '')[:40]} · cmc {c.get('cmc')}")
+        print(f"   texto: {(c.get('oracle_text') or '').replace(chr(10), ' ')[:200]}")
+        if tin:
+            print(f"   núcleo {tin['core']} · EDHREC {tin['inclusion']} (dato {tin['edhrec']}) · sinergia {tin['synergy']} · estrategia {tin['strategy']} {[x['label'] for x in tin['strategy_tags']]} · comandante {[x['label'] for x in tin['commander_tags']]} · funciones {eng.roles(n)}")
+        print(f"   bloqueos: {why or '-'} · mejores salidas: {[(x['x'], x['gain'], x['bal']['worse']) for x in sw]}")
+        nb = sum(1 for x in pool if (y := eng._swap(n, t, x, tin)) is None) if tin else 0
+        print(f"   salidas rechazadas por desordenar funciones: {nb}/{len(pool)}")
 
 
 def scry(inv, eng, q) -> None:
