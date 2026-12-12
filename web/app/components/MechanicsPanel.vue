@@ -27,9 +27,14 @@ const shown = (m: any) => {
   return more.value[m.key] ? sorted : sorted.slice(0, 15)
 }
 const total = (m: any) => { const f = view.value[m.key] ?? 'comprar'; return f === 'tienes' ? m.counts.libre + m.counts.otro : m.counts[f] }
+// Las agregadas en esta visita (los datos de useApi no son reactivos en profundidad: mutar c.wish no se ve)
+const added = ref<string[]>([]), adding = ref('')
 async function addWish(m: any, c: any) {
-  err.value = ''
-  try { await adminCall('/api/admin/wishlist', { body: { card: c.name, deckId: props.deckId, note: `Mecánica: ${m.label}` } }); c.wish = true } catch (e: any) { err.value = e.message }
+  err.value = ''; adding.value = c.name
+  try {
+    await adminCall('/api/admin/wishlist', { body: { card: c.name, deckId: props.deckId, note: `Mecánica: ${m.label}` } })
+    added.value = [...added.value, c.name]
+  } catch (e: any) { err.value = e.message } finally { adding.value = '' }
 }
 const where = (c: any) => (c.where === 'libre' ? `Copia libre${c.free > 1 ? ` ×${c.free}` : ''}` : c.where === 'otro' ? `En ${c.decks.join(', ')}` : c.where === 'mazo' ? 'En el mazo' : '')
 </script>
@@ -63,8 +68,8 @@ const where = (c: any) => (c.where === 'libre' ? `Copia libre${c.free > 1 ? ` ×
             <span v-if="c.where === 'comprar'" class="num small"><b>{{ c.clp ? fmtClp(c.clp) : 'sin precio' }}</b><span v-if="c.usd" class="muted"> · US${{ c.usd.toFixed(2) }}</span></span>
             <span v-else class="code small" :style="{ color: c.where === 'mazo' ? 'var(--gd)' : 'var(--ac)' }">{{ where(c) }}</span>
             <template v-if="c.where === 'comprar' && canEdit">
-              <span v-if="c.wish" class="code small good">✓ En compras</span>
-              <button v-else type="button" class="obtn" @click="addWish(m, c)">+ Compras</button>
+              <span v-if="c.wish || added.includes(c.name)" class="code small good">✓ En compras</span>
+              <button v-else type="button" class="obtn" :disabled="adding === c.name" @click="addWish(m, c)">{{ adding === c.name ? 'Agregando…' : '+ Compras' }}</button>
             </template>
           </div>
         </CardTile>
