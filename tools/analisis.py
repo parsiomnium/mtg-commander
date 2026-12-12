@@ -47,6 +47,9 @@ def main() -> None:
     def incl(n, d):
         return eng.terms(n, d)["inclusion"]
 
+    if SOLO.startswith("scry:"):
+        scry(inv, eng, SOLO[5:])
+        return
     if SOLO.startswith("comandantes:"):
         comandantes(eng, inv, cards, usd, SOLO.split(":", 1)[1])
         return
@@ -241,6 +244,22 @@ def main() -> None:
             leg.append((c.get("color_identity") or "C", n, usd(n)))
     for ci, n, u in sorted(leg):
         print(f"   [{ci}] {n} (USD {u:.2f})")
+
+
+def scry(inv, eng, q) -> None:
+    """Búsqueda libre en Scryfall (orden EDHREC), marcando lo que ya tienes."""
+    import urllib.parse
+    from mtgjob.http import request_json
+    owned = set(n for n, r in inv.items() if r.get("free_qty")) | {c for x in eng.decks for c in list(x.cards) + list(x.commanders)}
+    url = f"https://api.scryfall.com/cards/search?q={urllib.parse.quote(q)}&unique=cards&order=edhrec"
+    res = request_json(url, min_interval=0.6)
+    data = (res or {}).get("data", [])
+    print("=" * 100)
+    print(f"SCRYFALL «{q}»: {(res or {}).get('total_cards', 0)} cartas (primeras {min(40, len(data))})")
+    for c in data[:40]:
+        txt = (c.get("oracle_text") or (c.get("card_faces") or [{}])[0].get("oracle_text") or "").replace("\n", " ")
+        print(f"   rank {c.get('edhrec_rank') or '-':>6} [{''.join(c.get('color_identity') or [])}] US${(c.get('prices') or {}).get('usd') or '?':>6} "
+              f"{'TIENES ' if c['name'] in owned else ''}{c['name']} — {txt[:230]}")
 
 
 def comandantes(eng, inv, cards, usd, prefix) -> None:
