@@ -533,3 +533,27 @@ class PlanTest(unittest.TestCase):
         self.assertIn("Krenko", [f["card"] for f in eng.filtered[9]])
         self.assertEqual(got["Stinger"]["out"]["name"], "Ares")              # Blightbelly es pieza del plan
         self.assertIn(got["Stinger"]["conf"], {"fuerte", "buena"})
+
+
+class PreconHistoryTest(unittest.TestCase):
+    def test_precon_echo_and_removed(self):
+        """Captain America: cartas del precon que ella sacó no vuelven; el % de EDHREC del precon no cuenta."""
+        from mtgjob.engine import Context, Deck, Engine
+        c = lambda n: {"name": n, "is_land": 0, "roles": "[]", "color_identity": "W", "legal_commander": 1,  # noqa: E731
+                       "oracle_text": "Whenever you cast a spell, create a 1/1 token.", "type_line": "Creature", "cmc": 3}
+        cards = {n: c(n) for n in ["Falcon", "Quinjet", "Mine", "Old"]}
+        edh = {"cap": {"Falcon": {"inclusion": 70, "synergy": 66}, "Quinjet": {"inclusion": 60, "synergy": 56}}}
+        settings = {"weight_inclusion": .25, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        inv = {n: {"known": 1, "free_qty": 1} for n in ["Falcon", "Quinjet"]}
+        ctx = Context(cards, edh, {"cap": {"num_decks": 100, "role_avgs": {}}}, inv, {}, settings)
+        deck = Deck(7, "Captain", "principal", ["Cap"], "W", {"Mine": 1, "Old": 1, "Plains": 97}, slug="cap",
+                    precon_echo={"Falcon", "Quinjet"}, removed={"Falcon": "2026-12-01T00:00:00Z"})
+        eng = Engine([deck], ctx)
+        got = {s["card"]: s for s in eng.suggest()}
+        self.assertNotIn("Falcon", got)
+        self.assertIn("salió de este mazo", eng.filtered[7][0]["reason"])
+        t = eng.terms("Quinjet", deck)
+        self.assertTrue(t["precon_echo"])
+        self.assertLessEqual(t["inclusion"], 10)
+        self.assertEqual(t["synergy"], 0)

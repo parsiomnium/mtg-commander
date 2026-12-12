@@ -50,6 +50,8 @@ class Deck:
     max_usd: float | None = None                           # tope de precio por carta (US$ CK), p. ej. Captain = 10
     plan: dict | None = None                               # plan del mazo (ver plan.py); None = sin plan guardado
     mechanics: set[str] = field(default_factory=set)       # mecánicas clave (deck_mechanics)
+    precon_echo: set[str] = field(default_factory=set)     # cartas del precon de este comandante (EDHREC las infla)
+    removed: dict[str, str] = field(default_factory=dict)  # cartas que salieron de este mazo -> fecha (no vuelven solas)
 
     @property
     def total(self) -> int:
@@ -134,6 +136,9 @@ class Engine:
         stats = self.ctx.edhrec.get(deck.slug or "", {}).get(name)
         inclusion = stats["inclusion"] if stats else 0.0
         synergy = stats["synergy"] if stats else 0.0
+        echo = bool(stats) and name in deck.precon_echo
+        if echo:   # viene en el precon: los mazos de EDHREC son casi todos el precon, su % no dice que sea buena
+            inclusion, synergy = min(inclusion, self.neutral), 0.0
         inc_eff = max(inclusion, self.neutral)            # poco jugada no es mala: piso igual que sin dato
         # Estrategia: uso en las estrategias elegidas; si no hay dato, el texto de la carta
         theme_hits = []
@@ -165,7 +170,8 @@ class Engine:
             value = max(0.0, min(1.0, (rg["typ"] - have.get(r, 0)) / rg["typ"]))
             if value > best["value"] or best["role"] is None:
                 best = {"role": r, "have": have.get(r, 0), "avg": rg["typ"], "value": round(value, 3)}
-        return {"inclusion": inclusion, "synergy": synergy, "edhrec": bool(stats), "neutral": not stats,
+        return {"inclusion": inclusion, "synergy": synergy, "edhrec": bool(stats) and not echo, "neutral": not stats or echo,
+                "precon_echo": echo,
                 "strategy": round(strategy, 1), "themes": theme_hits,
                 "strategy_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in strat_tags],
                 "commander_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in cmd_tags],
@@ -335,6 +341,11 @@ class Engine:
                 if card.get("game_changer") and (target.bracket <= 2 or (target.bracket == 3 and self._gc_count(target) >= 3)):
                     continue
                 if target.bracket <= 3 and self._completes_two_card_combo(name, target):
+                    continue
+                if name in target.removed:   # salió de este mazo: fue a propósito, no vuelve solo
+                    self.filtered.setdefault(target.id, []).append(
+                        {"card": name, "reason": f"salió de este mazo el {target.removed[name][:10]}", "core": 1000.0,
+                         "inclusion": 0.0, "edhrec": False})
                     continue
                 t_in = self.terms(name, target)
                 if t_in["plan"] and t_in["plan"]["off"]:
@@ -715,7 +726,7 @@ class Engine:
 
     # --- explicación -------------------------------------------------------------
     def _why_in(self, t: dict, deck: Deck) -> list[str]:
-        why = []
+        why = ["viene en el precon: su % de EDHREC no cuenta"] if t.get("precon_echo") else []
         if t["edhrec"] and t["inclusion"] >= 1:
             why.append(f"la juega el {t['inclusion']:.0f} % de los mazos de {deck.commanders[0].split(',')[0]}")
         if t["synergy"] >= 10:
@@ -731,7 +742,9 @@ class Engine:
 
     def _why_out(self, x: str, t: dict, bal: dict, deck: Deck) -> list[str]:
         why = []
-        if t["neutral"]:
+        if t.get("precon_echo"):
+            why.append("viene en el precon: su % de EDHREC no cuenta")
+        elif t["neutral"]:
             why.append("EDHREC no la registra con este comandante")
         elif t["inclusion"] < 15:
             why.append(f"poco jugada ({t['inclusion']:.0f} %)")

@@ -274,9 +274,9 @@ watch(deckId, () => { openBuy.value = false; openFilt.value = false })
           <p v-if="!openBuy" class="small muted">{{ deck.mechanics.length ? deck.mechanics.join(' · ') : 'Sin mecánicas clave elegidas' }}</p>
           <LazyMechanicsPanel v-else :deck-id="deck.id" :can-edit="!!me?.admin" />
         </section>
-        <section v-if="deck.plan" class="fold">
-          <button type="button" class="fhead" :aria-expanded="openFilt" @click="openFilt = !openFilt"><b>Filtradas por el plan</b><span class="code">{{ deck.filtered.length }} {{ openFilt ? '▴' : '▾' }}</span></button>
-          <p v-if="!openFilt" class="small muted">Cartas propias que el cálculo vio pero van contra el plan<template v-if="deck.filtered.length">. Ej.: <b>{{ deck.filtered[0].card }}</b> — {{ deck.filtered[0].reason }}</template>.</p>
+        <section v-if="deck.plan || deck.filtered.length" class="fold">
+          <button type="button" class="fhead" :aria-expanded="openFilt" @click="openFilt = !openFilt"><b>Filtradas</b><span class="code">{{ deck.filtered.length }} {{ openFilt ? '▴' : '▾' }}</span></button>
+          <p v-if="!openFilt" class="small muted">Cartas propias que no se proponen: van contra el plan o ya salieron de este mazo<template v-if="deck.filtered.length">. Ej.: <b>{{ deck.filtered[0].card }}</b> — {{ deck.filtered[0].reason }}</template>.</p>
           <table v-else>
             <tbody>
               <tr v-for="f in deck.filtered" :key="f.card"><td><CardLink :name="f.card" /></td><td class="small muted">{{ f.reason }}</td><td class="r num small hide-sm">{{ f.edhrec ? fmtPct(f.inclusion) : 'sin dato' }}</td></tr>

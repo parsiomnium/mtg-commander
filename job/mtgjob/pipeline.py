@@ -346,7 +346,7 @@ class Pipeline:
         """«Filtradas por el plan»: candidatas que el cálculo vio pero van contra el plan (una fila por mazo con plan)."""
         ts = now()
         rows = [(d.id, "plan_filtered", json.dumps(engine.filtered.get(d.id, []), ensure_ascii=False), ts)
-                for d in engine.decks if d.plan]
+                for d in engine.decks if d.plan or engine.filtered.get(d.id)]
         if rows:
             self.db.upsert("deck_insights", ["deck_id", "kind", "data", "computed_at"], rows, conflict="deck_id,kind")
 
@@ -542,6 +542,19 @@ class Pipeline:
             if d.get("precon") in precons:
                 front = {n.split(" // ")[0].lower(): n for n in d["main"]}
                 kept.setdefault(d["id"], set()).update(front[k] for k in (n.split(" // ")[0].lower() for n in precons[d["precon"]]) if k in front)
+        # Cartas que salieron de cada mazo (historial de listas): no se vuelven a sugerir solas
+        removed: dict[int, dict[str, str]] = {}
+        for r in self.db.query("SELECT deck_id, card_name, MAX(created_at) AS at FROM changes WHERE direction = 'out' GROUP BY deck_id, card_name"):
+            removed.setdefault(r["deck_id"], {})[r["card_name"]] = r["at"] or ""
+        # Precons por comandante: EDHREC infla sus cartas (casi todos los mazos de ese comandante son el precon)
+        precon_by_cmd: dict[str, set[str]] = {}
+        for r in self.db.query("SELECT commanders, cards FROM precon_lists"):
+            try:
+                cmds, pc = json.loads(r["commanders"] or "[]"), json.loads(r["cards"] or "{}")
+            except (TypeError, ValueError):
+                continue
+            for c in cmds:
+                precon_by_cmd.setdefault(c.split(" // ")[0].lower(), set()).update(pc)
         mechs: dict[int, set[str]] = {}
         for r in self.db.query("SELECT deck_id, mechanic FROM deck_mechanics"):
             mechs.setdefault(r["deck_id"], set()).add(r["mechanic"])
@@ -578,6 +591,8 @@ class Pipeline:
                              identity=d["color_identity"], cards=d["main"],
                              slug=slug, bracket=d.get("target_bracket") or level, themes=themes, ranges=ranges,
                              strategy_tags=s_tags, plan=plan, mechanics=mechs.get(d["id"], set()),
+                             precon_echo=set().union(*[precon_by_cmd.get(c.split(" // ")[0].lower(), set()) for c in d["commander_list"]]),
+                             removed={n: at for n, at in removed.get(d["id"], {}).items() if n not in d["main"]},
                              commander_tags=cmd_tags, kept=d_kept,
                              ramp_bonus=prof["mana"]["ramp_equiv"] if prof["mana"]["on"] else 0,
                              priority=d.get("priority"), role=d.get("role") or "donante", max_usd=d.get("max_card_usd"),
