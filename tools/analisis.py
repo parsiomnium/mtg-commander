@@ -1,0 +1,174 @@
+"""Informe de solo lectura: estado de los mazos y qué cartas de la colección los mejorarían.
+
+No escribe nada en la base. Uso (en GitHub Actions, con las mismas variables que el job):
+    cd job && python ../tools/analisis.py [user_id]
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "job"))
+
+from mtgjob.__main__ import open_db  # noqa: E402
+from mtgjob.config import BASIC_LANDS, ROLE_LABELS  # noqa: E402
+from mtgjob.pipeline import Pipeline  # noqa: E402
+
+UID = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+RESERVADOS = ("Captain America",)          # mazos que no se tocan
+
+
+def main() -> None:
+    db = open_db(None)
+    pipe = Pipeline(db, log=lambda *a: None)
+    decks = [d for d in pipe.load_decks() if (d.get("user_id") or 1) == UID]
+    brk = {r["deck_id"]: r for r in db.query("SELECT * FROM bracket")}
+    extra = {d["id"]: {"bracket": brk[d["id"]]["computed"]} for d in decks if d["id"] in brk}
+    eng = pipe.build_engine(decks, extra, UID)
+    cards = eng.ctx.cards
+    usd = lambda n: (eng.ctx.prices.get(n) or {}).get("usd") or 0  # noqa: E731
+    inv = eng.ctx.inventory
+    by_id = {d.id: d for d in eng.decks}
+    raw = {d["id"]: d for d in decks}
+    reserved = {d.id for d in eng.decks if d.name.startswith(RESERVADOS)}
+    principals = [d for d in eng.decks if d.tier == "principal"]
+    secondaries = [d for d in eng.decks if d.tier != "principal"]
+
+    def nonland(d):
+        return [n for n in d.cards if n not in BASIC_LANDS and not (cards.get(n) or {}).get("is_land")]
+
+    def core(n, d):
+        return eng.terms(n, d)["core"]
+
+    def incl(n, d):
+        return eng.terms(n, d)["inclusion"]
+
+    print("=" * 100)
+    print("1. MAZOS")
+    print("id | mazo | nivel | prio | bracket calc/fijo | GC | cartas | USD | valor medio | incl. media | débiles(<5%)")
+    for d in eng.decks:
+        nl = nonland(d)
+        avgc = sum(core(n, d) for n in nl) / max(1, len(nl))
+        avgi = sum(incl(n, d) for n in nl) / max(1, len(nl))
+        weak = [n for n in nl if incl(n, d) < 5 and n not in d.kept]
+        gc = sum(1 for n in d.cards if (cards.get(n) or {}).get("game_changer"))
+        val = sum(usd(n) * q for n, q in d.cards.items())
+        b = brk.get(d.id, {})
+        print(f"{d.id} | {d.name[:28]} | {d.tier} | {d.priority or '-'} | {b.get('computed', '?')}/{raw[d.id].get('bracket_override') or '-'} "
+              f"| {gc} | {d.total()} | {val:.0f} | {avgc:.1f} | {avgi:.1f} | {len(weak)}")
+
+    print("=" * 100)
+    print("2. BRACKET: criterios por mazo (lo que sube el nivel)")
+    for d in eng.decks:
+        b = brk.get(d.id)
+        if not b:
+            continue
+        try:
+            crit = json.loads(b["criteria"])
+        except (TypeError, ValueError):
+            crit = {}
+        parts = []
+        for k, v in (crit.items() if isinstance(crit, dict) else []):
+            if isinstance(v, dict):
+                cs = v.get("cards") or v.get("list") or []
+                n = v.get("count", len(cs) if isinstance(cs, list) else "")
+                if n:
+                    parts.append(f"{k}={n} {cs[:8] if isinstance(cs, list) else ''}")
+            elif v:
+                parts.append(f"{k}={v}")
+        print(f"- {d.name[:28]} (calc {b['computed']}): " + "; ".join(parts))
+
+    print("=" * 100)
+    print("3. PRINCIPALES: funciones, cartas más débiles y mejores cartas disponibles")
+    for d in principals:
+        have = eng._roles_have.get(d.id, {})
+        print(f"\n## {d.name}  [{d.identity}]  perfil ramp+{d.ramp_bonus}")
+        print("Funciones: " + " · ".join(f"{ROLE_LABELS.get(r, r)} {have.get(r, 0)} ({rg['lo']:.0f}-{rg['hi']:.0f})"
+                                         for r, rg in d.ranges.items()))
+        nl = sorted(nonland(d), key=lambda n: core(n, d))
+        print("Más débiles (valor, incl %, funciones, fijada):")
+        for n in nl[:15]:
+            print(f"   {core(n, d):6.1f} {incl(n, d):5.1f}%  {n}  {eng.roles(n)}{' [fijada]' if n in d.kept else ''}")
+        cands = []
+        for n in set(inv) | {c for x in eng.decks for c in x.cards}:
+            c = cards.get(n)
+            if not c or n in d.cards or n in BASIC_LANDS or c.get("is_land") or n in d.commanders:
+                continue
+            if not set(c.get("color_identity") or "") <= set(d.identity):
+                continue
+            if not c.get("legal_commander", 1):
+                continue
+            src = []
+            if (inv.get(n) or {}).get("free_qty"):
+                src.append(f"libre×{inv[n]['free_qty']}")
+            for x in eng.decks:
+                if x.id != d.id and n in x.cards:
+                    src.append(f"{x.name.split(',')[0][:14]}({core(n, x):.0f}){'*' if x.id in reserved else ''}")
+            if not src:
+                continue
+            cands.append((core(n, d), incl(n, d), n, eng.roles(n), src, bool(c.get("game_changer"))))
+        cands.sort(reverse=True)
+        print("Mejores disponibles (valor aquí, incl %, carta, funciones, de dónde (valor allá), GC):")
+        for v, i, n, r, src, gc in cands[:35]:
+            print(f"   {v:6.1f} {i:5.1f}%  {n}  {r}  <- {', '.join(src)}{' GC' if gc else ''}")
+
+    print("=" * 100)
+    print("4. SECUNDARIOS: calidad propia y cuánto aportarían a los principales si se desarman")
+    owned_all = set(n for n, r in inv.items() if r.get("free_qty")) | {c for x in eng.decks for c in x.cards}
+    for d in secondaries:
+        nl = nonland(d)
+        avgc = sum(core(n, d) for n in nl) / max(1, len(nl))
+        useful = []
+        for n in d.cards:
+            best = max(((core(n, p), p.name.split(",")[0]) for p in principals
+                        if n not in p.cards and set((cards.get(n) or {}).get("color_identity") or "") <= set(p.identity)),
+                       default=None)
+            if best and best[0] >= 35:
+                useful.append((round(best[0]), n, best[1], round(core(n, d))))
+        useful.sort(reverse=True)
+        top = sorted(((r["inclusion"], nm) for nm, r in eng.ctx.edhrec.get(d.slug or "", {}).items()
+                      if nm not in BASIC_LANDS), reverse=True)[:60]
+        own_top = [nm for _, nm in top if nm in owned_all]
+        in_deck = [nm for _, nm in top if nm in d.cards]
+        val = sum(usd(n) * q for n, q in d.cards.items())
+        print(f"\n## {d.name}  [{d.identity}]  prio {d.priority or '-'}  USD {val:.0f}  valor medio {avgc:.1f}"
+              f"{'  (RESERVADO)' if d.id in reserved else ''}")
+        print(f"   Top 60 EDHREC del comandante: en el mazo {len(in_deck)}, en la colección (cualquier lugar) {len(own_top)}")
+        missing_owned = [nm for nm in own_top if nm not in d.cards]
+        if missing_owned:
+            print(f"   Del top 60 que tienes en otro lado: {missing_owned[:15]}")
+        print(f"   Cartas que sirven a un principal (valor ≥35 allá): {len(useful)}")
+        for v, n, p, here in useful[:20]:
+            print(f"      {v:4d} en {p:<12} (aquí {here:3d})  {n}")
+
+    print("=" * 100)
+    print("5. COPIAS LIBRES con más valor para algún mazo")
+    free = []
+    for n, r in inv.items():
+        if not r.get("free_qty"):
+            continue
+        c = cards.get(n)
+        if not c or n in BASIC_LANDS:
+            continue
+        best = max(((core(n, x), x.name.split(",")[0]) for x in eng.decks
+                    if n not in x.cards and set(c.get("color_identity") or "") <= set(x.identity)), default=None)
+        if best:
+            free.append((round(best[0]), n, best[1], usd(n)))
+    free.sort(reverse=True)
+    for v, n, dn, u in free[:40]:
+        print(f"   {v:4d}  {n}  -> {dn}  (USD {u:.2f})")
+
+    print("=" * 100)
+    print("6. LEGENDARIAS LIBRES (posibles comandantes nuevos)")
+    leg = []
+    for n, r in inv.items():
+        c = cards.get(n)
+        if r.get("free_qty") and c and "Legendary Creature" in (c.get("type_line") or ""):
+            leg.append((c.get("color_identity") or "C", n, usd(n)))
+    for ci, n, u in sorted(leg):
+        print(f"   [{ci}] {n} (USD {u:.2f})")
+
+
+if __name__ == "__main__":
+    main()
