@@ -120,6 +120,9 @@ const later = () => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`
 const dislike = () => act(() => adminCall('/api/admin/prefs', { method: 'PUT', body: { card: sel.value.card, pref: 'no_me_gusta', reason: reason.value } }), `No me gusta: ${sel.value.card} no vuelve a aparecer en ningún mazo (se deshace en Ajustes).`)
 const reopen = () => act(() => adminCall(`/api/admin/suggestions/${sel.value.id}`, { body: { action: 'reabrir' } }), 'Reabierta.')
 
+// En celular la pestaña elegida puede quedar fuera de la vista: se desplaza hasta ella
+onMounted(() => nextTick(() => document.querySelector('.tabs .tab.on')?.scrollIntoView({ inline: 'center', block: 'nearest' })))
+
 // Secciones plegadas de abajo
 const openBuy = ref(false), openFilt = ref(false)
 watch(deckId, () => { openBuy.value = false; openFilt.value = false })
