@@ -16,7 +16,8 @@ from mtgjob.config import ROLE_LABELS  # noqa: E402
 from mtgjob.decklist import BASIC_LANDS  # noqa: E402
 from mtgjob.pipeline import Pipeline  # noqa: E402
 
-UID = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+UID = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 1
+SOLO = sys.argv[2] if len(sys.argv) > 2 else ""    # "temas": solo el informe de temas
 RESERVADOS = ("Captain America",)          # mazos que no se tocan
 
 
@@ -46,6 +47,9 @@ def main() -> None:
     def incl(n, d):
         return eng.terms(n, d)["inclusion"]
 
+    if SOLO == "temas":
+        temas(eng, inv, cards, usd)
+        return
     print("=" * 100)
     print("1. MAZOS")
     print("id | mazo | nivel | prio | bracket calc/fijo | GC | cartas | USD | valor medio | incl. media | débiles(<5%)")
@@ -227,6 +231,45 @@ def main() -> None:
             leg.append((c.get("color_identity") or "C", n, usd(n)))
     for ci, n, u in sorted(leg):
         print(f"   [{ci}] {n} (USD {u:.2f})")
+
+
+def temas(eng, inv, cards, usd) -> None:
+    """Cartas de la colección por tema (dónde están), para pensar mazos nuevos o reenfocar uno."""
+    import re
+    TEMAS = {
+        "infect": re.compile(r"\binfect\b", re.I),
+        "toxic/veneno": re.compile(r"\btoxic\b|poison counter", re.I),
+        "proliferar": re.compile(r"\bproliferate\b", re.I),
+        "goblins": None,
+    }
+    where: dict[str, list[str]] = {}
+    for x in eng.decks:
+        for n in x.cards:
+            where.setdefault(n, []).append(x.name.split(",")[0][:14])
+    for n, r in inv.items():
+        if r.get("free_qty"):
+            where.setdefault(n, []).append(f"libre×{r['free_qty']}")
+    for tema, rx in TEMAS.items():
+        rows = []
+        for n, w in where.items():
+            c = cards.get(n)
+            if not c or c.get("is_land"):
+                continue
+            t = (c.get("oracle_text") or "")
+            hit = ("Goblin" in (c.get("type_line") or "") or bool(re.search(r"\bGoblins?\b", t))) if rx is None else bool(rx.search(t))
+            if hit:
+                rows.append((c.get("color_identity") or "C", n, ", ".join(w), c.get("type_line") or ""))
+        print("=" * 100)
+        print(f"TEMA {tema}: {len(rows)} cartas")
+        for ci, n, w, tl in sorted(rows):
+            print(f"   [{ci}] {n} — {tl[:40]} — {w}")
+    print("=" * 100)
+    ing = next((x for x in eng.decks if x.name.startswith("Ingris")), None)
+    if ing:
+        print("MAZO INGRIS (carta — tipo — funciones):")
+        for n in sorted(ing.cards):
+            c = cards.get(n) or {}
+            print(f"   {n} — {(c.get('type_line') or '')[:45]} — {eng.roles(n)} — {(c.get('oracle_text') or '')[:90].replace(chr(10), ' ')}")
 
 
 if __name__ == "__main__":

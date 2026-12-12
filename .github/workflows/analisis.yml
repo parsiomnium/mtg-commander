@@ -1,7 +1,12 @@
 name: Informe de mazos
 
 # Solo lectura: imprime en el log un informe de los mazos y la colección (tools/analisis.py).
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: 'Vacío = informe completo; temas = cartas por tema'
+        default: ''
 
 jobs:
   informe:
@@ -24,4 +29,4 @@ jobs:
           python-version: '3.12'
       - name: Informe
         working-directory: job
-        run: python ../tools/analisis.py 1
+        run: python ../tools/analisis.py 1 "${{ inputs.solo }}"
