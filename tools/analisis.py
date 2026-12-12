@@ -47,6 +47,10 @@ def main() -> None:
     def incl(n, d):
         return eng.terms(n, d)["inclusion"]
 
+    if SOLO.startswith("sug:"):
+        for nm in SOLO[4:].split(","):
+            sug(db, eng, cards, nm.strip())
+        return
     if SOLO.startswith("scry:"):
         scry(inv, eng, SOLO[5:])
         return
@@ -244,6 +248,29 @@ def main() -> None:
             leg.append((c.get("color_identity") or "C", n, usd(n)))
     for ci, n, u in sorted(leg):
         print(f"   [{ci}] {n} (USD {u:.2f})")
+
+
+def sug(db, eng, cards, prefix) -> None:
+    """Sugerencias nuevas de un mazo con el texto de la carta que entra y de la que sale."""
+    d = next((x for x in eng.decks if x.name.lower().startswith(prefix.lower())), None)
+    if not d:
+        return
+    txt = lambda n: ((cards.get(n) or {}).get("oracle_text") or "").replace("\n", " ")[:220]  # noqa: E731
+    print("=" * 100)
+    print(f"SUGERENCIAS {d.name} — comandante: {txt(d.commanders[0])}")
+    print(f"Estrategias: {[t['name'] for t in d.themes]} · tags estrategia {sorted(d.strategy_tags)} · tags comandante {sorted(d.commander_tags)}")
+    rows = db.query("SELECT card_name, out_name, gain, detail FROM suggestions WHERE deck_id = ? AND status = 'nueva' ORDER BY gain DESC", [d.id])
+    for r in rows:
+        det = json.loads(r["detail"])
+        src = det.get("source", {}).get("status")
+        dons = [f"{x['deck'].split(',')[0][:12]}{'✓' if x['allowed'] else '✗'}" for x in det.get("donors", [])]
+        print(f"\n+{r['gain']:.0f} [{det.get('kind_label')}] ENTRA {r['card_name']} ({(cards.get(r['card_name']) or {}).get('type_line', '')}) fuente {src} {dons}")
+        print(f"   texto: {txt(r['card_name'])}")
+        print(f"   por qué: {det.get('explain', {}).get('in')}")
+        if r["out_name"]:
+            print(f"   SALE {r['out_name']}: {txt(r['out_name'])}")
+            print(f"   por qué sale: {det.get('explain', {}).get('out')}")
+        print(f"   alternativas: {[a['name'] for a in det.get('alternatives', [])]}")
 
 
 def scry(inv, eng, q) -> None:
