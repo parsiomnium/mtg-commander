@@ -21,6 +21,11 @@ jobs:
           if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             export CLOUDFLARE_ACCOUNT_ID=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts?per_page=5" | python3 -c "import json,sys; print(json.load(sys.stdin)['result'][0]['id'])")
           fi
+          ID="${{ vars.D1_DATABASE_ID }}"
+          if [ -z "$ID" ]; then
+            ID=$(npx -y wrangler@4 d1 list --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).find(x=>x.name==='mtg');process.stdout.write(d?d.uuid:'')})")
+          fi
+          sed -i "s/REEMPLAZAR_D1_DATABASE_ID/$ID/" wrangler.jsonc
           ARGS=""
           for t in cards prices fx_rates decks deck_cards inventory edhrec_commander edhrec_cards edhrec_themes edhrec_theme_cards deck_themes deck_insights bracket combos card_prefs deck_keeps suggestions card_salt games; do ARGS="$ARGS --table $t"; done
           npx -y wrangler@4 d1 export mtg --remote --output /tmp/mtg.sql $ARGS
