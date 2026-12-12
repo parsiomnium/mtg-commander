@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 
 from . import direct as direct_mod
 from . import lands as lands_mod
+from . import plan as plan_mod
 from .analysis import card_roles, role_counts
 from .config import ROLE_LABELS, ROLE_TAGS, SMALL_SAMPLE
 from .decklist import BASIC_LANDS
@@ -47,6 +48,8 @@ class Deck:
     priority: int | None = None                            # orden entre secundarios (1 = más prioridad)
     role: str = "donante"                                  # prioridad | proyecto | donante | intocable
     max_usd: float | None = None                           # tope de precio por carta (US$ CK), p. ej. Captain = 10
+    plan: dict | None = None                               # plan del mazo (ver plan.py); None = sin plan guardado
+    mechanics: set[str] = field(default_factory=set)       # mecánicas clave (deck_mechanics)
 
     @property
     def total(self) -> int:
@@ -144,10 +147,14 @@ class Engine:
         strat_tags = sorted(tags & deck.strategy_tags)
         theme_best = max((h["inclusion"] for h in theme_hits), default=0.0)
         strategy = max(theme_best, 50.0 if strat_tags else 0.0)
-        cmd_tags = sorted(commander_match(tags, deck.commander_tags)) if name not in deck.commanders else []
+        if deck.plan and deck.plan["wants"]:      # con plan: lo que pide el comandante, exacto (fichas ≠ atacar)
+            cmd_tags = sorted(tags & plan_mod.want_tags(deck.plan)) if name not in deck.commanders else []
+        else:
+            cmd_tags = sorted(commander_match(tags, deck.commander_tags)) if name not in deck.commanders else []
         roles = card_roles(card)
+        pf = plan_mod.fit(card, deck.plan, deck.mechanics, bool(roles), bool(cmd_tags)) if deck.plan else None
         core = (self.a * inc_eff + self.b * synergy + self.s_w * strategy + (self.k_w if cmd_tags else 0.0)
-                + (self.r_w if roles else 0.0))
+                + (self.r_w if roles else 0.0) + (pf["score"] if pf else 0.0) - (10.0 if pf and pf["off"] else 0.0))
         # Déficit (solo para mostrar y para mazos en construcción): la función más necesitada que cubre
         have = self._roles_have.get(deck.id, {})
         best = {"role": None, "have": None, "avg": None, "value": 0.0}
@@ -162,6 +169,8 @@ class Engine:
                 "strategy": round(strategy, 1), "themes": theme_hits,
                 "strategy_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in strat_tags],
                 "commander_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in cmd_tags],
+                "plan": {"score": pf["score"], "why": [{"text": t, "ok": ok} for t, ok in pf["why"]], "off": pf["off"],
+                         "hit": pf["plan_hit"]} if pf else None,
                 "deficit": best, "core": round(core, 2), "fit": round(core + self.g * best["value"], 2)}
 
     ROLE_W = {"prioridad": None, "proyecto": 2.0, "intocable": 1.0}
@@ -244,6 +253,8 @@ class Engine:
             cx = self.ctx.cards.get(x)
             if x in BASIC_LANDS or not cx or cx.get("is_land") or x in deck.kept:
                 continue
+            if plan_mod.piece(cx, x, deck.plan, deck.mechanics):
+                continue                    # pieza del plan (reloj, mecánica clave o protegida): no sale
             pool.append(x)
         return pool
 
@@ -299,8 +310,11 @@ class Engine:
             r["repeat"] = bool(r["outs"]) and pick is None    # sin opciones = el mazo tiene espacio
         return sorted(best.values(), key=lambda r: -r["net"])[:limit]
 
+    FILTERED_PER_DECK = 30
+
     def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
         self.pool_all: list[dict] = []
+        self.filtered: dict[int, list[dict]] = {}
         out: list[dict] = []
         directs: list[dict] = []
         owned = self.owned_names()
@@ -323,9 +337,14 @@ class Engine:
                 if target.bracket <= 3 and self._completes_two_card_combo(name, target):
                     continue
                 t_in = self.terms(name, target)
+                if t_in["plan"] and t_in["plan"]["off"]:
+                    self.filtered.setdefault(target.id, []).append(
+                        {"card": name, "reason": t_in["plan"]["off"], "core": t_in["core"] + 10.0,
+                         "inclusion": t_in["inclusion"], "edhrec": t_in["edhrec"]})
+                    continue
                 # Cartas propias que nadie juega también cuentan si hacen algo para el mazo
                 if not t_in["edhrec"] and not t_in["themes"] and not t_in["strategy_tags"] and not t_in["commander_tags"] \
-                        and not card_roles(card):
+                        and not card_roles(card) and not (t_in["plan"] and t_in["plan"]["hit"]):
                     continue
                 if target.building:
                     swaps = [s for s in [self._swap(name, target, None, t_in)] if s]
@@ -334,13 +353,26 @@ class Engine:
                 if not swaps:
                     continue
                 swaps.sort(key=lambda s: (-s["gain"], s["x"] or ""))
-                best = swaps[0]
-                if best["gain"] < self.min_gain:
+                if swaps[0]["gain"] < self.min_gain:
                     continue
-                found.append(self._detail(name, target, t_in, best, swaps[1:self.OUT_OPTIONS]))
+                found.append((name, t_in, swaps))
+            fl = self.filtered.get(target.id, [])
+            fl.sort(key=lambda f: -f["core"])
+            del fl[self.FILTERED_PER_DECK:]
+            # Orden por ganancia real. Cada carta que sale se usa una sola vez (si no, todas sacan la misma).
+            found.sort(key=lambda f: -f[2][0]["gain"])
+            taken: set[str] = set()
+            details = []
+            for name, t_in, swaps in found:
+                ok = [s for s in swaps if s["gain"] >= self.min_gain]
+                pick = next((s for s in ok if s["x"] is None or s["x"] not in taken), None) or ok[0]
+                if pick["x"]:
+                    taken.add(pick["x"])
+                alts = [s for s in swaps if s is not pick][:self.OUT_OPTIONS - 1]
+                details.append(self._detail(name, target, t_in, pick, alts))
+            found = details
             self.pool_all.extend(found)              # todas (sin cortar), para la vista de redistribución
-            # Primero lo que le falta al mazo, luego bajar lo que sobra, luego mejoras en la misma función.
-            found.sort(key=lambda s: (s["priority"], -s["gain"]))
+            found.sort(key=lambda s: -s["gain"])
             picked = found[:per_deck]
             # Mejoras directas (carta por carta): aparecen aunque las funciones estén en rango
             have_names = {s["card"] for s in picked}
@@ -349,7 +381,7 @@ class Engine:
             directs.extend(direct[:self.DIRECT_PER_DECK])
             have_names |= {d["card"] for d in direct}
             directs.extend([d for d in self.land_upgrades(target, owned) if d["card"] not in have_names][:self.LANDS_PER_DECK])
-        out.sort(key=lambda s: (s["priority"], -s["gain"]))
+        out.sort(key=lambda s: -s["gain"])
         # Cada mazo tiene asegurado su top 3 (si no, lo que falta en otros mazos tapa las mejoras de los que están bien)
         keep, seen = [], {}
         for s in out:
@@ -357,7 +389,7 @@ class Engine:
                 keep.append(s)
                 seen[s["deck_id"]] = seen.get(s["deck_id"], 0) + 1
         rest = [s for s in out if s not in keep][:max(0, total - len(keep))]
-        out = sorted(keep + rest, key=lambda s: (s["priority"], -s["gain"]))
+        out = sorted(keep + rest, key=lambda s: -s["gain"])
         # Las mejoras directas no compiten por el tope general (si no, lo que falta en otros mazos las tapa)
         return out + sorted(directs, key=lambda s: -s["gain"])
 
@@ -506,7 +538,8 @@ class Engine:
             for x in pool:
                 if (name, x) in self.ctx.direct_rejects:
                     continue
-                r = direct_mod.compare(card, self.ctx.cards.get(x) or {}, deck_cards, target.identity)
+                r = direct_mod.compare(card, self.ctx.cards.get(x) or {}, deck_cards, target.identity,
+                                       plan_mod.ignored_drawbacks(target.plan))
                 if not r:
                     continue
                 t_out = self.terms(x, target)
@@ -525,7 +558,9 @@ class Engine:
             if best:
                 d = self._detail(name, target, t_in, best, [])
                 d.update({"priority": 2 if best["confidence"] == "alta" else 4, "kind": "directa", "kind_label": "Mejora directa",
-                          "kind_roles": [], "direct": best["why"], "confidence": best["confidence"], "direct_category": best["category"]})
+                          "kind_roles": [], "direct": best["why"], "confidence": best["confidence"], "direct_category": best["category"],
+                          "conf": "fuerte" if best["confidence"] == "alta" else "dudosa"})
+                d["reasons"] = [{"text": w, "ok": True} for w in best["why"]][:2]
                 d["explain"]["in"] = [f"frente a {best['x']}: " + " · ".join(best["why"])] + d["explain"]["in"]
                 d["calc"] = f"{self._weight(target):g} × (mejora directa + 0,3 × diferencia de valor + balance {best['bal']['value']:g})"
                 found[name] = d
@@ -631,7 +666,8 @@ class Engine:
                                      + "; ".join(f"{x['deck'][:12]}: {x['blocked']}" for x in d.get("donors", [])))
                 continue                                    # no hay copia libre ni mazo que pueda cederla
             d.update({"priority": 2, "kind": "tierra", "kind_label": "Mejora de tierra", "kind_roles": [],
-                      "direct": why, "confidence": "alta", "direct_category": "land"})
+                      "direct": why, "confidence": "alta", "direct_category": "land", "conf": "buena"})
+            d["reasons"] = [{"text": w, "ok": True} for w in why][:2]
             d["explain"]["in"] = [f"frente a {best['x']}: " + " · ".join(why)] + d["explain"]["in"]
             d["calc"] = f"{self._weight(target):g} × (8 × colores extra + 6 × entra antes + 0,3 × diferencia de valor)"
             found.append(d)
@@ -773,10 +809,22 @@ class Engine:
             "out": self._why_out(x, t_out, bal, target) if x else [],
             "balance": self._bal_text(bal),
         }
+        pf = t_in.get("plan")
+        if pf:
+            conf = "fuerte" if pf["hit"] and gain >= 30 else ("dudosa" if not pf["hit"] and t_in["neutral"] else "buena")
+        else:
+            conf = ("fuerte" if t_in["edhrec"] and t_in["inclusion"] >= 20 else
+                    "dudosa" if t_in["neutral"] and not t_in["strategy_tags"] and not t_in["commander_tags"] else "buena")
+        reasons = [w for w in (pf["why"] if pf else []) if w["ok"]] + [{"text": w, "ok": True} for w in explain["in"]]
+        reasons += [w for w in (pf["why"] if pf else []) if not w["ok"]]
+        po = (t_out or {}).get("plan") if x else None
+        reasons_out = ([{"text": po["off"], "ok": False}] if po and po["off"] else []) + \
+                      [{"text": w, "ok": False} for w in explain["out"]]
         prio, kind_roles = self._kind(name, x, target)
         kind, kind_label = self.KINDS[prio]
         detail = {
-            "priority": prio, "kind": kind, "kind_label": kind_label,
+            "priority": prio, "kind": kind, "kind_label": kind_label, "conf": conf,
+            "reasons": reasons[:3], "reasons_out": reasons_out[:3], "has_plan": bool(target.plan),
             "kind_roles": [ROLE_LABELS.get(r, r) for r in kind_roles],
             "roles_in": [ROLE_LABELS.get(r, r) for r in self.roles(name)],
             "card": name, "deck_id": target.id, "deck": target.name, "tier": target.tier, "weight": w_b,

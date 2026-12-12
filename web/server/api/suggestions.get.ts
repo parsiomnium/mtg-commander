@@ -26,8 +26,19 @@ export default defineEventHandler(async (event) => {
   const info = await cardsByName(event, [...new Set([...names, ...altNames])])
   const identities = Object.fromEntries((await all<{ id: number, color_identity: string }>(event, 'SELECT id, color_identity FROM decks WHERE user_id = ?', view.id)).map(d => [d.id, d.color_identity]))
   const lastRun = await first<any>(event, 'SELECT started_at, finished_at, ok FROM job_runs ORDER BY id DESC LIMIT 1')
+  // Mazos con su plan y las «filtradas por el plan» (para las pestañas de Sugerencias)
+  const deckRows = await all<any>(event, `SELECT id, name, color_identity, role, priority, plan, target_bracket FROM decks WHERE user_id = ?
+    ORDER BY CASE role WHEN 'prioridad' THEN 0 WHEN 'proyecto' THEN 1 WHEN 'donante' THEN 2 ELSE 3 END, COALESCE(priority, 99), id`, view.id)
+  const ids = deckRows.map(d => d.id)
+  const mechRows = ids.length ? await all<any>(event, `SELECT deck_id, mechanic FROM deck_mechanics WHERE deck_id IN (${ids.map(() => '?').join(',')})`, ...ids) : []
+  const filtRows = ids.length ? await all<any>(event, `SELECT deck_id, data, computed_at FROM deck_insights WHERE kind = 'plan_filtered' AND deck_id IN (${ids.map(() => '?').join(',')})`, ...ids) : []
+  const decks = deckRows.map(d => ({
+    id: d.id, name: d.name, identity: d.color_identity, role: d.role ?? 'donante', bracket: d.target_bracket,
+    plan: readPlan(d.plan), mechanics: mechRows.filter(m => m.deck_id === d.id).map(m => MECHANICS[m.mechanic]?.label ?? m.mechanic),
+    filtered: parseJSON<any[]>(filtRows.find(f => f.deck_id === d.id)?.data ?? null, []),
+  }))
   return {
-    fx, lastRun,
+    fx, lastRun, decks, planOptions: PLAN_OPTIONS,
     counts: Object.fromEntries(counts.map(c => [c.status, c.n])),
     suggestions: rows.map(r => {
       const detail = parseJSON<any>(r.detail, {})
@@ -45,7 +56,7 @@ export default defineEventHandler(async (event) => {
         notes: notes.filter(n => parseJSON<string[]>(n.cards, []).some(c => related.includes(c))).slice(0, 10)
           .map(n => ({ id: n.id, body: n.body, deck: n.deck, created_at: n.created_at })),
       }
-    // Primero lo que le falta a cada mazo, luego bajar lo que sobra, luego mejoras en la misma función
-    }).sort((a: any, b: any) => (a.priority ?? 3) - (b.priority ?? 3) || b.gain - a.gain),
+    // Ordenadas por ganancia real (el plan ya filtró lo que no sirve)
+    }).sort((a: any, b: any) => b.gain - a.gain),
   }
 })

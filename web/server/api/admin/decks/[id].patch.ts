@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
   await requireDeckOwner(event, id)
-  const body = await readBody<{ role?: string, targetBracket?: number | null, maxUsd?: number | null, mechanics?: string[], tier?: string, featured?: boolean, precon?: string | null, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
+  const body = await readBody<{ plan?: any, role?: string, targetBracket?: number | null, maxUsd?: number | null, mechanics?: string[], tier?: string, featured?: boolean, precon?: string | null, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
   const ts = nowIso()
   if (body.tier) {
     if (!['principal', 'secundario'].includes(body.tier)) throw createError({ statusCode: 400, statusMessage: 'Nivel inválido' })
@@ -47,6 +47,12 @@ export default defineEventHandler(async (event) => {
     const ms = [...new Set(body.mechanics.map(String))].filter(m => MECHANICS[m]).slice(0, 4)
     await run(event, 'DELETE FROM deck_mechanics WHERE deck_id = ?', id)
     for (const m of ms) await run(event, 'INSERT INTO deck_mechanics (deck_id, mechanic) VALUES (?, ?)', id, m)
+    await requestAnalysis(event)
+  }
+  if (body.plan !== undefined) {
+    // Plan del mazo: null = volver a la propuesta automática
+    const p = body.plan === null ? null : cleanPlan(body.plan)
+    await run(event, 'UPDATE decks SET plan = ?, updated_at = ? WHERE id = ?', p ? JSON.stringify(p) : null, ts, id)
     await requestAnalysis(event)
   }
   if (body.name?.trim()) await run(event, 'UPDATE decks SET name = ?, updated_at = ? WHERE id = ?', body.name.trim(), ts, id)

@@ -136,6 +136,12 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
       <p class="small muted">En la pestaña Estrategia se eligen hasta 4 mecánicas del mazo (infectar, proliferar, fichas…). El análisis busca en Scryfall todas las cartas que existen con esa mecánica en los colores del mazo y las cruza con la colección: cuáles están en el mazo, cuáles se tienen en otro lado y cuáles comprar, de la más barata a la más cara.</p>
     </section>
 
+    <!-- 5e · Plan -->
+    <section class="card">
+      <h2>Plan del mazo</h2>
+      <p class="small muted">En la pestaña Estrategia se guarda cómo gana el mazo (veneno, combate, drenar…), qué pide el comandante, qué recursos gasta y cuáles cuida, y piezas protegidas. Con plan guardado: una carta suma si empuja ese reloj o una mecánica clave; si solo empuja otro reloj y no cumple una función, queda en «Filtradas por el plan» con su motivo. Gastar un recurso que el mazo gasta suma (+12) y gastar uno que cuida resta (−12): sacrificar es bueno en un mazo de sacrificio y malo en uno que cuida sus criaturas. Las cartas del reloj, de las mecánicas clave y las protegidas nunca se proponen para salir. EDHREC queda como apoyo. Cada cambio muestra una confianza (fuerte, buena, dudosa) y se ordena por ganancia; cada carta que sale se usa una sola vez por mazo.</p>
+    </section>
+
     <!-- 6 · Perfil -->
     <section class="card">
       <h2>Perfil de estrategia</h2>

@@ -139,3 +139,9 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - `Engine.redistribution()` usa todas las candidatas de `suggest()` (`pool_all`) → mejor destino por carta (libre o donante permitido).
   Página `/redistribuir` (link desde Sugerencias) aplica con `move-in`. 5 opciones de salida por carta (`OUT_OPTIONS`); el reparto usa cada carta que sale una sola vez por mazo.
 - Mazo: selects Rol / Bracket meta / Tope US$ y aviso de cartas sobre el tope.
+
+## Plan del mazo y Sugerencias por mazo (12-12-2026)
+- Migración 0023: `decks.plan` JSON `{wins, wants, spends, protects, protected}` (claves en `job/mtgjob/plan.py` = `web/server/utils/plan.ts`). NULL = propuesta automática (no la usa el motor). Ingris guardado: veneno, pide ataque, gasta −1/−1, cuida criaturas.
+- Motor con plan: `plan.fit` suma 25 si empuja el reloj, 15 por mecánica clave, ±12 por recurso gastado/cuidado; carta sin reloj/mecánica/función/comandante → `engine.filtered` (deck_insights `plan_filtered`, «Filtradas por el plan»). «Activa al comandante» = `wants` exacto. Piezas del plan no salen (`plan.piece`). Desventajas de `direct.py` que el plan gasta se ignoran. `strategy_tags` del plan mandan sobre las de EDHREC.
+- Orden por ganancia (no por tipo); cada carta que sale se usa una vez por mazo en `suggest()`. Cada sugerencia trae `conf` (fuerte/buena/dudosa), `reasons` y `reasons_out` ({text, ok}).
+- Web: `<PlanEditor>` en Estrategia; `/sugerencias` = pestañas por mazo (prioridad/proyecto; resto en «otros»), franja del plan, una línea por cambio, detalle al abrir, plegables «Para comprar» (MechanicsPanel) y «Filtradas por el plan». Diseño en el canvas, página «Propuesta: Sugerencias con plan del mazo».

@@ -713,6 +713,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Estrategia -->
     <section v-else-if="tab === 'estrategia'" class="stack">
+      <PlanEditor :deck-id="Number(id)" :plan="(data as any).plan" :can-edit="canEdit" @saved="refresh()" />
       <section class="card">
         <div class="between"><h2>Cómo funciona el mazo</h2><span class="code muted">{{ data.profile.saved ? 'Confirmado' : 'Detectado del comandante' }}</span></div>
         <p class="small muted">Lo leí del texto del comandante. Confírmalo o corrígelo: cambia la base de maná, las funciones y las sugerencias.</p>

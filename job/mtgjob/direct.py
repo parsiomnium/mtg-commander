@@ -182,7 +182,7 @@ def _count_trigger(trigger: str, deck_cards: list[dict]) -> int:
     return n
 
 
-def compare(c_in: dict, c_out: dict, deck_cards: list[dict], identity: str) -> dict | None:
+def compare(c_in: dict, c_out: dict, deck_cards: list[dict], identity: str, ignore: set[str] = frozenset()) -> dict | None:
     """Devuelve {bonus, why, confidence, category} si `c_in` es mejor que `c_out` sin perder nada; si no, None."""
     cat_in, cat_out = category(c_in), category(c_out)
     if not cat_in or not cat_out or cat_in[0] != cat_out[0]:
@@ -193,7 +193,7 @@ def compare(c_in: dict, c_out: dict, deck_cards: list[dict], identity: str) -> d
     if any(not any(rx.search(x) for rx in _DRAW_RX.values()) for x in ex_out - ex_in):
         return None                                            # solo puede faltar lo que era desventaja
     # Nada que perder: desventajas, restricciones, velocidad, colores, costo
-    d_in, d_out = drawbacks(c_in), drawbacks(c_out)
+    d_in, d_out = drawbacks(c_in) - ignore, drawbacks(c_out) - ignore   # lo que el plan gasta no es desventaja
     if d_in - d_out or narrow(c_in) - narrow(c_out):
         return None
     if fast(c_out) and not fast(c_in):

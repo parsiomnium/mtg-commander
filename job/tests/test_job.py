@@ -482,3 +482,48 @@ class LandUpgradeTest(unittest.TestCase):
         eng2 = Engine([kwia2], ctx)
         ups = eng2.land_upgrades(kwia2, eng2.owned_names())
         self.assertEqual([(u["card"], u["out"]["name"]) for u in ups], [("Canopy Vista", "Forest")])
+
+
+class PlanTest(unittest.TestCase):
+    """Plan del mazo: ejemplos reales de sugerencias malas (Ingris infectar + proliferar)."""
+    PLAN = {"wins": ["veneno"], "wants": ["ataque"], "spends": ["contadores_m1"], "protects": ["criaturas"], "protected": []}
+
+    def c(self, n, text, roles=(), type_line="Creature — Test", power=2):
+        return {"name": n, "is_land": 0, "roles": json.dumps(list(roles)), "color_identity": "B", "legal_commander": 1,
+                "oracle_text": text, "type_line": type_line, "power": power, "cmc": 3}
+
+    def test_fit(self):
+        from mtgjob import plan as P
+        krenko = self.c("Krenko", "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.")
+        stinger = self.c("Plague Stinger", "Flying\nInfect")
+        anthem = self.c("Firebender", "Creatures you control get +1/+0. Whenever a creature you control attacks, it gains haste.")
+        sac = self.c("Altar", "Sacrifice a creature: Draw a card.", type_line="Artifact")
+        self.assertTrue(P.fit(krenko, self.PLAN, {"infectar"}, False, False)["off"])
+        self.assertIn("otro reloj", P.fit(anthem, self.PLAN, {"infectar"}, False, False)["off"])
+        self.assertTrue(P.fit(stinger, self.PLAN, {"infectar"}, False, False)["plan_hit"])
+        self.assertLess(P.fit(sac, self.PLAN, set(), True, False)["score"], 0)     # cuida sus criaturas
+        aristo = {**self.PLAN, "spends": ["criaturas"], "protects": []}
+        self.assertGreater(P.fit(sac, aristo, set(), True, False)["score"], 0)     # en un mazo de sacrificio suma
+        self.assertTrue(P.piece(stinger, "Plague Stinger", self.PLAN, {"infectar"}))
+        self.assertIsNone(P.read(None))
+        self.assertEqual(P.ignored_drawbacks({"spends": ["vida"]}), {"pierde vida", "te hace daño"})
+
+    def test_engine_filters_and_protects(self):
+        from mtgjob.engine import Context, Deck, Engine
+        cards = {"Krenko": self.c("Krenko", "{T}: Create X 1/1 red Goblin creature tokens."),
+                 "Stinger": self.c("Stinger", "Flying\nInfect"),
+                 "Blightbelly": self.c("Blightbelly", "Infect"),
+                 "Ares": self.c("Ares", "Whenever a creature you control attacks, it gets +1/+0.")}
+        edh = {"i": {"Krenko": {"inclusion": 60, "synergy": 20}}}
+        settings = {"weight_inclusion": .25, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        ctx = Context(cards, edh, {"i": {"num_decks": 100, "role_avgs": {}}},
+                      {"Krenko": {"known": 1, "free_qty": 1}, "Stinger": {"known": 1, "free_qty": 1}}, {}, settings)
+        deck = Deck(9, "Ingris", "principal", ["Ingris"], "B", {"Blightbelly": 1, "Ares": 1, "Swamp": 97}, slug="i",
+                    plan=self.PLAN, mechanics={"infectar", "proliferar"}, role="prioridad")
+        eng = Engine([deck], ctx)
+        got = {s["card"]: s for s in eng.suggest()}
+        self.assertNotIn("Krenko", got)
+        self.assertIn("Krenko", [f["card"] for f in eng.filtered[9]])
+        self.assertEqual(got["Stinger"]["out"]["name"], "Ares")              # Blightbelly es pieza del plan
+        self.assertIn(got["Stinger"]["conf"], {"fuerte", "buena"})

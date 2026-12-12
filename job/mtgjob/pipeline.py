@@ -12,6 +12,7 @@ from .config import (BRACKET_TAGS, DEFAULT_SETTINGS, MIN_THEME_DECKS, MIN_THEME_
 from .db import Database
 from .decklist import BASIC_LANDS, slugify
 from .tags import card_tags, strategy_tags
+from . import plan as plan_mod
 from . import profile as deck_profile
 from .engine import Context, Deck, Engine
 
@@ -341,6 +342,14 @@ class Pipeline:
                            conflict="user_id,card_name")
         self.say(f"Redistribución persona {uid}: {len(rows)} cartas")
 
+    def store_filtered(self, engine) -> None:
+        """«Filtradas por el plan»: candidatas que el cálculo vio pero van contra el plan (una fila por mazo con plan)."""
+        ts = now()
+        rows = [(d.id, "plan_filtered", json.dumps(engine.filtered.get(d.id, []), ensure_ascii=False), ts)
+                for d in engine.decks if d.plan]
+        if rows:
+            self.db.upsert("deck_insights", ["deck_id", "kind", "data", "computed_at"], rows, conflict="deck_id,kind")
+
     def precon_cards(self) -> dict[str, dict[str, int]]:
         return {r["file_name"]: json.loads(r["cards"]) for r in self.db.query("SELECT file_name, cards FROM precon_lists")}
 
@@ -533,6 +542,9 @@ class Pipeline:
             if d.get("precon") in precons:
                 front = {n.split(" // ")[0].lower(): n for n in d["main"]}
                 kept.setdefault(d["id"], set()).update(front[k] for k in (n.split(" // ")[0].lower() for n in precons[d["precon"]]) if k in front)
+        mechs: dict[int, set[str]] = {}
+        for r in self.db.query("SELECT deck_id, mechanic FROM deck_mechanics"):
+            mechs.setdefault(r["deck_id"], set()).add(r["mechanic"])
         objs = []
         for d in decks:
             if not d["commander_list"]:
@@ -556,11 +568,17 @@ class Pipeline:
             prof = deck_profile.read(d.get("profile"), [(cards.get(c) or {}).get("oracle_text") for c in d["commander_list"]])
             if prof["draw"]["on"] and "robo" in ranges:
                 ranges["robo"] = {**ranges["robo"], "lo": max(0, ranges["robo"]["lo"] - prof["draw"]["robo_less"])}
+            plan = plan_mod.read(d.get("plan"))
+            s_tags = strategy_tags([t["name"] for t in themes], d.get("strategy_note"))
+            d_kept = set(kept.get(d["id"], set()))
+            if plan:   # el plan manda sobre las estrategias de EDHREC; sus piezas protegidas no salen
+                s_tags = plan_mod.strategy_tags(plan, mechs.get(d["id"], set())) or s_tags
+                d_kept |= {n for n in plan["protected"] if n in d["main"]}
             objs.append(Deck(id=d["id"], name=d["name"], tier=d["tier"], commanders=d["commander_list"],
                              identity=d["color_identity"], cards=d["main"],
                              slug=slug, bracket=d.get("target_bracket") or level, themes=themes, ranges=ranges,
-                             strategy_tags=strategy_tags([t["name"] for t in themes], d.get("strategy_note")),
-                             commander_tags=cmd_tags, kept=kept.get(d["id"], set()),
+                             strategy_tags=s_tags, plan=plan, mechanics=mechs.get(d["id"], set()),
+                             commander_tags=cmd_tags, kept=d_kept,
                              ramp_bonus=prof["mana"]["ramp_equiv"] if prof["mana"]["on"] else 0,
                              priority=d.get("priority"), role=d.get("role") or "donante", max_usd=d.get("max_card_usd"),
                              combos_almost=extra.get(d["id"], {}).get("almost", [])))
@@ -697,6 +715,7 @@ class Pipeline:
                 suggestions += mine
                 self.store_insights(engine, decks, members)
                 self.store_redistribution(uid, engine.redistribution())
+                self.store_filtered(engine)
                 self.say(f"Sugerencias persona {uid}: {len(mine)}")
                 for line in getattr(engine, "land_log", [])[:40]:
                     print(f"  tierra · {line}")
