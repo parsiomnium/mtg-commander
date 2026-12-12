@@ -296,7 +296,7 @@ class Engine:
             if pick:
                 r["out"], r["net"] = pick["name"], pick["net"]
                 taken.add(pick["name"])
-            r["repeat"] = pick is None
+            r["repeat"] = bool(r["outs"]) and pick is None    # sin opciones = el mazo tiene espacio
         return sorted(best.values(), key=lambda r: -r["net"])[:limit]
 
     def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
