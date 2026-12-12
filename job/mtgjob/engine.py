@@ -731,8 +731,9 @@ class Engine:
             back = round(w_a * self.terms(x, a)["core"] * self._loss_factor(a), 2) if x_back else 0.0
             bal_v = round(w_a * bal_a["value"], 2)
             net = round(gain - loss + back + bal_v, 2)
-            allowed = self._can_donate(a, target)
-            blocked = None if allowed else f"{a.name} es intocable"
+            allowed = self._can_donate(a, target) and name not in a.kept
+            blocked = None if allowed else (f"{a.name} es intocable" if a.role == "intocable"
+                                             else f"fijada en {a.name} (precon o «no la saques»)")
             if not allowed:
                 pass
             elif bal_a["worse"] and a.role != "donante":
