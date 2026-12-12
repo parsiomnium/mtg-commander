@@ -575,3 +575,23 @@ class TribeTest(unittest.TestCase):
         eng = Engine([deck], ctx)
         self.assertEqual(eng.terms("Tataru", deck)["commander_tags"], [])
         self.assertEqual(eng.terms("Fury", deck)["commander_tags"][0]["label"], "es Hero")
+
+
+class SinkTest(unittest.TestCase):
+    def test_x_spells_with_mana_engine(self):
+        """Kwia (motor de maná): las hidras con X valen; Lifeblood Hydra gana vida."""
+        from mtgjob.engine import Context, Deck, Engine
+        from mtgjob.tags import card_tags
+        hydra = {"name": "Lifeblood Hydra", "is_land": 0, "roles": "[]", "color_identity": "G", "legal_commander": 1,
+                 "mana_cost": "{X}{G}{G}", "type_line": "Creature — Hydra", "cmc": 2,
+                 "oracle_text": "Trample\nThis creature enters with X +1/+1 counters on it.\nWhen this creature dies, you gain life and draw cards equal to its power."}
+        self.assertIn("lifegain", card_tags(hydra))
+        self.assertNotIn("lifegain", card_tags({"oracle_text": "Whenever you gain life, draw a card."}))
+        settings = {"weight_inclusion": .25, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        ctx = Context({"Lifeblood Hydra": hydra}, {"k": {}}, {"k": {"num_decks": 100, "role_avgs": {}}}, {}, {}, settings)
+        with_engine = Deck(1, "Kwia", "principal", ["Kwia"], "G", {}, slug="k", ramp_bonus=4)
+        without = Deck(2, "Otro", "principal", ["Kwia"], "G", {}, slug="k")
+        eng = Engine([with_engine, without], ctx)
+        self.assertEqual(eng.terms("Lifeblood Hydra", with_engine)["sink"], 25.0)
+        self.assertEqual(eng.terms("Lifeblood Hydra", without)["sink"], 0.0)

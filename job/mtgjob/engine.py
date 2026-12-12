@@ -164,8 +164,9 @@ class Engine:
             cmd_tags = sorted(commander_match(tags, deck.commander_tags)) if name not in deck.commanders else []
         roles = card_roles(card)
         pf = plan_mod.fit(card, deck.plan, deck.mechanics, bool(roles), bool(cmd_tags)) if deck.plan else None
+        sink = self._sink(card) if deck.ramp_bonus else 0.0
         core = (self.a * inc_eff + self.b * synergy + self.s_w * strategy + (self.k_w if cmd_tags else 0.0)
-                + (self.r_w if roles else 0.0) + (pf["score"] if pf else 0.0) - (10.0 if pf and pf["off"] else 0.0))
+                + (self.r_w if roles else 0.0) + (pf["score"] if pf else 0.0) - (10.0 if pf and pf["off"] else 0.0) + sink)
         # Déficit (solo para mostrar y para mazos en construcción): la función más necesitada que cubre
         have = self._roles_have.get(deck.id, {})
         best = {"role": None, "have": None, "avg": None, "value": 0.0}
@@ -184,7 +185,21 @@ class Engine:
                                    for t in cmd_tags],
                 "plan": {"score": pf["score"], "why": [{"text": t, "ok": ok} for t, ok in pf["why"]], "off": pf["off"],
                          "hit": pf["plan_hit"]} if pf else None,
-                "deficit": best, "core": round(core, 2), "fit": round(core + self.g * best["value"], 2)}
+                "sink": sink, "deficit": best, "core": round(core, 2), "fit": round(core + self.g * best["value"], 2)}
+
+    # Sumidero de maná: con motor de maná (Kwia: Lotus), las cartas con X aprovechan el maná que sobra
+    SINK_W, SINK_SCALE_W = 15.0, 10.0
+    _X_COST = re.compile(r"\{X\}")
+    _X_SCALES = re.compile(r"\+1/\+1 counters?|draws? (?:x|cards equal|that many)|create (?:x|a number|that many)|"
+                           r"deals? x damage|gain x life|gain life and draw|equal to its power", re.I)
+
+    def _sink(self, card: dict | None) -> float:
+        if not card or card.get("is_land"):
+            return 0.0
+        text = re.sub(r"\([^)]*\)", "", card.get("oracle_text") or "")
+        if not (self._X_COST.search(card.get("mana_cost") or "") or self._X_COST.search(text)):
+            return 0.0
+        return self.SINK_W + (self.SINK_SCALE_W if self._X_SCALES.search(text) else 0.0)
 
     ROLE_W = {"prioridad": None, "proyecto": 2.0, "intocable": 1.0}
 
@@ -332,7 +347,7 @@ class Engine:
             return not pf["hit"] and t["neutral"]
         return t["neutral"] and not t["strategy_tags"] and not t["commander_tags"]
 
-    def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
+    def suggest(self, per_deck: int = 20, total: int = 150) -> list[dict]:
         self.pool_all: list[dict] = []
         self.filtered: dict[int, list[dict]] = {}
         out: list[dict] = []
@@ -369,7 +384,7 @@ class Engine:
                     continue
                 # Cartas propias que nadie juega también cuentan si hacen algo para el mazo
                 if not t_in["edhrec"] and not t_in["themes"] and not t_in["strategy_tags"] and not t_in["commander_tags"] \
-                        and not card_roles(card) and not (t_in["plan"] and t_in["plan"]["hit"]):
+                        and not card_roles(card) and not (t_in["plan"] and t_in["plan"]["hit"]) and not t_in["sink"]:
                     continue
                 if target.building:
                     swaps = [s for s in [self._swap(name, target, None, t_in)] if s]
@@ -745,6 +760,8 @@ class Engine:
     # --- explicación -------------------------------------------------------------
     def _why_in(self, t: dict, deck: Deck) -> list[str]:
         why = ["viene en el precon: su % de EDHREC no cuenta"] if t.get("precon_echo") else []
+        if t.get("sink"):
+            why.append(f"gasta el maná que sobra (X; +{t['sink']:g})")
         if t["edhrec"] and t["inclusion"] >= 1:
             why.append(f"la juega el {t['inclusion']:.0f} % de los mazos de {deck.commanders[0].split(',')[0]}")
         if t["synergy"] >= 10:

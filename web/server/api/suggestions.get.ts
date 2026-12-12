@@ -7,8 +7,8 @@ export default defineEventHandler(async (event) => {
     return { counts: Object.fromEntries(counts.map(c => [c.status, c.n])) }
   }
   const rows = status === 'todas'
-    ? await all<any>(event, 'SELECT * FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) ORDER BY gain DESC LIMIT 200', view.id)
-    : await all<any>(event, 'SELECT * FROM suggestions WHERE status = ? AND deck_id IN (SELECT id FROM decks WHERE user_id = ?) ORDER BY gain DESC LIMIT 200', status, view.id)
+    ? await all<any>(event, 'SELECT * FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) ORDER BY gain DESC LIMIT 400', view.id)
+    : await all<any>(event, 'SELECT * FROM suggestions WHERE status = ? AND deck_id IN (SELECT id FROM decks WHERE user_id = ?) ORDER BY gain DESC LIMIT 400', status, view.id)
   const fx = await latestFx(event)
   const counts = await all<{ status: string, n: number }>(event, 'SELECT status, COUNT(*) AS n FROM suggestions WHERE deck_id IN (SELECT id FROM decks WHERE user_id = ?) GROUP BY status', view.id)
   const names = [...new Set(rows.flatMap(r => [r.card_name, r.out_name].filter(Boolean)))]
