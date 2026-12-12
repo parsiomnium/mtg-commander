@@ -383,7 +383,9 @@ class Engine:
             details = []
             for name, t_in, swaps in found:
                 ok = [s for s in swaps if s["gain"] >= self.min_gain]
-                pick = next((s for s in ok if s["x"] is None or s["x"] not in taken), None) or ok[0]
+                pick = next((s for s in ok if s["x"] is None or s["x"] not in taken), None)
+                if pick is None:
+                    continue    # sus salidas ya las usa un cambio mejor: sería el mismo cambio repetido
                 if pick["x"]:
                     taken.add(pick["x"])
                 alts = [s for s in swaps if s is not pick][:self.OUT_OPTIONS - 1]
@@ -842,6 +844,10 @@ class Engine:
                       [{"text": w, "ok": False} for w in explain["out"]]
         prio, kind_roles = self._kind(name, x, target)
         kind, kind_label = self.KINDS[prio]
+        if prio == 0:
+            reasons.insert(0, {"text": "cubre lo que falta: " + ", ".join(ROLE_LABELS.get(r, r) for r in kind_roles), "ok": True})
+        elif prio == 1:
+            reasons.insert(0, {"text": "baja lo que sobra: " + ", ".join(ROLE_LABELS.get(r, r) for r in kind_roles), "ok": True})
         detail = {
             "priority": prio, "kind": kind, "kind_label": kind_label, "conf": conf,
             "reasons": reasons[:3], "reasons_out": reasons_out[:3], "has_plan": bool(target.plan),
