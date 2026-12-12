@@ -13,10 +13,14 @@ const froms = computed(() => [...new Set(data.value.items.map((i: any) => i.from
 const shown = computed(() => data.value.items.filter((i: any) => !done.value.includes(i.card)
   && (!toF.value || i.to === toF.value) && (fromF.value === '' || (fromF.value === '__libre' ? !i.from : i.from === fromF.value))))
 const busy = ref(''), msg = ref(''), err = ref('')
+// Qué sale: la propuesta (repartida para no repetir) o cualquiera de las otras 4
+const outSel = ref<Record<string, string>>({})
+const outOf = (i: any) => outSel.value[i.card] ?? i.out
+const netOf = (i: any) => (i.outs ?? []).find((o: any) => o.name === outOf(i))?.net ?? i.net
 async function apply(i: any) {
   busy.value = i.card; msg.value = ''; err.value = ''
   try {
-    const r = await adminCall<any>(`/api/admin/decks/${i.to_id}/move-in`, { body: { card: i.card, fromDeckId: i.from_id, out: i.out } })
+    const r = await adminCall<any>(`/api/admin/decks/${i.to_id}/move-in`, { body: { card: i.card, fromDeckId: i.from_id, out: outOf(i) } })
     done.value = [...done.value, i.card]
     msg.value = `${r.done.join(' · ')}. Haz el mismo cambio con las cartas físicas.`
   } catch (e: any) { err.value = e.message } finally { busy.value = '' }
@@ -41,10 +45,15 @@ async function apply(i: any) {
       <CardTile v-for="i in shown" :key="i.card" :name="i.card" :oracle-id="i.oracleId" :type="i.type" :list="shown.map((x: any) => ({ name: x.card, oracleId: x.oracleId }))">
         <div class="move">
           <span class="code small">{{ short(i.from) }}</span><span aria-hidden="true">→</span><b class="code small to">{{ short(i.to) }}</b>
-          <span class="num gain">+{{ i.net.toLocaleString('es-CL') }}</span>
+          <span class="num gain">+{{ netOf(i).toLocaleString('es-CL') }}</span>
         </div>
         <span class="small">{{ i.kind }}<template v-if="i.roles?.length"> · {{ i.roles.join(', ') }}</template></span>
-        <span v-if="i.out" class="small">Sale de {{ short(i.to) }}: <CardLink :name="i.out">{{ i.out }}</CardLink><span v-if="i.alternatives?.length" class="muted"> (o {{ i.alternatives.join(', ') }})</span></span>
+        <label v-if="i.outs?.length" class="small outsel">Sale de {{ short(i.to) }}
+          <select :value="outOf(i)" @change="outSel[i.card] = ($event.target as HTMLSelectElement).value">
+            <option v-for="o in i.outs" :key="o.name" :value="o.name">{{ o.name }} (+{{ o.net.toLocaleString('es-CL') }})</option>
+          </select>
+        </label>
+        <span v-if="i.repeat" class="small muted">Las opciones para sacar ya las usan otras cartas de esta lista: elige una igual.</span>
         <span v-for="w in i.why" :key="w" class="small muted">{{ w }}</span>
         <div v-if="canEdit" class="row" style="gap: 8px">
           <button type="button" class="obtn" :disabled="busy === i.card" @click="apply(i)">{{ busy === i.card ? 'Moviendo…' : 'Aplicar' }}</button>
@@ -61,6 +70,8 @@ async function apply(i: any) {
 .move { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .to { color: var(--ac); }
 .gain { margin-left: auto; font-weight: 700; color: var(--gd); }
+.outsel { display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
+.outsel select { min-height: 38px; }
 .obtn { font: 700 12px/1 var(--code); border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 8px 12px; min-height: 36px; cursor: pointer; }
 .obtn:hover { background: var(--ink); color: var(--bg); }
 </style>

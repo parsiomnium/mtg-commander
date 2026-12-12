@@ -256,6 +256,7 @@ class Engine:
         return {"x": x, "t_out": t_out, "bal": bal, "gain": gain}
 
     SURE_PER_DECK = 3
+    OUT_OPTIONS = 5          # cuántas cartas se ofrecen para salir (la mejor + 4 alternativas)
 
     def redistribution(self, limit: int = 300) -> list[dict]:
         """Mejor destino de cada carta disponible (copia libre o en un mazo que puede cederla) entre los mazos
@@ -276,14 +277,26 @@ class Engine:
             if not opts:
                 continue
             net, from_id, from_name = max(opts, key=lambda o: (o[0], o[1] is None))
+            outs = [{"name": (d.get("out") or {}).get("name"), "gain": d["gain"]}] + \
+                   [{"name": a["name"], "gain": a["gain"]} for a in d.get("alternatives", [])]
+            outs = [o for o in outs if o["name"]]
             row = {"card": d["card"], "to_id": target.id, "to": target.name, "to_role": target.role,
-                   "out": (d.get("out") or {}).get("name"), "from_id": from_id, "from": from_name,
-                   "gain": d["gain"], "net": round(net, 2), "kind": d["kind_label"], "roles": d["roles_in"],
+                   "out": outs[0]["name"] if outs else None, "from_id": from_id, "from": from_name,
+                   "gain": d["gain"], "net": round(net, 2), "base_net": round(net, 2), "kind": d["kind_label"], "roles": d["roles_in"],
                    "why": (d["explain"]["in"] or [])[:2], "why_out": (d["explain"]["out"] or [])[:1],
-                   "alternatives": [a["name"] for a in d.get("alternatives", [])][:2]}
+                   "outs": [{"name": o["name"], "net": round(net - (d["gain"] - o["gain"]), 2)} for o in outs]}
             prev = best.get(d["card"])
             if not prev or row["net"] > prev["net"]:
                 best[d["card"]] = row
+        # Reparto: cada carta que sale se usa una sola vez por mazo (si no, todas proponen sacar la misma).
+        used: dict[int, set[str]] = {}
+        for r in sorted(best.values(), key=lambda r: -r["base_net"]):
+            taken = used.setdefault(r["to_id"], set())
+            pick = next((o for o in r["outs"] if o["name"] not in taken and o["net"] >= self.min_gain), None)
+            if pick:
+                r["out"], r["net"] = pick["name"], pick["net"]
+                taken.add(pick["name"])
+            r["repeat"] = pick is None
         return sorted(best.values(), key=lambda r: -r["net"])[:limit]
 
     def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
@@ -324,7 +337,7 @@ class Engine:
                 best = swaps[0]
                 if best["gain"] < self.min_gain:
                     continue
-                found.append(self._detail(name, target, t_in, best, swaps[1:3]))
+                found.append(self._detail(name, target, t_in, best, swaps[1:self.OUT_OPTIONS]))
             self.pool_all.extend(found)              # todas (sin cortar), para la vista de redistribución
             # Primero lo que le falta al mazo, luego bajar lo que sobra, luego mejoras en la misma función.
             found.sort(key=lambda s: (s["priority"], -s["gain"]))

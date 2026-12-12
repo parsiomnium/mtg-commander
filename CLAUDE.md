@@ -137,5 +137,5 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Motor: peso prioridad = Principal (3), proyecto 2; donante pierde ×0,25 y puede quedar fuera de rango; intocable no cede.
   `Deck.bracket` = bracket meta si existe (guarda de GC y combos). `_over_budget` filtra candidatas sobre el tope.
 - `Engine.redistribution()` usa todas las candidatas de `suggest()` (`pool_all`) → mejor destino por carta (libre o donante permitido).
-  Página `/redistribuir` (link desde Sugerencias) aplica con `move-in`.
+  Página `/redistribuir` (link desde Sugerencias) aplica con `move-in`. 5 opciones de salida por carta (`OUT_OPTIONS`); el reparto usa cada carta que sale una sola vez por mazo.
 - Mazo: selects Rol / Bracket meta / Tope US$ y aviso de cartas sobre el tope.

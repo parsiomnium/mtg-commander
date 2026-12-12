@@ -160,7 +160,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(d["balance"]["worse"], [])
         self.assertAlmostEqual(d["gain"], round(d["weight"] * (d["in"]["core"] - d["out"]["terms"]["core"] + d["balance"]["value"]), 2), places=2)
         self.assertTrue(d["explain"]["in"])
-        self.assertLessEqual(len(d["alternatives"]), 2)
+        self.assertLessEqual(len(d["alternatives"]), 4)
         self.assertEqual(d["source"]["status"], "preguntar")
         donor = d["donors"][0]
         self.assertEqual(donor["deck"], "Lathril, Blade of the Elves")
