@@ -17,8 +17,8 @@ import re
 # Relojes: cómo gana el mazo. Patrón sobre el texto (sin recordatorios).
 WINS: dict[str, tuple[str, str]] = {
     "veneno": ("Veneno", r"\binfect\b|\btoxic\b|poison counters?|\bproliferate\b"),
-    "combate": ("Daño de combate", r"creatures you control (?:get|have) \+|double strike|additional combat|\bhaste\b|"
-                                    r"whenever (?:a|one or more) creatures? you control attacks?|\btrample\b"),
+    "combate": ("Daño de combate", r"creatures you control (?:get|have) \+|double strike|additional combat|"
+                                    r"whenever (?:a|one or more) creatures? you control attack"),
     "drenar": ("Drenar vidas", r"(?:each|target) opponent loses \d+ life|each opponent loses|loses life equal|"
                                r"deals? \d+ damage to each opponent"),
     "combo": ("Combo", r"untap (?:target|all|each)|\bcopy\b|infinite|search your library for a card"),
@@ -65,6 +65,13 @@ WIN_TAGS = {"veneno": {"infect", "proliferate"}, "combate": {"attack", "anthem",
 MECH_TAGS = {"infectar": {"infect"}, "proliferar": {"proliferate"}, "veneno": {"infect"}, "contadores": {"counters"},
              "fichas": {"tokens"}, "ganar_vida": {"lifegain", "lifegain_payoff"}, "sacrificio": {"sacrifice"},
              "ataque": {"attack"}}
+
+# Funciones por texto (por si a la carta le faltan las etiquetas de Scryfall)
+_RX_FUNC = re.compile(r"\bdraws? (?:a|an|one|two|three|x|that many) cards?|destroy target|exile target|\badd \{|"
+                      r"search your library|counter target|return target [^.]* to (?:its|their) owner's hand|"
+                      r"hexproof|indestructible", re.I)
+
+_TOKENS_NO_INFECT = re.compile(r"\bcreate[^.]*creature tokens?", re.I)
 
 RESOURCE_W = 12.0      # por recurso que encaja (o choca) con el plan
 PLAN_W = 25.0          # empuja el reloj o una mecánica clave
@@ -157,13 +164,22 @@ def fit(card: dict | None, plan: dict, mechanics: set[str], has_role: bool, cmd_
         elif r in plan["protects"]:
             score -= RESOURCE_W
             why.append((f"gasta {RESOURCES[r][0].lower()}, que el mazo cuida", False))
-    others = sorted(w - set(plan["wins"]) - {"combo"})
+    other = w - set(plan["wins"]) - {"combo"}
+    names = {k: v[0].lower() for k, v in WINS.items()}
+    if "veneno" in plan["wins"]:
+        other.discard("combate")    # potenciar y atacar también sirve al veneno (infectar hace daño en combate)
+        if _TOKENS_NO_INFECT.search(_text(card)) and not w & {"veneno"}:
+            other.add("fichas")     # criaturas sin infectar: otro reloj
+            names["fichas"] = "fichas sin infectar"
+    others = sorted(other)
+    uses = bool(res & set(plan["spends"]))
+    func = has_role or bool(_RX_FUNC.search(_text(card)))
     off = None
-    # Activar al comandante no alcanza si la carta además empuja otro reloj (p. ej. atacar con fichas sin infectar)
-    if plan["wins"] and not hits_w and not hits_m and not has_role and (others or not cmd_hit):
+    if plan["wins"] and not hits_w and not hits_m and not uses and not (card or {}).get("is_land"):
         if others:
-            off = "empuja otro reloj (" + ", ".join(WINS[x][0].lower() for x in others) + ")"
-        elif not (card or {}).get("is_land"):
+            # Ni activar al comandante ni una función la salvan: empuja otro reloj (p. ej. atacar con fichas sin infectar)
+            off = "empuja otro reloj (" + ", ".join(names[x] for x in others) + ")"
+        elif not func and not cmd_hit:
             off = "no empuja el plan ni cumple una función"
     return {"score": round(score, 2), "why": why, "off": off, "plan_hit": bool(hits_w or hits_m)}
 

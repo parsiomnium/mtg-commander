@@ -499,8 +499,13 @@ class PlanTest(unittest.TestCase):
         anthem = self.c("Firebender", "Creatures you control get +1/+0. Whenever a creature you control attacks, it gains haste.")
         sac = self.c("Altar", "Sacrifice a creature: Draw a card.", type_line="Artifact")
         self.assertTrue(P.fit(krenko, self.PLAN, {"infectar"}, False, False)["off"])
-        self.assertIn("otro reloj", P.fit(anthem, self.PLAN, {"infectar"}, False, False)["off"])
-        self.assertIn("otro reloj", P.fit(anthem, self.PLAN, {"infectar"}, False, True)["off"])   # aunque active al comandante
+        fire = self.c("Firebender Ascension", "When this enchantment enters, create a 2/2 red Soldier creature token with "
+                      "firebending 1. Whenever a creature you control attacking causes a triggered ability to trigger, put a quest counter.",
+                      type_line="Enchantment")
+        self.assertIn("fichas sin infectar", P.fit(fire, self.PLAN, {"infectar"}, True, True)["off"])   # aunque active al comandante
+        self.assertIsNone(P.fit(anthem, self.PLAN, {"infectar"}, False, True)["off"])   # potenciar sirve al veneno
+        draw = self.c("Sign in Blood", "Target player draws two cards and loses 2 life.", type_line="Sorcery")
+        self.assertIsNone(P.fit(draw, self.PLAN, {"infectar"}, False, False)["off"])    # función por texto
         self.assertTrue(P.fit(stinger, self.PLAN, {"infectar"}, False, False)["plan_hit"])
         self.assertLess(P.fit(sac, self.PLAN, set(), True, False)["score"], 0)     # cuida sus criaturas
         aristo = {**self.PLAN, "spends": ["criaturas"], "protects": []}

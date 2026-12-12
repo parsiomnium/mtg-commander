@@ -259,6 +259,7 @@ def sug(db, eng, cards, prefix) -> None:
     print("=" * 100)
     print(f"SUGERENCIAS {d.name} — comandante: {txt(d.commanders[0])}")
     print(f"Estrategias: {[t['name'] for t in d.themes]} · tags estrategia {sorted(d.strategy_tags)} · tags comandante {sorted(d.commander_tags)}")
+    print(f"Total {d.total} · construyendo {d.building} · rangos {sorted(d.ranges)}")
     print(f"Plan: {d.plan} · mecánicas {sorted(d.mechanics)} · piezas fuera del pool: {len(d.cards) - len(eng._out_pool(d))}")
     for f in db.query("SELECT data, computed_at FROM deck_insights WHERE deck_id = ? AND kind = 'plan_filtered'", [d.id]):
         print(f"Filtradas ({f['computed_at']}): " + " | ".join(f"{x['card']}: {x['reason']}" for x in json.loads(f["data"])[:15]))
