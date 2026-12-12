@@ -95,12 +95,12 @@ export default defineEventHandler(async (event) => {
   // Plan del mazo: guardado o propuesta automática (mecánicas clave + texto del comandante)
   const mechs = (await all<{ mechanic: string }>(event, 'SELECT mechanic FROM deck_mechanics WHERE deck_id = ?', deck.id)).map(r => r.mechanic)
   const savedPlan = readPlan(deck.plan)
-  const plan = { saved: !!savedPlan, ...(savedPlan ?? draftPlan(cards.filter(c => c.section === 'commander').map(c => (c.card as any)?.oracle_text), mechs)), options: PLAN_OPTIONS }
+  const deckPlan = { saved: !!savedPlan, ...(savedPlan ?? draftPlan(cards.filter(c => c.section === 'commander').map(c => (c.card as any)?.oracle_text), mechs)), options: PLAN_OPTIONS }
   const preconGuess = deck.precon ? [] : (await all<any>(event, 'SELECT file_name, name, code FROM precon_index WHERE commanders LIKE ? ORDER BY release_date DESC LIMIT 4',
     `%${JSON.stringify(commanders[0] ?? '').slice(1, -1)}%`)).map(r => ({ file: r.file_name, name: r.name, code: r.code }))
 
   return {
-    precon, preconGuess, plan,
+    precon, preconGuess, plan: deckPlan,
     deck: {
       id: deck.id, slug: deck.slug, name: deck.name, commanders, userId: deck.user_id, owner: ownerRow ? { slug: ownerRow.slug, name: ownerRow.name } : null,
       canEdit: !!me && me.id === deck.user_id, identity: deck.color_identity, tier: deck.tier, featured: !!deck.featured, precon: deck.precon ?? null,
