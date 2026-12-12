@@ -23,7 +23,7 @@ const sortKey = ref<'priority' | 'name' | 'total' | 'bracket' | 'clp' | 'suggest
 const sortDir = ref(1)
 function sortBy(k: typeof sortKey.value) { if (sortKey.value === k) sortDir.value *= -1; else { sortKey.value = k; sortDir.value = k === 'name' ? 1 : -1 } }
 const sorted = computed(() => [...rest.value].sort((a: any, b: any) => {
-  const pr = (d: any) => (d.tier === 'principal' ? 0 : d.priority ?? 999)   // principales primero, sin prioridad al final
+  const pr = (d: any) => (d.role === 'prioridad' ? 0 : d.role === 'proyecto' ? 0.5 : d.priority ?? 999)   // prioridades y proyectos primero
   const va = sortKey.value === 'priority' ? pr(a) : a[sortKey.value] ?? -1
   const vb = sortKey.value === 'priority' ? pr(b) : b[sortKey.value] ?? -1
   return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * sortDir.value
@@ -33,7 +33,7 @@ const COLS = [['priority', 'Prio.'], ['name', 'Mazo'], ['total', 'Cartas'], ['br
 const canOrder = computed(() => !!me.value?.admin && (!me.value?.viewing || me.value.viewing.id === me.value.user?.id))
 const ordering = ref(false), order = ref<any[]>([]), orderErr = ref(''), saving = ref(false)
 function startOrder() {
-  order.value = rest.value.filter((d: any) => d.tier !== 'principal').sort((a: any, b: any) => (a.priority ?? 999) - (b.priority ?? 999) || a.name.localeCompare(b.name))
+  order.value = rest.value.filter((d: any) => d.tier !== 'principal' && d.role !== 'proyecto').sort((a: any, b: any) => (a.priority ?? 999) - (b.priority ?? 999) || a.name.localeCompare(b.name))
   orderErr.value = ''; ordering.value = true
 }
 function move(i: number, d: number) {
@@ -145,7 +145,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
             <tr v-for="d in sorted" :key="d.id">
               <td class="code muted hide-sm">{{ String(d.id).padStart(3, '0') }}</td>
               <td><NuxtLink :to="`/mazos/${d.id}`" class="thumb" :style="{ backgroundImage: art(d) }" :aria-label="short(d.name)" /></td>
-              <td class="num">{{ d.tier === 'principal' ? 'P' : d.priority ?? '—' }}</td>
+              <td class="num">{{ d.role === 'prioridad' ? 'P' : d.role === 'proyecto' ? 'Proy.' : d.role === 'intocable' ? 'Int.' : d.priority ?? '—' }}</td>
               <td><NuxtLink :to="`/mazos/${d.id}`" class="dlink"><b>{{ short(d.name) }}</b></NuxtLink></td>
               <td class="num">{{ d.total }}<span v-if="sizeNote(d)" style="color: var(--wn)" class="hide-sm"> · {{ sizeNote(d) }}</span></td>
               <td class="num">B{{ d.bracket ?? '—' }}<span v-if="d.playsAs && d.playsAs !== d.bracket" class="muted"> / B{{ d.playsAs }}</span></td>
@@ -159,7 +159,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
       <div v-else class="rest-grid">
         <NuxtLink v-for="d in sorted" :key="d.id" :to="`/mazos/${d.id}`" class="tilecard">
           <div class="art" :style="{ backgroundImage: art(d) }" />
-          <p class="code" :style="{ color: deckColors(d.identity).accent }">{{ d.tier === 'principal' ? 'Principal · ' : d.priority ? `#${d.priority} · ` : '' }}{{ deckCode(d) }}</p>
+          <p class="code" :style="{ color: deckColors(d.identity).accent }">{{ d.role === 'prioridad' ? 'Prioridad · ' : d.role === 'proyecto' ? 'Proyecto · ' : d.priority ? `#${d.priority} · ` : '' }}{{ deckCode(d) }}</p>
           <b>{{ short(d.name) }}</b>
           <span class="num small">{{ d.total }} · B{{ d.bracket ?? '—' }} · {{ fmtClp(d.clp) }}</span>
         </NuxtLink>

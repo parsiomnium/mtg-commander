@@ -2,11 +2,27 @@
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
   await requireDeckOwner(event, id)
-  const body = await readBody<{ mechanics?: string[], tier?: string, featured?: boolean, precon?: string | null, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
+  const body = await readBody<{ role?: string, targetBracket?: number | null, maxUsd?: number | null, mechanics?: string[], tier?: string, featured?: boolean, precon?: string | null, bracketOverride?: number | null, name?: string, themes?: string[], strategyNote?: string }>(event)
   const ts = nowIso()
   if (body.tier) {
     if (!['principal', 'secundario'].includes(body.tier)) throw createError({ statusCode: 400, statusMessage: 'Nivel inválido' })
     await run(event, 'UPDATE decks SET tier = ?, updated_at = ? WHERE id = ?', body.tier, ts, id)
+  }
+  if (body.role) {
+    // Rol del mazo: prioridad pesa como Principal; el resto como Secundario
+    if (!['prioridad', 'proyecto', 'donante', 'intocable'].includes(body.role)) throw createError({ statusCode: 400, statusMessage: 'Rol inválido' })
+    await run(event, 'UPDATE decks SET role = ?, tier = ?, updated_at = ? WHERE id = ?', body.role, body.role === 'prioridad' ? 'principal' : 'secundario', ts, id)
+    await requestAnalysis(event)
+  }
+  if (body.targetBracket !== undefined) {
+    const b = body.targetBracket ? Math.max(1, Math.min(5, Math.round(Number(body.targetBracket)))) : null
+    await run(event, 'UPDATE decks SET target_bracket = ?, updated_at = ? WHERE id = ?', b, ts, id)
+    await requestAnalysis(event)
+  }
+  if (body.maxUsd !== undefined) {
+    const m = body.maxUsd && Number(body.maxUsd) > 0 ? Math.round(Number(body.maxUsd) * 100) / 100 : null
+    await run(event, 'UPDATE decks SET max_card_usd = ?, updated_at = ? WHERE id = ?', m, ts, id)
+    await requestAnalysis(event)
   }
   if (body.featured !== undefined) await run(event, 'UPDATE decks SET featured = ?, updated_at = ? WHERE id = ?', body.featured ? 1 : 0, ts, id)
   if (body.precon !== undefined) {

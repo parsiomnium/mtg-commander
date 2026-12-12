@@ -130,3 +130,12 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 ## Mecánicas clave (dic 2026)
 - Migración 0018: `deck_mechanics` (hasta 4 por mazo) y `mech_cards` (cartas de Scryfall por mecánica e identidad, cada 7 días, `Pipeline.sync_mechanics`, orden EDHREC). Catálogo en `job/mtgjob/mechanics.json` = `web/server/utils/mechanics-catalog.json` (mantener iguales).
 - Web: `<MechanicsPanel>` en la pestaña Estrategia («Mover acá» desde otro mazo, que queda con el espacio libre, o «Usar acá» una copia libre: `POST /api/admin/decks/[id]/move-in`); `GET /api/decks/[id]/mechanics` cruza con mazo/libres/otros mazos/compras; PATCH del mazo con `mechanics` pide análisis. Ingris quedó con infectar, proliferar y veneno.
+
+## Objetivos y redistribución (dic 2026)
+- Migración 0022: `decks.role` (prioridad | proyecto | donante | intocable), `target_bracket`, `max_card_usd`; tabla `redistribution`.
+  Jaz: Kwia/Ingris/Oloro prioridad B3; Captain prioridad con tope US$10 (CK más barata, semanal del Gato Arcano); Lathril proyecto B4; resto donante.
+- Motor: peso prioridad = Principal (3), proyecto 2; donante pierde ×0,25 y puede quedar fuera de rango; intocable no cede.
+  `Deck.bracket` = bracket meta si existe (guarda de GC y combos). `_over_budget` filtra candidatas sobre el tope.
+- `Engine.redistribution()` usa todas las candidatas de `suggest()` (`pool_all`) → mejor destino por carta (libre o donante permitido).
+  Página `/redistribuir` (link desde Sugerencias) aplica con `move-in`.
+- Mazo: selects Rol / Bracket meta / Tope US$ y aviso de cartas sobre el tope.

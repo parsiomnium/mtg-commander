@@ -164,17 +164,18 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(d["source"]["status"], "preguntar")
         donor = d["donors"][0]
         self.assertEqual(donor["deck"], "Lathril, Blade of the Elves")
-        # Lathril quedaría bajo el rango de Ramp sin Cultivate: se muestra, pero no se recomienda mover.
-        self.assertFalse(donor["allowed"])
-        self.assertIn("fuera de rango en Ramp", donor["blocked"])
+        # Lathril es donante: puede ceder aunque quede bajo el rango de Ramp (un donante no se defiende).
+        self.assertTrue(donor["allowed"])
+        self.assertTrue(any("Ramp" in t for t in donor["balance_text"]))
         self.assertAlmostEqual(donor["net"], round(d["gain"] - donor["loss"] + donor["back"] + donor["balance"], 2), places=2)
         # Demonic Tutor es negro: nunca se sugiere para Kwia (verde-blanco).
         self.assertNotIn(("Demonic Tutor", kwia["id"]), by_card)
-        # Las cartas de un mazo Principal no se ofrecen a uno Secundario.
+        # Mover entre cualquier par de mazos: solo se permite con ganancia neta.
         for s in sugg:
             if s["deck_id"] == lathril["id"]:
                 for donor in s["detail"]["donors"]:
-                    self.assertFalse(donor["allowed"])
+                    if donor["allowed"]:
+                        self.assertGreaterEqual(donor["net"], 1)
 
     def test_themes_and_dislikes(self):
         kwia = self.db.query("SELECT * FROM decks WHERE slug='kwia-vigorbloom'")[0]

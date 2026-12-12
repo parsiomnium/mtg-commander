@@ -139,6 +139,7 @@ function stratText(t: any) {
       <div class="seg" role="radiogroup" aria-label="Vista">
         <button type="button" role="radio" :aria-checked="mode === 'una'" :class="{ on: mode === 'una' }" @click="mode = 'una'">Una a la vez</button>
         <button type="button" role="radio" :aria-checked="mode === 'global'" :class="{ on: mode === 'global' }" @click="mode = 'global'">Vista global</button>
+        <NuxtLink to="/redistribuir" class="seglink">Redistribuir →</NuxtLink>
       </div>
     </div>
     <div class="row filters">
@@ -290,6 +291,8 @@ function stratText(t: any) {
 </template>
 
 <style scoped>
+.seglink { font: 700 12px/1 var(--code); text-transform: uppercase; letter-spacing: .05em; color: var(--ac); align-self: center; text-decoration: none; }
+.seglink:hover { text-decoration: underline; }
 .head { display: flex; align-items: flex-end; gap: 16px 30px; flex-wrap: wrap; }
 .progbox { flex: 1 1 260px; padding-bottom: 4px; display: flex; flex-direction: column; gap: 6px; }
 .prog { display: flex; gap: 2px; }

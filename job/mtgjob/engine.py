@@ -45,6 +45,8 @@ class Deck:
     kept: set[str] = field(default_factory=set)            # «la elegí a propósito»: nunca se propone sacarla
     ramp_bonus: int = 0                                    # perfil: el motor de maná cuenta como N cartas de ramp
     priority: int | None = None                            # orden entre secundarios (1 = más prioridad)
+    role: str = "donante"                                  # prioridad | proyecto | donante | intocable
+    max_usd: float | None = None                           # tope de precio por carta (US$ CK), p. ej. Captain = 10
 
     @property
     def total(self) -> int:
@@ -162,8 +164,24 @@ class Engine:
                 "commander_tags": [{"tag": t, "label": TAG_LABELS[t]} for t in cmd_tags],
                 "deficit": best, "core": round(core, 2), "fit": round(core + self.g * best["value"], 2)}
 
+    ROLE_W = {"prioridad": None, "proyecto": 2.0, "intocable": 1.0}
+
     def _weight(self, deck: Deck) -> float:
-        return round(self.tier_w.get(deck.tier, 1.0) * self._prio_factor(deck), 3)
+        """Peso de un mazo: prioridad = peso de Principal (3), proyecto = 2, donante = Secundario con su orden."""
+        w = self.ROLE_W.get(deck.role)
+        if deck.role == "prioridad" or w is None:
+            return round(self.tier_w.get(deck.tier, 1.0) * self._prio_factor(deck), 3)
+        return w
+
+    def _loss_factor(self, donor: Deck) -> float:
+        """Cuánto cuenta lo que pierde el mazo que cede: un donante casi no se defiende."""
+        return 0.25 if donor.role == "donante" else 1.0
+
+    def _over_budget(self, name: str, deck: Deck) -> bool:
+        if not deck.max_usd:
+            return False
+        p = (self.ctx.prices.get(name) or {}).get("usd")
+        return p is not None and p > deck.max_usd
 
     def _prio_factor(self, deck: Deck) -> float:
         """Secundarios ordenados: el primero pesa ×1,5 y el último ×1; los sin orden, ×1."""
@@ -175,9 +193,9 @@ class Engine:
         return 1.5 if k == 1 else 1 + 0.5 * (k - 1 - pos) / (k - 1)
 
     def _can_donate(self, donor: Deck, target: Deck) -> bool:
-        """Cualquier mazo puede ceder a cualquier otro: decide la ganancia neta (los pesos ya dan la prioridad:
-        un Principal pesa ×3, así que solo cede si la carta rinde bastante más en el otro mazo)."""
-        return donor.id != target.id
+        """Cualquier mazo puede ceder a cualquier otro (menos un intocable): decide la ganancia neta. Los pesos dan
+        la prioridad (un mazo prioridad pesa ×3, así que solo cede si la carta rinde bastante más en el otro)."""
+        return donor.id != target.id and donor.role != "intocable"
 
     def _completes_two_card_combo(self, name: str, deck: Deck) -> bool:
         return any(c["missing"] == [name] and len(c["cards"]) == 2 for c in deck.combos_almost)
@@ -239,7 +257,37 @@ class Engine:
 
     SURE_PER_DECK = 3
 
+    def redistribution(self, limit: int = 300) -> list[dict]:
+        """Mejor destino de cada carta disponible (copia libre o en un mazo que puede cederla) entre los mazos
+        prioridad y proyecto, con lo que gana el que recibe menos lo que pierde el que cede. Usa todas las
+        candidatas que calculó suggest() (mismas reglas de bracket, presupuesto y funciones)."""
+        by_id = {d.id: d for d in self.decks}
+        best: dict[str, dict] = {}
+        for d in getattr(self, "pool_all", []):
+            target = by_id.get(d["deck_id"])
+            if not target or target.role not in ("prioridad", "proyecto"):
+                continue
+            opts = []
+            if d["source"]["status"] == "copia_libre":
+                opts.append((d["gain"], None, None))
+            for don in d["donors"]:
+                if don["allowed"]:
+                    opts.append((don["net"], don["deck_id"], don["deck"]))
+            if not opts:
+                continue
+            net, from_id, from_name = max(opts, key=lambda o: (o[0], o[1] is None))
+            row = {"card": d["card"], "to_id": target.id, "to": target.name, "to_role": target.role,
+                   "out": (d.get("out") or {}).get("name"), "from_id": from_id, "from": from_name,
+                   "gain": d["gain"], "net": round(net, 2), "kind": d["kind_label"], "roles": d["roles_in"],
+                   "why": (d["explain"]["in"] or [])[:2], "why_out": (d["explain"]["out"] or [])[:1],
+                   "alternatives": [a["name"] for a in d.get("alternatives", [])][:2]}
+            prev = best.get(d["card"])
+            if not prev or row["net"] > prev["net"]:
+                best[d["card"]] = row
+        return sorted(best.values(), key=lambda r: -r["net"])[:limit]
+
     def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
+        self.pool_all: list[dict] = []
         out: list[dict] = []
         directs: list[dict] = []
         owned = self.owned_names()
@@ -254,7 +302,7 @@ class Engine:
                     continue
                 if name in target.cards or name in target.commanders or not _legal(card, target):
                     continue
-                if card.get("is_land"):
+                if card.get("is_land") or self._over_budget(name, target):
                     continue
                 # Respeta el bracket en que se juega el mazo y no completa combos (no es su estilo).
                 if card.get("game_changer") and (target.bracket <= 2 or (target.bracket == 3 and self._gc_count(target) >= 3)):
@@ -277,6 +325,7 @@ class Engine:
                 if best["gain"] < self.min_gain:
                     continue
                 found.append(self._detail(name, target, t_in, best, swaps[1:3]))
+            self.pool_all.extend(found)              # todas (sin cortar), para la vista de redistribución
             # Primero lo que le falta al mazo, luego bajar lo que sobra, luego mejoras en la misma función.
             found.sort(key=lambda s: (s["priority"], -s["gain"]))
             picked = found[:per_deck]
@@ -433,7 +482,7 @@ class Engine:
             card = self.ctx.cards.get(name)
             if not card or name in self.ctx.disliked or name in target.cards or name in target.commanders:
                 continue
-            if not _legal(card, target) or card.get("is_land") or not direct_mod.category(card):
+            if not _legal(card, target) or card.get("is_land") or not direct_mod.category(card) or self._over_budget(name, target):
                 continue
             if card.get("game_changer") and (target.bracket <= 2 or (target.bracket == 3 and self._gc_count(target) >= 3)):
                 continue
@@ -506,7 +555,8 @@ class Engine:
         found = []
         for name in owned:
             c = cards.get(name)
-            if not c or not c.get("is_land") or name in target.cards or name in self.ctx.disliked or not _legal(c, target):
+            if not c or not c.get("is_land") or name in target.cards or name in self.ctx.disliked or not _legal(c, target) \
+                    or self._over_budget(name, target):
                 continue
             if lands_mod.bad(c.get("oracle_text")):
                 continue
@@ -590,7 +640,7 @@ class Engine:
             tr, _ = lands_mod.tier(c.get("oracle_text"), types, sum(q for q, _ in basics))
             pick = sorted((q, n) for q, n in basics if lands_mod.BASIC_OF.get(n.replace("Snow-Covered ", "")) in (u or set(a.identity)))
             basic = pick[-1][1] if pick else next((b for b, col in lands_mod.BASIC_OF.items() if col in (u or set(a.identity))), "Wastes")
-            loss = round(don["weight"] * max(0, 8 * (len(u) - 1) - 6 * (tr - 1)), 2)
+            loss = round(don["weight"] * max(0, 8 * (len(u) - 1) - 6 * (tr - 1)) * self._loss_factor(a), 2)
             net = round(gain - loss, 2)
             don.update({"loss": loss, "back": 0.0, "x_back": False, "balance": 0.0, "net": net, "basic_back": basic,
                         "allowed": net >= self.min_gain,
@@ -677,13 +727,15 @@ class Engine:
             bal_a = self.balance(a, x if x_back else None, name)
             if x_back and bal_a["worse"]:
                 x_back, bal_a = False, self.balance(a, None, name)
-            loss = round(w_a * t_a["core"], 2)
-            back = round(w_a * self.terms(x, a)["core"], 2) if x_back else 0.0
+            loss = round(w_a * t_a["core"] * self._loss_factor(a), 2)
+            back = round(w_a * self.terms(x, a)["core"] * self._loss_factor(a), 2) if x_back else 0.0
             bal_v = round(w_a * bal_a["value"], 2)
             net = round(gain - loss + back + bal_v, 2)
             allowed = self._can_donate(a, target)
-            blocked = None
-            if bal_a["worse"]:
+            blocked = None if allowed else f"{a.name} es intocable"
+            if not allowed:
+                pass
+            elif bal_a["worse"] and a.role != "donante":
                 allowed, blocked = False, f"{a.name} quedaría fuera de rango en " + ", ".join(ROLE_LABELS.get(r, r) for r in bal_a["worse"])
             elif net < self.min_gain:
                 allowed, blocked = False, (f"{a.name} pierde más de lo que gana {target.name}" if net < 0

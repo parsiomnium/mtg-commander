@@ -54,6 +54,15 @@ const putBack = (card: string) => {
 }
 const setFeatured = (featured: boolean) => act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { featured } }), featured ? 'Destacado en Inicio' : 'Ya no se destaca en Inicio')
 const setTier = (tier: string) => act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { tier } }), 'Nivel actualizado')
+// Objetivo del mazo
+const ROLES = [['prioridad', 'Prioridad'], ['proyecto', 'Proyecto'], ['donante', 'Donante'], ['intocable', 'Intocable']] as const
+const ROLE_HELP: Record<string, string> = {
+  prioridad: 'Recibe primero (peso ×3).', proyecto: 'Recibe con peso ×2 y defiende sus cartas.',
+  donante: 'Cede sus cartas fácil (casi no se defiende).', intocable: 'No cede cartas.',
+}
+const patchDeck = (body: any, ok: string) => act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body }), ok)
+const maxUsdIn = ref<string>('')
+watch(() => (data.value?.deck as any)?.maxUsd, (v) => { maxUsdIn.value = v ? String(v) : '' }, { immediate: true })
 const setPlaysAs = (v: string) => act(() => adminCall(`/api/admin/decks/${id.value}`, { method: 'PATCH', body: { bracketOverride: v ? Number(v) : null } }), 'Guardado. Las sugerencias lo usan desde el próximo job.')
 const note = ref('')
 const addNote = () => act(async () => { await adminCall('/api/admin/journal', { body: { deckId: Number(id.value), body: note.value } }); note.value = '' }, 'Nota guardada')
@@ -375,11 +384,24 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     </header>
     <p v-if="readOnly" class="note">Mazo de <b>{{ (data.deck as any).owner?.name }}</b> · solo lectura</p>
     <div v-if="canEdit" class="row">
-      <label class="field inline">Nivel
-        <select :value="data.deck.tier" @change="setTier(($event.target as HTMLSelectElement).value)"><option value="principal">Principal</option><option value="secundario">Secundario</option></select>
+      <label class="field inline">Rol
+        <select :value="(data.deck as any).role" @change="patchDeck({ role: ($event.target as HTMLSelectElement).value }, 'Rol actualizado')">
+          <option v-for="[k, l] in ROLES" :key="k" :value="k">{{ l }}</option>
+        </select>
       </label>
+      <label class="field inline">Bracket meta
+        <select :value="(data.deck as any).targetBracket ?? ''" @change="patchDeck({ targetBracket: Number(($event.target as HTMLSelectElement).value) || null }, 'Bracket meta actualizado')">
+          <option value="">—</option><option v-for="b in [1, 2, 3, 4, 5]" :key="b" :value="b">B{{ b }}</option>
+        </select>
+      </label>
+      <form class="field inline" @submit.prevent="patchDeck({ maxUsd: Number(maxUsdIn) || null }, maxUsdIn ? `Tope: US$${maxUsdIn} por carta` : 'Sin tope de precio')">
+        <span>Tope por carta US$</span>
+        <input v-model="maxUsdIn" inputmode="decimal" placeholder="sin tope" aria-label="Tope de precio por carta en dólares" style="width: 90px" @blur="Number(maxUsdIn || 0) !== Number((data.deck as any).maxUsd || 0) && patchDeck({ maxUsd: Number(maxUsdIn) || null }, maxUsdIn ? `Tope: US$${maxUsdIn} por carta` : 'Sin tope de precio')">
+      </form>
       <label class="row small" style="gap: 8px; cursor: pointer"><input type="checkbox" :checked="(data.deck as any).featured" @change="setFeatured(($event.target as HTMLInputElement).checked)"> Destacado en Inicio</label>
     </div>
+    <p v-if="canEdit" class="small muted" style="margin-top: -4px">{{ ROLE_HELP[(data.deck as any).role] }}<template v-if="(data.deck as any).targetBracket"> Las sugerencias respetan B{{ (data.deck as any).targetBracket }}.</template><template v-if="(data.deck as any).maxUsd"> Solo se sugieren cartas de hasta US${{ (data.deck as any).maxUsd }}.</template></p>
+    <p v-if="(data.deck as any).overBudget?.length" class="note err" role="alert">Sobre el tope de US${{ (data.deck as any).maxUsd }}: <template v-for="(c, i) in (data.deck as any).overBudget" :key="c.name"><CardLink :name="c.name">{{ c.name }}</CardLink> (US${{ c.usd?.toFixed(2) }}){{ i < (data.deck as any).overBudget.length - 1 ? ', ' : '' }}</template></p>
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
     <p v-if="err" class="note err" role="alert">{{ err }}</p>
 

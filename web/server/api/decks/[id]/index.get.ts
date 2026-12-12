@@ -100,6 +100,8 @@ export default defineEventHandler(async (event) => {
     deck: {
       id: deck.id, slug: deck.slug, name: deck.name, commanders, userId: deck.user_id, owner: ownerRow ? { slug: ownerRow.slug, name: ownerRow.name } : null,
       canEdit: !!me && me.id === deck.user_id, identity: deck.color_identity, tier: deck.tier, featured: !!deck.featured, precon: deck.precon ?? null,
+      role: deck.role ?? 'donante', targetBracket: deck.target_bracket ?? null, maxUsd: deck.max_card_usd ?? null,
+      overBudget: deck.max_card_usd ? cards.filter(c => ((c.card as any)?.usd ?? 0) > deck.max_card_usd).map(c => ({ name: c.name, usd: (c.card as any)?.usd })) : [],
       total, building: total < 100, updatedAt: deck.updated_at, bracketOverride: deck.bracket_override,
       usd: Math.round(usd * 100) / 100, clp: clp(usd),
       commanderOid: (cards.find(c => c.section === 'commander')?.card as any)?.oracle_id ?? null,

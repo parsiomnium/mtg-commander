@@ -331,6 +331,16 @@ class Pipeline:
                                conflict="mechanic,identity,card_name")
             self.say(f"Mecánica {mech} [{ident}]: {len(out)} cartas")
 
+    def store_redistribution(self, uid: int, rows: list[dict]) -> None:
+        """Vista «Redistribuir»: mejor destino de cada carta disponible (se reemplaza en cada análisis)."""
+        self.db.execute("DELETE FROM redistribution WHERE user_id = ?", [uid])
+        if rows:
+            ts = now()
+            self.db.upsert("redistribution", ["user_id", "card_name", "data", "net", "computed_at"],
+                           [(uid, r["card"], json.dumps(r, ensure_ascii=False), r["net"], ts) for r in rows],
+                           conflict="user_id,card_name")
+        self.say(f"Redistribución persona {uid}: {len(rows)} cartas")
+
     def precon_cards(self) -> dict[str, dict[str, int]]:
         return {r["file_name"]: json.loads(r["cards"]) for r in self.db.query("SELECT file_name, cards FROM precon_lists")}
 
@@ -548,11 +558,11 @@ class Pipeline:
                 ranges["robo"] = {**ranges["robo"], "lo": max(0, ranges["robo"]["lo"] - prof["draw"]["robo_less"])}
             objs.append(Deck(id=d["id"], name=d["name"], tier=d["tier"], commanders=d["commander_list"],
                              identity=d["color_identity"], cards=d["main"],
-                             slug=slug, bracket=level, themes=themes, ranges=ranges,
+                             slug=slug, bracket=d.get("target_bracket") or level, themes=themes, ranges=ranges,
                              strategy_tags=strategy_tags([t["name"] for t in themes], d.get("strategy_note")),
                              commander_tags=cmd_tags, kept=kept.get(d["id"], set()),
                              ramp_bonus=prof["mana"]["ramp_equiv"] if prof["mana"]["on"] else 0,
-                             priority=d.get("priority"),
+                             priority=d.get("priority"), role=d.get("role") or "donante", max_usd=d.get("max_card_usd"),
                              combos_almost=extra.get(d["id"], {}).get("almost", [])))
         rej = self.db.query("SELECT card_name, out_name, category FROM direct_rejects WHERE user_id = ?", [uid])
         cats: dict[str, int] = {}
@@ -686,6 +696,7 @@ class Pipeline:
                 mine = engine.suggest()
                 suggestions += mine
                 self.store_insights(engine, decks, members)
+                self.store_redistribution(uid, engine.redistribution())
                 self.say(f"Sugerencias persona {uid}: {len(mine)}")
                 for line in getattr(engine, "land_log", [])[:40]:
                     print(f"  tierra · {line}")
