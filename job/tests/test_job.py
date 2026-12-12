@@ -500,6 +500,7 @@ class PlanTest(unittest.TestCase):
         sac = self.c("Altar", "Sacrifice a creature: Draw a card.", type_line="Artifact")
         self.assertTrue(P.fit(krenko, self.PLAN, {"infectar"}, False, False)["off"])
         self.assertIn("otro reloj", P.fit(anthem, self.PLAN, {"infectar"}, False, False)["off"])
+        self.assertIn("otro reloj", P.fit(anthem, self.PLAN, {"infectar"}, False, True)["off"])   # aunque active al comandante
         self.assertTrue(P.fit(stinger, self.PLAN, {"infectar"}, False, False)["plan_hit"])
         self.assertLess(P.fit(sac, self.PLAN, set(), True, False)["score"], 0)     # cuida sus criaturas
         aristo = {**self.PLAN, "spends": ["criaturas"], "protects": []}

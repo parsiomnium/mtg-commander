@@ -159,7 +159,8 @@ def fit(card: dict | None, plan: dict, mechanics: set[str], has_role: bool, cmd_
             why.append((f"gasta {RESOURCES[r][0].lower()}, que el mazo cuida", False))
     others = sorted(w - set(plan["wins"]) - {"combo"})
     off = None
-    if plan["wins"] and not hits_w and not hits_m and not has_role and not cmd_hit:
+    # Activar al comandante no alcanza si la carta además empuja otro reloj (p. ej. atacar con fichas sin infectar)
+    if plan["wins"] and not hits_w and not hits_m and not has_role and (others or not cmd_hit):
         if others:
             off = "empuja otro reloj (" + ", ".join(WINS[x][0].lower() for x in others) + ")"
         elif not (card or {}).get("is_land"):

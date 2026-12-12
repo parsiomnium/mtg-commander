@@ -259,14 +259,17 @@ def sug(db, eng, cards, prefix) -> None:
     print("=" * 100)
     print(f"SUGERENCIAS {d.name} — comandante: {txt(d.commanders[0])}")
     print(f"Estrategias: {[t['name'] for t in d.themes]} · tags estrategia {sorted(d.strategy_tags)} · tags comandante {sorted(d.commander_tags)}")
-    rows = db.query("SELECT card_name, out_name, gain, detail FROM suggestions WHERE deck_id = ? AND status = 'nueva' ORDER BY gain DESC", [d.id])
+    print(f"Plan: {d.plan} · mecánicas {sorted(d.mechanics)} · piezas fuera del pool: {len(d.cards) - len(eng._out_pool(d))}")
+    for f in db.query("SELECT data, computed_at FROM deck_insights WHERE deck_id = ? AND kind = 'plan_filtered'", [d.id]):
+        print(f"Filtradas ({f['computed_at']}): " + " | ".join(f"{x['card']}: {x['reason']}" for x in json.loads(f["data"])[:15]))
+    rows = db.query("SELECT card_name, out_name, gain, detail, updated_at FROM suggestions WHERE deck_id = ? AND status = 'nueva' ORDER BY gain DESC", [d.id])
     for r in rows:
         det = json.loads(r["detail"])
         src = det.get("source", {}).get("status")
         dons = [f"{x['deck'].split(',')[0][:12]}{'✓' if x['allowed'] else '✗'}" for x in det.get("donors", [])]
-        print(f"\n+{r['gain']:.0f} [{det.get('kind_label')}] ENTRA {r['card_name']} ({(cards.get(r['card_name']) or {}).get('type_line', '')}) fuente {src} {dons}")
+        print(f"\n+{r['gain']:.0f} [{det.get('kind_label')} · {det.get('conf')} · {r['updated_at']}] ENTRA {r['card_name']} ({(cards.get(r['card_name']) or {}).get('type_line', '')}) fuente {src} {dons}")
         print(f"   texto: {txt(r['card_name'])}")
-        print(f"   por qué: {det.get('explain', {}).get('in')}")
+        print(f"   por qué: {[('✓' if x['ok'] else '✗') + x['text'] for x in det.get('reasons', [])] or det.get('explain', {}).get('in')}")
         if r["out_name"]:
             print(f"   SALE {r['out_name']}: {txt(r['out_name'])}")
             print(f"   por qué sale: {det.get('explain', {}).get('out')}")
