@@ -325,6 +325,13 @@ class Engine:
 
     FILTERED_PER_DECK = 30
 
+    @staticmethod
+    def _doubtful(t: dict) -> bool:
+        pf = t.get("plan")
+        if pf:
+            return not pf["hit"] and t["neutral"]
+        return t["neutral"] and not t["strategy_tags"] and not t["commander_tags"]
+
     def suggest(self, per_deck: int = 10, total: int = 60) -> list[dict]:
         self.pool_all: list[dict] = []
         self.filtered: dict[int, list[dict]] = {}
@@ -378,7 +385,8 @@ class Engine:
             fl.sort(key=lambda f: -f["core"])
             del fl[self.FILTERED_PER_DECK:]
             # Orden por ganancia real. Cada carta que sale se usa una sola vez (si no, todas sacan la misma).
-            found.sort(key=lambda f: -f[2][0]["gain"])
+            # Las dudosas (sin dato ni encaje) eligen salida al final: no le quitan la salida a una carta con motivos
+            found.sort(key=lambda f: (self._doubtful(f[1]), -f[2][0]["gain"]))
             taken: set[str] = set()
             details = []
             for name, t_in, swaps in found:
