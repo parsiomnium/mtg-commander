@@ -47,6 +47,9 @@ def main() -> None:
     def incl(n, d):
         return eng.terms(n, d)["inclusion"]
 
+    if SOLO.startswith("buscar"):
+        buscar(eng, inv, cards)
+        return
     if SOLO == "temas":
         temas(eng, inv, cards, usd)
         return
@@ -231,6 +234,39 @@ def main() -> None:
             leg.append((c.get("color_identity") or "C", n, usd(n)))
     for ci, n, u in sorted(leg):
         print(f"   [{ci}] {n} (USD {u:.2f})")
+
+
+def buscar(eng, inv, cards) -> None:
+    """Cartas que existen (Scryfall) para la estrategia de infectar/proliferar de Ingris, con precio y si ya las tienes."""
+    import urllib.parse
+    from mtgjob.http import request_json
+    owned = set(n for n, r in inv.items() if r.get("free_qty")) | {c for x in eng.decks for c in x.cards}
+    ing = next((x for x in eng.decks if x.name.startswith("Ingris")), None)
+    qs = {
+        "CRIATURAS CON INFECTAR": "keyword:infect t:creature id<=br legal:commander",
+        "DAN INFECTAR A OTRAS (equipos, auras, instantáneos)": "(o:\"gains infect\" or o:\"have infect\" or o:\"has infect\") id<=br legal:commander",
+        "PROLIFERAR": "o:proliferate id<=br legal:commander",
+        "VENENO DIRECTO (sin combate)": "o:\"poison counter\" -keyword:infect -keyword:toxic id<=br legal:commander",
+    }
+    for title, q in qs.items():
+        url = f"https://api.scryfall.com/cards/search?q={urllib.parse.quote(q)}&unique=cards&order=usd&dir=asc"
+        rows = []
+        while url:
+            res = request_json(url, min_interval=0.6)
+            if not res:
+                break
+            for c in res.get("data", []):
+                rows.append(c)
+            url = res.get("next_page") if res.get("has_more") else None
+        print("=" * 100)
+        print(f"{title}: {len(rows)} cartas")
+        for c in rows:
+            n = c["name"]
+            tag = "EN INGRIS" if ing and n in ing.cards else ("TIENES" if n in owned else "")
+            usdp = (c.get("prices") or {}).get("usd") or "?"
+            pt = f" {c.get('power')}/{c.get('toughness')}" if c.get("power") is not None else ""
+            text = (c.get("oracle_text") or (c.get("card_faces") or [{}])[0].get("oracle_text") or "").replace("\n", " ")
+            print(f"   {tag:9} US${usdp:>6}  {c.get('mana_cost') or ''} {n}{pt} — {c.get('type_line', '')[:30]} — {text[:110]}")
 
 
 def temas(eng, inv, cards, usd) -> None:
