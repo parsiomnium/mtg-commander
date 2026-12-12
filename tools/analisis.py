@@ -47,6 +47,9 @@ def main() -> None:
     def incl(n, d):
         return eng.terms(n, d)["inclusion"]
 
+    if SOLO.startswith("comandantes:"):
+        comandantes(eng, inv, cards, usd, SOLO.split(":", 1)[1])
+        return
     if SOLO.startswith("mazo:"):
         for nm in SOLO[5:].split(","):
             mazo(db, eng, inv, cards, usd, brk, nm.strip())
@@ -238,6 +241,60 @@ def main() -> None:
             leg.append((c.get("color_identity") or "C", n, usd(n)))
     for ci, n, u in sorted(leg):
         print(f"   [{ci}] {n} (USD {u:.2f})")
+
+
+def comandantes(eng, inv, cards, usd, prefix) -> None:
+    """Comandantes que tienes (sueltos o en mazos) que podrían liderar las cartas de un mazo, con sus colores o más."""
+    import re
+    import urllib.parse
+    from mtgjob.http import request_json
+    d = next((x for x in eng.decks if x.name.lower().startswith(prefix.lower())), None)
+    if not d:
+        print(f"No encontré {prefix}")
+        return
+    ident = set(d.identity)
+    nl = [n for n in d.cards if not (cards.get(n) or {}).get("is_land")]
+    arts = [n for n in nl if "Artifact" in ((cards.get(n) or {}).get("type_line") or "")]
+    print("=" * 100)
+    print(f"MAZO {d.name} [{d.identity}] · comandante actual: {', '.join(d.commanders)}")
+    print(f"   {len(nl)} cartas no tierra, {len(arts)} artefactos")
+    for c in d.commanders:
+        print(f"   Texto actual: {((cards.get(c) or {}).get('oracle_text') or '').replace(chr(10), ' ')[:300]}")
+    where = {}
+    for x in eng.decks:
+        for n in list(x.cards) + list(x.commanders):
+            where.setdefault(n, []).append(x.name.split(",")[0][:14])
+    for n, r in inv.items():
+        if r.get("free_qty"):
+            where.setdefault(n, []).append(f"libre×{r['free_qty']}")
+    rx = re.compile(r"artifact|equip|vehicle|treasure|construct|powerstone|clue|food|thopter", re.I)
+    cands = []
+    for n, w in where.items():
+        c = cards.get(n)
+        if not c or n in d.commanders:
+            continue
+        tl = c.get("type_line") or ""
+        txt = c.get("oracle_text") or ""
+        if not ("Legendary" in tl and "Creature" in tl) and "can be your commander" not in txt:
+            continue
+        ci = set(c.get("color_identity") or "")
+        if not ident <= ci:
+            continue
+        hits = len(rx.findall(txt))
+        cands.append((hits, n, "".join(x for x in "WUBRG" if x in ci), w, txt))
+    names = [n for _, n, *_ in cands]
+    rank = {}
+    for i in range(0, len(names), 70):
+        res = request_json("https://api.scryfall.com/cards/collection", method="POST",
+                           body={"identifiers": [{"name": n} for n in names[i:i + 70]]}, min_interval=0.2) if names else None
+        for c in (res or {}).get("data", []):
+            rank[c["name"]] = c.get("edhrec_rank")
+    cands.sort(key=lambda r: (-(r[0] > 0), (rank.get(r[1]) or 99999)))
+    print(f"Candidatos con colores {d.identity} o más ({len(cands)}): artefactos en el texto · rank EDHREC (menor = más jugado)")
+    for hits, n, ci, w, txt in cands[:60]:
+        print(f"   [{ci:<5}] art{hits} rank {rank.get(n) or '-':>6}  {n} — {', '.join(w)}")
+        if hits:
+            print(f"            {txt.replace(chr(10), ' ')[:260]}")
 
 
 def mazo(db, eng, inv, cards, usd, brk, prefix) -> None:
