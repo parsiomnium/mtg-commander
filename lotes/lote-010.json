@@ -1,0 +1,130 @@
+{
+ "user": "jaz",
+ "label": "Lote 10 · artefactos retro y Hermanos",
+ "photos": 2,
+ "note": "2 fotos: artefactos con marco retro, Hermanos en guerra y Universes Beyond. Sigil of Valor viene 3 veces (2 con la misma ilustración, 1 con ilustración de plano): son 3 copias, no fotos repetidas.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Inspector de la fundición",
+   "name": "Foundry Inspector",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Sello de valor",
+   "name": "Sigil of Valor",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Estaca de quietud",
+   "name": "Quietus Spike",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Ultimate Green Goblin",
+   "name": "Ultimate Green Goblin"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Venat, Heart of Hydaelyn",
+   "name": "Venat, Heart of Hydaelyn"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Frasco de otro lugar",
+   "name": "Elsewhere Flask",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Perennial Behemoth",
+   "name": "Perennial Behemoth"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Adjunta primaria de la unimatriz",
+   "name": "Primary Unimatrix Adjunct",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Sello de valor",
+   "name": "Sigil of Valor",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Talismán prístino",
+   "name": "Pristine Talisman",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Sello de valor",
+   "name": "Sigil of Valor",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Millstone",
+   "name": "Millstone"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Intención diabólica",
+   "name": "Diabolic Intent",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Dragón mecánico pirexiano",
+   "name": "Phyrexian Dragon Engine",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Mandato de Titania",
+   "name": "Titania's Command",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Chamán de la fauna",
+   "name": "Fauna Shaman",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "El Cerebro Pétreo",
+   "name": "The Stone Brain",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Fundición de Mishra",
+   "name": "Mishra's Foundry",
+   "lang": "es"
+  }
+ ]
+}
