@@ -113,6 +113,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - `<CardTile>` ya no tiene «Qué hace»: imagen y nombre abren la ficha global (`useCardView`), con `list` para navegar entre cartas.
 - Pestaña EDHREC del mazo: botón «+ Compras» en «Muy jugadas…» (`/api/admin/wishlist` con deckId); muestra «✓ En compras».
 - Lista de compras con estado (migración 0013: `wishlist.status` pendiente/comprada/en_camino/llego + `status_at`). Arriba «Falta comprar» (solo pendientes) y conteo por estado; orden por estado.
+- Rediseño (13-12-2026): `/compras` agrupada por mazo («Falta $X» y «Faltan N para 100»), estado como 4 pasos clicables, barra de precio relativa, miniatura de cada carta. Filtros de color y tipo (varios a la vez), mazo y búsqueda; todo en la URL (`estado`, `orden`, `color`, `tipo`, `mazo`, `q`). Lógica en `web/app/utils/compras.ts` con pruebas. Diseño en el canvas, página «Propuesta: Compras». «Cartas nuevas» sigue abajo (pestaña aparte pendiente de decidir).
 
 ## Prioridad de secundarios (dic 2026)
 - `decks.priority` (migración 0014; 1 = más prioridad, NULL = sin orden). Inicio → «Ordenar prioridad» (↑↓, `POST /api/admin/decks/order`), columna «Prio.» y orden por defecto.
