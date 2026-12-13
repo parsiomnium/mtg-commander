@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       estado:
-        description: pendiente, comprada, en_camino o llego
+        description: pendiente, comprada, en_camino, llego o coleccion (suma a la colección las que llegaron)
         required: true
         default: comprada
       cartas:

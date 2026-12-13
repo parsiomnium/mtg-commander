@@ -53,6 +53,10 @@ async function setStatus(name: string, status: string) {
   if (!me.value?.admin) return
   try { await adminCall('/api/admin/wishlist', { body: { card: name, status } }); await refresh() } catch (e: any) { err.value = e.message }
 }
+async function collect(name: string) {
+  err.value = ''
+  try { await adminCall('/api/admin/wishlist', { body: { card: name, collect: true } }); await refresh() } catch (e: any) { err.value = e.message }
+}
 async function remove(name: string) {
   err.value = ''
   try { await adminCall('/api/admin/wishlist', { body: { card: name, remove: true } }); await refresh() } catch (e: any) { err.value = e.message }
@@ -130,6 +134,8 @@ async function remove(name: string) {
           </span>
           <span class="code sl" :style="{ color: STATE_COLOR[i.status] }">{{ STATES[stepIdx(i.status)]?.[1] }}</span>
           <span v-if="i.statusAt && i.status !== 'pendiente'" class="small muted gsub">{{ fmtDate(i.statusAt) }}</span>
+          <button v-if="i.status === 'llego' && !i.collectedAt && me?.admin" type="button" class="btn small cb" @click="collect(i.name)">Agregar a la colección</button>
+          <span v-else-if="i.status === 'llego' && i.collectedAt" class="small gsub" style="color: var(--gd)">✓ En la colección</span>
         </div>
         <button v-if="me?.admin" type="button" class="x" :aria-label="`Quitar ${i.name} de la lista`" @click="remove(i.name)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 12 12M12 2 2 12" stroke="currentColor" stroke-width="1.6" fill="none" /></svg></button>
       </div>
@@ -192,6 +198,7 @@ async function remove(name: string) {
 .sq { display: block; width: 14px; height: 14px; border: 1px solid var(--ink); background: var(--bg); }
 .sl { display: block; margin-top: 2px; }
 .gsub { display: block; margin-top: 3px; }
+.cb { display: block; margin-top: 6px; }
 .x { all: unset; box-sizing: border-box; cursor: pointer; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--mu); }
 .x:focus-visible { outline: 2px solid var(--ac); }
 .nameb { all: unset; cursor: zoom-in; text-decoration: underline dotted; text-underline-offset: 3px; }
