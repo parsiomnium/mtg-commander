@@ -206,12 +206,18 @@ def fit(card: dict | None, plan: dict, mechanics: set[str], has_role, cmd_hit: b
     names = {k: v[0].lower() for k, v in WINS.items()}
     func = has_role or bool(_RX_FUNC.search(_text(card)))
     # Para dejar entrar una criatura fuera del plan, Ramp no alcanza (Firebending, sacrificar un Goblin…)
-    strong_func = (bool(roles - {"ramp"}) if roles is not None else has_role) or bool(_RX_FUNC.search(_text(card)))
+    strong_func = (bool(roles - {"ramp"}) if roles is not None else has_role) or \
+        bool(_RX_FUNC.search(re.sub(r"\badd \{[^.]*", "", _text(card))))
     tl = (card or {}).get("type_line") or ""
-    if tribe and "Creature" in tl and not any(t in tl for t in tribe) and "changeling" not in _text(card).lower() \
-            and not strong_func and not (w & _wins(plan)):
-        t_name = "/".join(sorted(tribe))
-        return {"score": 0.0, "why": [(f"no es {t_name}", False)], "off": f"criatura que no es {t_name}", "plan_hit": False}
+    t_name = "/".join(sorted(tribe or []))
+    in_tribe = bool(tribe) and (any(t in tl for t in tribe) or "changeling" in _text(card).lower()
+                                or any(t.lower() in _text(card).lower() for t in tribe))
+    if tribe and not in_tribe and not strong_func and not (w & _wins(plan) - {"remates", "combate"}):
+        if "Creature" in tl:
+            return {"score": 0.0, "why": [(f"no es {t_name}", False)], "off": f"criatura que no es {t_name}", "plan_hit": False}
+        if _TOKENS_NO_INFECT.search(_text(card)):
+            return {"score": 0.0, "why": [(f"crea fichas que no son {t_name}", False)], "off": f"crea fichas que no son {t_name}",
+                    "plan_hit": False}
     if "veneno" in plan["wins"]:
         other.discard("combate")    # potenciar y atacar también sirve al veneno (infectar hace daño en combate)
         if not w & {"veneno"}:

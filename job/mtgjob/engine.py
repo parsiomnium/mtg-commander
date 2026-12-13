@@ -286,7 +286,7 @@ class Engine:
             if plan_mod.piece(cx, x, deck.plan, deck.mechanics):
                 continue                    # pieza del plan (reloj, mecánica clave o protegida): no sale
             st = self.ctx.edhrec.get(deck.slug, {}).get(x) if deck.slug else None
-            if st and st.get("inclusion", 0) >= self.STAPLE_INCL and x not in deck.precon_echo:
+            if st and st.get("inclusion", 0) >= self.STAPLE_INCL:
                 continue                    # la juega la mayoría con este comandante (Sol Ring, Arcane Signet…): no sale
             if self._activates(cx, x, deck):
                 continue                    # activa al comandante (gana vida en Kwia/Oloro, es Hero, es Elfo): no sale
@@ -355,7 +355,8 @@ class Engine:
         if deck.tribe:
             tl = card.get("type_line") or ""
             text = card.get("oracle_text") or ""
-            return any(t in tl for t in deck.tribe) or "changeling" in text.lower() or bool(self._TRIBAL_SUPPORT.search(text))
+            if any(t in tl for t in deck.tribe) or "changeling" in text.lower() or bool(self._TRIBAL_SUPPORT.search(text)):
+                return True
         if deck.plan and set(deck.plan["wants"]) & self._STRONG_WANTS:
             want = plan_mod.want_tags({**deck.plan, "wants": [w for w in deck.plan["wants"] if w in self._STRONG_WANTS]})
             return bool(card_tags(card) & want)
