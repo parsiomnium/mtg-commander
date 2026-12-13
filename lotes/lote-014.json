@@ -1,0 +1,548 @@
+{
+ "user": "jaz",
+ "label": "Lote 14 · Azules (carpeta)",
+ "photos": 10,
+ "note": "10 páginas de carpeta, todas azules; mezcla español/inglés y 3 en japonés (IKO). Se contó 1 carta por bolsillo visible: si hay copias detrás, sumar al revisar.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Distractor del Vinoerrante",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Mirkwood Meditator",
+   "name": "Mirkwood Meditator"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Molestia del Lago Largo",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Icy Reception",
+   "name": "Icy Reception"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "¡Nosotros te decimos no!",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Syncopate",
+   "name": "Syncopate"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Aether Syphon",
+   "name": "Aether Syphon"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Convertir en noggle",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Witness Protection",
+   "name": "Witness Protection"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Canalla de Branquia Arenosa",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Vendedor de Branquia Plateada",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Mística de Kulrath",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Trickster's Stratagem",
+   "name": "Trickster's Stratagem"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Protege's Awakening",
+   "name": "Protege's Awakening"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Silent Departure",
+   "name": "Silent Departure"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Watery Grasp",
+   "name": "Watery Grasp"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Defensas del acuitecto",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Atlantis Attacks",
+   "name": "Atlantis Attacks"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Lakeshore Apothecary",
+   "name": "Lakeshore Apothecary"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Bioquímico valiente",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Hidrocanalizadora",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Purificación temporal",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Lórien Revealed",
+   "name": "Lórien Revealed"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Stall Out",
+   "name": "Stall Out"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Apresamiento del río encantado",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Reclusión floral",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Flood the Engine",
+   "name": "Flood the Engine"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Hormiga voladora gigante",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Geyser Leaper",
+   "name": "Geyser Leaper"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Gearseeker Serpent",
+   "name": "Gearseeker Serpent"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Spectral Interference",
+   "name": "Spectral Interference"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Incentivo de la Musa",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Despedida incierta",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Octopus Form",
+   "name": "Octopus Form"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Sphinx's Approach",
+   "name": "Sphinx's Approach"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Ayuda inesperada",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Adiós del Vinoerrante",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "飛びかかる岸鮫",
+   "lang": "ja"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Elfo timonel de la balsa",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Reclusa escarchante",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Hilanderas de ilusiones",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Guarda del pozo fastidiada",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Stitched Mangler",
+   "name": "Stitched Mangler"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Temur Devotee",
+   "name": "Temur Devotee"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Bold Biochemist",
+   "name": "Bold Biochemist"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Centinela de la cumbre",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Illvoi Galeblade",
+   "name": "Illvoi Galeblade"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Molestia del Lago Largo",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Omnicambiaformas",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "霜帳の奇襲",
+   "lang": "ja"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Nimble Thopterist",
+   "name": "Nimble Thopterist"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Otter-Penguin",
+   "name": "Otter-Penguin"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "切子読み",
+   "lang": "ja"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Keen Buccaneer",
+   "name": "Keen Buccaneer"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Despedida incierta",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Meditadora del Bosque Negro",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Consejeros del gobernador",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Boticaria a la orilla del Lago",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Apresamiento del río encantado",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Molestia del Lago Largo",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Humpback Whales",
+   "name": "Humpback Whales"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Estudio rápido",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Gandalf, mago errante",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Consejeros del gobernador",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Adepta en crioteoría",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Estudios sin fin",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Campabrilla",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Trampa obstructora",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Qiqirn Merchant",
+   "name": "Qiqirn Merchant"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Duelista adivinadora",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Despertar de la protegida",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Gélida bienvenida",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Silvergill Peddler",
+   "name": "Silvergill Peddler"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Saquear la Foresta de los Trolls",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Gandalf, mago errante",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Boticaria a la orilla del Lago",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Gandalf, mago errante",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Serpiente devoraingenios",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Ingeniera destelloceleste",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Despedida incierta",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Machacador de medianoche",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Juez melkotiano",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Roc de Koilos",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Magic Damper",
+   "name": "Magic Damper"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Animación de la Piedra de Fortaleza",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Máquinas sobre la materia",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Ballenas jorobadas",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Animación de la Piedra de Fortaleza",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Subyugación de la Piedra de Debilidad",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Sopesar la Primera Directriz",
+   "lang": "es"
+  }
+ ]
+}
