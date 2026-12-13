@@ -75,6 +75,25 @@ def main() -> None:
             rows.sort(reverse=True)
             print(f"COMPRAR {d.name}: " + " | ".join(f"{n} ({i:.0f}%, US${u})" for i, n, u in rows[:15]))
         return
+    if SOLO.startswith("tengo:"):
+        owned = eng.owned_names()
+        targets = [x for x in eng.decks if x.name.lower().startswith(("kwia", "ingris", "oloro", "captain", "lathril", "commander sp"))]
+        print("=" * 100)
+        for n in [x.strip() for x in SOLO[6:].split("|") if x.strip()]:
+            c = cards.get(n) or {}
+            where = [x.name.split(",")[0][:12] for x in eng.decks if n in x.cards]
+            fits = []
+            for d in targets:
+                if c and not set(c.get("color_identity", "")) <= set(d.identity):
+                    continue
+                try:
+                    t = eng.terms(n, d)
+                    pl = t.get("plan") or {}
+                    fits.append(f"{d.name.split(',')[0][:8]} {t['inclusion']}%{' OFF' if pl.get('off') else ''}")
+                except Exception:
+                    fits.append(f"{d.name.split(',')[0][:8]} ?")
+            print(f"{n} · {'TENGO' if n in owned else 'no'} · mazos {where} · en datos {bool(c)} · {' | '.join(fits)}")
+        return
     if SOLO.startswith("carta:"):
         _, dn, names = SOLO.split(":", 2)
         d = next(x for x in eng.decks if x.name.lower().startswith(dn.strip().lower()))
