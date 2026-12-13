@@ -195,7 +195,10 @@ class Pipeline:
     def fetch_missing(self, names: set[str]) -> None:
         """Trae de Scryfall las cartas que no están o que aún no tienen su texto."""
         known = self.card_rows()
-        todo = sorted(n for n in names - BASIC_LANDS if n not in known or known[n].get("oracle_text") is None)
+        # Sin texto, o criatura sin fuerza (columna nueva 13-12-2026: se completa de a poco, 1.500 por corrida)
+        no_pt = sorted(n for n in names - BASIC_LANDS if n in known and known[n].get("power") is None
+                       and "Creature" in (known[n].get("type_line") or ""))[:1500]
+        todo = sorted({n for n in names - BASIC_LANDS if n not in known or known[n].get("oracle_text") is None} | set(no_pt))
         if not todo:
             return
         cards, missing = self.src.fetch_cards(todo)
@@ -207,7 +210,8 @@ class Pipeline:
     def store_cards(self, cards: list[dict]) -> None:
         ts = now()
         cols = ["oracle_id", "name", "mana_cost", "cmc", "type_line", "color_identity", "produced_mana",
-                "is_land", "game_changer", "legal_commander", "image_url", "scryfall_uri", "oracle_text", "updated_at"]
+                "is_land", "game_changer", "legal_commander", "image_url", "scryfall_uri", "oracle_text", "power", "toughness",
+                "updated_at"]
         self.db.upsert("cards", cols, [tuple(c.get(k) for k in cols[:-1]) + (ts,) for c in cards if c.get("oracle_id")],
                        conflict="oracle_id")
         aliases = [(a, c["oracle_id"]) for c in cards for a in c.get("aliases", [])]

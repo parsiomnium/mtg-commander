@@ -75,6 +75,8 @@ def normalize(raw: dict) -> dict:
         "image_url": image,
         "scryfall_uri": raw.get("scryfall_uri"),
         "usd": _price(raw),
+        "power": raw.get("power", front.get("power")),
+        "toughness": raw.get("toughness", front.get("toughness")),
         "aliases": aliases,
     }
 

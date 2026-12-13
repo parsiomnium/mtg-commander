@@ -65,7 +65,7 @@ def main() -> None:
             t = eng.terms(n, d)
             print(f"{n} · {c.get('type_line')} · poder {c.get('power')} · funciones {eng.roles(n)} · tags {sorted(eng._tags.get(n, []))}")
             print(f"   texto: {(c.get('oracle_text') or '').replace(chr(10), ' ')[:220]}")
-            print(f"   wins {P.wins_of(c)} · recursos {P.resources_of(c)} · plan {t.get('plan')} · comandante {t['commander_tags']} · núcleo {t['core']}")
+            print(f"   wins {P.wins_of(c)} · recursos {P.resources_of(c)} · plan {t.get('plan')} · comandante {t['commander_tags']} · núcleo {t['core']} · EDHREC {t['inclusion']} ({t['edhrec']}) · pool {n in eng._out_pool(d)}")
         return
     if SOLO.startswith("tierras:"):
         d = next(x for x in eng.decks if x.name.lower().startswith(SOLO[8:].strip().lower()))
