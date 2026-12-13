@@ -55,6 +55,18 @@ def main() -> None:
         _, target, src = SOLO.split(":", 2)
         salidas(db, eng, cards, target.strip(), src.strip())
         return
+    if SOLO.startswith("carta:"):
+        _, dn, names = SOLO.split(":", 2)
+        d = next(x for x in eng.decks if x.name.lower().startswith(dn.strip().lower()))
+        from mtgjob import plan as P
+        print("=" * 100)
+        for n in [x.strip() for x in names.split(",")]:
+            c = cards.get(n) or {}
+            t = eng.terms(n, d)
+            print(f"{n} · {c.get('type_line')} · poder {c.get('power')} · funciones {eng.roles(n)} · tags {sorted(eng._tags.get(n, []))}")
+            print(f"   texto: {(c.get('oracle_text') or '').replace(chr(10), ' ')[:220]}")
+            print(f"   wins {P.wins_of(c)} · recursos {P.resources_of(c)} · plan {t.get('plan')} · comandante {t['commander_tags']} · núcleo {t['core']}")
+        return
     if SOLO.startswith("tierras:"):
         d = next(x for x in eng.decks if x.name.lower().startswith(SOLO[8:].strip().lower()))
         print("=" * 100)
