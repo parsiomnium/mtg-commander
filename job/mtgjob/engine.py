@@ -166,7 +166,7 @@ class Engine:
             cmd_tags = sorted(commander_match(tags, deck.commander_tags)) if name not in deck.commanders else []
         roles = card_roles(card)
         sink = self._sink(card) if deck.ramp_bonus else 0.0
-        pf = plan_mod.fit(card, deck.plan, deck.mechanics, bool(roles), bool(cmd_tags), bool(sink)) if deck.plan else None
+        pf = plan_mod.fit(card, deck.plan, deck.mechanics, set(roles), bool(cmd_tags), bool(sink), deck.tribe) if deck.plan else None
         core = (self.a * inc_eff + self.b * synergy + self.s_w * strategy + (self.k_w if cmd_tags else 0.0)
                 + (self.r_w if roles else 0.0) + (pf["score"] if pf else 0.0) - (10.0 if pf and pf["off"] else 0.0) + sink)
         # Déficit (solo para mostrar y para mazos en construcción): la función más necesitada que cubre
@@ -285,6 +285,9 @@ class Engine:
                 continue
             if plan_mod.piece(cx, x, deck.plan, deck.mechanics):
                 continue                    # pieza del plan (reloj, mecánica clave o protegida): no sale
+            st = self.ctx.edhrec.get(deck.slug, {}).get(x) if deck.slug else None
+            if st and st.get("inclusion", 0) >= self.STAPLE_INCL and x not in deck.precon_echo:
+                continue                    # la juega la mayoría con este comandante (Sol Ring, Arcane Signet…): no sale
             if self._activates(cx, x, deck):
                 continue                    # activa al comandante (gana vida en Kwia/Oloro, es Hero, es Elfo): no sale
             pool.append(x)
@@ -343,6 +346,7 @@ class Engine:
         return sorted(best.values(), key=lambda r: -r["net"])[:limit]
 
     FILTERED_PER_DECK = 30
+    STAPLE_INCL = 60.0
     _TRIBAL_SUPPORT = re.compile(r"choose a creature type|of the chosen type|creature type of your choice", re.I)
     _STRONG_WANTS = {"vida", "fichas", "contadores", "sacrificio", "entra"}   # «ataque» es muy amplio para proteger
 

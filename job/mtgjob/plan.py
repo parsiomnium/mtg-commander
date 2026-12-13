@@ -20,7 +20,7 @@ WINS: dict[str, tuple[str, str]] = {
     # Solo lo que de verdad empuja el combate: potenciar, evasión para el equipo, doble golpe, combates extra
     "combate": ("Daño de combate", r"creatures you control (?:get \+|have |gain )|double strike|additional combat|extra combat|"
                                     r"whenever (?:a|one or more) creatures? you control attack|"
-                                    r"(?:target|each) creature you control gets \+\d|can't be blocked"),
+                                    r"(?:target|each) creature you control gets \+\d|can't be blocked|double the power"),
     "drenar": ("Drenar vidas", r"(?:each|target) opponent loses \d+ life|each opponent loses|loses life equal|"
                                r"deals? \d+ damage to each opponent"),
     "combo": ("Combo", r"untap (?:target|all|each)|\bcopy\b|infinite|search your library for a card"),
@@ -173,10 +173,20 @@ def ignored_drawbacks(plan: dict | None) -> set[str]:
     return out
 
 
-def fit(card: dict | None, plan: dict, mechanics: set[str], has_role: bool, cmd_hit: bool, extra_ok: bool = False) -> dict:
+def _wins(plan: dict) -> set[str]:
+    """Relojes efectivos: en un mazo de combate, los remates grandes también son combate."""
+    w = set(plan["wins"])
+    return w | {"remates"} if "combate" in w else w
+
+
+def fit(card: dict | None, plan: dict, mechanics: set[str], has_role, cmd_hit: bool, extra_ok: bool = False,
+        tribe: set[str] | None = None) -> dict:
+    """`has_role`: bool o el conjunto de funciones de la carta (Ramp sola no salva a una criatura fuera del plan)."""
+    roles = set(has_role) if isinstance(has_role, (set, list, tuple, frozenset)) else None
+    has_role = bool(has_role)
     """Encaje de una carta con el plan: puntaje extra, motivos (+/−) y si queda fuera del plan (con motivo)."""
     w, m, res = wins_of(card), mechs_of(card, mechanics), resources_of(card)
-    hits_w = sorted(w & set(plan["wins"]))
+    hits_w = sorted(w & _wins(plan))
     hits_m = sorted(m)
     score, why = 0.0, []
     if hits_w:
@@ -192,16 +202,23 @@ def fit(card: dict | None, plan: dict, mechanics: set[str], has_role: bool, cmd_
         elif r in plan["protects"]:
             score -= RESOURCE_W
             why.append((f"gasta {RESOURCES[r][0].lower()}, que el mazo cuida", False))
-    other = w - set(plan["wins"]) - {"combo"}
+    other = w - _wins(plan) - {"combo"}
     names = {k: v[0].lower() for k, v in WINS.items()}
     func = has_role or bool(_RX_FUNC.search(_text(card)))
+    # Para dejar entrar una criatura fuera del plan, Ramp no alcanza (Firebending, sacrificar un Goblin…)
+    strong_func = (bool(roles - {"ramp"}) if roles is not None else has_role) or bool(_RX_FUNC.search(_text(card)))
+    tl = (card or {}).get("type_line") or ""
+    if tribe and "Creature" in tl and not any(t in tl for t in tribe) and "changeling" not in _text(card).lower() \
+            and not strong_func and not (w & _wins(plan)):
+        t_name = "/".join(sorted(tribe))
+        return {"score": 0.0, "why": [(f"no es {t_name}", False)], "off": f"criatura que no es {t_name}", "plan_hit": False}
     if "veneno" in plan["wins"]:
         other.discard("combate")    # potenciar y atacar también sirve al veneno (infectar hace daño en combate)
         if not w & {"veneno"}:
             if _TOKENS_NO_INFECT.search(_text(card)):
                 other.add("fichas")     # criaturas sin infectar: otro reloj
                 names["fichas"] = "fichas sin infectar"
-            elif "Creature" in ((card or {}).get("type_line") or "") and not func and "combate" not in w:
+            elif "Creature" in ((card or {}).get("type_line") or "") and not strong_func and "combate" not in w:
                 other.add("criaturas")  # criatura sin infectar que solo ataca (Zuko en Ingris)
                 names["criaturas"] = "criatura sin infectar"
     others = sorted(other)
@@ -223,4 +240,4 @@ def piece(card: dict | None, name: str, plan: dict | None, mechanics: set[str]) 
         return False
     if name in plan["protected"]:
         return True
-    return bool(wins_of(card) & set(plan["wins"]) - {"combate", "combo"}) or bool(mechs_of(card, mechanics))
+    return bool(wins_of(card) & _wins(plan) - {"combate", "combo"}) or bool(mechs_of(card, mechanics))
