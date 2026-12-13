@@ -1,0 +1,952 @@
+{
+ "user": "jaz",
+ "label": "Lote 19 · Rojas (carpeta) + 4 negras",
+ "photos": 18,
+ "note": "18 páginas: 4 negras al cierre y el resto rojas; español/inglés. 1 carta por bolsillo visible.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Asaltatrincheras",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Agente de la Orden Obsidiana",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Instante de desafío",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Resentful Revelation",
+   "name": "Resentful Revelation"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Seize the Spoils",
+   "name": "Seize the Spoils"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Genesis Effect",
+   "name": "Genesis Effect"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Discusión acalorada",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Descarga de rayos",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Zealous Lorecaster",
+   "name": "Zealous Lorecaster"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Expressive Firedancer",
+   "name": "Expressive Firedancer"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Caballería de rinocerontes",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Luchadores por la Libertad en las copas",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Goblin Glasswright",
+   "name": "Goblin Glasswright"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Artillero magmante",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Descarga de rayos",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Smaug, la Gran Calamidad",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Noticias de guerra",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Dori, portador de amigos",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Lluvia de piñas",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Oportunista de Gundabad",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Valedor de las Colinas de Hierro",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Enana pugnante",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Horta",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Hora del abordaje",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Efecto Génesis",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Feed the Flames",
+   "name": "Feed the Flames"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Lacayos del pueblo de trasgos",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Patrulla planetaria",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Seguridad de la Flota Estelar",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Usurero espabilado",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Bombardeo planetario",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "A por sangre",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Conexión tentativa",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Reencuentro catártico",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Eardrum Rattler",
+   "name": "Eardrum Rattler"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Fearsome Werewolf",
+   "name": "Fearsome Werewolf",
+   "status": "duda",
+   "note": "Se ve solo la cara de noche (Fearsome Werewolf, VOW 157, foil). Elegir la carta de doble cara correcta."
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Cunning Maneuver",
+   "name": "Cunning Maneuver"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Wrath of the Bloodmane",
+   "name": "Wrath of the Bloodmane"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "No Admittance",
+   "name": "No Admittance"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Profecía del fuego",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Reclutas de infantería",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Cantor de forja enano",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Toro fortachón de Penregon",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Kav Landseeker",
+   "name": "Kav Landseeker"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Blood Petal Celebrant",
+   "name": "Blood Petal Celebrant"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Blood Petal Celebrant",
+   "name": "Blood Petal Celebrant"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Dominio de Mishra",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Trasgo insensato",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Trasgo insensato",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Guerrera de K'un-Lun",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Volcanic Villain",
+   "name": "Volcanic Villain"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Alborotadora del pasillo",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Molten Exhale",
+   "name": "Molten Exhale"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "No Admittance",
+   "name": "No Admittance"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Awaken the Inferno",
+   "name": "Awaken the Inferno"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Red Tiger Mechan",
+   "name": "Red Tiger Mechan"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "HYDRA Assault Robot",
+   "name": "HYDRA Assault Robot"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Kav Landseeker",
+   "name": "Kav Landseeker"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Dynamite Diver",
+   "name": "Dynamite Diver"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Thunderhead Gunner",
+   "name": "Thunderhead Gunner"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Pirocorcel en corveta",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Blazing Crescendo",
+   "name": "Blazing Crescendo"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Blazing Crescendo",
+   "name": "Blazing Crescendo"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Vision of Love",
+   "name": "Vision of Love"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Eardrum Rattler",
+   "name": "Eardrum Rattler"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Kickoff Celebrations",
+   "name": "Kickoff Celebrations"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Supervelocidad",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Tether Technician",
+   "name": "Tether Technician"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Sower of Chaos",
+   "name": "Sower of Chaos"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Treetop Freedom Fighters",
+   "name": "Treetop Freedom Fighters"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Burning Curiosity",
+   "name": "Burning Curiosity"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Cathartic Reunion",
+   "name": "Cathartic Reunion"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Artifist Acumen",
+   "name": "Artifist Acumen"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Non-Human Cannonball",
+   "name": "Non-Human Cannonball"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Burner Rocket",
+   "name": "Burner Rocket"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Lanza corta y tosca",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Skilled Battlecarver",
+   "name": "Skilled Battlecarver"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Técnico de ataduras",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Alborotadora del pasillo",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Blazing Crescendo",
+   "name": "Blazing Crescendo"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Lluvia de piñas",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Lluvia de piñas",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Goblin Surveyor",
+   "name": "Goblin Surveyor"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Endrider Catalyzer",
+   "name": "Endrider Catalyzer"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Dori, portador de amigos",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Oliphaunt",
+   "name": "Oliphaunt"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Rough Rhino Cavalry",
+   "name": "Rough Rhino Cavalry"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Magmakin Artillerist",
+   "name": "Magmakin Artillerist"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Depilar",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Alimentar las llamas",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Saqueo violento",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Lanza corta y tosca",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Gilded Ghoda",
+   "name": "Gilded Ghoda"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Iron Hills Stalwart",
+   "name": "Iron Hills Stalwart"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Rival con cadenas ardientes",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Evocallamas furioso",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Evocallamas furioso",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "No Admittance",
+   "name": "No Admittance"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Ancestral Anger",
+   "name": "Ancestral Anger"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Despertar el infierno",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Tejeoros llameante",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Berserker del garrote óseo",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Bruta capazarzal",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Glotón de cartílagos",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Glotón de cartílagos",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Tía anciana",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Borrowed Hostility",
+   "name": "Borrowed Hostility"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Wrath of the Bloodmane",
+   "name": "Wrath of the Bloodmane"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Pinecone Strike",
+   "name": "Pinecone Strike"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Alimentar las llamas",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Depilar",
+   "lang": "es"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "¡HULK APLASTA!",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Fanático de Kulrath",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Oportunista de Gundabad",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Rival con cadenas ardientes",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Visión de amor",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Burst Lightning",
+   "name": "Burst Lightning"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Thrill of Possibility",
+   "name": "Thrill of Possibility"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "How to Start a Riot",
+   "name": "How to Start a Riot"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Furia de Smaug",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Lightning Strike",
+   "name": "Lightning Strike"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Dori, Bearer of Friends",
+   "name": "Dori, Bearer of Friends"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Habitantes de Spider Island",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Goblin-town Flunkies",
+   "name": "Goblin-town Flunkies"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Suplex",
+   "name": "Suplex"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Dominio del puñilugio",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Prohibida la entrada",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Rayo repulsor",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Avivar la curiosidad",
+   "lang": "es"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Golpe de ceniciento",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Pinecone Strike",
+   "name": "Pinecone Strike"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Gundabad Opportunist",
+   "name": "Gundabad Opportunist"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Dominio de Mishra",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Smaug, la Gran Calamidad",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Eardrum Rattler",
+   "name": "Eardrum Rattler"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Galvanize",
+   "name": "Galvanize"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Hand That Feeds",
+   "name": "Hand That Feeds"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Boilerbilges Ripper",
+   "name": "Boilerbilges Ripper"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Rubblebelt Braggart",
+   "name": "Rubblebelt Braggart"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Apoteosis llameante",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Destrozadora de tímpanos",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Ascudante de Chandra",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Desprendimiento estentóreo",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Rascanubes",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Glotón devorahechizos",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Fábrica de ratoneros",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Reflejos agudizados",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Haste Magic",
+   "name": "Haste Magic"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Adueñarse de los botines",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Descarga de rayos",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Pisar a fondo",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Esculpebatallas hábil",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Faithless Looting",
+   "name": "Faithless Looting"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Prohibida la entrada",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Box of Free-Range Goblins",
+   "name": "Box of Free-Range Goblins"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Robot de asalto de HYDRA",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "¡HULK APLASTA!",
+   "lang": "es"
+  }
+ ]
+}
