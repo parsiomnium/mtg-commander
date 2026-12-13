@@ -53,6 +53,8 @@ class Deck:
     precon_echo: set[str] = field(default_factory=set)     # cartas del precon de este comandante (EDHREC las infla)
     removed: dict[str, str] = field(default_factory=dict)  # cartas que salieron de este mazo -> fecha (no vuelven solas)
     tribe: set[str] = field(default_factory=set)           # tipo que pide el comandante («another Hero you control»)
+    name_lands: bool = False                               # el comandante cuenta tierras con nombre distinto (Spock)
+    landfall: bool = False                                 # mazo de landfall: las fetch disparan dos veces
 
     @property
     def total(self) -> int:
@@ -424,7 +426,7 @@ class Engine:
             out.extend(picked)
             directs.extend(direct[:self.DIRECT_PER_DECK])
             have_names |= {d["card"] for d in direct}
-            directs.extend([d for d in self.land_upgrades(target, owned) if d["card"] not in have_names][:self.LANDS_PER_DECK])
+            directs.extend([d for d in self.land_upgrades(target, owned) if d["card"] not in have_names][:self.LANDS_PER_DECK + (2 if target.name_lands or target.landfall else 0)])
         out.sort(key=lambda s: -s["gain"])
         # Cada mazo tiene asegurado su top 3 (si no, lo que falta en otros mazos tapa las mejoras de los que están bien)
         keep, seen = [], {}
@@ -618,9 +620,79 @@ class Engine:
         No cambia la cantidad de tierras ni las funciones."""
         if not hasattr(self, "land_log"):
             self.land_log = []
+        extra = self._name_lands(target, owned) if (target.name_lands or target.landfall) else []
         colors = set(target.identity)
         if len(colors) < 2:
-            return []
+            return extra
+        found = self._land_upgrades_colors(target, owned)
+        have = {d["card"]: d for d in found}
+        for d in extra:
+            if d["card"] not in have or d["gain"] > have[d["card"]]["gain"]:
+                have[d["card"]] = d
+        return sorted(have.values(), key=lambda s: -s["gain"])
+
+    _FETCH = re.compile(r"sacrifice[^.]*?(?::|\.)[^.]*search(?:es)? (?:their|your) library for (?:a|an|up to \w+) [^.]*(?:land|basic [^.]*card)", re.I)
+
+    def _name_lands(self, target: Deck, owned: set[str]) -> list[dict]:
+        """Mazos que cuentan tierras con nombre distinto (Spock) o de landfall: una básica repetida sale y entra una
+        tierra con nombre nuevo (+10) o una que se sacrifica para buscar otra (+8: dispara landfall dos veces)."""
+        cards = self.ctx.cards
+        basics = sorted(((q, n) for n, q in target.cards.items() if n in BASIC_LANDS), reverse=True)
+        n_basics = sum(q for q, _ in basics)
+        if not basics or basics[0][0] < 2 or n_basics <= 8:
+            return []                                   # quedan pocas básicas para buscar con fetch/Cultivate
+        out_basic = basics[0][1]
+        colors = set(target.identity)
+        types = {b: sum(q for n, q in target.cards.items() if b in ((cards.get(n) or {}).get("type_line") or n))
+                 for b in lands_mod.BASIC_TYPES}
+        found = []
+        for name in owned:
+            c = cards.get(name)
+            if not c or not c.get("is_land") or name in target.cards or name in BASIC_LANDS or name in self.ctx.disliked \
+                    or not _legal(c, target) or self._over_budget(name, target) or (name, out_basic) in self.ctx.direct_rejects:
+                continue
+            text = c.get("oracle_text") or ""
+            fetch = bool(self._FETCH.search(text))
+            u = lands_mod.useful(c.get("produced_mana"), target.identity)
+            tr, why_t = lands_mod.tier(text, types, n_basics)
+            if not fetch and (not u or tr > 2 or lands_mod.bad(text)):
+                continue                                # sin colores del mazo, lenta o con desventaja (y no busca tierra)
+            score, why = 0.0, []
+            if target.name_lands:
+                score += 10
+                why.append("nombre nuevo: suma para el comandante (tierras con nombre distinto)")
+            if fetch and target.landfall:
+                score += 8
+                why.append("se sacrifica y busca otra tierra: landfall dos veces")
+            if len(u) >= 2:
+                score += 4
+                why.append(f"da {''.join(sorted(u, key='WUBRG'.index))}")
+            score -= 3 * (tr - 1) if not fetch else 0
+            if score <= 0:
+                continue
+            t_in = self.terms(name, target)
+            gain = round(self._weight(target) * score, 2)
+            if gain < self.min_gain:
+                continue
+            t_out = self.terms(out_basic, target)
+            pick = {"x": out_basic, "t_out": t_out, "bal": {"value": 0.0, "worse": [], "changes": []}, "gain": gain}
+            alts = [{"x": n, "t_out": self.terms(n, target), "bal": {"value": 0.0, "worse": [], "changes": []}, "gain": gain}
+                    for q, n in basics[1:] if q >= 2][:2]
+            d = self._detail(name, target, t_in, pick, alts)
+            self._land_donors(d, name, gain)
+            inv = self.ctx.inventory.get(name) or {}
+            if not inv.get("free_qty") and not any(x["allowed"] for x in d.get("donors", [])):
+                continue
+            d.update({"priority": 2, "kind": "tierra", "kind_label": "Mejora de tierra", "kind_roles": [],
+                      "direct": why, "confidence": "alta", "direct_category": "land", "conf": "buena"})
+            d["reasons"] = [{"text": w, "ok": True} for w in why][:3]
+            d["explain"]["in"] = [f"frente a {out_basic}: " + " · ".join(why)] + d["explain"]["in"]
+            d["calc"] = f"{self._weight(target):g} × (10 nombre nuevo + 8 fetch en landfall + 4 si da 2 colores − 3 × lentitud)"
+            found.append(d)
+        return sorted(found, key=lambda s: -s["gain"])
+
+    def _land_upgrades_colors(self, target: Deck, owned: set[str]) -> list[dict]:
+        colors = set(target.identity)
         cards = self.ctx.cards
         basic_types = {b: sum(q for n, q in target.cards.items() if b in ((cards.get(n) or {}).get("type_line") or n))
                        for b in lands_mod.BASIC_TYPES}
@@ -733,7 +805,12 @@ class Engine:
             tr, _ = lands_mod.tier(c.get("oracle_text"), types, sum(q for q, _ in basics))
             pick = sorted((q, n) for q, n in basics if lands_mod.BASIC_OF.get(n.replace("Snow-Covered ", "")) in (u or set(a.identity)))
             basic = pick[-1][1] if pick else next((b for b, col in lands_mod.BASIC_OF.items() if col in (u or set(a.identity))), "Wastes")
-            loss = round(don["weight"] * max(0, 8 * (len(u) - 1) - 6 * (tr - 1)) * self._loss_factor(a), 2)
+            base = max(0, 8 * (len(u) - 1) - 6 * (tr - 1))
+            if a.name_lands:
+                base += 10                      # pierde un nombre distinto (Spock)
+            if a.landfall and self._FETCH.search(c.get("oracle_text") or ""):
+                base += 8
+            loss = round(don["weight"] * base * self._loss_factor(a), 2)
             net = round(gain - loss, 2)
             don.update({"loss": loss, "back": 0.0, "x_back": False, "balance": 0.0, "net": net, "basic_back": basic,
                         "allowed": net >= self.min_gain,

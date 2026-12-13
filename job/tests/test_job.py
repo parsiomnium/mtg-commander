@@ -613,3 +613,25 @@ class PlanCombatTest(unittest.TestCase):
             self.assertIsNone(P.fit(c, plan, set(), False, False)["off"], c["oracle_text"])
         self.assertIsNone(P.fit(twilight, plan, set(), True, True)["off"])
         self.assertIsNone(P.fit({"oracle_text": "Draw a card.", "type_line": "Sorcery"}, plan, set(), False, False, True)["off"])
+
+
+class NameLandsTest(unittest.TestCase):
+    def test_spock_new_names_and_fetch(self):
+        """Spock (tierras con nombre distinto, landfall): sale un Forest repetido, entran nombre nuevo y fetch."""
+        from mtgjob.engine import Context, Deck, Engine
+        land = lambda n, text, prod: {"name": n, "is_land": 1, "roles": "[]", "color_identity": "", "legal_commander": 1,  # noqa: E731
+                                      "oracle_text": text, "type_line": "Land", "produced_mana": prod, "cmc": 0}
+        cards = {"Temple Garden": land("Temple Garden", "({T}: Add {G} or {W}.) As this land enters, you may pay 2 life. If you don't, it enters tapped.", "GW"),
+                 "Riveteers Overlook": land("Riveteers Overlook", "{T}, Sacrifice this land: Search your library for a basic Swamp, Mountain, or Forest card, put it onto the battlefield tapped, then shuffle.", ""),
+                 "Forest": land("Forest", "", "G"), "Plains": land("Plains", "", "W"), "Island": land("Island", "", "U")}
+        settings = {"weight_inclusion": .25, "weight_synergy": .5, "weight_deficit": 20, "tier_weight_principal": 3,
+                    "tier_weight_secundario": 1, "min_gain": 1}
+        inv = {"Temple Garden": {"known": 1, "free_qty": 1}, "Riveteers Overlook": {"known": 1, "free_qty": 1}}
+        ctx = Context(cards, {"s": {}}, {"s": {"num_decks": 100, "role_avgs": {}}}, inv, {}, settings)
+        deck = Deck(10, "Spock", "secundario", ["Spock"], "GWU", {"Forest": 6, "Plains": 2, "Island": 2}, slug="s",
+                    name_lands=True, landfall=True)
+        eng = Engine([deck], ctx)
+        got = {d["card"]: d for d in eng.land_upgrades(deck, eng.owned_names())}
+        self.assertEqual(got["Riveteers Overlook"]["out"]["name"], "Forest")
+        self.assertIn("Temple Garden", got)
+        self.assertGreater(got["Riveteers Overlook"]["gain"], 0)
