@@ -2,20 +2,7 @@
 import { TYPE_WORDS, TYPE_LABEL, COLOR_NAME, typeKeys, matchItem, groupItems } from '~/utils/compras'
 useHead({ title: 'Compras' })
 const { data: me } = useMe()
-const [{ data, refresh }, { data: news, refresh: refreshNews }] = await Promise.all([
-  useApi('/api/shopping', { default: () => ({ items: [] as any[], pendingClp: 0, counts: {} as Record<string, number>, totalClp: 0, totalUsd: 0, withoutPrice: 0, building: [] as any[], fx: null }) }),
-  useApi('/api/news', { default: () => ({ newCards: [] as any[], drops: [] as any[] }) }),
-])
-async function addNew(name: string, deckId: number) {
-  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/compras' } })
-  err.value = ''
-  try { await adminCall('/api/admin/wishlist', { body: { card: name, deckId, note: 'Carta nueva' } }); await Promise.all([refresh(), refreshNews()]) } catch (e: any) { err.value = e.message }
-}
-async function dislikeNew(name: string) {
-  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/compras' } })
-  err.value = ''
-  try { await adminCall('/api/admin/prefs', { method: 'PUT', body: { card: name, pref: 'no_me_gusta' } }); await refreshNews() } catch (e: any) { err.value = e.message }
-}
+const { data, refresh } = await useApi('/api/shopping', { default: () => ({ items: [] as any[], pendingClp: 0, counts: {} as Record<string, number>, totalClp: 0, totalUsd: 0, withoutPrice: 0, building: [] as any[], fx: null }) })
 const route = useRoute()
 const router = useRouter()
 const str = (v: unknown) => (Array.isArray(v) ? String(v[0] ?? '') : String(v ?? ''))
@@ -142,29 +129,6 @@ async function remove(name: string) {
         </div>
         <button v-if="me?.admin" type="button" class="x" :aria-label="`Quitar ${i.name} de la lista`" @click="remove(i.name)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 12 12M12 2 2 12" stroke="currentColor" stroke-width="1.6" fill="none" /></svg></button>
       </div>
-    </section>
-    <section id="nuevas" class="card">
-      <h2>Cartas nuevas para los comandantes</h2>
-      <p class="small muted">Lista «New Cards» de EDHREC para cada comandante y para las estrategias elegidas, sin las que ya están en ese mazo. Se actualiza cada día.</p>
-      <p v-if="!news.newCards.length" class="small muted">Nada nuevo por ahora.</p>
-      <div v-else class="scroll"><table>
-        <thead><tr><th /><th>Carta</th><th>Mazo</th><th class="hide-sm">Estrategia</th><th class="r">Se juega</th><th class="r">Precio</th><th /></tr></thead>
-        <tbody>
-          <tr v-for="(c, n) in news.newCards" :key="c.deckId + c.name">
-            <td style="width: 44px"><button type="button" class="gopen" :aria-label="`Ver ${c.name} en grande`" @click="openCard(news.newCards, n)"><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" width="36" height="50" loading="lazy" style="display: block; width: 36px; height: 50px; object-fit: cover; border-radius: 2px"></button></td>
-            <td><button type="button" class="nameb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(news.newCards, n)"><b>{{ c.name }}</b></button></td>
-            <td class="code"><NuxtLink :to="`/mazos/${c.deckId}`" style="color: var(--ink)">{{ c.deck }}</NuxtLink></td>
-            <td class="small muted hide-sm">{{ c.theme ?? 'general' }}</td>
-            <td class="r num">{{ fmtPct(c.inclusion) }}</td>
-            <td class="r num">{{ fmtClp(c.clp) }}</td>
-            <td class="r" style="white-space: nowrap">
-              <button v-if="!inList.has(c.name)" type="button" class="btn link code" @click="addNew(c.name, c.deckId)">+ Compras</button>
-              <span v-else class="code muted">En lista</span>
-              <button type="button" class="btn link code" style="color: var(--mu); margin-left: 10px" title="No me gusta" @click="dislikeNew(c.name)">✕</button>
-            </td>
-          </tr>
-        </tbody>
-      </table></div>
     </section>
     <CardByName v-model:index="modalIdx" :list="modalList" />
   </main>

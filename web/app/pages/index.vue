@@ -59,8 +59,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
         {{ data.decks.length }} mazos · {{ cards.toLocaleString('es-CL') }} cartas · {{ fmtClp(total) }} <span class="lnk">{{ showSplit ? 'ocultar' : 'detalle' }}</span>
       </button>
     </div>
-    <div v-if="news.newCards.length || news.drops.length" class="newsline">
-      <NuxtLink v-if="news.newCards.length" to="/compras#nuevas" class="code"><span style="color: var(--ac)">● {{ news.newCards.length }} cartas nuevas</span> para los comandantes ›</NuxtLink>
+    <div v-if="news.drops.length" class="newsline">
       <NuxtLink v-if="news.drops.length" to="/compras" class="code"><span style="color: var(--gd)">↓ {{ news.drops.length }} bajaron de precio</span> en la lista de compras ›</NuxtLink>
     </div>
     <div v-if="showSplit" class="card split">
