@@ -1,0 +1,68 @@
+{
+ "user": "jaz",
+ "label": "Lote 21 · Compras llegadas (infectar)",
+ "photos": 1,
+ "note": "Cartas compradas que llegaron; casi todas para Ingris. Marcarlas «Llegó» en /compras.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Ferromante caído",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Aflicción siniestra",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Destructor pirexiano",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Contagious Nim",
+   "name": "Contagious Nim"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Áspid vectorial",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Esparcir la enfermedad",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Espectro susurrador",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Aceite iridiscente",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Trasgo de Filonegro",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Desollácaro",
+   "lang": "es"
+  }
+ ]
+}
