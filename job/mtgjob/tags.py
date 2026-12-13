@@ -8,7 +8,7 @@ import unicodedata
 # etiqueta -> (patrón sobre el texto en minúsculas, descripción corta para la web)
 TAGS: dict[str, tuple[str, str]] = {
     "lifegain": (r"\byou gain \d+ life|\bgain \d+ life|\bgains? (?:that much|x) life|\blifelink\b|you gain life equal|"
-                 r"(?<!whenever )(?<!if )\byou gain life (?:and|equal)", "gana vida"),
+                 r"(?<!whenever )(?<!if )\byou gain life (?:and|equal)|\bcreate (?:a|an|two|three|x|that many) food tokens?", "gana vida"),
     "lifegain_payoff": (r"whenever you gain life|if you would gain life|you've gained life|life total", "aprovecha ganar vida"),
     "tokens": (r"\bcreate[^.]*\btokens?\b", "crea fichas"),
     "anthem": (r"creatures you control (?:get|have) \+|other creatures you control get \+|creature tokens you control get", "potencia las criaturas"),

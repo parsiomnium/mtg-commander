@@ -17,9 +17,10 @@ import re
 # Relojes: cómo gana el mazo. Patrón sobre el texto (sin recordatorios).
 WINS: dict[str, tuple[str, str]] = {
     "veneno": ("Veneno", r"\binfect\b|\btoxic\b|poison counters?|\bproliferate\b"),
-    "combate": ("Daño de combate", r"creatures you control (?:get|have|gain) |double strike|additional combat|"
-                                    r"whenever (?:a|one or more) creatures? you control attack|create[^.]*creature tokens?|"
-                                    r"for each (?:other )?creature you control|\btrample\b|power and toughness"),
+    # Solo lo que de verdad empuja el combate: potenciar, evasión para el equipo, doble golpe, combates extra
+    "combate": ("Daño de combate", r"creatures you control (?:get \+|have |gain )|double strike|additional combat|extra combat|"
+                                    r"whenever (?:a|one or more) creatures? you control attack|"
+                                    r"(?:target|each) creature you control gets \+\d|can't be blocked"),
     "drenar": ("Drenar vidas", r"(?:each|target) opponent loses \d+ life|each opponent loses|loses life equal|"
                                r"deals? \d+ damage to each opponent"),
     "combo": ("Combo", r"untap (?:target|all|each)|\bcopy\b|infinite|search your library for a card"),
@@ -110,14 +111,24 @@ def wins_of(card: dict | None) -> set[str]:
     out = {k for k, rx in _RX_WIN.items() if rx.search(t)}
     if card and _is_big(card):
         out.add("remates")
-    if card and "Creature" in (card.get("type_line") or ""):
+    return out
+
+
+def combat_ok(card: dict | None) -> bool:
+    """Sirve para pegar aunque no empuje el plan: criatura que pega (fuerza 3+, vuela o crece con X) o crea criaturas.
+    No suma puntos; solo evita que quede «filtrada» en un mazo de combate."""
+    if not card:
+        return False
+    t = _text(card)
+    if _TOKENS_NO_INFECT.search(t):
+        return True
+    if "Creature" in (card.get("type_line") or ""):
         try:
             strong = float(card.get("power") or 0) >= 3
         except (TypeError, ValueError):
             strong = True      # poder variable (*, X)
-        if strong or "{X}" in (card.get("mana_cost") or "") or "flying" in t.lower():
-            out.add("combate")  # una criatura que pega (o vuela, o crece con X) empuja el combate
-    return out
+        return strong or "{X}" in (card.get("mana_cost") or "") or "flying" in t.lower()
+    return False
 
 
 def mechs_of(card: dict | None, mechanics: set[str]) -> set[str]:
@@ -125,9 +136,18 @@ def mechs_of(card: dict | None, mechanics: set[str]) -> set[str]:
     return {m for m in mechanics if m in _RX_MECH and _RX_MECH[m].search(t)}
 
 
+_M1_OWN = re.compile(r"-1/-1 counters? on (?:it|itself|this creature|each creature|all creatures|each other creature|"
+                     r"(?:each|target) creature you control|creatures you control)|enters with [^.]*-1/-1|"
+                     r"(?:each|all) (?:other )?creatures? get -", re.I)
+
+
 def resources_of(card: dict | None) -> set[str]:
     t = _text(card)
-    return {k for k, rx in _RX_RES.items() if rx.search(t)}
+    out = {k for k, rx in _RX_RES.items() if rx.search(t)}
+    if "contadores_m1" in out and _M1_OWN.search(t) and not re.search(r"opponents? controls?", t, re.I):
+        out.discard("contadores_m1")    # −1/−1 a las propias o a todas: no es el plan de veneno, gasta criaturas propias
+        out.add("criaturas")
+    return out
 
 
 def strategy_tags(plan: dict, mechanics: set[str]) -> set[str]:
@@ -174,20 +194,25 @@ def fit(card: dict | None, plan: dict, mechanics: set[str], has_role: bool, cmd_
             why.append((f"gasta {RESOURCES[r][0].lower()}, que el mazo cuida", False))
     other = w - set(plan["wins"]) - {"combo"}
     names = {k: v[0].lower() for k, v in WINS.items()}
+    func = has_role or bool(_RX_FUNC.search(_text(card)))
     if "veneno" in plan["wins"]:
         other.discard("combate")    # potenciar y atacar también sirve al veneno (infectar hace daño en combate)
-        if _TOKENS_NO_INFECT.search(_text(card)) and not w & {"veneno"}:
-            other.add("fichas")     # criaturas sin infectar: otro reloj
-            names["fichas"] = "fichas sin infectar"
+        if not w & {"veneno"}:
+            if _TOKENS_NO_INFECT.search(_text(card)):
+                other.add("fichas")     # criaturas sin infectar: otro reloj
+                names["fichas"] = "fichas sin infectar"
+            elif "Creature" in ((card or {}).get("type_line") or "") and not func and "combate" not in w:
+                other.add("criaturas")  # criatura sin infectar que solo ataca (Zuko en Ingris)
+                names["criaturas"] = "criatura sin infectar"
     others = sorted(other)
     uses = bool(res & set(plan["spends"]))
-    func = has_role or bool(_RX_FUNC.search(_text(card)))
+    weak = "combate" in plan["wins"] and combat_ok(card)
     off = None
     if plan["wins"] and not hits_w and not hits_m and not uses and not extra_ok and not (card or {}).get("is_land"):
-        if others and ("fichas" in others or not (func or cmd_hit)):
+        if others and ({"fichas", "criaturas"} & set(others) or not (func or cmd_hit)):
             # Fichas sin infectar en un mazo de veneno: ni activar al comandante la salva (Firebender en Ingris)
             off = "empuja otro reloj (" + ", ".join(names[x] for x in others) + ")"
-        elif not others and not func and not cmd_hit:
+        elif not others and not func and not cmd_hit and not weak:
             off = "no empuja el plan ni cumple una función"
     return {"score": round(score, 2), "why": why, "off": off, "plan_hit": bool(hits_w or hits_m)}
 

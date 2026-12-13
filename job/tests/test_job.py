@@ -635,3 +635,25 @@ class NameLandsTest(unittest.TestCase):
         self.assertEqual(got["Riveteers Overlook"]["out"]["name"], "Forest")
         self.assertIn("Temple Garden", got)
         self.assertGreater(got["Riveteers Overlook"]["gain"], 0)
+
+
+class Fixes13Test(unittest.TestCase):
+    """13-12-2026: combate no regala puntos, Zuko fuera en Ingris, −1/−1 propios, Food = vida, tipo en plural."""
+    INGRIS = {"wins": ["veneno"], "wants": ["ataque"], "spends": ["contadores_m1"], "protects": ["criaturas"], "protected": []}
+    COMBAT = {"wins": ["combate"], "wants": [], "spends": [], "protects": [], "protected": []}
+
+    def test_plan_rules(self):
+        from mtgjob import plan as P
+        from mtgjob.tags import card_tags
+        zuko = {"oracle_text": "Whenever this creature attacks, it deals 1 damage to each opponent.", "type_line": "Creature — Human", "power": "3"}
+        self.assertIn("criatura sin infectar", P.fit(zuko, self.INGRIS, {"infectar"}, False, True)["off"])
+        bsz = {"oracle_text": "Put X -1/-1 counters on each creature. Shuffle Black Sun's Zenith into its owner's library.", "type_line": "Sorcery"}
+        self.assertEqual(P.resources_of(bsz), {"criaturas"})
+        self.assertLess(P.fit(bsz, self.INGRIS, set(), True, False)["score"], 0)
+        bear = {"oracle_text": "", "type_line": "Creature — Bear", "power": "4"}
+        f = P.fit(bear, self.COMBAT, set(), False, False)
+        self.assertIsNone(f["off"])
+        self.assertEqual(f["score"], 0)                       # una criatura cualquiera no suma +25
+        anthem = {"oracle_text": "Creatures you control get +1/+1.", "type_line": "Enchantment"}
+        self.assertGreater(P.fit(anthem, self.COMBAT, set(), False, False)["score"], 0)
+        self.assertIn("lifegain", card_tags({"oracle_text": "When this creature enters, create a Food token."}))

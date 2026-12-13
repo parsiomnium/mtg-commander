@@ -588,11 +588,14 @@ class Pipeline:
                 txt = (cards.get(c) or {}).get("oracle_text") or ""
                 tribe |= set(re.findall(r"\b(?:another|other) ([A-Z][a-z]+) (?:creatures? )?you control", txt))
                 tribe |= set(re.findall(r"\b([A-Z][a-z]+) (?:creature )?spells you cast", txt))
+                for pl in re.findall(r"\b(?:untapped |other )?([A-Z][a-z]+(?:ves|oes|s)) you control", txt):
+                    tribe.add(pl[:-3] + "f" if pl.endswith("ves") else pl[:-2] if pl.endswith("oes") else pl[:-1])
             cmd_text = " ".join(((cards.get(c) or {}).get("oracle_text") or "") for c in d["commander_list"]).lower()
             name_lands = bool(re.search(r"differently named lands|lands? with different names", cmd_text))
             landfall = bool(re.search(r"\blandfall\b|whenever a land (?:you control )?enters", cmd_text)) \
                 or any("landfall" in t["name"].lower() for t in themes) or "tierras" in mechs.get(d["id"], set())
-            tribe -= {"Creature", "Legendary", "Artifact", "Enchantment", "Instant", "Sorcery", "Noncreature"}
+            tribe -= {"Creature", "Legendary", "Artifact", "Enchantment", "Instant", "Sorcery", "Noncreature", "Land",
+                      "Permanent", "Token", "Planeswalker"}
             s_tags = strategy_tags([t["name"] for t in themes], d.get("strategy_note"))
             d_kept = set(kept.get(d["id"], set()))
             if plan:   # el plan manda sobre las estrategias de EDHREC; sus piezas protegidas no salen

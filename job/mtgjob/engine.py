@@ -285,6 +285,8 @@ class Engine:
                 continue
             if plan_mod.piece(cx, x, deck.plan, deck.mechanics):
                 continue                    # pieza del plan (reloj, mecánica clave o protegida): no sale
+            if self._activates(cx, x, deck):
+                continue                    # activa al comandante (gana vida en Kwia/Oloro, es Hero, es Elfo): no sale
             pool.append(x)
         return pool
 
@@ -341,6 +343,19 @@ class Engine:
         return sorted(best.values(), key=lambda r: -r["net"])[:limit]
 
     FILTERED_PER_DECK = 30
+    _TRIBAL_SUPPORT = re.compile(r"choose a creature type|of the chosen type|creature type of your choice", re.I)
+    _STRONG_WANTS = {"vida", "fichas", "contadores", "sacrificio", "entra"}   # «ataque» es muy amplio para proteger
+
+    def _activates(self, card: dict, name: str, deck: Deck) -> bool:
+        """Carta del mazo que el comandante necesita: no se propone para salir."""
+        if deck.tribe:
+            tl = card.get("type_line") or ""
+            text = card.get("oracle_text") or ""
+            return any(t in tl for t in deck.tribe) or "changeling" in text.lower() or bool(self._TRIBAL_SUPPORT.search(text))
+        if deck.plan and set(deck.plan["wants"]) & self._STRONG_WANTS:
+            want = plan_mod.want_tags({**deck.plan, "wants": [w for w in deck.plan["wants"] if w in self._STRONG_WANTS]})
+            return bool(card_tags(card) & want)
+        return False
 
     @staticmethod
     def _doubtful(t: dict) -> bool:
@@ -360,8 +375,14 @@ class Engine:
                 continue
             pool = self._out_pool(target)
             found = []
-            for name in owned:
+            fronts = {n.split(" // ")[0] for n in target.cards}
+            seen: set[str] = set()
+            for name in sorted(owned, key=lambda n: -len(n)):   # «A // B» antes que «A»: una sola vez por carta
                 card = self.ctx.cards.get(name)
+                front = name.split(" // ")[0]
+                if front in seen or front in fronts:
+                    continue
+                seen.add(front)
                 if name in self.ctx.disliked:
                     continue
                 if name in target.cards or name in target.commanders or not _legal(card, target):
