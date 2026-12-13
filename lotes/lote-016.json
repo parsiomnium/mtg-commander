@@ -1,0 +1,1010 @@
+{
+ "user": "jaz",
+ "label": "Lote 16 · Verdes (carpeta) + 2 blancas",
+ "photos": 20,
+ "note": "20 páginas de carpeta: 2 blancas sueltas y el resto verdes; español/inglés y 3 en japonés (IKO). 1 carta por bolsillo visible: si hay copias detrás, sumar al revisar.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Élite del señor guerrero",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "You're Not Alone",
+   "name": "You're Not Alone"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Prishe's Wanderings",
+   "name": "Prishe's Wanderings"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Goobbue Gardener",
+   "name": "Goobbue Gardener"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Oportunista argotiana",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Piescurridizo en estampida",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Creación de Tawnos",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Duende argotiana",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Peligro de las dunas",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Lagac sacotóxico",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Fuerza sedosa",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Fuerza sedosa",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Jibbirik omnívoro",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Conceder grandiosidad",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Crecimiento gigante",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Niebla de guerra",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Confrontación épica",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Protector de Citanul",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Crecimiento gigante",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Guardia de honor de Tomakul",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Fuerza de ataque del Dominio",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Professional Wrestler",
+   "name": "Professional Wrestler"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Confrontación épica",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Ventaja de atadurista",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Novata aplicada",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Insurgente floreciente",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Imponer la violencia",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Sembradora tirocertero",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Anfisbena arcana",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Blitzball Shot",
+   "name": "Blitzball Shot"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Geco destrozador",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Algo que vale la pena salvar",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Jaguar alacrés",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Guardiana en las copas",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Tácticas de los huargos",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Guardiana en las copas",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Venenosa",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Peligro de las dunas",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Cachorro de huargo",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Venenosa",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Paseantes de la enramada",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Germinating Wurm",
+   "name": "Germinating Wurm"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Protector de Citanul",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Oportunista argotiana",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Dathon y Picard en El-Adrel",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Tripulación de sangre fría",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Explorador sauriano",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Tripulación de sangre fría",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Terraformadora astuta",
+   "lang": "es"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "raw": "Soy médico, no un...",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Jabalí encrespado",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Frustrar al enemigo",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Loporrit Scout",
+   "name": "Loporrit Scout"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Tácticas de los huargos",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Abresendas del Bosque Negro",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Gigantoad",
+   "name": "Gigantoad"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Disputa",
+   "lang": "es"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Great Forest Druid",
+   "name": "Great Forest Druid"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "raw": "Sagu Wildling // Roost Seek",
+   "name": "Sagu Wildling // Roost Seek"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Hungry Graffalon",
+   "name": "Hungry Graffalon"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Xindi Surveyors",
+   "name": "Xindi Surveyors"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Elfos del bosque",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Propulsión con pilar",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Maestro de las ramas del Pantano Neblinoso",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Oracle's Restoration",
+   "name": "Oracle's Restoration"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Efflorescence",
+   "name": "Efflorescence"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Ave caballo",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Shopkeeper's Bane",
+   "name": "Shopkeeper's Bane"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Pothole Mole",
+   "name": "Pothole Mole"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Arquera de la Luz del Amanecer",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Lothlórien Lookout",
+   "name": "Lothlórien Lookout"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Compel Brutality",
+   "name": "Compel Brutality"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Aim High",
+   "name": "Aim High"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Tácticas de los huargos",
+   "lang": "es"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Lignify",
+   "name": "Lignify"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Silken Strength",
+   "name": "Silken Strength"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "raw": "Galadhrim Bow",
+   "name": "Galadhrim Bow"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Wakandan Royal Guard",
+   "name": "Wakandan Royal Guard"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Propagador del invernadero",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Insurgente floreciente",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Imponer la violencia",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Ventaja de atadurista",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Bombardeo del brujisapo",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Super Strength",
+   "name": "Super Strength"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Abrazo de Hojas Doradas",
+   "lang": "es"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "raw": "Plot Armor",
+   "name": "Plot Armor"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Bestial Incursion",
+   "name": "Bestial Incursion"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Bannerhide Krushok",
+   "name": "Bannerhide Krushok"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Flourishing Strike",
+   "name": "Flourishing Strike"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Garenbrig Squire",
+   "name": "Garenbrig Squire"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Guardia de honor de Tomakul",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Creación de Tawnos",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Raucous Audience",
+   "name": "Raucous Audience"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Patrulla perimetral",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Flourishing Hunter",
+   "name": "Flourishing Hunter"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Boughside Wanderers",
+   "name": "Boughside Wanderers"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Wargling",
+   "name": "Wargling"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Hazard of the Dunes",
+   "name": "Hazard of the Dunes"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Jibbirik Omnivore",
+   "name": "Jibbirik Omnivore"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Migrating Ketradon",
+   "name": "Migrating Ketradon"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Ordinary Bear",
+   "name": "Ordinary Bear"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Ostrich-Horse",
+   "name": "Ostrich-Horse"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Grabby Tabby",
+   "name": "Grabby Tabby"
+  },
+  {
+   "photo": 13,
+   "quantity": 1,
+   "raw": "Venenosa",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Blooming Stinger",
+   "name": "Blooming Stinger"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Hinterland Logger // Timber Shredder",
+   "name": "Hinterland Logger // Timber Shredder"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Serpent Specialist",
+   "name": "Serpent Specialist"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Cuidar de las ramitas",
+   "lang": "es"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Elven Farsight",
+   "name": "Elven Farsight"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Undercover Skrull",
+   "name": "Undercover Skrull"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Venomsac Lagac",
+   "name": "Venomsac Lagac"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Wickerbough Elder",
+   "name": "Wickerbough Elder"
+  },
+  {
+   "photo": 14,
+   "quantity": 1,
+   "raw": "Sureshot Sower",
+   "name": "Sureshot Sower"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Little Bear",
+   "name": "Little Bear"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Galadhrim Guide",
+   "name": "Galadhrim Guide"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Vinelasher Adept",
+   "name": "Vinelasher Adept"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Rocky Rebuke",
+   "name": "Rocky Rebuke"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Grapple with the Past",
+   "name": "Grapple with the Past"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Broken Wings",
+   "name": "Broken Wings"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Bard's Bow",
+   "name": "Bard's Bow"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Wrecking Gecko",
+   "name": "Wrecking Gecko"
+  },
+  {
+   "photo": 15,
+   "quantity": 1,
+   "raw": "Beastrider Vanguard",
+   "name": "Beastrider Vanguard"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Caballería refugiante",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Elfos del bosque",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Cackling Prowler",
+   "name": "Cackling Prowler"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Puntería implacable",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Arar a medianoche",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Florescencia",
+   "lang": "es"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Go Nuts!",
+   "name": "Go Nuts!"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Restorative Technique",
+   "name": "Restorative Technique"
+  },
+  {
+   "photo": 16,
+   "quantity": 1,
+   "raw": "Cuidar de las ramitas",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Guardian of the Halls",
+   "name": "Guardian of the Halls"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Caballero de Wundagore",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Beorn, anfitrión reticente",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Druida de El Gran Bosque",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Concilio de Pradera Brumosa",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Druida de El Gran Bosque",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Experta en látigos de hiedra",
+   "lang": "es"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Krotiq Nestguard",
+   "name": "Krotiq Nestguard"
+  },
+  {
+   "photo": 17,
+   "quantity": 1,
+   "raw": "Geco destrozador",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Luchador profesional",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Felinos de Kraven",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Wose Pathfinder",
+   "name": "Wose Pathfinder"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Rebellious Captives",
+   "name": "Rebellious Captives"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Aporreador videsalvajes",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Arquera de la Luz del Amanecer",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Loxodon Surveyor",
+   "name": "Loxodon Surveyor"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Caballería refugiante",
+   "lang": "es"
+  },
+  {
+   "photo": 18,
+   "quantity": 1,
+   "raw": "Budding Insurgent",
+   "name": "Budding Insurgent"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Rubblebelt Maverick",
+   "name": "Rubblebelt Maverick"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Wary Watchdog",
+   "name": "Wary Watchdog"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Compel Brutality",
+   "name": "Compel Brutality"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Warg Tactics",
+   "name": "Warg Tactics"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Sureshot Sower",
+   "name": "Sureshot Sower"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Arcane Amphisbaena",
+   "name": "Arcane Amphisbaena"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Super Strength",
+   "name": "Super Strength"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Bestial Incursion",
+   "name": "Bestial Incursion"
+  },
+  {
+   "photo": 19,
+   "quantity": 1,
+   "raw": "Inspired Tethermage",
+   "name": "Inspired Tethermage"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Patrulla perimetral",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "苔毛のゴリアク",
+   "lang": "ja"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Beorn, anfitrión reticente",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "渡る大角",
+   "lang": "ja"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Beorn, anfitrión reticente",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Herrera malhumorada",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "蜂蜜マンモス",
+   "lang": "ja"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Spider-Rex, dinosaurio decidido",
+   "lang": "es"
+  },
+  {
+   "photo": 20,
+   "quantity": 1,
+   "raw": "Ejército del Hombre Hormiga",
+   "lang": "es"
+  }
+ ]
+}
