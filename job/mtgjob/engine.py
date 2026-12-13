@@ -625,6 +625,11 @@ class Engine:
         if len(colors) < 2:
             return extra
         found = self._land_upgrades_colors(target, owned)
+        if target.name_lands:      # nombre nuevo también suma en las mejoras por colores (sale una básica repetida)
+            for d in found:
+                if (d.get("out") or {}).get("name") in BASIC_LANDS:
+                    d["gain"] = round(d["gain"] + self._weight(target) * 10, 2)
+                    d["reasons"] = [{"text": "nombre nuevo: suma para el comandante (tierras con nombre distinto)", "ok": True}] + d["reasons"][:2]
         have = {d["card"]: d for d in found}
         for d in extra:
             if d["card"] not in have or d["gain"] > have[d["card"]]["gain"]:
@@ -649,6 +654,7 @@ class Engine:
         for name in owned:
             c = cards.get(name)
             if not c or not c.get("is_land") or name in target.cards or name in BASIC_LANDS or name in self.ctx.disliked \
+                    or name in target.removed \
                     or not _legal(c, target) or self._over_budget(name, target) or (name, out_basic) in self.ctx.direct_rejects:
                 continue
             text = c.get("oracle_text") or ""
@@ -720,6 +726,7 @@ class Engine:
         for name in owned:
             c = cards.get(name)
             if not c or not c.get("is_land") or name in target.cards or name in self.ctx.disliked or not _legal(c, target) \
+                    or name in target.removed \
                     or self._over_budget(name, target):
                 continue
             if lands_mod.bad(c.get("oracle_text")):
