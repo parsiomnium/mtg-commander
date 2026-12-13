@@ -55,6 +55,22 @@ def main() -> None:
         _, target, src = SOLO.split(":", 2)
         salidas(db, eng, cards, target.strip(), src.strip())
         return
+    if SOLO.startswith("tierras:"):
+        d = next(x for x in eng.decks if x.name.lower().startswith(SOLO[8:].strip().lower()))
+        print("=" * 100)
+        for c in d.commanders:
+            print(f"COMANDANTE {c}: {(cards.get(c) or {}).get('oracle_text')}")
+        lands = sorted((n, q) for n, q in d.cards.items() if (cards.get(n) or {}).get("is_land"))
+        print(f"TIERRAS {sum(q for _, q in lands)} · nombres distintos {len(lands)}")
+        for n, q in lands:
+            print(f"   {q}× {n} — {(cards.get(n) or {}).get('type_line')} — {((cards.get(n) or {}).get('oracle_text') or '').replace(chr(10), ' ')[:120]}")
+        tx = [n for n in d.cards if 'land' in ((cards.get(n) or {}).get('oracle_text') or '').lower() and not (cards.get(n) or {}).get('is_land')]
+        print("CARTAS QUE HABLAN DE TIERRAS: " + " | ".join(tx))
+        free = [n for n, r in inv.items() if r.get("free_qty") and (cards.get(n) or {}).get("is_land") and set((cards.get(n) or {}).get("color_identity", "")) <= set(d.identity) and n not in d.cards and n not in BASIC_LANDS]
+        print("TIERRAS LIBRES EN COLORES: " + " | ".join(sorted(free)))
+        other = sorted({(n, x.name.split(',')[0][:14], x.role) for x in eng.decks if x.id != d.id for n in x.cards if (cards.get(n) or {}).get("is_land") and n not in BASIC_LANDS and n not in d.cards and set((cards.get(n) or {}).get("color_identity", "")) <= set(d.identity)})
+        print("TIERRAS EN OTROS MAZOS: " + " | ".join(f"{n} ({m}, {r})" for n, m, r in other))
+        return
     if SOLO.startswith("scry:"):
         scry(inv, eng, SOLO[5:])
         return
