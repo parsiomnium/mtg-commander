@@ -94,6 +94,28 @@ def main() -> None:
                     fits.append(f"{d.name.split(',')[0][:8]} ?")
             print(f"{n} · {'TENGO' if n in owned else 'no'} · mazos {where} · en datos {bool(c)} · {' | '.join(fits)}")
         return
+    if SOLO.startswith("probar:"):
+        _, dn, names = SOLO.split(":", 2)
+        d = next(x for x in eng.decks if x.name.lower().startswith(dn.strip().lower()))
+        from mtgjob.http import request_json
+        from mtgjob.sources import edhrec
+        from mtgjob.decklist import slugify
+        owned = eng.owned_names()
+        in99 = set(d.cards)
+        print("=" * 100)
+        print(f"MAZO {d.name} · {len(in99)} nombres en el mazo")
+        for n in [x.strip() for x in names.split("|") if x.strip()]:
+            sc = request_json("https://api.scryfall.com/cards/named?exact=" + __import__("urllib.parse").parse.quote(n), min_interval=0.2) or {}
+            txt = sc.get("oracle_text") or " // ".join(f.get("oracle_text", "") for f in sc.get("card_faces", []))
+            pg = edhrec.fetch_commander(slugify(n)) or {"cards": [], "num_decks": 0}
+            inc = {c["name"]: c["inclusion"] for c in pg["cards"]}
+            hit = [c for c in in99 if inc.get(c, 0) >= 10]
+            add = sorted(((v, c) for c, v in inc.items() if c not in in99 and c in owned and c not in BASIC_LANDS), reverse=True)[:10]
+            print(f"\n## {n} [{''.join(sc.get('color_identity', []))}] {sc.get('mana_cost')} · US${(sc.get('prices') or {}).get('usd')} · rank {sc.get('edhrec_rank')} · mazos EDHREC {pg['num_decks']} · {'TENGO' if n in owned else 'no'}")
+            print(f"   texto: {txt.replace(chr(10), ' ')[:400]}")
+            print(f"   del mazo actual que se juegan con él (>=10%): {len(hit)} → {', '.join(sorted(hit)[:25])}")
+            print(f"   tuyas fuera del mazo muy jugadas: {', '.join(f'{c} {v:.0f}%' for v, c in add)}")
+        return
     if SOLO.startswith("carta:"):
         _, dn, names = SOLO.split(":", 2)
         d = next(x for x in eng.decks if x.name.lower().startswith(dn.strip().lower()))
