@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     if (w.collected_at) throw createError({ statusCode: 409, statusMessage: 'Ya se sumó a la colección' })
     const ts = nowIso()
     await batch(event, [
-      { sql: `INSERT INTO inventory (user_id, card_name, free_qty, known, source, updated_at) VALUES (?,?,1,1,'compra',?)
+      { sql: `INSERT INTO inventory (user_id, card_name, free_qty, known, source, updated_at) VALUES (?,?,1,1,'importacion',?)
         ON CONFLICT(user_id, card_name) DO UPDATE SET free_qty = inventory.free_qty + 1, known = 1, updated_at = excluded.updated_at`, params: [me.id, body.card, ts] },
       { sql: "INSERT INTO collection_log (user_id, kind, card_name, delta, note, created_at) VALUES (?, 'manual', ?, 1, 'Llegó de compras', ?)", params: [me.id, body.card, ts] },
       { sql: 'UPDATE wishlist SET collected_at = ? WHERE user_id = ? AND card_name = ?', params: [ts, me.id, body.card] },

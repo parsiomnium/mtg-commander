@@ -23,7 +23,7 @@ def collect(pipe, uid: int, lines: list[str]) -> list[str]:
             out.append(f"= {w['card_name']}: " + ("ya estaba en la colección" if w["collected_at"] else "no está marcada «Llegó»"))
             continue
         n = w["card_name"]
-        db.execute("INSERT INTO inventory (user_id, card_name, free_qty, known, source, updated_at) VALUES (?,?,1,1,'compra',?) "
+        db.execute("INSERT INTO inventory (user_id, card_name, free_qty, known, source, updated_at) VALUES (?,?,1,1,'importacion',?) "
                    "ON CONFLICT(user_id, card_name) DO UPDATE SET free_qty = inventory.free_qty + 1, known = 1, updated_at = excluded.updated_at", [uid, n, ts])
         db.execute("INSERT INTO collection_log (user_id, kind, card_name, delta, note, created_at) VALUES (?, 'manual', ?, 1, 'Llegó de compras', ?)", [uid, n, ts])
         db.execute("UPDATE wishlist SET collected_at = ? WHERE user_id = ? AND card_name = ?", [ts, uid, n])
