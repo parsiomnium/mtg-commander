@@ -53,6 +53,12 @@ def main(argv=None) -> int:
     cp.add_argument("--estado", required=True)
     cp.add_argument("--usuario", default="jaz")
     cp.add_argument("--cartas", required=True, help="una carta por línea, en inglés o con el nombre impreso en español")
+    mp = sub.add_parser("mazo", help="agrega o saca cartas de un mazo (como la web)")
+    mp.add_argument("--mazo", required=True)
+    mp.add_argument("--usuario", default="jaz")
+    mp.add_argument("--entra", default="", help="una carta por línea")
+    mp.add_argument("--sale", default="", help="una carta por línea")
+    mp.add_argument("--nota", default="Cambio pedido por chat")
     sub.add_parser("pendiente", help="¿alguien pidió un análisis desde la web después del último job? (si/no)")
     t = sub.add_parser("tokens", help="lista de fichas por mazo, para Moxfield (solo lee la base)")
     t.add_argument("--out", default="tokens")
@@ -72,6 +78,11 @@ def main(argv=None) -> int:
     if args.cmd == "compras":
         from .compras import set_status
         print("\n".join(set_status(Pipeline(db), args.usuario, args.estado, args.cartas.splitlines())))
+        return 0
+    if args.cmd == "mazo":
+        from .mazo_editar import edit_deck
+        lines = lambda t: [l.strip() for l in t.splitlines() if l.strip()]
+        print("\n".join(edit_deck(Pipeline(db), args.usuario, args.mazo, lines(args.entra), lines(args.sale), args.nota)))
         return 0
     if args.cmd == "pendiente":
         req = db.query("SELECT value FROM settings WHERE key = 'analysis_requested'")
