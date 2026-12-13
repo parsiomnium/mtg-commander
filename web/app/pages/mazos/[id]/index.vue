@@ -27,6 +27,11 @@ async function addWish(card: string) {
   msg.value = ''; err.value = ''
   try { await adminCall('/api/admin/wishlist', { body: { card, deckId: Number(id.value), note: 'Desde EDHREC' } }); await refreshShop(); msg.value = `${card} agregada a Compras` } catch (e: any) { err.value = e.message }
 }
+const confirmDel = ref(false)
+async function deleteDeck() {
+  msg.value = ''; err.value = ''
+  try { await adminCall(`/api/admin/decks/${id.value}`, { method: 'DELETE' }); await navigateTo('/') } catch (e: any) { err.value = e.message; confirmDel.value = false }
+}
 async function act(fn: () => Promise<unknown>, ok = '') {
   msg.value = ''; err.value = ''
   try { await fn(); msg.value = ok; await refresh() } catch (e: any) { err.value = e.message }
@@ -399,6 +404,14 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <input v-model="maxUsdIn" inputmode="decimal" placeholder="sin tope" aria-label="Tope de precio por carta en dólares" style="width: 90px" @blur="Number(maxUsdIn || 0) !== Number((data.deck as any).maxUsd || 0) && patchDeck({ maxUsd: Number(maxUsdIn) || null }, maxUsdIn ? `Tope: US$${maxUsdIn} por carta` : 'Sin tope de precio')">
       </form>
       <label class="row small" style="gap: 8px; cursor: pointer"><input type="checkbox" :checked="(data.deck as any).featured" @change="setFeatured(($event.target as HTMLInputElement).checked)"> Destacado en Inicio</label>
+      <span class="row small" style="gap: 10px; margin-left: auto">
+        <button v-if="!confirmDel" type="button" class="btn link code" style="color: var(--wn)" @click="confirmDel = true">Eliminar mazo</button>
+        <template v-else>
+          <span>¿Eliminar «{{ (data.deck as any).name }}» con todo su historial? Sus cartas quedan libres.</span>
+          <button type="button" class="btn code" style="background: var(--wn); color: #fff" @click="deleteDeck">Sí, eliminar</button>
+          <button type="button" class="btn link code" @click="confirmDel = false">Cancelar</button>
+        </template>
+      </span>
     </div>
     <p v-if="canEdit" class="small muted" style="margin-top: -4px">{{ ROLE_HELP[(data.deck as any).role] }}<template v-if="(data.deck as any).targetBracket"> Las sugerencias respetan B{{ (data.deck as any).targetBracket }}.</template><template v-if="(data.deck as any).maxUsd"> Solo se sugieren cartas de hasta US${{ (data.deck as any).maxUsd }}.</template></p>
     <p v-if="(data.deck as any).overBudget?.length" class="note err" role="alert">Sobre el tope de US${{ (data.deck as any).maxUsd }}: <template v-for="(c, i) in (data.deck as any).overBudget" :key="c.name"><CardLink :name="c.name">{{ c.name }}</CardLink> (US${{ c.usd?.toFixed(2) }}){{ i < (data.deck as any).overBudget.length - 1 ? ', ' : '' }}</template></p>

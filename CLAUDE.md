@@ -155,3 +155,4 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 
 ## Sin sección Sugerencias (13-12-2026)
 - Jaz sacó la sección Sugerencias de la web (no le sirve; el análisis lo hace Claude en el chat). Se quitaron el enlace del menú y las páginas `/sugerencias` y `/redistribuir`. **El apartado Mazos conserva toda su información** (no quitar nada de ahí: avisos, estrategia, plan, mecánicas, EDHREC). API y motor del job quedan como estaban.
+- Eliminar mazo (13-12-2026): botón «Eliminar mazo» en la ficha (fila de Rol/Bracket/Tope), confirmación en dos pasos; `DELETE /api/admin/decks/[id]` (cascada de las tablas con `deck_id`; las cartas quedan libres; pide análisis).
