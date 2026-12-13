@@ -55,6 +55,26 @@ def main() -> None:
         _, target, src = SOLO.split(":", 2)
         salidas(db, eng, cards, target.strip(), src.strip())
         return
+    if SOLO.startswith("comprar:"):
+        owned = eng.owned_names() | {n for x in eng.decks for n in x.cards}
+        print("=" * 100)
+        for dn in SOLO[8:].split(","):
+            d = next(x for x in eng.decks if x.name.lower().startswith(dn.strip().lower()))
+            rows = []
+            for n, st in (eng.ctx.edhrec.get(d.slug) or {}).items():
+                c = cards.get(n) or {}
+                if n in owned or n in BASIC_LANDS or c.get("game_changer") or eng._over_budget(n, d):
+                    continue
+                usd = c.get("usd")
+                if usd is None or usd > 3:
+                    continue
+                t = eng.terms(n, d) if c else None
+                if t and t.get("plan") and t["plan"]["off"]:
+                    continue
+                rows.append((st.get("inclusion", 0), n, usd))
+            rows.sort(reverse=True)
+            print(f"COMPRAR {d.name}: " + " | ".join(f"{n} ({i:.0f}%, US${u})" for i, n, u in rows[:15]))
+        return
     if SOLO.startswith("carta:"):
         _, dn, names = SOLO.split(":", 2)
         d = next(x for x in eng.decks if x.name.lower().startswith(dn.strip().lower()))
