@@ -207,7 +207,7 @@ def fit(card: dict | None, plan: dict, mechanics: set[str], has_role, cmd_hit: b
     func = has_role or bool(_RX_FUNC.search(_text(card)))
     # Para dejar entrar una criatura fuera del plan, Ramp no alcanza (Firebending, sacrificar un Goblin…)
     strong_func = (bool(roles - {"ramp"}) if roles is not None else has_role) or \
-        bool(_RX_FUNC.search(re.sub(r"\badd \{[^.]*", "", _text(card))))
+        bool(_RX_FUNC.search(re.sub(r"\badd \{[^.]*", "", _text(card), flags=re.I)))
     tl = (card or {}).get("type_line") or ""
     t_name = "/".join(sorted(tribe or []))
     in_tribe = bool(tribe) and (any(t in tl for t in tribe) or "changeling" in _text(card).lower()
