@@ -66,7 +66,7 @@ def main() -> None:
                 if n in owned or n in BASIC_LANDS or c.get("game_changer") or eng._over_budget(n, d):
                     continue
                 usd = c.get("usd")
-                if usd is None or usd > 3:
+                if usd is not None and usd > 3:
                     continue
                 t = eng.terms(n, d) if c else None
                 if t and t.get("plan") and t["plan"]["off"]:
