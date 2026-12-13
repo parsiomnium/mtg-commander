@@ -1,0 +1,278 @@
+{
+ "user": "jaz",
+ "label": "Lote 18 · Negras (carpeta)",
+ "photos": 5,
+ "note": "5 páginas negras, español/inglés. 1 carta por bolsillo visible.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Streaking Oilgorger",
+   "name": "Streaking Oilgorger"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Poeta de la melancolía",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Apex Witchstalker",
+   "name": "Apex Witchstalker"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Ardid del señuelo",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Tragic Slip",
+   "name": "Tragic Slip"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Spin Out",
+   "name": "Spin Out"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Ripclaw Wrangler",
+   "name": "Ripclaw Wrangler"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Wreckage Wickerfolk",
+   "name": "Wreckage Wickerfolk"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Pactdoll Terror",
+   "name": "Pactdoll Terror"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Traicionado",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Dolor básico",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Brigada del susurro",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Acechadora certera",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Agitación cadavérica",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Ayuda insólita",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Bebop, jabalí guerrero",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Cazadora de carne",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Comando de la brigada nocturna",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Hora de la derrota",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Legionario sin vida",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Final Vengeance",
+   "name": "Final Vengeance"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Macabre Waltz",
+   "name": "Macabre Waltz"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Crawl from the Cellar",
+   "name": "Crawl from the Cellar"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Minion Missile",
+   "name": "Minion Missile"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Floritura magistral",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Piloto inmortal",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "raw": "Consumeaceite veloz",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Jugueterror poseído",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Infiltrada de Gix",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Desollacráneos de Gix",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "A toda máquina",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Doomed Dissenter",
+   "name": "Doomed Dissenter"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Brujisapo conjuramales",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Extraer el combustible",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Baratija siniestra",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Mimbrense de los escombros",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Adorned Crocodile",
+   "name": "Adorned Crocodile"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Hoisted Hireling",
+   "name": "Hoisted Hireling"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Sovereign's Bite",
+   "name": "Sovereign's Bite"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Rompealmas chirriante",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Silenciar el eco",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Acechabrujas alfa",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Soldado del proyecto Deathlok",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Librarse de dudas",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Nigromante teórica",
+   "lang": "es"
+  }
+ ]
+}
