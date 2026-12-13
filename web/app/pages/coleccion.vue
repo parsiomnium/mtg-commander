@@ -181,7 +181,7 @@ const fmtDate = (s: string) => new Date(s).toLocaleString('es-CL', { day: 'numer
               <b v-else class="num">{{ c.free }}</b>
             </td>
             <td class="small wd"><NuxtLink v-for="d in c.decks" :key="d.id" :to="`/mazos/${d.id}`" class="dk">{{ short(d.name) }}</NuxtLink><span v-if="!c.decks.length" class="muted">—</span></td>
-            <td class="ws"><NuxtLink v-for="s in c.serves" :key="s.deckId" :to="`/sugerencias`" class="chip ok">{{ short(s.deck) }} +{{ Math.round(s.gain) }}</NuxtLink><span v-if="!c.serves.length" class="muted small">—</span></td>
+            <td class="ws"><NuxtLink v-for="s in c.serves" :key="s.deckId" :to="`/mazos/${s.deckId}`" class="chip ok">{{ short(s.deck) }} +{{ Math.round(s.gain) }}</NuxtLink><span v-if="!c.serves.length" class="muted small">—</span></td>
             <td class="r num wp">{{ fmtClp(c.clp) }}</td>
           </tr>
         </tbody>

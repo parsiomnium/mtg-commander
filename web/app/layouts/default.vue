@@ -2,16 +2,13 @@
 const { data: me } = useMe()
 const { index: cvIndex, list: cvList } = useCardView()
 const route = useRoute()
-const { data: sugg } = useApi('/api/suggestions', { query: { status: 'conteo' }, key: 'nav-sugg', default: () => ({ counts: {} as Record<string, number> }) })
 const { data: decks } = useApi('/api/decks', { key: 'nav-decks', default: () => ({ fx: null, freeClp: 0, decks: [] as any[] }) })
 const links = [
   { to: '/', label: 'Mazos', icon: 'mazos' },
-  { to: '/sugerencias', label: 'Sugerencias', icon: 'sugerencias' },
   { to: '/coleccion', label: 'Colección', icon: 'coleccion' },
   { to: '/compras', label: 'Compras', icon: 'compras' },
 ]
 const active = (to: string) => (to === '/' ? route.path === '/' || route.path.startsWith('/mazos') : route.path.startsWith(to))
-const newCount = computed(() => sugg.value?.counts?.nueva ?? 0)
 // Valor de la colección: lo que está en mazos + las copias libres
 const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: any) => a + (d.clp ?? 0), 0) + ((decks.value as any)?.freeClp ?? 0))
 </script>
@@ -22,7 +19,7 @@ const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: an
       <NuxtLink to="/" class="logo"><AppLogo :size="36" /></NuxtLink>
       <nav class="desk" aria-label="Secciones">
         <NuxtLink v-for="l in links" :key="l.to" :to="l.to" :class="{ on: active(l.to) }">
-          {{ l.label }}<span v-if="l.icon === 'sugerencias' && newCount" class="badge">{{ newCount }}</span>
+          {{ l.label }}
         </NuxtLink>
       </nav>
       <span v-if="total" class="code muted value">Colección {{ fmtClp(total) }}</span>
