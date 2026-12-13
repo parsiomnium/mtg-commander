@@ -49,6 +49,10 @@ def main(argv=None) -> int:
     s.add_argument("--principal", nargs="*", default=[], help="slugs de mazos de nivel Principal")
     lp = sub.add_parser("lotes", help="crea los lotes pendientes de lotes/*.json (carga de colección desde fotos)")
     lp.add_argument("folder", nargs="?", default=str(Path(__file__).resolve().parents[2] / "lotes"))
+    cp = sub.add_parser("compras", help="cambia el estado de cartas de la lista de compras (una por línea)")
+    cp.add_argument("--estado", required=True)
+    cp.add_argument("--usuario", default="jaz")
+    cp.add_argument("--cartas", required=True, help="una carta por línea, en inglés o con el nombre impreso en español")
     sub.add_parser("pendiente", help="¿alguien pidió un análisis desde la web después del último job? (si/no)")
     t = sub.add_parser("tokens", help="lista de fichas por mazo, para Moxfield (solo lee la base)")
     t.add_argument("--out", default="tokens")
@@ -64,6 +68,10 @@ def main(argv=None) -> int:
         n = import_dir(pipe, args.folder)
         print("\n".join(pipe.messages) or "Sin lotes nuevos")
         print(f"Lotes creados: {n}")
+        return 0
+    if args.cmd == "compras":
+        from .compras import set_status
+        print("\n".join(set_status(Pipeline(db), args.usuario, args.estado, args.cartas.splitlines())))
         return 0
     if args.cmd == "pendiente":
         req = db.query("SELECT value FROM settings WHERE key = 'analysis_requested'")

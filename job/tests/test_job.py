@@ -332,6 +332,19 @@ class PipelineTest(unittest.TestCase):
         # Crear el lote no toca la colección: se agrega desde la web
         self.assertFalse(self.db.query("SELECT 1 FROM inventory WHERE card_name = ?", [known]))
 
+    def test_compras_estado(self):
+        from mtgjob.compras import set_status
+        self.pipe.run()
+        self.db.execute("INSERT INTO wishlist (user_id, card_name, deck_id, note, created_at) VALUES (1, 'Cultivate', NULL, NULL, 't')")
+        res = set_status(self.pipe, "jaz", "comprada", ["cultivate", "Rampant Growth", "Carta Que No Existe", "Crítica fulminante", ""])
+        self.assertTrue(res[0].startswith("✓ Cultivate"))
+        self.assertTrue(res[1].startswith("+ Rampant Growth"))
+        self.assertTrue(res[2].startswith("✗"))
+        rows = {r["card_name"]: r["status"] for r in self.db.query("SELECT card_name, status FROM wishlist")}
+        self.assertEqual(rows, {"Cultivate": "comprada", "Rampant Growth": "comprada"})
+        with self.assertRaises(SystemExit):
+            set_status(self.pipe, "jaz", "inventado", ["Cultivate"])
+
     def test_inventory_changes_source(self):
         self.db.execute("INSERT INTO inventory (card_name, free_qty, known, source, updated_at) "
                         "VALUES ('Cultivate', 1, 1, 'respuesta', 'x')")
