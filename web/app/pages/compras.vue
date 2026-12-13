@@ -24,6 +24,7 @@ const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter(x 
 const fopen = ref(false)
 const short = (n: string | null) => (n ? n.split(',')[0] : '')
 const STATES = [['pendiente', 'Por comprar'], ['comprada', 'Comprada'], ['en_camino', 'En camino'], ['llego', 'Llegó']] as const
+const STATE_HELP: Record<string, string> = { pendiente: 'Todavía no se compra', comprada: 'Pedida, esperando coordinar la entrega', en_camino: 'Despachada, de viaje', llego: 'Ya está en mano' }
 const STATE_COLOR: Record<string, string> = { pendiente: 'var(--ink)', comprada: 'var(--ac)', en_camino: 'var(--ac)', llego: 'var(--gd)' }
 const items = computed<any[]>(() => data.value.items)
 const filter = computed(() => ({ color: state.value.color, type: state.value.type, deck: state.value.deck, q: state.value.q.trim() }))
@@ -69,6 +70,9 @@ async function remove(name: string) {
       <button type="button" :class="{ on: !state.estado }" :aria-pressed="!state.estado" @click="setQ({ estado: '' })"><b class="num">{{ totalCount }}</b><span class="code muted">Todas</span></button>
       <button v-for="[k, l] in STATES" :key="k" type="button" :class="{ on: state.estado === k }" :aria-pressed="state.estado === k" @click="setQ({ estado: state.estado === k ? '' : k })"><b class="num" :style="{ color: data.counts[k] ? STATE_COLOR[k] : 'var(--mu)' }">{{ data.counts[k] ?? 0 }}</b><span class="code muted">{{ l }}</span></button>
     </nav>
+    <ol class="legend small muted" aria-label="Qué significa cada paso">
+      <li v-for="([k, l], n) in STATES" :key="k"><span class="code" :style="{ color: STATE_COLOR[k] }">{{ n + 1 }} · {{ l }}</span> {{ STATE_HELP[k] }}</li>
+    </ol>
     <p class="small muted">Card Kingdom, impresión más barata no foil, × dólar observado{{ data.fx ? ` del ${fmtDate(data.fx.date)}` : '' }}. No incluye envío ni impuestos.{{ data.withoutPrice ? ` ${data.withoutPrice} carta(s) sin precio todavía.` : '' }}</p>
 
     <div class="between tbar">
@@ -122,7 +126,7 @@ async function remove(name: string) {
         <span class="chg num hide-sm" :style="{ color: i.change >= 10 ? 'var(--wn)' : i.change <= -10 ? 'var(--gd)' : 'var(--mu)' }">{{ !i.change ? '·' : (i.change > 0 ? '+' : '') + i.change + '%' }}</span>
         <div class="st">
           <span class="steps" role="group" :aria-label="`Estado de ${i.name}`">
-            <button v-for="([k, l], n) in STATES" :key="k" type="button" class="sb" :disabled="!me?.admin" :aria-pressed="i.status === k" :aria-label="`Marcar ${i.name} como ${l}`" @click="setStatus(i.name, k)"><span class="sq" :style="n <= stepIdx(i.status) ? { background: STATE_COLOR[i.status], borderColor: STATE_COLOR[i.status] } : {}" /></button>
+            <button v-for="([k, l], n) in STATES" :key="k" type="button" class="sb" :disabled="!me?.admin" :aria-pressed="i.status === k" :aria-label="`Marcar ${i.name} como ${l}`" :title="`${l}: ${STATE_HELP[k]}`" @click="setStatus(i.name, k)"><span class="sq" :style="n <= stepIdx(i.status) ? { background: STATE_COLOR[i.status], borderColor: STATE_COLOR[i.status] } : {}" /></button>
           </span>
           <span class="code sl" :style="{ color: STATE_COLOR[i.status] }">{{ STATES[stepIdx(i.status)]?.[1] }}</span>
           <span v-if="i.statusAt && i.status !== 'pendiente'" class="small muted gsub">{{ fmtDate(i.statusAt) }}</span>
@@ -179,6 +183,8 @@ async function remove(name: string) {
 .pr b { font-size: 16px; }
 .pbar { display: block; height: 4px; background: var(--ln); margin-top: 6px; }
 .pbar i { display: block; height: 4px; background: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 22px; list-style: none; margin: 10px 0 0; padding: 0; }
+.legend .code { font-weight: 700; margin-right: 4px; }
 .steps { display: flex; width: 120px; background: linear-gradient(var(--ink), var(--ink)) 15px 50% / 90px 1px no-repeat; }
 .sb { all: unset; box-sizing: border-box; cursor: pointer; width: 30px; height: 32px; display: flex; align-items: center; justify-content: center; }
 .sb:disabled { cursor: default; }
