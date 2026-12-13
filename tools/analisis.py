@@ -94,6 +94,12 @@ def main() -> None:
                     fits.append(f"{d.name.split(',')[0][:8]} ?")
             print(f"{n} · {'TENGO' if n in owned else 'no'} · mazos {where} · en datos {bool(c)} · {' | '.join(fits)}")
         return
+    if SOLO.startswith("llegaron"):
+        owned = eng.owned_names()
+        print("=" * 100)
+        for r in db.query("SELECT card_name, status_at FROM wishlist WHERE user_id = 1 AND status = 'llego' ORDER BY status_at DESC"):
+            print(f"{r['card_name']} · {r['status_at']} · {'TENGO' if r['card_name'] in owned else 'NO en colección'}")
+        return
     if SOLO.startswith("probar:"):
         _, dn, names = SOLO.split(":", 2)
         d = next(x for x in eng.decks if x.name.lower().startswith(dn.strip().lower()))
