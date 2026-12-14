@@ -28,9 +28,5 @@ jobs:
           curl -s -o /dev/null -w "%{http_code}\n" "https://mtg-commander.parsiomnium.workers.dev$P"
           sleep 10
           kill %1 || true
-          python3 -c "
-          import json,re
-          t=open('tail.json').read()
-          for m in re.findall(r'\"(?:message|exceptions)\": *(\[.*?\])', t, re.S): print(m[:3000])
-          " || true
-          tail -c 4000 tail.json; tail -c 1000 tail.err
+          grep -n -A30 '"logs"' tail.json | head -120
+          grep -n -A20 '"exceptions"' tail.json | head -60
