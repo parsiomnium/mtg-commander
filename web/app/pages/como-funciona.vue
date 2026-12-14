@@ -9,6 +9,14 @@ const STEPS = [
 ]
 const { data: decksData } = useFetch<any>('/api/decks', { server: false, lazy: true, default: () => ({ decks: [] }) })
 const deckRows = computed<any[]>(() => (decksData.value?.decks ?? []).filter((d: any) => d.bracket != null))
+const shortName = (n: string) => String(n ?? '').split(',')[0]!.split(' ')[0]
+// Mazos cuya meta es cada bracket, para marcar la fila de la tabla
+const metaBy = computed<Record<number, string>>(() => {
+  const out: Record<number, string[]> = {}
+  for (const d of decksData.value?.decks ?? []) if (d.targetBracket) (out[d.targetBracket] ??= []).push(shortName(d.name))
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.join(' · ')]))
+})
+const metaNote = (d: any) => !d.targetBracket ? '' : d.bracket > d.targetBracket ? `sobre su meta B${d.targetBracket}` : 'dentro de su meta'
 const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wipes', 'Wipes'], ['proteccion', 'Protección'], ['tutores', 'Tutores'], ['counters', 'Counters']]
 </script>
 
@@ -161,7 +169,7 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
         <thead><tr><th>#</th><th>Bracket</th><th class="hide-sm">Turnos de preparación</th><th>Game Changers</th><th>Maná rápido</th><th>Combos de 2 cartas</th><th class="hide-sm">Turnos extra</th><th class="hide-sm">Tierras masivas</th></tr></thead>
         <tbody><tr v-for="b in BRACKETS" :key="b.n">
           <td class="num big">{{ b.n }}</td>
-          <td><b>{{ b.name }}</b><span v-if="deckRows.some((d: any) => d.targetBracket === b.n)" class="code small mk"> · {{ deckRows.filter((d: any) => d.targetBracket === b.n).map((d: any) => d.name.split(/[ ,]/)[0]).join(' · ') }}</span></td>
+          <td><b>{{ b.name }}</b><span v-if="metaBy[b.n]" class="code small mk"> · {{ metaBy[b.n] }}</span></td>
           <td class="num hide-sm">{{ b.turns }}</td><td class="num">{{ b.gc }}</td><td class="num">{{ b.fast }}</td><td>{{ b.combos }}</td><td class="hide-sm">{{ b.extra }}</td><td class="hide-sm">{{ b.mld }}</td>
         </tr></tbody>
       </table></div>
@@ -192,7 +200,7 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
             <table class="btable sm"><tbody><tr v-for="d in deckRows" :key="d.id">
               <td><NuxtLink :to="`/mazos/${d.id}`">{{ d.name.split(',')[0] }}</NuxtLink></td>
               <td class="num">B{{ d.bracket }} · {{ bracketName(d.bracket) }}</td>
-              <td class="code small r" :style="{ color: d.targetBracket && d.bracket > d.targetBracket ? 'var(--wn)' : 'var(--gd)' }">{{ !d.targetBracket ? '' : d.bracket > d.targetBracket ? `sobre su meta B${d.targetBracket}` : 'dentro de su meta' }}</td>
+              <td class="code small r" :style="{ color: d.targetBracket && d.bracket > d.targetBracket ? 'var(--wn)' : 'var(--gd)' }">{{ metaNote(d) }}</td>
             </tr></tbody></table>
           </div>
         </div>
