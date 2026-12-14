@@ -7,8 +7,8 @@ const STEPS = [
   { n: '03', t: 'Sugerencias', d: 'Cambios «entra X, sale Y» que acercan el mazo a sus rangos sin empeorar ninguna función.' },
   { n: '04', t: 'Decisión', d: 'Cada sugerencia muestra números, fuente y motivo. Se aplica, se pospone o se descarta: la web no cambia nada sola.' },
 ]
-const { data: decksData } = await useFetch<any>('/api/decks')
-const deckRows = computed(() => (decksData.value?.decks ?? decksData.value ?? []).filter((d: any) => d.bracket != null))
+const { data: decksData } = useFetch<any>('/api/decks', { server: false, lazy: true, default: () => ({ decks: [] }) })
+const deckRows = computed<any[]>(() => (decksData.value?.decks ?? []).filter((d: any) => d.bracket != null))
 const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wipes', 'Wipes'], ['proteccion', 'Protección'], ['tutores', 'Tutores'], ['counters', 'Counters']]
 </script>
 
