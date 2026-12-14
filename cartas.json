@@ -1,0 +1,466 @@
+[
+ {
+  "query": "March of Otherworldly Light",
+  "name": "March of Otherworldly Light",
+  "mana": "{X}{W}",
+  "type": "Instant",
+  "text": "As an additional cost to cast this spell, you may exile any number of white cards from your hand. This spell costs {2} less to cast for each card exiled this way.\nExile target artifact, creature, or enchantment with mana value X or less.",
+  "identity": "W",
+  "gc": false,
+  "img": "march-of-otherworldly-light"
+ },
+ {
+  "query": "Touch the Spirit Realm",
+  "name": "Touch the Spirit Realm",
+  "mana": "{2}{W}",
+  "type": "Enchantment",
+  "text": "When this enchantment enters, exile up to one target artifact or creature until this enchantment leaves the battlefield.\nChannel — {1}{W}, Discard this card: Exile target artifact or creature. Return it to the battlefield under its owner's control at the beginning of the next end step.",
+  "identity": "W",
+  "gc": false,
+  "img": "touch-the-spirit-realm"
+ },
+ {
+  "query": "Roadside Reliquary",
+  "name": "Roadside Reliquary",
+  "mana": "",
+  "type": "Land",
+  "text": "{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Draw a card if you control an artifact. Draw a card if you control an enchantment.",
+  "identity": "",
+  "gc": false,
+  "img": "roadside-reliquary"
+ },
+ {
+  "query": "Thirst for Knowledge",
+  "name": "Thirst for Knowledge",
+  "mana": "{2}{U}",
+  "type": "Instant",
+  "text": "Draw three cards. Then discard two cards unless you discard an artifact card.",
+  "identity": "U",
+  "gc": false,
+  "img": "thirst-for-knowledge"
+ },
+ {
+  "query": "Reality Heist",
+  "name": "Reality Heist",
+  "mana": "{5}{U}{U}",
+  "type": "Instant",
+  "text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nLook at the top seven cards of your library. You may reveal up to two artifact cards from among them and put them into your hand. Put the rest on the bottom of your library in a random order.",
+  "identity": "U",
+  "gc": false,
+  "img": "reality-heist"
+ },
+ {
+  "query": "Brotherhood's End",
+  "name": "Brotherhood's End",
+  "mana": "{1}{R}{R}",
+  "type": "Sorcery",
+  "text": "Choose one —\n• Brotherhood's End deals 3 damage to each creature and each planeswalker.\n• Destroy all artifacts with mana value 3 or less.",
+  "identity": "R",
+  "gc": false,
+  "img": "brotherhood-s-end"
+ },
+ {
+  "query": "Hostile Negotiations",
+  "name": "Hostile Negotiations",
+  "mana": "{3}{B}",
+  "type": "Instant",
+  "text": "Exile the top three cards of your library in a face-down pile, then exile the top three cards of your library in another face-down pile. Look at the cards in each pile, then turn a pile of your choice face up. An opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard. You lose 3 life.",
+  "identity": "B",
+  "gc": false,
+  "img": "hostile-negotiations"
+ },
+ {
+  "query": "Forging the Anchor",
+  "name": "Forging the Anchor",
+  "mana": "{2}{U}",
+  "type": "Sorcery",
+  "text": "Look at the top five cards of your library. You may reveal any number of artifact cards from among them and put the revealed cards into your hand. Put the rest on the bottom of your library in a random order.",
+  "identity": "U",
+  "gc": false,
+  "img": "forging-the-anchor"
+ },
+ {
+  "query": "Soul Partition",
+  "name": "Soul Partition",
+  "mana": "{1}{W}",
+  "type": "Instant",
+  "text": "Exile target nonland permanent. For as long as that card remains exiled, its owner may play it. A spell cast by an opponent this way costs {2} more to cast.",
+  "identity": "W",
+  "gc": false,
+  "img": "soul-partition"
+ },
+ {
+  "query": "Covert Technician",
+  "name": "Covert Technician",
+  "mana": "{2}{U}",
+  "type": "Artifact Creature — Human Ninja",
+  "text": "Ninjutsu {1}{U} ({1}{U}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhenever this creature deals combat damage to a player, you may put an artifact card with mana value less than or equal to that damage from your hand onto the battlefield.",
+  "identity": "U",
+  "gc": false,
+  "img": "covert-technician"
+ },
+ {
+  "query": "Black Sun's Twilight",
+  "name": "Black Sun's Twilight",
+  "mana": "{X}{B}",
+  "type": "Instant",
+  "text": "Up to one target creature gets -X/-X until end of turn. If X is 5 or more, return a creature card with mana value X or less from your graveyard to the battlefield tapped.",
+  "identity": "B",
+  "gc": false,
+  "img": "black-sun-s-twilight"
+ },
+ {
+  "query": "Mirrex",
+  "name": "Mirrex",
+  "mana": "",
+  "type": "Land — Sphere",
+  "text": "{T}: Add {C}.\n{T}: Add one mana of any color. Activate only if this land entered this turn.\n{3}, {T}: Create a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1 and \"This token can't block.\" (Players dealt combat damage by it also get a poison counter.)",
+  "identity": "",
+  "gc": false,
+  "img": "mirrex"
+ },
+ {
+  "query": "Bilious Skulldweller",
+  "name": "Bilious Skulldweller",
+  "mana": "{B}",
+  "type": "Creature — Phyrexian Insect",
+  "text": "Deathtouch\nToxic 1 (Players dealt combat damage by this creature also get a poison counter.)",
+  "identity": "B",
+  "gc": false,
+  "img": "bilious-skulldweller"
+ },
+ {
+  "query": "Spider Spawning",
+  "name": "Spider Spawning",
+  "mana": "{4}{G}",
+  "type": "Sorcery",
+  "text": "Create a 1/2 green Spider creature token with reach for each creature card in your graveyard.\nFlashback {6}{B} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+  "identity": "BG",
+  "gc": false,
+  "img": "spider-spawning"
+ },
+ {
+  "query": "Eccentric Farmer",
+  "name": "Eccentric Farmer",
+  "mana": "{2}{G}",
+  "type": "Creature — Human Peasant",
+  "text": "When this creature enters, mill three cards, then you may return a land card from your graveyard to your hand. (To mill three cards, put the top three cards of your library into your graveyard.)",
+  "identity": "G",
+  "gc": false,
+  "img": "eccentric-farmer"
+ },
+ {
+  "query": "Vilespawn Spider",
+  "name": "Vilespawn Spider",
+  "mana": "{G}{U}",
+  "type": "Creature — Spider",
+  "text": "Reach\nAt the beginning of your upkeep, mill a card. (Put the top card of your library into your graveyard.)\n{2}{G}{U}, {T}, Sacrifice this creature: Create a 1/1 green Insect creature token for each creature card in your graveyard. Activate only as a sorcery.",
+  "identity": "GU",
+  "gc": false,
+  "img": "vilespawn-spider"
+ },
+ {
+  "query": "Deranged Assistant",
+  "name": "Deranged Assistant",
+  "mana": "{1}{U}",
+  "type": "Creature — Human Wizard",
+  "text": "{T}, Mill a card: Add {C}. (Activate only as an instant. To mill a card, put the top card of your library into your graveyard.)",
+  "identity": "U",
+  "gc": false,
+  "img": "deranged-assistant"
+ },
+ {
+  "query": "Bringer of the Last Gift",
+  "name": "Bringer of the Last Gift",
+  "mana": "{6}{B}{B}",
+  "type": "Creature — Vampire Demon",
+  "text": "Flying\nWhen this creature enters, if you cast it, each player sacrifices all other creatures they control. Then each player returns all creature cards from their graveyard that weren't put there this way to the battlefield.",
+  "identity": "B",
+  "gc": false,
+  "img": "bringer-of-the-last-gift"
+ },
+ {
+  "query": "Terror Tide",
+  "name": "Terror Tide",
+  "mana": "{2}{B}{B}",
+  "type": "Sorcery",
+  "text": "Fathomless descent — All creatures get -X/-X until end of turn, where X is the number of permanent cards in your graveyard.",
+  "identity": "B",
+  "gc": false,
+  "img": "terror-tide"
+ },
+ {
+  "query": "Fecund Greenshell",
+  "name": "Fecund Greenshell",
+  "mana": "{3}{G}{G}",
+  "type": "Creature — Elemental Turtle",
+  "text": "Reach\nAs long as you control ten or more lands, creatures you control get +2/+2.\nWhenever this creature or another creature you control with toughness greater than its power enters, look at the top card of your library. If it's a land card, you may put it onto the battlefield tapped. Otherwise, put it into your hand.",
+  "identity": "G",
+  "gc": false,
+  "img": "fecund-greenshell"
+ },
+ {
+  "query": "Dewdrop Cure",
+  "error": "HTTP Error 429: Too Many Requests"
+ },
+ {
+  "query": "Cache Grab",
+  "name": "Cache Grab",
+  "mana": "{1}{G}",
+  "type": "Instant",
+  "text": "Mill four cards. You may put a permanent card from among the cards milled this way into your hand. If you control a Squirrel or returned a Squirrel card to your hand this way, create a Food token. (To mill four cards, put the top four cards of your library into your graveyard. A Food token is an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
+  "identity": "G",
+  "gc": false,
+  "img": "cache-grab"
+ },
+ {
+  "query": "Esper Origins",
+  "name": "Esper Origins // Summon: Esper Maduin",
+  "mana": "{1}{G}",
+  "type": "Sorcery // Enchantment Creature — Saga Elemental",
+  "text": "Surveil 2. You gain 2 life. If this spell was cast from a graveyard, exile it, then put it onto the battlefield transformed under its owner's control with a finality counter on it. (If a creature with a finality counter on it would die, exile it instead.)\nFlashback {3}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)\n//\n(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Reveal the top card of your library. If it's a permanent card, put it into your hand.\nII — Add {G}{G}.\nIII — Other creatures you control get +2/+2 and gain trample until end of turn.",
+  "identity": "G",
+  "gc": false,
+  "img": "esper-origins----summon--esper-maduin"
+ },
+ {
+  "query": "Omega, Heartless Evolution",
+  "name": "Omega, Heartless Evolution",
+  "mana": "{5}{G}{U}",
+  "type": "Legendary Artifact Creature — Robot",
+  "text": "Wave Cannon — When Omega enters, for each opponent, tap up to one target nonland permanent that opponent controls. Put X stun counters on each of those permanents and you gain X life, where X is the number of nonbasic lands you control. (If a permanent with a stun counter would become untapped, remove one from it instead.)",
+  "identity": "GU",
+  "gc": false,
+  "img": "omega--heartless-evolution"
+ },
+ {
+  "query": "Summon: Anima",
+  "name": "Summon: Anima",
+  "mana": "{4}{B}{B}",
+  "type": "Enchantment Creature — Saga Horror",
+  "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nI, II, III — Pain — You draw a card and you lose 1 life.\nIV — Oblivion — Each opponent sacrifices a creature of their choice and loses 3 life.\nMenace",
+  "identity": "B",
+  "gc": false,
+  "img": "summon--anima"
+ },
+ {
+  "query": "White Auracite",
+  "name": "White Auracite",
+  "mana": "{2}{W}{W}",
+  "type": "Artifact",
+  "text": "When this artifact enters, exile target nonland permanent an opponent controls until this artifact leaves the battlefield.\n{T}: Add {W}.",
+  "identity": "W",
+  "gc": false,
+  "img": "white-auracite"
+ },
+ {
+  "query": "Sidequest: Card Collection",
+  "name": "Sidequest: Card Collection // Magicked Card",
+  "mana": "{3}{U}",
+  "type": "Enchantment // Artifact — Vehicle",
+  "text": "When this enchantment enters, draw three cards, then discard two cards.\nAt the beginning of your end step, if eight or more cards are in your graveyard, transform this enchantment.\n//\nFlying\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
+  "identity": "U",
+  "gc": false,
+  "img": "sidequest--card-collection----magicked-card"
+ },
+ {
+  "query": "Ultima",
+  "name": "Ultima",
+  "mana": "{3}{W}{W}",
+  "type": "Sorcery",
+  "text": "Destroy all artifacts and creatures. End the turn. (Exile all spells and abilities from the stack, including this card. The player whose turn it is discards down to their maximum hand size. Damage wears off, and \"this turn\" and \"until end of turn\" effects end.)",
+  "identity": "W",
+  "gc": false,
+  "img": "ultima"
+ },
+ {
+  "query": "Requiem Monolith",
+  "name": "Requiem Monolith",
+  "mana": "{2}{B}",
+  "type": "Artifact",
+  "text": "{T}: Until end of turn, target creature gains \"Whenever this creature is dealt damage, you draw that many cards and lose that much life.\" That creature's controller may have this artifact deal 1 damage to it. Activate only as a sorcery.",
+  "identity": "B",
+  "gc": false,
+  "img": "requiem-monolith"
+ },
+ {
+  "query": "Memorial Vault",
+  "name": "Memorial Vault",
+  "mana": "{3}{R}",
+  "type": "Artifact",
+  "text": "{T}, Sacrifice another artifact: Exile the top X cards of your library, where X is one plus the mana value of the sacrificed artifact. You may play those cards this turn.",
+  "identity": "R",
+  "gc": false,
+  "img": "memorial-vault"
+ },
+ {
+  "query": "Pinnacle Starcage",
+  "name": "Pinnacle Starcage",
+  "mana": "{1}{W}{W}",
+  "type": "Artifact",
+  "text": "When this artifact enters, exile all artifacts and creatures with mana value 2 or less until this artifact leaves the battlefield.\n{6}{W}{W}: Put each card exiled with this artifact into its owner's graveyard, then create a 2/2 colorless Robot artifact creature token for each card put into a graveyard this way. Sacrifice this artifact.",
+  "identity": "W",
+  "gc": false,
+  "img": "pinnacle-starcage"
+ },
+ {
+  "query": "Scour for Scrap",
+  "name": "Scour for Scrap",
+  "mana": "{3}{U}",
+  "type": "Instant",
+  "text": "Choose one or both —\n• Search your library for an artifact card, reveal it, put it into your hand, then shuffle.\n• Return target artifact card from your graveyard to your hand.",
+  "identity": "U",
+  "gc": false,
+  "img": "scour-for-scrap"
+ },
+ {
+  "query": "Fearless Swashbuckler",
+  "name": "Fearless Swashbuckler",
+  "mana": "{1}{U}{R}",
+  "type": "Creature — Fish Pirate",
+  "text": "Haste\nVehicles you control have haste.\nWhenever you attack, if a Pirate and a Vehicle attacked this combat, draw three cards, then discard two cards.",
+  "identity": "RU",
+  "gc": false,
+  "img": "fearless-swashbuckler"
+ },
+ {
+  "query": "Webstrike Elite",
+  "name": "Webstrike Elite",
+  "mana": "{G}{G}",
+  "type": "Creature — Insect Archer",
+  "text": "Reach\nCycling {X}{G}{G} ({X}{G}{G}, Discard this card: Draw a card.)\nWhen you cycle this card, destroy up to one target artifact or enchantment with mana value X.",
+  "identity": "G",
+  "gc": false,
+  "img": "webstrike-elite"
+ },
+ {
+  "query": "Haunted Hellride",
+  "name": "Haunted Hellride",
+  "mana": "{1}{U}{B}",
+  "type": "Artifact — Vehicle",
+  "text": "Whenever you attack, target creature you control gets +1/+0 and gains deathtouch until end of turn. Untap it.\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
+  "identity": "BU",
+  "gc": false,
+  "img": "haunted-hellride"
+ },
+ {
+  "query": "Sungrass Prairie",
+  "name": "Sungrass Prairie",
+  "mana": "",
+  "type": "Land",
+  "text": "{1}, {T}: Add {G}{W}.",
+  "identity": "GW",
+  "gc": false,
+  "img": "sungrass-prairie"
+ },
+ {
+  "query": "Black Panther, Vanguard",
+  "name": "Black Panther, Vanguard",
+  "mana": "{2}{G}{W}",
+  "type": "Legendary Creature — Human Warrior Hero",
+  "text": "Whenever another nontoken Hero you control enters, choose one —\n• Create a 1/1 white Soldier creature token.\n• Creatures you control get +1/+1 until end of turn.",
+  "identity": "GW",
+  "gc": false,
+  "img": "black-panther--vanguard"
+ },
+ {
+  "query": "Shang-Chi and the Ten Rings",
+  "name": "Shang-Chi and the Ten Rings",
+  "mana": "{1}{W}{U}",
+  "type": "Legendary Creature — Human Warrior Hero",
+  "text": "First strike\nWhenever you draw a card, put a +1/+1 counter on Shang-Chi.\nWhen the tenth +1/+1 counter is put on Shang-Chi, you draw five cards and gain 5 life.",
+  "identity": "UW",
+  "gc": false,
+  "img": "shang-chi-and-the-ten-rings"
+ },
+ {
+  "query": "Northern Air Temple",
+  "name": "Northern Air Temple",
+  "mana": "{B}",
+  "type": "Legendary Enchantment — Shrine",
+  "text": "When Northern Air Temple enters, each opponent loses X life and you gain X life, where X is the number of Shrines you control.\nWhenever another Shrine you control enters, each opponent loses 1 life and you gain 1 life.",
+  "identity": "B",
+  "gc": false,
+  "img": "northern-air-temple"
+ },
+ {
+  "query": "Unlucky Cabbage Merchant",
+  "name": "Unlucky Cabbage Merchant",
+  "mana": "{1}{G}",
+  "type": "Creature — Human Citizen",
+  "text": "When this creature enters, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nWhenever you sacrifice a Food, you may search your library for a basic land card and put it onto the battlefield tapped. If you search your library this way, put this creature on the bottom of its owner's library, then shuffle.",
+  "identity": "G",
+  "gc": false,
+  "img": "unlucky-cabbage-merchant"
+ },
+ {
+  "query": "Momo, Playful Pet",
+  "name": "Momo, Playful Pet",
+  "mana": "{W}",
+  "type": "Legendary Creature — Lemur Bat Ally",
+  "text": "Flying, vigilance\nWhen Momo leaves the battlefield, choose one —\n• Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\n• Put a +1/+1 counter on target creature you control.\n• Scry 2.",
+  "identity": "W",
+  "gc": false,
+  "img": "momo--playful-pet"
+ },
+ {
+  "query": "Fire Nation Attacks",
+  "name": "Fire Nation Attacks",
+  "mana": "{4}{R}",
+  "type": "Instant",
+  "text": "Create two 2/2 red Soldier creature tokens with firebending 1. (Whenever a creature with firebending 1 attacks, add {R}. This mana lasts until end of combat.)\nFlashback {8}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+  "identity": "R",
+  "gc": false,
+  "img": "fire-nation-attacks"
+ },
+ {
+  "query": "Beifong's Bounty Hunters",
+  "name": "Beifong's Bounty Hunters",
+  "mana": "{2}{B}{G}",
+  "type": "Creature — Human Mercenary",
+  "text": "Whenever a nonland creature you control dies, earthbend X, where X is that creature's power. (Target land you control becomes a 0/0 creature with haste that's still a land. Put X +1/+1 counters on it. When it dies or is exiled, return it to the battlefield tapped.)",
+  "identity": "BG",
+  "gc": false,
+  "img": "beifong-s-bounty-hunters"
+ },
+ {
+  "query": "Azula, Cunning Usurper",
+  "name": "Azula, Cunning Usurper",
+  "mana": "{2}{U}{B}{B}",
+  "type": "Legendary Creature — Human Noble Rogue",
+  "text": "Firebending 2 (Whenever this creature attacks, add {R}{R}. This mana lasts until end of combat.)\nWhen Azula enters, target opponent exiles a nontoken creature they control, then they exile a nonland card from their graveyard.\nDuring your turn, you may cast cards exiled with Azula and you may cast them as though they had flash. Mana of any type can be spent to cast those spells.",
+  "identity": "BU",
+  "gc": false,
+  "img": "azula--cunning-usurper"
+ },
+ {
+  "query": "Earth Kingdom Protectors",
+  "name": "Earth Kingdom Protectors",
+  "mana": "{W}",
+  "type": "Creature — Human Soldier Ally",
+  "text": "Vigilance\nSacrifice this creature: Another target Ally you control gains indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy it.)",
+  "identity": "W",
+  "gc": false,
+  "img": "earth-kingdom-protectors"
+ },
+ {
+  "query": "Unearth",
+  "name": "Unearth",
+  "mana": "{B}",
+  "type": "Sorcery",
+  "text": "Return target creature card with mana value 3 or less from your graveyard to the battlefield.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+  "identity": "B",
+  "gc": false,
+  "img": "unearth"
+ },
+ {
+  "query": "Realmwalker",
+  "name": "Realmwalker",
+  "mana": "{2}{G}",
+  "type": "Creature — Shapeshifter",
+  "text": "Changeling (This card is every creature type.)\nAs this creature enters, choose a creature type.\nYou may look at the top card of your library any time.\nYou may cast creature spells of the chosen type from the top of your library.",
+  "identity": "G",
+  "gc": false,
+  "img": "realmwalker"
+ }
+]
