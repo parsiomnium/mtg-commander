@@ -1,0 +1,31 @@
+name: Texto e imagen de cartas
+
+# Baja de Scryfall el texto y la imagen de una lista de cartas y los publica en la rama «cartas».
+on:
+  workflow_dispatch:
+    inputs:
+      nombres:
+        description: Una carta por línea
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NOMBRES: ${{ inputs.nombres }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/cartas.py
+      - name: Publicar en la rama cartas
+        run: |
+          cd cartas
+          git init -q -b cartas && git add -A
+          git -c user.name=cartas -c user.email=cartas@users.noreply.github.com commit -qm "Cartas"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" cartas
