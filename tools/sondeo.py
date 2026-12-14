@@ -1,17 +1,11 @@
 """Sondeo de fuentes externas (lo usa el workflow «Sondeo»): muestra la forma real de las respuestas."""
-import json, time, urllib.parse, urllib.request
+import urllib.request
 
-H = {"User-Agent": "mtg-commander/1.0", "Accept": "application/json"}
-def get(url):
+# Error de /como-funciona (500): pedir JSON para ver el mensaje
+for accept in ["application/json", "text/html"]:
+    req = urllib.request.Request("https://mtg-commander.parsiomnium.workers.dev/como-funciona", headers={"User-Agent": "mtg-commander/1.0", "Accept": accept})
     try:
-        return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=30))
-    except Exception as e:  # noqa
-        return {"error": str(e)}
-
-# ¿Cómo encontrar el nombre en inglés desde el nombre impreso en español?
-for name in ["Necroescriba", "Nescroescriba", "Foro lang:es t:troll", "Gallia anfitriona"]:
-    for q in [f'{name} lang:es']:
-        r = get("https://api.scryfall.com/cards/search?" + urllib.parse.urlencode({"q": q, "include_multilingual": "true", "unique": "prints"}))
-        d = (r.get("data") or [{}])[0]
-        print(f"{name!r:35} {q!r:55} -> {r.get('error') or r.get('details') or (d.get('name'), d.get('printed_name'), d.get('set'), d.get('lang'), r.get('total_cards'))}")
-        time.sleep(0.15)
+        r = urllib.request.urlopen(req, timeout=30)
+        print(accept, r.status, r.read()[:600])
+    except urllib.error.HTTPError as e:
+        print(accept, e.code, e.read()[:3000])
