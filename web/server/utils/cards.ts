@@ -131,7 +131,7 @@ async function storeBatch(event: H3Event, todo: string[], ts: string): Promise<s
               ON CONFLICT(oracle_id) DO NOTHING`,
         params: [oid, c.name, c.mana_cost ?? (c.card_faces ?? []).map(f => f.mana_cost ?? '').join(' // '), c.cmc ?? 0,
           c.type_line ?? '', ordered(c.color_identity), ordered(c.produced_mana), frontType.split('—')[0]!.includes('Land') ? 1 : 0,
-          c.game_changer ? 1 : 0, ['legal', 'restricted'].includes(c.legalities?.commander ?? '') ? 1 : 0,
+          isGameChanger(c.name, c.game_changer) ? 1 : 0, ['legal', 'restricted'].includes(c.legalities?.commander ?? '') ? 1 : 0,
           c.image_uris?.normal ?? front?.image_uris?.normal ?? null, c.scryfall_uri ?? null, ts],
       })
       if (c.name.includes(' // ')) {

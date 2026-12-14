@@ -230,7 +230,12 @@ class Pipeline:
                     self.say(f"La etiqueta otag:{tag} no devolvió cartas: revisar config.ROLE_TAGS")
                 names |= got
             members[role] = names
-        members["game_changers"] = self.src.search_names("is:gamechanger")
+        from .gamechangers import ADDED, NEVER, REMOVED
+        members["game_changers"] = (self.src.search_names("is:gamechanger") | ADDED) - REMOVED - NEVER
+        # Scryfall puede tardar en reflejar el anuncio del 14-12-2026: solo toca filas que difieren.
+        on, off = sorted(ADDED), sorted(REMOVED | NEVER)
+        self.db.execute(f"UPDATE cards SET game_changer = 1 WHERE game_changer = 0 AND name IN ({','.join('?' * len(on))})", on)
+        self.db.execute(f"UPDATE cards SET game_changer = 0 WHERE game_changer = 1 AND name IN ({','.join('?' * len(off))})", off)
         self.apply_roles(members)
         self.members = members
         return members

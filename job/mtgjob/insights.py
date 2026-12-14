@@ -97,6 +97,13 @@ def picks(engine: Engine, deck: Deck, low: float = 10.0) -> dict:
             "themes": [t["name"] for t in deck.themes]}
 
 
+def _trim(gc_in: list[str], fast: list[str], gmax: int, fmax: int) -> list[str]:
+    """Game Changers a sacar para quedar en el límite (primero el maná rápido sobrante; gc_in va de menos a más jugado)."""
+    out = [n for n in gc_in if n in fast][:max(0, len(fast) - fmax)]
+    rest = [n for n in gc_in if n not in out]
+    return out + rest[:max(0, len(rest) - gmax)]
+
+
 def bracket_plan(engine: Engine, deck: Deck, official: dict, members: dict[str, set[str]],
                  owned: dict[str, list[str]]) -> dict:
     """Qué sacar o agregar para jugar el mazo en bracket 2, 3 o 4 según los criterios oficiales."""
@@ -107,6 +114,7 @@ def bracket_plan(engine: Engine, deck: Deck, official: dict, members: dict[str, 
     combos = crit.get("combos_2", {}).get("cards", [])
     mld = crit.get("destruccion_tierras", {}).get("cards", [])
     extra = crit.get("turnos_extra", {}).get("cards", [])
+    fast = crit.get("mana_rapido", {}).get("cards", [])
 
     cands = []
     for name in stats:
@@ -117,23 +125,26 @@ def bracket_plan(engine: Engine, deck: Deck, official: dict, members: dict[str, 
             continue
         cands.append(name)
     cands.sort(key=lambda n: -stats[n]["inclusion"])
+    from .gamechangers import FAST_MANA
     gc_c = [n for n in cands if engine.ctx.cards[n].get("game_changer")]
+    gc_c3 = [n for n in gc_c if n not in FAST_MANA]
     tutor_c = [n for n in cands if "tutores" in card_roles(engine.ctx.cards[n]) and n not in gc_c]
     extra_c = [n for n in cands if n in members.get("turnos_extra", set())]
     e = lambda names: [_entry(engine, n, deck, owned) for n in names]  # noqa: E731
 
     return {
         "official": official.get("level"), "plays_as": deck.bracket,
-        "current": {"game_changers": len(gc_in), "combos_2": len(combos), "turnos_extra": len(extra), "destruccion_tierras": len(mld)},
+        "current": {"game_changers": len(gc_in), "mana_rapido": len(fast), "combos_2": len(combos), "turnos_extra": len(extra), "destruccion_tierras": len(mld)},
         "targets": {
             "2": {"remove": {"game_changers": gc_in, "combos_2": combos, "destruccion_tierras": mld,
-                             "turnos_extra": extra if len(extra) >= 2 else []},
+                             "turnos_extra": extra[1:]},
                   "add": {"tutores": e(tutor_c[:8])}, "gc_slots": 0},
-            "3": {"remove": {"game_changers": gc_in[:max(0, len(gc_in) - 3)], "destruccion_tierras": mld, "combos_2": combos},
-                  "add": {"game_changers": e(gc_c[:8]), "tutores": e(tutor_c[:8]), "turnos_extra": e(extra_c[:6])},
-                  "gc_slots": max(0, 3 - len(gc_in))},
-            "4": {"remove": {},
+            "3": {"remove": {"game_changers": _trim(gc_in, fast, 3, 0), "destruccion_tierras": mld, "combos_2": combos,
+                             "turnos_extra": extra[1:]},
+                  "add": {"game_changers": e(gc_c3[:8]), "tutores": e(tutor_c[:8]), "turnos_extra": e(extra_c[:1] if not extra else [])},
+                  "gc_slots": max(0, 3 - (len(gc_in) - len(fast)))},
+            "4": {"remove": {"game_changers": _trim(gc_in, fast, 6, 3), "destruccion_tierras": mld},
                   "add": {"game_changers": e(gc_c[:12]), "tutores": e(tutor_c[:8]), "turnos_extra": e(extra_c[:6])},
-                  "gc_slots": None},
+                  "gc_slots": max(0, 6 - len(gc_in))},
         },
     }

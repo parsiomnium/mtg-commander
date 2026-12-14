@@ -5,6 +5,8 @@ y pide menos de 10 llamadas por segundo (ver http.py).
 """
 from __future__ import annotations
 
+from ..gamechangers import is_gc
+
 import urllib.parse
 
 from ..http import request_json
@@ -70,7 +72,7 @@ def normalize(raw: dict) -> dict:
         "color_identity": _order(raw.get("color_identity")),
         "produced_mana": _order(produced),
         "is_land": 1 if "Land" in front_type.split("—")[0] else 0,
-        "game_changer": 1 if raw.get("game_changer") else 0,
+        "game_changer": 1 if is_gc(raw.get("name", ""), raw.get("game_changer")) else 0,
         "legal_commander": 1 if (raw.get("legalities") or {}).get("commander") in ("legal", "restricted") else 0,
         "image_url": image,
         "scryfall_uri": raw.get("scryfall_uri"),

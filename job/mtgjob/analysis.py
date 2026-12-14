@@ -80,34 +80,46 @@ def curve(cards: list[tuple[str, int, dict | None]]) -> dict:
 
 def bracket(cards: list[tuple[str, int, dict | None]], included_combos: list[dict],
             bracket_tags: dict[str, set[str]]) -> dict:
+    """Bracket según las reglas oficiales del 14-12-2026 (ver gamechangers.py)."""
+    from .gamechangers import BRACKETS, FAST_MANA, category, is_gc
     names = {n for n, _, _ in cards}
-    gc = sorted(n for n, _, c in cards if c and c.get("game_changer"))
+    gc = sorted(n for n, _, c in cards if c and is_gc(n, c.get("game_changer")))
+    fast = [n for n in gc if n in FAST_MANA]
     two = [c for c in included_combos if len(c["cards"]) == 2]
     extra = sorted(names & bracket_tags.get("turnos_extra", set()))
     mld = sorted(names & bracket_tags.get("destruccion_tierras", set()))
     tutors = sorted(n for n, _, c in cards if "tutores" in card_roles(c))
 
     level, reasons = 2, []
-    if mld:
-        level, reasons = 4, reasons + ["destrucción masiva de tierras"]
+    if gc:
+        level = 3
+        reasons.append(f"{len(gc)} Game Changer{'s' if len(gc) > 1 else ''} (Clash permite hasta 3)")
     if len(gc) > 3:
-        level = max(level, 4)
+        level = 4
         reasons.append("más de 3 Game Changers")
-    elif gc:
-        level = max(level, 3)
-        reasons.append("Game Changers (bracket 3 permite hasta 3)")
+    if fast:
+        level = max(level, 4)
+        reasons.append("maná rápido permanente (Clash no permite ninguno)")
     if two:
-        level = max(level, 3)
-        reasons.append("combo de 2 cartas (bracket 3 solo lo permite tarde en la partida)")
-    if len(extra) >= 2:
-        level = max(level, 3)
-        reasons.append("varios turnos extra: revisar si se encadenan")
+        level = max(level, 4)
+        reasons.append("combo de 2 cartas (Clash no lo permite en ningún turno)")
+    if len(extra) > 1:
+        level = max(level, 4)
+        reasons.append("más de 1 turno extra (guía: máximo 1 hasta Clash)")
+    if len(gc) > 6 or len(fast) > 3:
+        level = 5
+        reasons.append("sobre los límites de High-Power (6 Game Changers, 3 de maná rápido)")
+    if mld:
+        level = 5
+        reasons.append("destrucción masiva de tierras (solo Unlimited)")
     criteria = [
-        {"key": "game_changers", "label": "Game Changers", "count": len(gc), "cards": gc},
+        {"key": "game_changers", "label": "Game Changers", "count": len(gc), "cards": gc,
+         "categories": {n: category(n, card_roles(c)) for n, _, c in cards if n in gc}},
+        {"key": "mana_rapido", "label": "Maná rápido permanente", "count": len(fast), "cards": fast},
         {"key": "combos_2", "label": "Combos de 2 cartas", "count": len(two),
          "cards": [" + ".join(c["cards"]) for c in two]},
         {"key": "turnos_extra", "label": "Turnos extra", "count": len(extra), "cards": extra},
         {"key": "destruccion_tierras", "label": "Destrucción masiva de tierras", "count": len(mld), "cards": mld},
         {"key": "tutores", "label": "Tutores (informativo)", "count": len(tutors), "cards": tutors},
     ]
-    return {"level": level, "reasons": reasons, "criteria": criteria}
+    return {"level": level, "name": BRACKETS[level][0], "reasons": reasons, "criteria": criteria, "rules": "2026-12-14"}

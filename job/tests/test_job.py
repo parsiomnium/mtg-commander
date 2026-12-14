@@ -121,9 +121,19 @@ class AnalysisTest(unittest.TestCase):
         cards = [("Demonic Tutor", 1, {"game_changer": 1, "roles": '["tutores"]'}), ("X", 1, {"game_changer": 0})]
         b = analysis.bracket(cards, [], {})
         self.assertEqual(b["level"], 3)
+        self.assertEqual(b["name"], "Clash")
+        # 14-12-2026: combo de 2 cartas sube a High-Power en cualquier turno
         b2 = analysis.bracket([("X", 1, {"game_changer": 0})], [{"cards": ["X", "Y"]}], {})
-        self.assertEqual(b2["level"], 3)
+        self.assertEqual(b2["level"], 4)
         self.assertEqual(analysis.bracket([("X", 1, {})], [], {})["level"], 2)
+        # Maná rápido permanente: no cabe en Clash
+        self.assertEqual(analysis.bracket([("Ancient Tomb", 1, {"game_changer": 1})], [], {})["level"], 4)
+        # Desbaneadas: Game Changer aunque Scryfall aún no lo marque; Sol Ring nunca
+        self.assertEqual(analysis.bracket([("Griselbrand", 1, {"game_changer": 0})], [], {})["level"], 3)
+        self.assertEqual(analysis.bracket([("Sol Ring", 1, {"game_changer": 1})], [], {})["level"], 2)
+        self.assertEqual(analysis.bracket([("Consecrated Sphinx", 1, {"game_changer": 1})], [], {})["level"], 2)
+        seven = [(f"G{i}", 1, {"game_changer": 1}) for i in range(7)]
+        self.assertEqual(analysis.bracket(seven, [], {})["level"], 5)
 
 
 class PipelineTest(unittest.TestCase):

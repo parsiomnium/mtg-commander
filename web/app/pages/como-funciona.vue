@@ -7,6 +7,8 @@ const STEPS = [
   { n: '03', t: 'Sugerencias', d: 'Cambios «entra X, sale Y» que acercan el mazo a sus rangos sin empeorar ninguna función.' },
   { n: '04', t: 'Decisión', d: 'Cada sugerencia muestra números, fuente y motivo. Se aplica, se pospone o se descarta: la web no cambia nada sola.' },
 ]
+const { data: decksData } = await useFetch<any>('/api/decks')
+const deckRows = computed(() => (decksData.value?.decks ?? decksData.value ?? []).filter((d: any) => d.bracket != null))
 const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wipes', 'Wipes'], ['proteccion', 'Protección'], ['tutores', 'Tutores'], ['counters', 'Counters']]
 </script>
 
@@ -100,7 +102,7 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
         <li><span class="num fn">1</span><b>Candidatas</b><span class="small muted">Copias libres de la colección, cartas de otros mazos del mismo perfil y, al final, cartas para comprar.</span></li>
         <li><span class="num fn">2</span><b>Qué sale</b><span class="small muted">La carta del mazo que menos aporta. Nunca una marcada «elegida a propósito».</span></li>
         <li><span class="num fn">3</span><b>Filtro de funciones</b><span class="small muted">Si el cambio deja alguna función más fuera de rango, se descarta. Si la carta viene de otro mazo, ese mazo tampoco puede quedar peor.</span></li>
-        <li><span class="num fn">4</span><b>Filtro de bracket</b><span class="small muted">No sugiere Game Changers que rompan el bracket ni combos de 2 cartas en brackets 3 o menos.</span></li>
+        <li><span class="num fn">4</span><b>Filtro de bracket</b><span class="small muted">No sugiere Game Changers que rompan el bracket meta (Clash: hasta 3 y ninguno de maná rápido; High-Power: hasta 6, máximo 3 de maná rápido) ni combos de 2 cartas en Clash o menos.</span></li>
         <li><span class="num fn">5</span><b>Ganancia</b><span class="small muted formula-s">peso del mazo × (valor que entra − valor que sale + mejora del balance) · Principal pesa 3, Secundario 1 (los secundarios ordenados por prioridad: el primero 1,5 y el último 1). Una carta se mueve entre cualquier par de mazos si la ganancia del que la recibe supera lo que pierde el que la cede. «Destacado» solo cambia cómo se ve en Inicio; el peso lo da Principal o Secundario. En un mazo marcado como precon, las cartas de la lista oficial no se proponen para sacar</span></li>
       </ol>
       <div class="kinds">
@@ -148,6 +150,55 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
       <p class="small muted">Lee el texto del comandante y detecta motores: maná extra (cuenta como ramp y baja las tierras recomendadas), robo propio (baja el mínimo de Robo) o «pocas tierras a propósito» (apaga el aviso). Se confirma o corrige en la pestaña Estrategia de cada mazo.</p>
     </section>
 
+    <!-- Brackets: referencia oficial -->
+    <section id="brackets" class="card">
+      <div class="between" style="align-items: baseline; flex-wrap: wrap; gap: 8px">
+        <h2>Brackets</h2>
+        <span class="code small">Reglas oficiales al {{ BRACKET_RULES_AT }} · <a :href="BRACKET_URL" target="_blank" rel="noopener">Ver anuncio de Wizards ›</a></span>
+      </div>
+      <p class="small muted">Las brackets son expectativas para conversar antes de jugar, no reglas estrictas. La web usa esta tabla para calcular el bracket de cada mazo.</p>
+      <div class="scroll"><table class="btable">
+        <thead><tr><th>#</th><th>Bracket</th><th class="hide-sm">Turnos de preparación</th><th>Game Changers</th><th>Maná rápido</th><th>Combos de 2 cartas</th><th class="hide-sm">Turnos extra</th><th class="hide-sm">Tierras masivas</th></tr></thead>
+        <tbody><tr v-for="b in BRACKETS" :key="b.n">
+          <td class="num big">{{ b.n }}</td>
+          <td><b>{{ b.name }}</b><span v-if="deckRows.some((d: any) => d.targetBracket === b.n)" class="code small mk"> · {{ deckRows.filter((d: any) => d.targetBracket === b.n).map((d: any) => d.name.split(/[ ,]/)[0]).join(' · ') }}</span></td>
+          <td class="num hide-sm">{{ b.turns }}</td><td class="num">{{ b.gc }}</td><td class="num">{{ b.fast }}</td><td>{{ b.combos }}</td><td class="hide-sm">{{ b.extra }}</td><td class="hide-sm">{{ b.mld }}</td>
+        </tr></tbody>
+      </table></div>
+      <div class="bcols">
+        <div>
+          <h3>Game Changers por categoría</h3>
+          <div v-for="c in GC_CATEGORIES" :key="c.name" class="bcat">
+            <b>{{ c.name }}</b>
+            <span class="small"><span class="muted">{{ c.help }}</span> Ej.: {{ c.examples.join(', ') }}</span>
+          </div>
+        </div>
+        <div>
+          <h3>Cambios del {{ BRACKET_RULES_AT }}</h3>
+          <div class="bbox">
+            <p class="code small" style="color: var(--gd)">Entran a Game Changers · {{ GC_ADDED.length }}</p>
+            <div class="chips"><span v-for="n in GC_ADDED" :key="n" class="chip" style="color: var(--gd)">{{ n }}</span></div>
+            <p class="code small" style="color: var(--wn); margin-top: 12px">Salen · {{ GC_REMOVED.length }}</p>
+            <div class="chips"><span v-for="n in GC_REMOVED" :key="n" class="chip" style="color: var(--wn)">{{ n }}</span></div>
+            <ul class="small">
+              <li><b>Desbaneadas:</b> Griselbrand y Sylvan Primordial (entran como Game Changers).</li>
+              <li><b>Clash:</b> los combos de 2 cartas quedan fuera en cualquier turno (antes se permitían desde el turno 6).</li>
+              <li><b>Turnos extra:</b> cuenta la intención; guía de máximo 1 carta por mazo.</li>
+              <li><b>Sol Ring:</b> uno por mazo, no es Game Changer.</li>
+            </ul>
+          </div>
+          <div v-if="deckRows.length" class="bbox plain">
+            <p class="code small">Mazos del perfil</p>
+            <table class="btable sm"><tbody><tr v-for="d in deckRows" :key="d.id">
+              <td><NuxtLink :to="`/mazos/${d.id}`">{{ d.name.split(',')[0] }}</NuxtLink></td>
+              <td class="num">B{{ d.bracket }} · {{ bracketName(d.bracket) }}</td>
+              <td class="code small r" :style="{ color: d.targetBracket && d.bracket > d.targetBracket ? 'var(--wn)' : 'var(--gd)' }">{{ !d.targetBracket ? '' : d.bracket > d.targetBracket ? `sobre su meta B${d.targetBracket}` : 'dentro de su meta' }}</td>
+            </tr></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 7 · Lo que no hace -->
     <section class="card">
       <h2>Lo que la web no decide</h2>
@@ -178,6 +229,17 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
 .terms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .terms > div { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--ln); padding-top: 8px; }
 .tiers { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; }
+.btable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.btable th { font: 700 11px var(--code); text-transform: uppercase; letter-spacing: .05em; color: var(--mu); text-align: left; padding: 0 10px 6px 0; border-bottom: 1px solid var(--ink); }
+.btable td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--ln); }
+.btable.sm { font-size: 13px; } .btable .r { text-align: right; }
+.btable .big { font-size: 20px; } .mk { color: var(--ac); }
+.bcols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 18px; }
+.bcols h3 { margin: 0 0 8px; }
+.bcat { display: grid; grid-template-columns: 190px 1fr; gap: 12px; border-top: 1px solid var(--ln); padding: 8px 0; }
+.bbox { border: 1px solid var(--ink); background: var(--sf); padding: 12px 14px; }
+.bbox.plain { background: none; margin-top: 12px; }
+.bbox .chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
 .kinds { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 8px; justify-items: start; }
 @media (max-width: 800px) {
   .flow { grid-template-columns: 1fr; }
@@ -186,5 +248,7 @@ const ROLES = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wip
   .flow.vert li > :last-child { grid-column: 2; }
   .two { grid-template-columns: 1fr; }
   .terms { grid-template-columns: 1fr 1fr; }
+  .bcols { grid-template-columns: 1fr; }
+  .bcat { grid-template-columns: 1fr; gap: 2px; }
 }
 </style>

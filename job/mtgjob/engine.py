@@ -236,6 +236,12 @@ class Engine:
         la prioridad (un mazo prioridad pesa ×3, así que solo cede si la carta rinde bastante más en el otro)."""
         return donor.id != target.id and donor.role != "intocable"
 
+    def _gc_fits(self, name: str, deck: Deck) -> bool:
+        """Reglas del 14-12-2026: Clash hasta 3 Game Changers sin maná rápido; High-Power hasta 6, 3 de maná rápido."""
+        from .gamechangers import FAST_MANA, allows_gc
+        fast = sum(1 for n in deck.cards if n in FAST_MANA and (self.ctx.cards.get(n) or {}).get("game_changer"))
+        return allows_gc(deck.bracket, self._gc_count(deck), fast, name)
+
     def _completes_two_card_combo(self, name: str, deck: Deck) -> bool:
         return any(c["missing"] == [name] and len(c["cards"]) == 2 for c in deck.combos_almost)
 
@@ -395,7 +401,7 @@ class Engine:
                 if card.get("is_land") or self._over_budget(name, target):
                     continue
                 # Respeta el bracket en que se juega el mazo y no completa combos (no es su estilo).
-                if card.get("game_changer") and (target.bracket <= 2 or (target.bracket == 3 and self._gc_count(target) >= 3)):
+                if card.get("game_changer") and not self._gc_fits(name, target):
                     continue
                 if target.bracket <= 3 and self._completes_two_card_combo(name, target):
                     continue
@@ -601,7 +607,7 @@ class Engine:
                 continue
             if not _legal(card, target) or card.get("is_land") or not direct_mod.category(card) or self._over_budget(name, target):
                 continue
-            if card.get("game_changer") and (target.bracket <= 2 or (target.bracket == 3 and self._gc_count(target) >= 3)):
+            if card.get("game_changer") and not self._gc_fits(name, target):
                 continue
             if target.bracket <= 3 and self._completes_two_card_combo(name, target):
                 continue

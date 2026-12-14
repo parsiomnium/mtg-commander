@@ -17,7 +17,7 @@ const tab = computed(() => (route.query.tab as string) || 'analisis')
 const ROLE_OPTIONS = [['ramp', 'Ramp'], ['robo', 'Robo'], ['removal', 'Removal'], ['wipes', 'Wipes'], ['proteccion', 'Protección'], ['tutores', 'Tutores'], ['counters', 'Counters']]
 const ROLE_LABEL: Record<string, string> = Object.fromEntries(ROLE_OPTIONS)
 const MANA: Record<string, string> = { W: 'Blanco', U: 'Azul', B: 'Negro', R: 'Rojo', G: 'Verde' }
-const LIST_LABEL: Record<string, string> = { game_changers: 'Game Changers', tutores: 'Tutores', turnos_extra: 'Turnos extra', combos_2: 'Combos de 2 cartas', destruccion_tierras: 'Destrucción masiva de tierras' }
+const LIST_LABEL: Record<string, string> = { game_changers: 'Game Changers', mana_rapido: 'Maná rápido permanente', tutores: 'Tutores', turnos_extra: 'Turnos extra', combos_2: 'Combos de 2 cartas', destruccion_tierras: 'Destrucción masiva de tierras' }
 
 const msg = ref(''), err = ref('')
 // Lista de compras: para marcar las cartas que ya están y agregar desde EDHREC
@@ -396,7 +396,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       </label>
       <label class="field inline">Bracket meta
         <select :value="(data.deck as any).targetBracket ?? ''" @change="patchDeck({ targetBracket: Number(($event.target as HTMLSelectElement).value) || null }, 'Bracket meta actualizado')">
-          <option value="">—</option><option v-for="b in [1, 2, 3, 4, 5]" :key="b" :value="b">B{{ b }}</option>
+          <option value="">—</option><option v-for="b in BRACKETS" :key="b.n" :value="b.n">B{{ b.n }} · {{ b.name }}</option>
         </select>
       </label>
       <form class="field inline" @submit.prevent="patchDeck({ maxUsd: Number(maxUsdIn) || null }, maxUsdIn ? `Tope: US$${maxUsdIn} por carta` : 'Sin tope de precio')">
@@ -526,12 +526,16 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <p class="small muted">Probabilidad exacta en {{ library }} cartas. Turno 4 = 11 cartas vistas (7 + 1 por turno; en mesa multijugador se roba desde el turno 1). Sin mulligan.</p>
         </section>
         <section class="card">
-          <h2>Bracket oficial {{ official ?? '—' }}</h2>
-          <p class="small muted">Solo cuenta los criterios oficiales; no mide la sinergia ni lo fuerte que rinde el mazo.</p>
+          <h2>Bracket oficial {{ official ?? '—' }}<template v-if="official"> · {{ bracketName(official) }}</template></h2>
+          <p class="small muted">Solo cuenta los criterios oficiales; no mide la sinergia ni lo fuerte que rinde el mazo. Reglas al {{ BRACKET_RULES_AT }} · <NuxtLink to="/como-funciona#brackets">Ver reglas de las brackets ›</NuxtLink></p>
+          <p v-if="(data.deck as any).targetBracket && official && official > (data.deck as any).targetBracket" class="note warn">Meta del mazo: B{{ (data.deck as any).targetBracket }} · {{ bracketName((data.deck as any).targetBracket) }}. Hoy queda en B{{ official }} por lo que se indica abajo.</p>
           <p v-if="!data.bracket" class="note warn">Se calcula en el próximo job diario.</p>
           <div v-for="c in data.bracket?.criteria ?? []" :key="c.key" class="line">
             <div class="between"><span>{{ c.label }}</span><b class="num" :style="{ color: c.count && c.key !== 'tutores' ? 'var(--wn)' : 'var(--gd)' }">{{ c.count }}</b></div>
-            <span v-if="c.cards.length" class="small muted">{{ c.cards.join(', ') }}</span>
+            <span v-if="c.cards.length && !c.categories" class="small muted">{{ c.cards.join(', ') }}</span>
+            <span v-else-if="c.cards.length" class="gcl">
+              <span v-for="n in c.cards" :key="n" class="small"><b>{{ n }}</b> <span class="tag" :style="{ color: c.categories[n]?.startsWith('Maná rápido') ? 'var(--wn)' : undefined }">{{ c.categories[n] ?? '—' }}</span></span>
+            </span>
           </div>
           <p v-for="r in data.bracket?.reasons ?? []" :key="r" class="small muted">· {{ r }}</p>
           <div class="line">
@@ -594,14 +598,14 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <h2>Llevarlo a bracket</h2>
           <span class="row" style="gap: 14px">
             <span class="seg" role="radiogroup" aria-label="Bracket objetivo">
-              <button v-for="b in ['2', '3', '4']" :key="b" type="button" role="radio" :aria-checked="target === b" :class="{ on: target === b }" @click="target = b; planTab = ''">B{{ b }}</button>
+              <button v-for="b in ['2', '3', '4']" :key="b" type="button" role="radio" :aria-checked="target === b" :class="{ on: target === b }" :title="bracketName(Number(b))" @click="target = b; planTab = ''">B{{ b }}</button>
             </span>
             <InfoTip label="Qué es este plan">Qué sacar o agregar para cumplir los criterios oficiales del bracket elegido, sin importar la sinergia. Lo que se puede agregar sale de las cartas más jugadas con este comandante en EDHREC; nunca incluye piezas de combo.</InfoTip>
           </span>
         </div>
         <div v-if="plan" class="row" style="gap: 8px">
           <span v-if="!removeLists.length && target !== '4'" class="tag" :style="{ color: colors.accent }">✓ Ya cumple B{{ target }}</span>
-          <span v-if="plan.gc_slots != null && target !== '2'" class="tag">Game Changers {{ data.bracketPlan.current.game_changers }} / {{ target === '3' ? 3 : '∞' }}</span>
+          <span v-if="plan.gc_slots != null && target !== '2'" class="tag">Game Changers {{ data.bracketPlan.current.game_changers }} / {{ GC_LIMIT[target] ?? '∞' }}</span>
           <span class="tag" :style="{ color: removeLists.length ? 'var(--wn)' : undefined }">Sacar: {{ removeLists.length ? removeLists.reduce((n: number, [, l]: any) => n + l.length, 0) : 'nada' }}</span>
         </div>
         <nav v-if="planTabs.length" class="ptabs ptabs-sm" aria-label="Listas del plan">
@@ -1192,4 +1196,6 @@ details[open] .lnk { visibility: hidden; }
 .gopen:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
 .nameb { all: unset; cursor: zoom-in; text-decoration: underline dotted; text-underline-offset: 3px; }
 .nameb:focus-visible { outline: 2px solid var(--ac); }
+.gcl { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.gcl .tag { font-size: 10px; }
 </style>
