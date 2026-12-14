@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BRACKETS, BRACKET_RULES_AT, GC_LIMIT, bracketName } from '~/utils/brackets'
 const route = useRoute()
 const id = computed(() => route.params.id as string)
 const { data, refresh, error: loadError } = await useApi(() => `/api/decks/${id.value}`)

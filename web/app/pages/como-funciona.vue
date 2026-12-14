@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Guía visual: de dónde salen los datos, qué calcula el análisis y cómo se arma cada sugerencia.
+import { BRACKETS, BRACKET_RULES_AT, BRACKET_URL, GC_ADDED, GC_CATEGORIES, GC_REMOVED, bracketName } from '~/utils/brackets'
 useHead({ title: 'Cómo funciona' })
 const STEPS = [
   { n: '01', t: 'Datos', d: 'Scryfall (texto y funciones de cada carta), EDHREC (qué juegan los mazos de cada comandante), Commander Spellbook (combos), Card Kingdom (precios) y la colección cargada.' },
