@@ -35,6 +35,8 @@ def edit_deck(pipe, user: str, deck_prefix: str, add: list[str], remove: list[st
     def real(raw: str) -> str | None:
         if raw in cache:
             return cache[raw]
+        if raw in BASICS:  # las básicas no están en la tabla de cartas
+            return raw
         n = known.get(raw.lower())  # nombre en inglés ya conocido: sin consultar Scryfall
         if not n:
             name = pipe.src.name_from_printed(raw, "es") or raw
