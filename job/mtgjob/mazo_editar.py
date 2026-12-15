@@ -30,12 +30,21 @@ def edit_deck(pipe, user: str, deck_prefix: str, add: list[str], remove: list[st
             main[r["name"]] = main.get(r["name"], 0) + int(r["quantity"])
     known = {n.lower(): n for n in pipe.card_rows()}
 
+    cache: dict[str, str | None] = {}
+
     def real(raw: str) -> str | None:
-        name = pipe.src.name_from_printed(raw, "es") or raw
-        if name.lower() not in known:
-            pipe.fetch_missing({name})
-            known.update({n.lower(): n for n in pipe.card_rows()})
-        return known.get(name.lower())
+        if raw in cache:
+            return cache[raw]
+        n = known.get(raw.lower())  # nombre en inglés ya conocido: sin consultar Scryfall
+        if not n:
+            name = pipe.src.name_from_printed(raw, "es") or raw
+            n = known.get(name.lower())
+            if not n:
+                pipe.fetch_missing({name})
+                known.update({x.lower(): x for x in pipe.card_rows()})
+                n = known.get(name.lower())
+        cache[raw] = n
+        return n
 
     out: list[str] = []
     if replace:  # la lista nueva reemplaza todo el mazo (menos el comandante): sale lo que no viene
