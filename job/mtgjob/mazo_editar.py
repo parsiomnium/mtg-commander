@@ -9,7 +9,7 @@ from __future__ import annotations
 BASICS = {"Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"}
 
 
-def edit_deck(pipe, user: str, deck_prefix: str, add: list[str], remove: list[str], note: str) -> list[str]:
+def edit_deck(pipe, user: str, deck_prefix: str, add: list[str], remove: list[str], note: str, replace: bool = False) -> list[str]:
     from .lotes import pipe_now
     db = pipe.db
     uid = next((r["id"] for r in db.query("SELECT id FROM users WHERE slug = ?", [user])), None)
@@ -38,6 +38,21 @@ def edit_deck(pipe, user: str, deck_prefix: str, add: list[str], remove: list[st
         return known.get(name.lower())
 
     out: list[str] = []
+    if replace:  # la lista nueva reemplaza todo el mazo (menos el comandante): sale lo que no viene
+        keep: dict[str, int] = {}
+        for raw in add:
+            n = real(raw)
+            if n:
+                keep[n] = keep.get(n, 0) + 1
+        remove = []
+        for n, q in main.items():
+            extra = q - (keep.get(n, 0) if n in BASICS else min(1, keep.get(n, 0)))
+            remove += [n] * max(0, extra)
+        add = [raw for raw in add if (real(raw) or raw) not in main or (real(raw) in BASICS)]
+        for n in BASICS:  # básicas: solo la diferencia
+            have = main.get(n, 0)
+            want = keep.get(n, 0)
+            add = [a for a in add if real(a) != n] + [n] * max(0, want - have)
     added: dict[str, int] = {}
     removed: dict[str, int] = {}
     for raw in remove:

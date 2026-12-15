@@ -19,6 +19,10 @@ on:
         description: Motivo
         required: false
         default: Cambio pedido por chat
+      reemplazar:
+        description: La lista de «entra» reemplaza el mazo completo (menos el comandante)
+        type: boolean
+        default: false
       usuario:
         description: Perfil
         required: false
@@ -40,6 +44,7 @@ jobs:
       ENTRA: ${{ inputs.entra }}
       SALE: ${{ inputs.sale }}
       NOTA: ${{ inputs.nota }}
+      REEMPLAZAR: ${{ inputs.reemplazar }}
       USUARIO: ${{ inputs.usuario }}
     steps:
       - name: Detectar la cuenta de Cloudflare
@@ -54,4 +59,4 @@ jobs:
           python-version: '3.12'
       - name: Editar mazo
         working-directory: job
-        run: python -m mtgjob mazo --mazo "$MAZO" --usuario "$USUARIO" --entra "$ENTRA" --sale "$SALE" --nota "$NOTA"
+        run: python -m mtgjob mazo --mazo "$MAZO" --usuario "$USUARIO" --entra "$ENTRA" --sale "$SALE" --nota "$NOTA" $([ "$REEMPLAZAR" = "true" ] && echo --reemplazar)
