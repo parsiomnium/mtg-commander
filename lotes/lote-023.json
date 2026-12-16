@@ -1,0 +1,72 @@
+{
+ "user": "jaz",
+ "label": "Lote 23 · Cartas nuevas 16-12",
+ "photos": 1,
+ "note": "10 básicas LTR de arte completo + 6 cartas.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 3,
+   "raw": "Island",
+   "name": "Island",
+   "note": "LTR arte completo (mapa)"
+  },
+  {
+   "photo": 1,
+   "quantity": 2,
+   "raw": "Mountain",
+   "name": "Mountain",
+   "note": "LTR arte completo (mapa)"
+  },
+  {
+   "photo": 1,
+   "quantity": 2,
+   "raw": "Swamp",
+   "name": "Swamp",
+   "note": "LTR arte completo (mapa)"
+  },
+  {
+   "photo": 1,
+   "quantity": 3,
+   "raw": "Plains",
+   "name": "Plains",
+   "note": "LTR arte completo (mapa)"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Path to Exile",
+   "name": "Path to Exile"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Ajani's Welcome",
+   "name": "Ajani's Welcome"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Paisaje urbano bullicioso",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Spore Frog",
+   "name": "Spore Frog"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Nature's Chant",
+   "name": "Nature's Chant"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Sling-Gang Lieutenant",
+   "name": "Sling-Gang Lieutenant"
+  }
+ ]
+}
