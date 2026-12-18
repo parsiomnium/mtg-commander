@@ -1,0 +1,98 @@
+{
+ "user": "jaz",
+ "label": "Lote 24 · Cartas nuevas 18-12",
+ "photos": 1,
+ "note": "15 cartas (DFT y El Hobbit). Detention Chariot ×2 (una sin borde).",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "District Mascot",
+   "name": "District Mascot"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Detention Chariot",
+   "name": "Detention Chariot"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Caelorna, Coral Tyrant",
+   "name": "Caelorna, Coral Tyrant"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Detention Chariot",
+   "name": "Detention Chariot"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Point the Way",
+   "name": "Point the Way"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Cursecloth Wrappings",
+   "name": "Cursecloth Wrappings"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Carrion Cruiser",
+   "name": "Carrion Cruiser"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Greasewrench Goblin",
+   "name": "Greasewrench Goblin"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Veteran Beastrider",
+   "name": "Veteran Beastrider"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Wickerfolk Indomitable",
+   "name": "Wickerfolk Indomitable"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Glóin el Formidable",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Acertijos en las tinieblas",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Cazador de las nieves",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "El huargo jefe",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Araña gorda y vieja que no me ve",
+   "lang": "es"
+  }
+ ]
+}
