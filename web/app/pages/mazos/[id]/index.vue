@@ -115,8 +115,9 @@ const setKeep = (card: string, keep: boolean) => act(async () => {
 const PIP: Record<string, string> = { W: '#D9A400', U: '#1F3BFF', B: '#6A2FD6', R: '#FF4A1C', G: '#2FA52A' }
 const tierDot = (t: number | null) => (t == null ? '◆' : t === 1 ? '●' : t === 4 ? '○' : '◐')
 const tierColor = (t: number | null) => (t === 4 ? 'var(--wn)' : t === 3 ? '#C98A00' : t == null ? 'var(--ink)' : 'var(--gd)')
-const after = (col: string) => (data.value as any)?.manaPlan?.after?.colors?.[col] ?? 0
-const landsAfter = computed(() => (data.value as any)?.manaPlan?.after?.lands ?? 0)
+// Los cambios de maná de la fórmula ya no se muestran (los recomienda Claude en Avisos): sin «→ N» ni «ver cambios»
+const after = (_col: string) => 0
+const landsAfter = computed(() => 0)
 const cardImg = (c: any) => (c.oracleId ? `/img/small/${c.oracleId}` : basicImg(c.name))
 const manaModalList = ref<any[]>([]), manaModalIdx = ref(-1)
 function openMana(c: any) {
