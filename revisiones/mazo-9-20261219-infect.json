@@ -1,0 +1,6 @@
+{"extends": "mazo-9-20261219.json",
+ "remove_items": [{"in": "Terminate", "out": "Phyrexian Juggernaut"}],
+ "items": [
+  {"kind": "cambio", "in": "Terminate", "out": "Exotic Orchard", "src": "libre", "area": "removal", "short": "removal de 2 sin tocar criaturas con infectar", "reason": "Siguiendo la regla de este mazo (las criaturas con infectar no salen por cartas de otro tipo): el removal sale de una tierra. Con 38 tierras y curva baja, Exotic Orchard es la menos segura. Terminate quita cualquier criatura por {B}{R}."},
+  {"kind": "nota", "area": "robo", "short": "Regla: criaturas con infectar no se cambian por robo", "reason": "Gix y Massacre Girl se rechazaron por eso. Las próximas revisiones solo sacan cartas que no tengan infectar."}
+ ]}

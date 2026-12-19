@@ -44,6 +44,9 @@ def import_dir(pipe, folder: str | Path) -> int:
                 say(f"{f.name}: no existe la revisión {data['extends']}")
                 continue
             rid = base[0]["id"]
+            for r in data.get("remove_items") or []:   # quitar puntos pendientes que ya no aplican
+                db.execute("DELETE FROM review_items WHERE review_id = ? AND status = 'pendiente' AND COALESCE(card_in,'') = ? AND COALESCE(card_out,'') = ?",
+                           [rid, r.get("in") or "", r.get("out") or ""])
             for card, area in (data.get("set_area") or {}).items():
                 db.execute("UPDATE review_items SET area = ? WHERE review_id = ? AND (card_in = ? OR card_out = ?)", [area, rid, card, card])
             start = db.query("SELECT COALESCE(MAX(pos), 0) AS p FROM review_items WHERE review_id = ?", [rid])[0]["p"]
