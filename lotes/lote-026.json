@@ -1,0 +1,116 @@
+{
+ "user": "jaz",
+ "label": "Lote 26 · Sobres El Hobbit 19-12",
+ "photos": 1,
+ "note": "18 cartas de El Hobbit en español.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Fíli el Hallasendas",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Gandalf, Fin de los Trasgos",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "La Piedra del Arca",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Abajo en el valle",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Dwalin, maestro de armas",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "La Montaña Solitaria",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Por la entrada del bosque",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Devorador de la tierra desértico",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "El Señor de las Águilas",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Bofur, guardián fidedigno",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "El Gran Trasgo",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Recua de ponis",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Bombur, soñador apacible",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Thorin Escudo de Roble",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Thranduil, señor del sindarin",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Dáin, señor de las Colinas de Hierro",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Galion, mayordomo del Rey Elfo",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Bardo el Arquero",
+   "lang": "es"
+  }
+ ]
+}
