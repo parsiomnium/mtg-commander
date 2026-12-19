@@ -1,6 +1,6 @@
 // Vista previa de una lista pegada: qué entra, qué sale y qué cartas no se reconocen. No guarda nada del mazo.
 export default defineEventHandler(async (event) => {
-  const me = await requireAdmin(event)
+  await requireAdmin(event)
   const body = await readBody<{ text: string, deckId?: number }>(event)
   if (body?.deckId) await requireDeckOwner(event, Number(body.deckId))
   const { parsed, renamed } = await parseAndResolve(event, body?.text ?? '')
@@ -16,9 +16,9 @@ export default defineEventHandler(async (event) => {
   const wanted = new Set(names)
   const where = names.length ? (await all<{ name: string, deck: string }>(event, `
     SELECT dc.name, d.name AS deck FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id
-    WHERE d.user_id = ? AND d.id != ?`, me.id, body.deckId ?? 0)).filter(w => wanted.has(w.name)) : []
+    WHERE d.id != ?`, body.deckId ?? 0)).filter(w => wanted.has(w.name)) : []
   const free = names.length ? (await all<{ card_name: string, free_qty: number }>(event,
-    'SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0', me.id)).filter(f => wanted.has(f.card_name)) : []
+    'SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0', COL)).filter(f => wanted.has(f.card_name)) : []
   return {
     commanders: parsed.commanders, total: parsed.total, ignored: parsed.ignored, unparsed: parsed.unparsed,
     notFound, renamed, added, removed, isNew: !body.deckId,

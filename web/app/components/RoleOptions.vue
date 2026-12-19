@@ -23,14 +23,12 @@ const { open: openView } = useCardView()
 const view = (o: any) => openView({ ...o, deckId: Number(props.deckId) }, rows.value.map((r: any) => ({ ...r, deckId: Number(props.deckId) })))
 const err = ref('')
 async function dislike(name: string) {
-  if (!props.canEdit) return me.value?.user ? undefined : navigateTo({ path: '/editar', query: { volver: route.fullPath } })
   err.value = ''
   try { await adminCall('/api/admin/prefs', { method: 'PUT', body: { card: name, pref: 'no_me_gusta' } }); await refresh() } catch (e: any) { err.value = e.message }
 }
 // Traer una carta propia al mazo: libre o desde otro mazo (ese queda con el espacio libre); elige qué sale.
 const bring = ref<any>(null), bringFrom = ref<number | null>(null), bringOut = ref(''), outNames = ref<string[]>([]), bringBusy = ref(false), okMsg = ref('')
 async function startBring(o: any) {
-  if (!props.canEdit) return navigateTo({ path: '/editar', query: { volver: route.fullPath } })
   bring.value = o; bringOut.value = ''; okMsg.value = ''; err.value = ''
   bringFrom.value = o.free ? null : (o.deckIds?.[0] ?? null)
   if (!outNames.value.length) { try { outNames.value = (await $fetch<any>(`/api/decks/${props.deckId}/names`)).names } catch { outNames.value = [] } }

@@ -33,6 +33,7 @@ def collect(pipe, uid: int, lines: list[str]) -> list[str]:
 
 
 def set_status(pipe, user: str, estado: str, lines: list[str]) -> list[str]:
+    user = "jaz"  # compras y colección son compartidas: siempre la persona 1
     from .lotes import pipe_now
     if estado == "ya_en_coleccion":  # llegaron y ya se sumaron por otro lado (lote): solo esconde el botón
         uid = next((r["id"] for r in pipe.db.query("SELECT id FROM users WHERE slug = ?", [user])), None)

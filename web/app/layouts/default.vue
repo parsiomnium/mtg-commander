@@ -24,14 +24,12 @@ const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: an
       </nav>
       <span v-if="total" class="code muted value">Colección {{ fmtClp(total) }}</span>
       <div class="row tools">
-        <label v-if="(me?.users?.length ?? 0) > 1" class="code tl prof" title="Perfil que estás mirando">
+        <label v-if="(me?.users?.length ?? 0) > 1" class="code tl prof" title="Perfil">
           <span class="sr">Perfil</span>
           <select :value="me?.viewing?.slug" @change="viewProfile(($event.target as HTMLSelectElement).value)">
-            <option v-for="u in me?.users" :key="u.slug" :value="u.slug">{{ u.name }}{{ u.id === me?.user?.id ? ' (tú)' : '' }}</option>
+            <option v-for="u in me?.users" :key="u.slug" :value="u.slug">{{ u.name }}</option>
           </select>
         </label>
-        <NuxtLink v-if="!me?.user" to="/editar" class="code tl">Entrar</NuxtLink>
-        <button v-else-if="!me?.admin" type="button" class="code tl linkish" @click="viewProfile(me.user.slug)">Ir a mi perfil</button>
         <NuxtLink to="/como-funciona" class="code tl hide-sm">Cómo funciona</NuxtLink>
         <NuxtLink to="/ajustes" class="code tl" aria-label="Ajustes"><Icon name="ajustes" /></NuxtLink>
       </div>

@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
   const out = it.card_out && it.kind !== 'entra' ? it.card_out as string : null
   if (add && it.src === 'compra') {
     await run(event, 'INSERT INTO wishlist (user_id, card_name, deck_id, note, created_at, base_usd) VALUES (?,?,?,?,?,(SELECT usd FROM prices WHERE card_name = ?)) ON CONFLICT(user_id, card_name) DO NOTHING',
-      me.id, add, it.deck_id, `Revisión de Claude${out ? ` · por ${out}` : ''}`, now, add)
+      COL, add, it.deck_id, `Revisión de Claude${out ? ` · por ${out}` : ''}`, now, add)
     await run(event, "UPDATE review_items SET status = 'en_compras', answered_at = ? WHERE id = ?", now, itemId)
     return { ok: true, reminder: `${add} quedó en Compras. Cuando llegue, se hace el cambio${out ? ` por ${out}` : ''}.` }
   }

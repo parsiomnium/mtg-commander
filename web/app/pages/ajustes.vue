@@ -17,25 +17,7 @@ const msg = ref(''), err = ref('')
 const { data: prefs, refresh: refreshPrefs } = await useApi('/api/prefs', { default: () => ({ prefs: [] as any[] }) })
 async function undo(card: string) {
   msg.value = ''; err.value = ''
-  if (!me.value?.admin) return navigateTo({ path: '/editar', query: { volver: '/ajustes' } })
   try { await adminCall('/api/admin/prefs', { method: 'PUT', body: { card, pref: null } }); await refreshPrefs() } catch (e: any) { err.value = e.message }
-}
-// Perfiles (solo la administradora invita)
-const inviteName = ref(''), copied = ref('')
-async function invite() {
-  msg.value = ''; err.value = ''
-  try { const r = await adminCall<any>('/api/admin/users', { body: { name: inviteName.value } }); inviteName.value = ''; await refresh(); copy(r.path) } catch (e: any) { err.value = e.message }
-}
-async function cancelInvite(id: number) {
-  try { await adminCall(`/api/admin/users/${id}`, { method: 'DELETE' }); await refresh() } catch (e: any) { err.value = e.message }
-}
-function copy(path: string) {
-  const url = (import.meta.client ? window.location.origin : '') + path
-  navigator.clipboard?.writeText(url).then(() => { copied.value = path }, () => {})
-}
-async function save() {
-  msg.value = ''; err.value = ''
-  try { await adminCall('/api/admin/settings', { method: 'PUT', body: { ...form } }); msg.value = 'Guardado. Rige desde el próximo job diario.'; await refresh() } catch (e: any) { err.value = e.message }
 }
 </script>
 
@@ -45,21 +27,12 @@ async function save() {
     <NuxtLink to="/como-funciona" class="code">Cómo funciona la web →</NuxtLink>
     <section class="card">
       <h2>Perfiles</h2>
-      <p class="small muted">Todos los perfiles se pueden mirar; cada persona edita solo lo suyo. Máximo {{ me?.maxUsers }}.</p>
+      <p class="small muted">Dos perfiles, sin clave: cualquiera puede mirar y editar los dos. La colección y las compras son compartidas; los mazos son de cada perfil.</p>
       <table>
         <tbody>
-          <tr v-for="u in me?.users" :key="u.id"><td><b>{{ u.name }}</b><span class="small muted"> · {{ u.slug }}</span></td><td class="code muted r">{{ u.id === me?.user?.id ? 'tú' : '' }}</td></tr>
-          <tr v-for="p in me?.pending" :key="p.id">
-            <td><b>{{ p.name }}</b><span class="small muted"> · invitación pendiente</span></td>
-            <td class="r"><button class="btn link code" type="button" @click="copy(p.path)">{{ copied === p.path ? 'Copiado ✓' : 'Copiar enlace' }}</button> <button class="btn link code" type="button" @click="cancelInvite(p.id)">Anular</button></td>
-          </tr>
+          <tr v-for="u in me?.users" :key="u.id"><td><b>{{ u.name }}</b><span class="small muted"> · {{ u.slug }}</span></td></tr>
         </tbody>
       </table>
-      <form v-if="me?.owner && (me.users.length + me.pending.length) < me.maxUsers" class="row" @submit.prevent="invite">
-        <input v-model="inviteName" placeholder="Nombre de la persona" maxlength="40" required>
-        <button class="btn primary" type="submit">Invitar</button>
-      </form>
-      <p v-if="me?.owner" class="small muted">El enlace se copia al invitar: mándaselo tú. Con él crea su clave y entra.</p>
     </section>
     <section class="card">
       <h2>Motor de sugerencias</h2>

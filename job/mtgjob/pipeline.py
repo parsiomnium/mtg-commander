@@ -523,11 +523,11 @@ class Pipeline:
         meta = {r["slug"]: {"num_decks": r["num_decks"], "role_avgs": json.loads(r["role_avgs"])}
                 for r in self.db.query("SELECT * FROM edhrec_commander")}
         uid = user_id if user_id is not None else 1
-        inventory = {r["card_name"]: r for r in self.db.query("SELECT * FROM inventory WHERE user_id = ?", [uid])}
+        inventory = {r["card_name"]: r for r in self.db.query("SELECT * FROM inventory WHERE user_id = 1")}
         prices = {r["card_name"]: {"usd": r["usd"], "source": r["source"]}
                   for r in self.db.query("SELECT * FROM prices")}
         disliked = {r["card_name"] for r in self.db.query(
-            "SELECT card_name FROM card_prefs WHERE pref = 'no_me_gusta' AND user_id = ?", [uid])}
+            "SELECT card_name FROM card_prefs WHERE pref = 'no_me_gusta' AND user_id = 1")}
         theme_names = {(r["slug"], r["theme"]): r["name"] for r in self.db.query("SELECT slug, theme, name FROM edhrec_themes")}
         deck_themes: dict[int, list[str]] = {}
         for r in self.db.query("SELECT deck_id, theme FROM deck_themes"):

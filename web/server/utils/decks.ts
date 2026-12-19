@@ -49,7 +49,7 @@ export async function saveDeckVersion(event: H3Event, input: SaveInput) {
   // La persona 1 mantiene sus enlaces; las demás llevan prefijo para no chocar.
   const slug = (input.userId === 1 ? '' : `u${input.userId}-`) + slugify(parsed.commanders[0]!)
   let deck = input.deckId
-    ? await first<DeckRow>(event, 'SELECT * FROM decks WHERE id = ? AND user_id = ?', input.deckId, input.userId)
+    ? await first<DeckRow>(event, 'SELECT * FROM decks WHERE id = ?', input.deckId)
     : await first<DeckRow>(event, 'SELECT * FROM decks WHERE slug = ? AND user_id = ?', slug, input.userId)
   const old = deck ? await currentList(event, deck.id) : {}
   const changes = diffCards(old, allCards(parsed))
@@ -89,11 +89,11 @@ export async function saveDeckVersion(event: H3Event, input: SaveInput) {
     for (const [n, q] of Object.entries(changes.removed)) {
       if (BASIC_LANDS.has(n)) continue
       stmts.push({ sql: `INSERT INTO inventory (user_id, card_name, free_qty, known, source, updated_at) VALUES (?,?,?,1,'salida',?)
-        ON CONFLICT(user_id, card_name) DO UPDATE SET free_qty = inventory.free_qty + excluded.free_qty, known = 1, updated_at = excluded.updated_at`, params: [input.userId, n, q, ts] })
+        ON CONFLICT(user_id, card_name) DO UPDATE SET free_qty = inventory.free_qty + excluded.free_qty, known = 1, updated_at = excluded.updated_at`, params: [COL, n, q, ts] })
     }
     for (const [n, q] of Object.entries(changes.added)) {
       if (BASIC_LANDS.has(n)) continue
-      stmts.push({ sql: 'UPDATE inventory SET free_qty = MAX(0, free_qty - ?), updated_at = ? WHERE user_id = ? AND card_name = ? AND free_qty > 0', params: [q, ts, input.userId, n] })
+      stmts.push({ sql: 'UPDATE inventory SET free_qty = MAX(0, free_qty - ?), updated_at = ? WHERE user_id = ? AND card_name = ? AND free_qty > 0', params: [q, ts, COL, n] })
     }
   }
   stmts.push({ sql: 'UPDATE decks SET current_version_id = ?, color_identity = COALESCE(NULLIF(?, \'\'), color_identity), updated_at = ? WHERE id = ?', params: [vid, identity, ts, deck.id] })

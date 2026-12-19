@@ -1,10 +1,9 @@
 // Revisar y aplicar un lote: { action: 'item', itemId, name?, quantity?, removed? } | 'agregar' | 'deshacer' | 'descartar'
 export default defineEventHandler(async (event) => {
-  const me = await requireAdmin(event)
+  await requireAdmin(event)
   const id = Number(getRouterParam(event, 'id'))
   const lote = await first<any>(event, 'SELECT * FROM import_batches WHERE id = ?', id)
   if (!lote) throw createError({ statusCode: 404, statusMessage: 'Lote no encontrado' })
-  if (lote.user_id !== me.id) throw createError({ statusCode: 403, statusMessage: 'Ese lote es de otro perfil' })
   const body = await readBody<{ action: string, itemId?: number, name?: string, quantity?: number, removed?: boolean }>(event)
   const ts = nowIso()
 
@@ -45,11 +44,11 @@ export default defineEventHandler(async (event) => {
     if (open?.n) throw createError({ statusCode: 409, statusMessage: `Quedan ${open.n} por revisar: elige la carta o quítala del lote` })
     // De a 16 cartas por sentencia (límite de 100 parámetros) y todo en una sola llamada a la base
     const stmts = insertMany('inventory', ['user_id', 'card_name', 'free_qty', 'known', 'source', 'updated_at'],
-      items.map(i => [me.id, i.card_name, i.q, 1, 'importacion', ts]),
+      items.map(i => [COL, i.card_name, i.q, 1, 'importacion', ts]),
       'ON CONFLICT(user_id, card_name) DO UPDATE SET free_qty = inventory.free_qty + excluded.free_qty, known = 1, updated_at = excluded.updated_at')
     stmts.push({ sql: "UPDATE import_batches SET status = 'agregado', applied_at = ? WHERE id = ?", params: [ts, id] })
     stmts.push({ sql: "INSERT INTO collection_log (user_id, kind, delta, batch_id, note, created_at) VALUES (?, 'lote', ?, ?, ?, ?)",
-      params: [me.id, total, id, `${lote.label}: ${items.length} cartas distintas`, ts] })
+      params: [COL, total, id, `${lote.label}: ${items.length} cartas distintas`, ts] })
     await runBatches(event, stmts)
     const analysis = await requestAnalysis(event)
     return { ok: true, added: total, distinct: items.length, analysis }
@@ -57,10 +56,10 @@ export default defineEventHandler(async (event) => {
 
   if (body.action === 'deshacer') {
     if (lote.status !== 'agregado') throw createError({ statusCode: 409, statusMessage: 'Solo se deshace un lote agregado' })
-    const stmts = items.map(i => ({ sql: 'UPDATE inventory SET free_qty = MAX(0, free_qty - ?), updated_at = ? WHERE user_id = ? AND card_name = ?', params: [i.q, ts, me.id, i.card_name] }))
+    const stmts = items.map(i => ({ sql: 'UPDATE inventory SET free_qty = MAX(0, free_qty - ?), updated_at = ? WHERE user_id = ? AND card_name = ?', params: [i.q, ts, COL, i.card_name] }))
     stmts.push({ sql: "UPDATE import_batches SET status = 'deshecho' WHERE id = ?", params: [id] })
     stmts.push({ sql: "INSERT INTO collection_log (user_id, kind, delta, batch_id, note, created_at) VALUES (?, 'deshacer', ?, ?, ?, ?)",
-      params: [me.id, -total, id, `Deshecho ${lote.label}`, ts] })
+      params: [COL, -total, id, `Deshecho ${lote.label}`, ts] })
     await runBatches(event, stmts)
     return { ok: true, removed: total }
   }

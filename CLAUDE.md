@@ -67,7 +67,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Lift de EDHREC: mostrarlo cuando EDHREC lo active en las páginas de comandante (hoy solo en páginas de carta).
 - Pasos de combos quedan en inglés (como los publica Commander Spellbook).
 
-## Perfiles (migración 0006)
+## Perfiles (migración 0006) — reemplazado el 19-12-2026, ver «Dos perfiles» abajo
 - Máximo 5 personas (`users`). Todo es público: cualquiera mira cualquier perfil (selector arriba, cookie `mtg_ver` o `?u=slug`). Cada persona edita solo lo suyo.
 - Jaz = usuario 1, administradora (invita desde Ajustes → enlace `/invitacion?t=…` que ella envía; ajustes del motor y corrección de funciones de cartas son globales y solo suyos).
 - Por persona: `decks.user_id`, `inventory`, `wishlist`, `card_prefs` (clave `user_id, card_name`). Slugs de otras personas llevan prefijo `u{id}-`.
@@ -174,3 +174,9 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Flujo de Claude: 1) `contexto.yml` con mazo=pendientes (pedidos y novedades) o mazo=<id> (lista con texto y EDHREC, historial, partidas, bitácora, revisiones y rechazos previos, colección libre, muy jugadas). 2) Escribir `revisiones/mazo-<id>-<AAAAMMDD>.json` ({deck, summary, questions, items:[{kind,in,out,src,short,reason}], replaces opcional + git rm del archivo reemplazado) y hacer push: `revisiones.yml` la carga y cierra los pedidos.
 - Reglas al revisar: entender qué hace cada carta con el comandante y la estrategia (no sacar por % de EDHREC), respetar FIJAS, «no lo juego», rechazos previos y cartas que no le gustan; priorizar colección libre; textos en tono neutro, sin «tú».
 - Tarea programada «Revisiones de mazos (Manálisis)» (16:47 y 22:47 Santiago): atiende los pedidos del botón; los domingos también revisa mazos con novedades (máx. 3).
+
+## Dos perfiles, sin clave (19-12-2026)
+- Solo Jaz (id 1) y Kshu (id 2). **Sin contraseña ni sesión**: cualquiera con la URL mira y edita los dos perfiles (elegido por Jaz: «completamente abierto»). Se quitaron login, invitaciones, `/editar`, `/invitacion` y el tope de 5.
+- `utils/auth.ts`: `viewUser` (?u=slug → cookie `mtg_ver` → primera persona); `currentUser`/`requireAdmin`/`requireOwner` devuelven el perfil mirado; `requireDeckOwner` solo exige que el mazo exista. `/api/me` siempre `admin: true`.
+- **Colección compartida**: constante `COL = 1` (utils/auth.ts). Inventario, compras (`wishlist`), `card_prefs`, `collection_log` y lotes se leen/escriben siempre con `user_id = 1`; los mazos de ambos perfiles cuentan en Colección (en mazos, repetidas), Compras y fichas. Los mazos siguen siendo de cada perfil. En el job: `build_engine` lee inventario y «no me gusta» de la persona 1; `compras.py` fuerza `jaz`; `mazo_editar.py` ajusta inventario de la persona 1.
+- Los comandos del job siguen aceptando `--usuario` para decidir de quién es un mazo nuevo (precon-nuevo).

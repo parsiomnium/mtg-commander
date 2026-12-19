@@ -111,14 +111,14 @@ def edit_deck(pipe, user: str, deck_prefix: str, add: list[str], remove: list[st
                    [deck["id"], vid, n, q, note, ts])
         if n not in BASICS:
             db.execute("UPDATE inventory SET free_qty = MAX(0, free_qty - ?), updated_at = ? WHERE user_id = ? AND card_name = ? AND free_qty > 0",
-                       [q, ts, uid, n])
+                       [q, ts, 1, n])  # colección compartida: siempre la persona 1
     for n, q in removed.items():
         db.execute("INSERT INTO changes (deck_id, version_id, card_name, direction, quantity, reason, created_at) VALUES (?,?,?,'out',?,?,?)",
                    [deck["id"], vid, n, q, note, ts])
         if n not in BASICS:
             db.execute("INSERT INTO inventory (user_id, card_name, free_qty, known, source, updated_at) VALUES (?,?,?,1,'salida',?) "
                        "ON CONFLICT(user_id, card_name) DO UPDATE SET free_qty = inventory.free_qty + excluded.free_qty, known = 1, updated_at = excluded.updated_at",
-                       [uid, n, q, ts])
+                       [1, n, q, ts])
     db.execute("UPDATE decks SET current_version_id = ?, updated_at = ? WHERE id = ?", [vid, ts, deck["id"]])
     db.execute("INSERT INTO settings (key, value) VALUES ('analysis_requested', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [ts])
     total = sum(main.values()) + len(commanders)

@@ -5,7 +5,6 @@ const TYPES: Record<string, string> = { criatura: 'Creature', instantaneo: 'Inst
 const ROLES = ['ramp', 'robo', 'removal', 'wipes', 'proteccion', 'tutores', 'counters']
 
 export default defineEventHandler(async (event) => {
-  const view = await viewUser(event)
   const qs = getQuery(event)
   const tab = (TABS as readonly string[]).includes(String(qs.tab)) ? String(qs.tab) : 'libres'
   const q = String(qs.q ?? '').trim().slice(0, 60)
@@ -14,11 +13,11 @@ export default defineEventHandler(async (event) => {
   const type = TYPES[String(qs.type ?? '')] ? String(qs.type) : ''
   const sort = ['precio', 'nombre', 'cantidad'].includes(String(qs.sort)) ? String(qs.sort) : 'precio'
   const page = Math.max(1, Math.floor(Number(qs.page) || 1))
-  const uid = view.id
+  const uid = COL // colección compartida entre los dos perfiles
   const fx = await latestFx(event)
 
   const dk = `SELECT dc.name AS name, SUM(dc.quantity) AS q, COUNT(DISTINCT d.id) AS nd, GROUP_CONCAT(d.id || '|' || d.name, ';;') AS decks
-    FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id WHERE d.user_id = ? GROUP BY dc.name`
+    FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id GROUP BY dc.name`
   const basics = [...BASIC_LANDS].map(n => `'${n.replace(/'/g, "''")}'`).join(',')
 
   // Totales y conteos por pestaña (una sola consulta)
@@ -27,17 +26,17 @@ export default defineEventHandler(async (event) => {
       (SELECT COALESCE(SUM(free_qty), 0) FROM inventory WHERE user_id = ? AND known = 1) AS free,
       (SELECT COALESCE(SUM(q), 0) FROM dk) AS indeck,
       (SELECT COALESCE(SUM(i.free_qty * p.usd), 0) FROM inventory i JOIN prices p ON p.card_name = i.card_name WHERE i.user_id = ? AND i.known = 1) AS usd,
-      (SELECT COUNT(*) FROM decks WHERE user_id = ?) AS decks,
+      (SELECT COUNT(*) FROM decks) AS decks,
       (SELECT COUNT(*) FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0) AS n_libres,
       (SELECT COUNT(*) FROM dk WHERE name NOT IN (${basics})) AS n_en_mazos,
       (SELECT COUNT(*) FROM dk WHERE nd > 1 AND name NOT IN (${basics})) AS n_repetidas,
-      (SELECT COUNT(DISTINCT s.card_name) FROM suggestions s JOIN decks d ON d.id = s.deck_id JOIN inventory i ON i.user_id = d.user_id AND i.card_name = s.card_name
-        WHERE d.user_id = ? AND s.status = 'nueva' AND i.free_qty > 0) AS n_sirven,
+      (SELECT COUNT(DISTINCT s.card_name) FROM suggestions s JOIN decks d ON d.id = s.deck_id JOIN inventory i ON i.user_id = ? AND i.card_name = s.card_name
+        WHERE s.status = 'nueva' AND i.free_qty > 0) AS n_sirven,
       (SELECT COUNT(*) FROM (SELECT card_name FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0 UNION SELECT name FROM dk WHERE name NOT IN (${basics}))) AS n_todas,
       (SELECT COUNT(*) FROM collection_log WHERE user_id = ?) AS n_historial,
       (SELECT COALESCE(SUM(ii.quantity), 0) FROM import_items ii JOIN import_batches b ON b.id = ii.batch_id
         WHERE b.user_id = ? AND b.status = 'agregado' AND ii.removed = 0 AND ii.status = 'ok') AS loaded`,
-  uid, uid, uid, uid, uid, uid, uid, uid, uid)
+  uid, uid, uid, uid, uid, uid, uid)
   const lotes = await all<any>(event, `SELECT b.id, b.label, b.status, b.created_at, b.photos,
       COALESCE(SUM(CASE WHEN ii.removed = 0 THEN ii.quantity END), 0) AS cards,
       SUM(CASE WHEN ii.removed = 0 AND ii.status = 'duda' THEN 1 ELSE 0 END) AS doubts
@@ -60,8 +59,8 @@ export default defineEventHandler(async (event) => {
     libres: 'SELECT card_name AS name FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0',
     en_mazos: `SELECT name FROM dk WHERE name NOT IN (${basics})`,
     repetidas: `SELECT name FROM dk WHERE nd > 1 AND name NOT IN (${basics})`,
-    sirven: `SELECT DISTINCT s.card_name AS name FROM suggestions s JOIN decks d ON d.id = s.deck_id JOIN inventory i ON i.user_id = d.user_id AND i.card_name = s.card_name
-      WHERE d.user_id = ? AND s.status = 'nueva' AND i.free_qty > 0`,
+    sirven: `SELECT DISTINCT s.card_name AS name FROM suggestions s JOIN decks d ON d.id = s.deck_id JOIN inventory i ON i.user_id = ? AND i.card_name = s.card_name
+      WHERE s.status = 'nueva' AND i.free_qty > 0`,
     todas: `SELECT card_name AS name FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0 UNION SELECT name FROM dk WHERE name NOT IN (${basics})`,
   }
   const baseParams: Record<string, unknown[]> = { libres: [uid], en_mazos: [], repetidas: [], sirven: [uid], todas: [uid] }
@@ -78,7 +77,7 @@ export default defineEventHandler(async (event) => {
     SELECT %COLS% FROM b LEFT JOIN inv ON inv.name = b.name LEFT JOIN dk ON dk.name = b.name
       LEFT JOIN cards c ON c.name = b.name LEFT JOIN prices p ON p.card_name = b.name
     ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`
-  const params = [uid, uid, ...baseParams[tab]!, ...wp]
+  const params = [uid, ...baseParams[tab]!, ...wp]
   const total = (await first<{ n: number }>(event, from.replace('%COLS%', 'COUNT(*) AS n'), ...params))?.n ?? 0
   const rows = await all<any>(event, from.replace('%COLS%', `b.name, COALESCE(inv.free, 0) AS free, COALESCE(dk.q, 0) AS indeck, dk.decks,
       c.oracle_id, c.type_line, c.mana_cost, c.oracle_text, c.game_changer, c.color_identity, COALESCE(c.roles_override, c.roles) AS roles, p.usd`) + ` ORDER BY ${order} LIMIT ? OFFSET ?`,
@@ -86,7 +85,7 @@ export default defineEventHandler(async (event) => {
   // «Le sirve a»: sugerencias abiertas de estas cartas (máximo 50 nombres por consulta)
   const names = rows.map(r => r.name)
   const serves = names.length ? await all<any>(event, `SELECT s.card_name, s.gain, d.id AS deck_id, d.name AS deck FROM suggestions s JOIN decks d ON d.id = s.deck_id
-    WHERE d.user_id = ? AND s.status = 'nueva' AND s.card_name IN (${names.map(() => '?').join(',')}) ORDER BY s.gain DESC`, uid, ...names) : []
+    WHERE s.status = 'nueva' AND s.card_name IN (${names.map(() => '?').join(',')}) ORDER BY s.gain DESC`, ...names) : []
   const serveMap = new Map<string, any[]>()
   for (const s of serves) serveMap.set(s.card_name, [...(serveMap.get(s.card_name) ?? []), { deckId: s.deck_id, deck: s.deck, gain: s.gain }])
   return {

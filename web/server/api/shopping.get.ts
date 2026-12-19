@@ -1,15 +1,14 @@
 // Lista de compras con precio Card Kingdom (impresión más barata) en pesos.
 export default defineEventHandler(async (event) => {
   const fx = await latestFx(event)
-  const view = await viewUser(event)
   const items = await all<any>(event, `
     SELECT w.card_name, w.note, w.created_at, w.status, w.status_at, w.collected_at, w.deck_id, w.base_usd, d.name AS deck, p.usd, p.source,
       c.oracle_id, c.type_line, c.color_identity
     FROM wishlist w LEFT JOIN decks d ON d.id = w.deck_id LEFT JOIN prices p ON p.card_name = w.card_name LEFT JOIN cards c ON c.name = w.card_name
-    WHERE w.user_id = ? ORDER BY CASE w.status WHEN 'pendiente' THEN 0 WHEN 'comprada' THEN 1 WHEN 'en_camino' THEN 2 ELSE 3 END, p.usd DESC`, view.id)
+    WHERE w.user_id = 1 ORDER BY CASE w.status WHEN 'pendiente' THEN 0 WHEN 'comprada' THEN 1 WHEN 'en_camino' THEN 2 ELSE 3 END, p.usd DESC`)
   const building = await all<any>(event, `
     SELECT d.id, d.name, (SELECT COALESCE(SUM(quantity), 0) FROM deck_cards WHERE version_id = d.current_version_id) AS total
-    FROM decks d WHERE d.user_id = ?`, view.id)
+    FROM decks d`)
   const clp = (usd: number | null) => (usd && fx ? Math.round(usd * fx.clp_per_usd) : null)
   const list = items.map(i => ({
     name: i.card_name, oracleId: i.oracle_id ?? null, type: i.type_line ?? '', colors: i.color_identity ?? '', status: i.status ?? 'pendiente', statusAt: i.status_at, collectedAt: i.collected_at ?? null, deckId: i.deck_id, deck: i.deck, note: i.note, usd: i.usd, clp: clp(i.usd), source: i.source,

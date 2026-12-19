@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
   const fx = await latestFx(event)
   // Valor de las copias libres (para el total de la colección en la barra de arriba)
   const free = await first<{ usd: number }>(event, `SELECT COALESCE(SUM(i.free_qty * p.usd), 0) AS usd FROM inventory i
-    JOIN prices p ON p.card_name = i.card_name WHERE i.user_id = ? AND i.known = 1 AND i.free_qty > 0`, uid)
+    JOIN prices p ON p.card_name = i.card_name WHERE i.user_id = ? AND i.known = 1 AND i.free_qty > 0`, COL)
   return {
     fx, freeClp: fx ? Math.round((free?.usd ?? 0) * fx.clp_per_usd) : null,
     decks: decks.map(d => {

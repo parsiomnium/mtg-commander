@@ -4,7 +4,6 @@ export default defineEventHandler(async (event) => {
   const deck = await first<any>(event, 'SELECT * FROM decks WHERE id = ?', id)
   if (!deck) throw createError({ statusCode: 404, statusMessage: 'Mazo no encontrado' })
   const commanders = parseJSON<string[]>(deck.commanders, [])
-  const me = await currentUser(event)
   const ownerRow = await first<any>(event, 'SELECT slug, name FROM users WHERE id = ?', deck.user_id)
   const slug = commanders[0] ? slugify(commanders[0]) : ''
   const [cards, fx, bracketRow, edh, combos, versions, changes, journal, insightRows, themeList, chosen, games, saltRows, keepRows] = await Promise.all([
@@ -100,7 +99,7 @@ export default defineEventHandler(async (event) => {
   manaBase.fewLands = profile.few_lands
   // Cambios de maná (tierras que faltan y fuentes de color), calculados al día con la lista actual
   const mana = await manaPlan(event, {
-    userId: deck.user_id, slug, identity: deck.color_identity, cards, mb: manaBase, roles, profile,
+    userId: COL, slug, identity: deck.color_identity, cards, mb: manaBase, roles, profile,
     keeps: new Set(keepRows.map(k => k.card_name)),
     inclusion: new Map(edhCards.map(e => [e.card_name, e.inclusion])), clp,
   })
@@ -138,7 +137,7 @@ export default defineEventHandler(async (event) => {
     precon, preconGuess, plan: deckPlan,
     deck: {
       id: deck.id, slug: deck.slug, name: deck.name, commanders, userId: deck.user_id, owner: ownerRow ? { slug: ownerRow.slug, name: ownerRow.name } : null,
-      canEdit: !!me && me.id === deck.user_id, identity: deck.color_identity, tier: deck.tier, featured: !!deck.featured, precon: deck.precon ?? null,
+      canEdit: true, identity: deck.color_identity, tier: deck.tier, featured: !!deck.featured, precon: deck.precon ?? null,
       role: deck.role ?? 'donante', targetBracket: deck.target_bracket ?? null, maxUsd: deck.max_card_usd ?? null,
       overBudget: deck.max_card_usd ? cards.filter(c => ((c.card as any)?.usd ?? 0) > deck.max_card_usd).map(c => ({ name: c.name, usd: (c.card as any)?.usd })) : [],
       total, building: total < 100, updatedAt: deck.updated_at, bracketOverride: deck.bracket_override,

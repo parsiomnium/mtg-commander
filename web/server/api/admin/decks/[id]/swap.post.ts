@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   if (!add || !remove) throw createError({ statusCode: 400, statusMessage: 'Falta qué entra o qué sale' })
   if (body.src === 'compra') {
     await run(event, 'INSERT INTO wishlist (user_id, card_name, deck_id, note, created_at, base_usd) VALUES (?,?,?,?,?,(SELECT usd FROM prices WHERE card_name = ?)) ON CONFLICT(user_id, card_name) DO NOTHING',
-      me.id, add, id, `Fuente de maná · por ${remove}`, nowIso(), add)
+      COL, add, id, `Fuente de maná · por ${remove}`, nowIso(), add)
     return { ok: true, reminder: `${add} quedó en Compras. Cuando esté en la colección, apretar «Aplicar» de nuevo.` }
   }
   if (body.src === 'precon') {

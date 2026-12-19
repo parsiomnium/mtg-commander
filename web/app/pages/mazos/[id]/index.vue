@@ -7,10 +7,7 @@ const { data: me } = useMe()
 // Solo se edita un mazo propio. Sin sesión: pide entrar. Con sesión en otro perfil: solo lectura.
 const canEdit = computed(() => !!(data.value?.deck as any)?.canEdit)
 const readOnly = computed(() => !!me.value?.user && !canEdit.value)
-function askEdit() {
-  if (me.value?.user) { err.value = `Es un mazo de ${(data.value?.deck as any)?.owner?.name ?? 'otro perfil'}: puedes mirarlo, no editarlo.`; return }
-  return navigateTo({ path: '/editar', query: { volver: route.fullPath } })
-}
+function askEdit() {}
 useHead(() => ({ title: data.value?.deck.name ?? 'Mazo' }))
 
 const TABS = [['analisis', 'Análisis'], ['estrategia', 'Estrategia'], ['partidas', 'Partidas'], ['edhrec', 'EDHREC'], ['cartas', 'Cartas'], ['bitacora', 'Bitácora'], ['historial', 'Historial']] as const
@@ -916,7 +913,6 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <label class="field">Nueva nota<textarea v-model="note" rows="4" placeholder="¿Qué pasó en la partida? ¿Por qué cambiaste algo?" style="font-family: var(--font); font-size: 16px; min-height: 100px" /></label>
         <div class="between"><span class="small muted">Las cartas del mazo que nombres quedan ligadas a la nota.</span><button class="btn primary" type="button" :disabled="!note.trim()" @click="addNote">Guardar</button></div>
       </div>
-      <p v-else class="small muted"><a href="/editar">Entra para editar</a> y escribir notas.</p>
       <article v-for="j in data.journal" :key="j.id" class="card">
         <div class="between small muted"><span>Nota</span><span>{{ fmtDate(j.created_at) }}</span></div>
         <p style="white-space: pre-wrap">{{ j.body }}</p>

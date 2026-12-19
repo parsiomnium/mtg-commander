@@ -25,7 +25,6 @@ export async function adminCall<T = any>(url: string, opts: { method?: 'POST' | 
     return await $fetch<T>(url, { method: opts.method ?? 'POST', body: opts.body as any })
   } catch (e: any) {
     const status = e?.response?.status ?? e?.statusCode
-    if (status === 401) throw new Error('Para editar, entra primero a tu perfil.')
     throw new Error(e?.data?.statusMessage || e?.statusMessage || e?.message || 'Algo falló')
   }
 }

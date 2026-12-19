@@ -13,12 +13,12 @@ export default defineEventHandler(async (event) => {
   const inDeck = new Set(deckRows.map(r => key(r.name)))
   const others = new Map<string, { id: number, name: string }[]>()
   for (const r of await all<any>(event, `SELECT d.id, d.name AS deck, dc.name FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id
-      WHERE d.user_id = ? AND d.id != ?`, deck.user_id, id)) {
+      WHERE d.id != ?`, id)) {
     const k = key(r.name)
     others.set(k, [...(others.get(k) ?? []), { id: r.id, name: r.deck.split(',')[0] }])
   }
-  const free = new Map((await all<any>(event, 'SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND free_qty > 0', deck.user_id)).map(r => [key(r.card_name), r.free_qty]))
-  const wish = new Set((await all<any>(event, 'SELECT card_name FROM wishlist WHERE user_id = ?', deck.user_id)).map(r => key(r.card_name)))
+  const free = new Map((await all<any>(event, 'SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND free_qty > 0', COL)).map(r => [key(r.card_name), r.free_qty]))
+  const wish = new Set((await all<any>(event, 'SELECT card_name FROM wishlist WHERE user_id = ?', COL)).map(r => key(r.card_name)))
   const out = []
   for (const m of chosen) {
     if (!MECHANICS[m]) continue

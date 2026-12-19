@@ -9,7 +9,6 @@ const last = computed(() => {
 })
 async function ask() {
   err.value = ''
-  if (!me.value?.user) return navigateTo({ path: '/editar', query: { volver: useRoute().fullPath } })
   try { await adminCall('/api/admin/analyze'); await refresh() } catch (e: any) { err.value = e.message }
 }
 // Mientras hay un pedido en curso, revisa cada 30 s y recarga los datos al terminar
