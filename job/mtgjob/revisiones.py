@@ -2,9 +2,11 @@
 
 Claude revisa un mazo (con tools/contexto.py) y deja un archivo:
 
-    {"deck": 2, "summary": "Texto corto del estado del mazo",
-     "questions": ["¿Te gusta X?"],
-     "items": [{"kind": "cambio", "in": "Carta A", "out": "Carta B", "src": "libre", "reason": "por qué"},
+    {"deck": 2, "summary": "Una línea con el estado del mazo",
+     "replaces": "mazo-2-20261219.json",                       # opcional: borra esa revisión
+     "questions": [{"q": "¿Cómo gana más seguido?", "options": ["Combate", "Drenaje", "Las dos"]}],
+     "items": [{"kind": "cambio", "in": "Carta A", "out": "Carta B", "src": "libre", "short": "≤8 palabras", "reason": "por qué"},
+               {"kind": "nota", "in": "Carta que se queda", "short": "por qué se queda"},
                {"kind": "sale", "out": "Carta C", "reason": "..."},
                {"kind": "entra", "in": "Carta D", "src": "compra", "reason": "..."},
                {"kind": "nota", "reason": "algo que no es un cambio"}]}
@@ -41,12 +43,16 @@ def import_dir(pipe, folder: str | Path) -> int:
         names = {i["in"] for i in items if i.get("in")}
         if names:
             pipe.fetch_missing(names)
+        if data.get("replaces"):
+            db.execute("DELETE FROM review_items WHERE review_id IN (SELECT id FROM reviews WHERE source_key = ?)", [data["replaces"]])
+            db.execute("DELETE FROM reviews WHERE source_key = ?", [data["replaces"]])
+        qs = [q if isinstance(q, dict) else {"q": q, "options": []} for q in data.get("questions", [])]
         ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
         rid = db.query("INSERT INTO reviews (deck_id, source_key, summary, questions, version_id, created_at) VALUES (?,?,?,?,?,?) RETURNING id",
-                       [d["id"], f.name, data.get("summary", ""), json.dumps(data.get("questions", []), ensure_ascii=False), d["current_version_id"], ts])[0]["id"]
+                       [d["id"], f.name, data.get("summary", ""), json.dumps(qs, ensure_ascii=False), d["current_version_id"], ts])[0]["id"]
         for pos, i in enumerate(items, 1):
-            db.execute("INSERT INTO review_items (review_id, pos, kind, card_in, card_out, src, reason) VALUES (?,?,?,?,?,?,?)",
-                       [rid, pos, i["kind"], i.get("in"), i.get("out"), i.get("src"), i.get("reason", "")])
+            db.execute("INSERT INTO review_items (review_id, pos, kind, card_in, card_out, src, short, reason) VALUES (?,?,?,?,?,?,?,?)",
+                       [rid, pos, i["kind"], i.get("in"), i.get("out"), i.get("src"), i.get("short"), i.get("reason", "")])
         db.execute("UPDATE review_requests SET done_at = ? WHERE deck_id = ? AND done_at IS NULL", [ts, d["id"]])
         say(f"Revisión cargada: {d['name']} · {len(items)} puntos")
         n += 1

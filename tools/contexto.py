@@ -87,8 +87,8 @@ def mazo(did: int):
     for j in q("SELECT body, created_at FROM journal WHERE deck_id = ? ORDER BY id DESC LIMIT 20", [did]):
         print(f"N {j['created_at'][:10]}: {j['body']}")
     print("== Revisiones anteriores y respuestas")
-    for rv in q("SELECT id, summary, questions, created_at FROM reviews WHERE deck_id = ? ORDER BY id DESC LIMIT 5", [did]):
-        print(f"R {rv['id']} {rv['created_at'][:10]}: {rv['summary']} · preguntas {rv['questions']}")
+    for rv in q("SELECT id, summary, questions, answers, created_at FROM reviews WHERE deck_id = ? ORDER BY id DESC LIMIT 5", [did]):
+        print(f"R {rv['id']} {rv['created_at'][:10]}: {rv['summary']} · preguntas {rv['questions']} · respuestas {rv['answers']}")
         for i in q("SELECT * FROM review_items WHERE review_id = ? ORDER BY pos", [rv["id"]]):
             print(f"  I {i['kind']} entra={i['card_in']} sale={i['card_out']} · {i['status']} · respuesta: {i['answer'] or ''}")
     print("== Rechazos de siempre (no volver a proponer sin un motivo nuevo)")

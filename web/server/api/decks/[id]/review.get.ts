@@ -14,10 +14,12 @@ export default defineEventHandler(async (event) => {
   const prices = names.length ? await all<any>(event, `SELECT card_name, usd FROM prices WHERE card_name IN (${names.map(() => '?').join(',')})`, ...names) : []
   const usd = new Map(prices.map(p => [p.card_name, p.usd]))
   const shape = (r: any) => ({
-    id: r.id, summary: r.summary, questions: parseJSON<string[]>(r.questions, []), createdAt: r.created_at,
+    id: r.id, summary: r.summary, createdAt: r.created_at,
+    questions: parseJSON<any[]>(r.questions, []).map(q => typeof q === 'string' ? { q, options: [] } : q),
+    answers: parseJSON<Record<string, string>>(r.answers, {}),
     outdated: r.version_id !== deck.current_version_id,
     items: items.filter(i => i.review_id === r.id).map(i => ({
-      id: i.id, kind: i.kind, cardIn: i.card_in, cardOut: i.card_out, src: i.src, reason: i.reason, status: i.status, answer: i.answer,
+      id: i.id, kind: i.kind, cardIn: i.card_in, cardOut: i.card_out, src: i.src, short: i.short, reason: i.reason, status: i.status, answer: i.answer,
       inOracle: i.in_oracle, outOracle: i.out_oracle, inType: i.in_type, outType: i.out_type,
       clp: i.card_in && usd.get(i.card_in) != null && fx ? Math.round(usd.get(i.card_in) * fx.clp_per_usd) : null,
     })),

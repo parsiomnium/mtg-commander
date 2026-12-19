@@ -454,7 +454,6 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Análisis -->
     <template v-if="tab === 'analisis'">
-      <ClaudeReview :deck-id="Number(id)" :can-edit="canEdit" @changed="refresh()" />
 
       <div class="grid three">
         <section class="card wide">
@@ -587,7 +586,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <p class="aviso code" :style="{ color: size.ok ? colors.accent : 'var(--wn)' }">{{ size.text }}{{ size.ok ? ' ✓' : '' }}</p>
         <p v-for="t in chosenThemes.filter((x: any) => !x.ready)" :key="t.theme" class="aviso code muted">Estrategia {{ t.name }}: sus datos llegan con la próxima actualización diaria</p>
         <p v-if="!data.edhrec" class="aviso code muted">EDHREC aún sin datos para este comandante</p>
-        <p v-if="!size.ok" class="small muted">Qué sacar o meter lo recomienda Claude en la revisión de arriba, no una fórmula.</p>
+        <ClaudeReview :deck-id="Number(id)" :can-edit="canEdit" :total="data.deck.total ?? 100" @changed="refresh()" />
       </section>
       <CardByName v-model:index="manaModalIdx" :list="manaModalList" />
 
@@ -928,7 +927,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     </section>
 
     <!-- Historial -->
-    <section v-else class="stack" style="max-width: 760px">
+    <section v-else-if="tab === 'historial'" class="stack" style="max-width: 760px">
       <article v-for="v in data.history" :key="v.id" class="card" style="background: var(--chg)">
         <div class="between small muted"><span>Versión {{ v.id }}{{ v.note ? ` · ${v.note}` : '' }}</span><span>{{ fmtDate(v.created_at) }}</span></div>
         <p v-if="!v.changes.length" class="small muted">Lista inicial.</p>

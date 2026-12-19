@@ -1,131 +1,153 @@
 <script setup lang="ts">
-// Revisión de Claude: recomendaciones de cambios escritas por Claude (no por fórmulas), con su porqué.
-// Cada punto se aplica, se rechaza con motivo o se comenta; Claude lee las respuestas en la próxima revisión.
-const props = defineProps<{ deckId: number, canEdit: boolean }>()
+// Revisión de Claude dentro de Avisos: filas cortas (salen, cambios, entran), «se quedan», preguntas con opciones.
+// Tocar una fila abre el motivo completo. ✓ aplica, ✕ dice que no (motivo opcional). Claude lee todo en la próxima revisión.
+const props = defineProps<{ deckId: number, canEdit: boolean, total: number }>()
 const emit = defineEmits<{ changed: [] }>()
 const { data, refresh } = await useFetch<any>(() => `/api/decks/${props.deckId}/review`, { server: false, lazy: true })
 const cardView = useCardView()
 const busy = ref<number | null>(null), msg = ref(''), err = ref('')
-const noFor = ref<number | null>(null), noText = ref(''), comFor = ref<number | null>(null), comText = ref('')
+const open = ref<number | null>(null), noFor = ref<number | null>(null), noText = ref('')
 const reqOpen = ref(false), reqNote = ref(''), reqBusy = ref(false)
-const KIND: Record<string, string> = { cambio: 'Cambio', sale: 'Sale', entra: 'Entra', nota: 'Nota' }
-const STATUS: Record<string, string> = { aplicada: '✓ Aplicada', rechazada: '✕ No', en_compras: '→ En Compras' }
-const SRC = (s: string | null) => !s ? '' : s === 'libre' ? 'Libre en la colección' : s === 'compra' ? 'Hay que comprarla' : s === 'basica' ? 'Básica' : s.startsWith('mazo:') ? 'Viene de otro mazo' : s
-const pendingCount = computed(() => (data.value?.latest?.items ?? []).filter((i: any) => i.status === 'pendiente' && i.kind !== 'nota').length)
-const list = (r: any) => r.items.flatMap((i: any) => [i.cardIn && { name: i.cardIn, oracleId: i.inOracle }, i.cardOut && { name: i.cardOut, oracleId: i.outOracle }]).filter(Boolean)
 
-async function act(i: any, action: string, text?: string) {
-  busy.value = i.id; msg.value = ''; err.value = ''
+const rv = computed(() => data.value?.latest)
+const items = computed<any[]>(() => rv.value?.items ?? [])
+const groups = computed(() => [
+  { key: 'sale', label: 'Salen', rows: items.value.filter(i => i.kind === 'sale') },
+  { key: 'cambio', label: 'Cambios', rows: items.value.filter(i => i.kind === 'cambio') },
+  { key: 'entra', label: 'Entran', rows: items.value.filter(i => i.kind === 'entra') },
+].filter(g => g.rows.length))
+const stays = computed(() => items.value.filter(i => i.kind === 'nota'))
+const pending = computed(() => items.value.filter(i => i.status === 'pendiente' && i.kind !== 'nota'))
+const freePending = computed(() => pending.value.filter(i => i.kind === 'sale' || !i.src || i.src === 'libre' || i.src === 'basica'))
+const after = computed(() => props.total + pending.value.filter(i => i.kind === 'entra').length - pending.value.filter(i => i.kind === 'sale').length)
+const list = computed(() => items.value.flatMap(i => [i.cardIn && { name: i.cardIn, oracleId: i.inOracle }, i.cardOut && { name: i.cardOut, oracleId: i.outOracle }]).filter(Boolean))
+const show = (name: string, oracleId: string | null) => cardView.open({ name, oracleId }, list.value)
+const main = (i: any) => i.kind === 'sale' ? { name: i.cardOut, oracle: i.outOracle } : { name: i.cardIn, oracle: i.inOracle }
+const sub = (i: any) => [i.kind === 'cambio' && `por ${i.cardOut}`, i.short, i.src === 'compra' ? (i.clp ? fmtClp(i.clp) : 'comprar') : i.src?.startsWith('mazo:') ? 'de otro mazo' : null].filter(Boolean).join(' · ')
+const DONE: Record<string, string> = { aplicada: 'Aplicada', rechazada: 'No', en_compras: 'En Compras' }
+
+async function call(fn: () => Promise<any>, id: number | null, changed = false) {
+  busy.value = id ?? -1; msg.value = ''; err.value = ''
   try {
-    const r: any = await adminCall(`/api/admin/reviews/${i.id}`, { body: { action, text } })
-    if (r.reminder) msg.value = r.reminder
-    noFor.value = null; comFor.value = null; noText.value = ''; comText.value = ''
+    const r = await fn()
+    if (r?.reminder) msg.value = r.reminder
+    noFor.value = null; noText.value = ''
     await refresh()
-    if (action === 'aplicar') emit('changed')
+    if (changed) emit('changed')
   } catch (e: any) { err.value = e?.message || 'No se pudo guardar' }
   busy.value = null
 }
+const act = (i: any, action: string, text?: string) => call(() => adminCall(`/api/admin/reviews/${i.id}`, { body: { action, text } }), i.id, action === 'aplicar')
+const answer = (idx: number, value: string) => call(() => adminCall('/api/admin/reviews/answer', { body: { reviewId: rv.value.id, idx, value: rv.value.answers[idx] === value ? null : value } }), null)
+const applyFree = () => call(() => adminCall('/api/admin/reviews/apply-free', { body: { reviewId: rv.value.id } }), null, true)
 async function request() {
   reqBusy.value = true; err.value = ''
-  try {
-    await adminCall(`/api/admin/decks/${props.deckId}/review-request`, { body: { note: reqNote.value || undefined } })
-    reqOpen.value = false; reqNote.value = ''; await refresh()
-  } catch (e: any) { err.value = e?.message || 'No se pudo pedir la revisión' }
+  try { await adminCall(`/api/admin/decks/${props.deckId}/review-request`, { body: { note: reqNote.value || undefined } }); reqOpen.value = false; reqNote.value = ''; await refresh() } catch (e: any) { err.value = e?.message || 'No se pudo pedir' }
   reqBusy.value = false
 }
 </script>
 
 <template>
-  <section id="revision" class="card wide crev">
-    <div class="between" style="align-items: baseline; gap: 12px; flex-wrap: wrap">
-      <h2>Revisión de Claude</h2>
-      <span v-if="data?.latest" class="code muted">{{ fmtDate(data.latest.createdAt) }}{{ pendingCount ? ` · ${pendingCount} por responder` : '' }}</span>
-    </div>
-    <p class="small muted">Recomendaciones escritas por Claude leyendo el mazo, su estrategia, el historial, las partidas y tus respuestas anteriores. Lo que digas «No» no se vuelve a proponer sin un motivo nuevo.</p>
-    <p v-if="data?.pending" class="note">Revisión pedida el {{ fmtDate(data.pending.createdAt) }}. Claude la publica aquí en las próximas horas.</p>
+  <div class="crev">
+    <p v-if="rv && pending.length" class="code small after">Con la propuesta: {{ after }} cartas</p>
+    <div class="between rhead"><span class="code muted">Revisión de Claude{{ rv ? ` · ${fmtDate(rv.createdAt)}` : '' }}</span><span v-if="pending.length" class="code muted">{{ pending.length }} por responder</span></div>
+    <p v-if="data?.pending" class="small muted">Revisión pedida · Claude la publica en las próximas horas.</p>
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
     <p v-if="err" class="note err" role="alert">{{ err }}</p>
 
-    <template v-if="data?.latest">
-      <p v-if="data.latest.outdated" class="note warn">El mazo cambió después de esta revisión: algunos puntos pueden ya no aplicar.</p>
-      <p class="rsum">{{ data.latest.summary }}</p>
-      <div v-if="data.latest.questions.length" class="rq">
-        <b class="code">Preguntas de Claude</b>
-        <p v-for="(q, k) in data.latest.questions" :key="k" class="small">{{ q }}</p>
-        <p class="small muted">Contesta en el comentario de un punto o en el chat con Claude.</p>
+    <template v-if="rv">
+      <p class="rsum">{{ rv.summary }}</p>
+      <p v-if="rv.outdated" class="small muted">El mazo cambió después de esta revisión.</p>
+
+      <div v-for="g in groups" :key="g.key" class="rgroup">
+        <span class="code muted glabel">{{ g.label }} · {{ g.rows.length }}</span>
+        <div v-for="i in g.rows" :key="i.id" class="rrow" :class="{ done: i.status !== 'pendiente' }">
+          <div class="rline">
+            <span class="thumbs">
+              <button v-if="i.kind === 'cambio'" type="button" class="th" :aria-label="`Ver ${i.cardOut}`" @click="show(i.cardOut, i.outOracle)"><img v-if="i.outOracle" :src="`/img/small/${i.outOracle}`" alt="" width="34" height="47" loading="lazy"><span v-else class="ph" /></button>
+              <span v-if="i.kind === 'cambio'" class="muted arr" aria-hidden="true">→</span>
+              <button type="button" class="th" :aria-label="`Ver ${main(i).name}`" @click="show(main(i).name, main(i).oracle)"><img v-if="main(i).oracle" :src="`/img/small/${main(i).oracle}`" alt="" width="34" height="47" loading="lazy"><span v-else class="ph" /></button>
+            </span>
+            <button type="button" class="rtext" :aria-expanded="open === i.id" @click="open = open === i.id ? null : i.id">
+              <b :style="{ color: i.kind === 'sale' ? 'var(--rd)' : 'var(--ink)' }">{{ i.kind === 'sale' ? '− ' : i.kind === 'entra' ? '+ ' : '' }}{{ main(i).name }}</b>
+              <span class="small muted">{{ sub(i) }}</span>
+            </button>
+            <span class="rbtn">
+              <template v-if="i.status === 'pendiente' && canEdit">
+                <button type="button" class="ib ok" :disabled="busy === i.id" :aria-label="i.src === 'compra' ? `Comprar ${main(i).name}` : 'Aplicar'" :title="i.src === 'compra' ? 'A Compras' : 'Aplicar'" @click="act(i, 'aplicar')">{{ i.src === 'compra' ? '🛒' : '✓' }}</button>
+                <button type="button" class="ib" :disabled="busy === i.id" aria-label="No" title="No" @click="noFor = noFor === i.id ? null : i.id">✕</button>
+              </template>
+              <span v-else-if="i.status !== 'pendiente'" class="code small" :style="{ color: i.status === 'rechazada' ? 'var(--wn)' : 'var(--gd)' }">{{ DONE[i.status] }}</span>
+            </span>
+          </div>
+          <div v-if="open === i.id" class="rmore small">
+            <p>{{ i.reason }}</p>
+            <p v-if="i.answer" class="muted">Respuesta: {{ i.answer }}</p>
+            <button v-if="i.status === 'rechazada' && canEdit" type="button" class="btn link small" @click="act(i, 'deshacer')">Deshacer el «No»</button>
+          </div>
+          <div v-if="noFor === i.id" class="rform">
+            <input v-model="noText" type="text" placeholder="Motivo (opcional)" maxlength="300">
+            <button type="button" class="btn small" :disabled="busy === i.id" @click="act(i, 'no', noText)">Guardar</button>
+          </div>
+        </div>
       </div>
-      <article v-for="i in data.latest.items" :key="i.id" class="ritem" :class="{ done: i.status !== 'pendiente' }">
-        <div class="rcards">
-          <span class="code rkind">{{ KIND[i.kind] }}</span>
-          <button v-if="i.cardIn" type="button" class="rc" @click="cardView.open({ name: i.cardIn, oracleId: i.inOracle }, list(data.latest))">
-            <img v-if="i.inOracle" :src="`/img/small/${i.inOracle}`" alt="" width="44" height="61" loading="lazy"><span v-else class="ph" />
-            <span><b style="color: var(--gd)">+ {{ i.cardIn }}</b><span class="small muted">{{ SRC(i.src) }}{{ i.src === 'compra' && i.clp ? ` · ${fmtClp(i.clp)}` : '' }}</span></span>
-          </button>
-          <button v-if="i.cardOut" type="button" class="rc" @click="cardView.open({ name: i.cardOut, oracleId: i.outOracle }, list(data.latest))">
-            <img v-if="i.outOracle" :src="`/img/small/${i.outOracle}`" alt="" width="44" height="61" loading="lazy"><span v-else class="ph" />
-            <span><b style="color: var(--rd)">− {{ i.cardOut }}</b></span>
-          </button>
-        </div>
-        <p class="small">{{ i.reason }}</p>
-        <p v-if="i.answer" class="small muted">Tu respuesta: {{ i.answer }}</p>
-        <div class="ract">
-          <span v-if="i.status !== 'pendiente'" class="code" :style="{ color: i.status === 'rechazada' ? 'var(--wn)' : 'var(--gd)' }">{{ STATUS[i.status] }}</span>
-          <template v-if="canEdit">
-            <template v-if="i.status === 'pendiente' && i.kind !== 'nota'">
-              <button type="button" class="btn small primary" :disabled="busy === i.id" @click="act(i, 'aplicar')">{{ i.src === 'compra' ? 'A Compras' : 'Aplicar' }}</button>
-              <button type="button" class="btn small" :disabled="busy === i.id" @click="noFor = noFor === i.id ? null : i.id">No</button>
-            </template>
-            <button v-if="i.status === 'rechazada'" type="button" class="btn link small" :disabled="busy === i.id" @click="act(i, 'deshacer')">Deshacer</button>
-            <button type="button" class="btn link small" @click="comFor = comFor === i.id ? null : i.id; comText = i.answer ?? ''">Comentar</button>
-          </template>
-        </div>
-        <div v-if="noFor === i.id" class="rform">
-          <input v-model="noText" type="text" placeholder="¿Por qué no? (opcional, ayuda a la próxima revisión)" maxlength="500">
-          <button type="button" class="btn small" :disabled="busy === i.id" @click="act(i, 'no', noText)">Guardar «No»</button>
-        </div>
-        <div v-if="comFor === i.id" class="rform">
-          <input v-model="comText" type="text" placeholder="Comentario para Claude" maxlength="500">
-          <button type="button" class="btn small" :disabled="busy === i.id || !comText.trim()" @click="act(i, 'comentar', comText)">Guardar</button>
-        </div>
-      </article>
+
+      <div v-if="stays.length" class="rgroup">
+        <span class="code muted glabel">Se quedan</span>
+        <p v-for="i in stays" :key="i.id" class="small stay">
+          <button v-if="i.cardIn" type="button" class="nameb" @click="show(i.cardIn, i.inOracle)">{{ i.cardIn }}</button>
+          <span class="muted"> · {{ i.short || i.reason }}</span>
+        </p>
+      </div>
+
+      <div v-for="(q, k) in rv.questions.filter((x: any) => x.options?.length)" :key="k" class="rq">
+        <p class="small">{{ q.q }}</p>
+        <span class="chips"><button v-for="o in q.options" :key="o" type="button" class="chipb" :class="{ on: rv.answers[rv.questions.indexOf(q)] === o }" :disabled="!canEdit" @click="answer(rv.questions.indexOf(q), o)">{{ o }}</button></span>
+      </div>
     </template>
-    <p v-else-if="data" class="small muted">Este mazo aún no tiene revisión de Claude.</p>
+    <p v-else-if="data" class="small muted">Aún sin revisión de Claude.</p>
 
-    <div v-if="canEdit" class="rreq">
-      <button v-if="!reqOpen" type="button" class="btn" @click="reqOpen = true">{{ data?.pending ? 'Agregar nota al pedido' : 'Pedir revisión a Claude' }}</button>
-      <template v-else>
-        <textarea v-model="reqNote" rows="2" maxlength="500" placeholder="Qué quieres que mire (opcional): «me falta robo», «quiero meter X»…" />
-        <span class="row" style="gap: 8px"><button type="button" class="btn primary" :disabled="reqBusy" @click="request">Pedir</button><button type="button" class="btn link" @click="reqOpen = false">Cancelar</button></span>
-      </template>
-      <span class="small muted">También se puede pedir en el chat: «revisa {mazo}».</span>
+    <div v-if="canEdit" class="ractions">
+      <button v-if="freePending.length" type="button" class="btn primary" :disabled="busy !== null" @click="applyFree">Aplicar las libres ({{ freePending.length }})</button>
+      <button v-if="!reqOpen" type="button" class="btn" @click="reqOpen = true">Pedir revisión</button>
     </div>
-
-    <details v-if="data?.older?.length" class="rold">
-      <summary class="code">Revisiones anteriores · {{ data.older.length }}</summary>
-      <div v-for="r in data.older" :key="r.id" class="stack" style="padding: 8px 0">
-        <b class="code muted">{{ fmtDate(r.createdAt) }}</b>
-        <p class="small">{{ r.summary }}</p>
-        <p v-for="i in r.items" :key="i.id" class="small">{{ KIND[i.kind] }}: {{ [i.cardIn && `+ ${i.cardIn}`, i.cardOut && `− ${i.cardOut}`].filter(Boolean).join(' · ') }} — <span class="muted">{{ STATUS[i.status] ?? 'sin responder' }}{{ i.answer ? ` · ${i.answer}` : '' }}</span></p>
-      </div>
-    </details>
-  </section>
+    <div v-if="reqOpen" class="rform">
+      <input v-model="reqNote" type="text" maxlength="300" placeholder="Qué mirar (opcional)">
+      <button type="button" class="btn small primary" :disabled="reqBusy" @click="request">Pedir</button>
+      <button type="button" class="btn link small" @click="reqOpen = false">Cancelar</button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-.crev { border-top: 4px solid var(--d-accent, var(--ac)); }
-.rsum { font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
-.rq { border-left: 3px solid var(--ac); padding: 4px 0 4px 12px; display: flex; flex-direction: column; gap: 4px; }
-.ritem { border-top: 1px solid var(--ln); padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
-.ritem.done { opacity: .6; }
-.rcards { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
-.rkind { min-width: 54px; color: var(--mu); }
-.rc { all: unset; cursor: zoom-in; display: flex; gap: 10px; align-items: center; }
-.rc img, .rc .ph { width: 44px; height: 61px; border-radius: 3px; object-fit: cover; background: var(--chg); display: block; }
-.rc > span { display: flex; flex-direction: column; }
-.ract { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.rform { display: flex; gap: 8px; flex-wrap: wrap; }
-.rform input { flex: 1 1 220px; font-size: 16px; }
-.rreq { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; border-top: 1px solid var(--ln); padding-top: 12px; }
-.rreq textarea { width: 100%; font-size: 16px; font-family: var(--font); }
-.rold summary { cursor: pointer; padding: 8px 0; }
+.crev { display: flex; flex-direction: column; gap: 10px; }
+.after { color: var(--gd); margin-top: -6px; }
+.rhead { border-top: 1px solid var(--ln); padding-top: 12px; }
+.rsum { font-size: 15px; margin: 0; }
+.rgroup { display: flex; flex-direction: column; }
+.glabel { padding: 6px 0 2px; font-size: 11px; }
+.rrow { border-top: 1px solid var(--ln); padding: 8px 0; }
+.rrow.done { opacity: .55; }
+.rline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.thumbs { display: flex; align-items: center; gap: 4px; }
+.th { all: unset; cursor: zoom-in; display: block; }
+.th img, .th .ph { width: 34px; height: 47px; border-radius: 3px; object-fit: cover; display: block; background: var(--chg); }
+.arr { font-size: 12px; }
+.rtext { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rtext b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rbtn { display: flex; gap: 6px; align-items: center; }
+.ib { width: 40px; height: 40px; border: 1px solid var(--ink); background: transparent; cursor: pointer; font-size: 16px; padding: 0; }
+.ib.ok { background: var(--ac); color: #fff; border-color: var(--ac); }
+.rmore { padding: 8px 0 0 0; display: flex; flex-direction: column; gap: 4px; }
+.rmore p { margin: 0; }
+.rform { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; }
+.rform input { flex: 1 1 200px; font-size: 16px; }
+.stay { margin: 4px 0; }
+.nameb { all: unset; cursor: zoom-in; font-weight: 600; border-bottom: 1px dotted currentColor; }
+.rq { border-top: 1px solid var(--ln); padding-top: 10px; }
+.rq p { margin: 0 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chipb { border: 1px solid var(--ink); background: transparent; padding: 7px 12px; cursor: pointer; font-size: 14px; }
+.chipb.on { background: var(--ink); color: var(--bg, #fff); }
+.ractions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
 </style>

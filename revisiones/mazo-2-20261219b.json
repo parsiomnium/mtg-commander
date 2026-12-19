@@ -1,0 +1,15 @@
+{"deck": 2, "replaces": "mazo-2-20261219.json",
+ "summary": "Le sobra ramp de tierras y le falta robo; sobran 3 cartas.",
+ "questions": [{"q": "¿Cómo gana más seguido?", "options": ["Combate", "Drenaje de 10 elfos", "Las dos"]}],
+ "items": [
+  {"kind": "sale", "out": "Fog", "short": "Arachnogenesis hace lo mismo y deja fichas", "reason": "Evita un ataque y nada más. Arachnogenesis y Galadhrim Ambush hacen lo mismo y además dejan fichas, que es lo que el mazo quiere."},
+  {"kind": "sale", "out": "Sylvan Offering", "short": "le regala criaturas a un rival", "reason": "Crea X elfos, pero también le da a un rival una criatura X/X y X fichas. En mesas de 4 ayuda a un rival tanto como al mazo."},
+  {"kind": "sale", "out": "Roamer's Routine", "short": "ramp de tierra lento; sobra ramp", "reason": "Ramp de tierra a 3 manás en un mazo con 21 cartas de ramp (lo normal 18–20) y una docena de elfos que dan maná."},
+  {"kind": "cambio", "in": "Shamanic Revelation", "out": "Bender's Waterskin", "src": "libre", "short": "más robo", "reason": "El mazo anda corto de robo (7, lo normal 9–11). Con elfos y fichas en mesa roba 5 o más cartas. Bender's Waterskin es una piedra de 3 manás que sobra con tanto ramp."},
+  {"kind": "cambio", "in": "Glissa Sunslayer", "out": "Gardenize", "src": "libre", "short": "elfo que roba o destruye al golpear", "reason": "Glissa es elfo (cuenta para Lathril, los señores y Priest of Titania) y cada golpe roba o destruye algo; con daña primero y toque mortal casi nadie la bloquea. Gardenize da maná solo si mueren criaturas y llega tarde."},
+  {"kind": "cambio", "in": "Swiftfoot Boots", "out": "Elven Farsight", "src": "libre", "short": "protege a Lathril y le da prisa", "reason": "Lathril necesita conectar y quedarse en mesa para drenar. Las botas la protegen del removal y la dejan atacar el turno que baja. Elven Farsight mira 3 cartas y solo a veces roba."},
+  {"kind": "cambio", "in": "Imperious Perfect", "out": "Gathering Stone", "src": "compra", "short": "señor + ficha de elfo cada turno", "reason": "Está en 79 % de los mazos de Lathril: señor de elfos que además crea una ficha de elfo cada turno por {G}. Gathering Stone cuesta 4 y solo abarata y filtra."},
+  {"kind": "cambio", "in": "Skemfar Shadowsage", "out": "Mirkwood Pathmaker", "src": "compra", "short": "drena según elfos al entrar", "reason": "Elfo de 4 que al entrar hace perder a cada rival tantas vidas como elfos haya en mesa: un segundo drenaje para cerrar. Mirkwood Pathmaker es solo un cuerpo grande."},
+  {"kind": "nota", "in": "Second Harvest", "short": "duplica las fichas de elfo", "reason": "Duplica todas las fichas: con 5 fichas en mesa pasa a 10 elfos y habilita el drenaje de Lathril ese mismo turno."},
+  {"kind": "nota", "in": "Illusionist's Bracers", "short": "copia el drenaje: 20 de vida", "reason": "Equipada en Lathril, copia su habilidad de drenar 10."}
+ ]}
