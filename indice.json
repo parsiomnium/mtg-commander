@@ -1,0 +1,524 @@
+[
+ {
+  "id": "01-inicio",
+  "title": "Inicio · Mazos",
+  "path": "/",
+  "size": "movil",
+  "width": 390,
+  "height": 1913,
+  "scale": 2
+ },
+ {
+  "id": "02-inicio-galeria",
+  "title": "Inicio · secundarios en galería",
+  "path": "/",
+  "size": "movil",
+  "width": 390,
+  "height": 4329,
+  "scale": 2
+ },
+ {
+  "id": "03-mazo-analisis",
+  "title": "Mazo (Kwia) · Análisis",
+  "path": "/mazos/1",
+  "size": "movil",
+  "width": 390,
+  "height": 4042,
+  "scale": 2
+ },
+ {
+  "id": "03b-mazo-revision",
+  "title": "Mazo (Lathril) · Revisión de Claude",
+  "path": "/mazos/2",
+  "size": "movil",
+  "width": 390,
+  "height": 5755,
+  "scale": 2
+ },
+ {
+  "id": "04-mazo-funcion-abierta",
+  "title": "Mazo (Kwia) · opciones de una función",
+  "path": "/mazos/1",
+  "size": "movil",
+  "width": 390,
+  "height": 4042,
+  "scale": 2
+ },
+ {
+  "id": "05-mazo-sobran",
+  "title": "Mazo (Ingris, 110) · Análisis",
+  "path": "/mazos/9",
+  "size": "movil",
+  "width": 390,
+  "height": 3899,
+  "scale": 2
+ },
+ {
+  "id": "06-mazo-estrategia",
+  "title": "Mazo (Ingris) · Estrategia",
+  "path": "/mazos/9?tab=estrategia",
+  "size": "movil",
+  "width": 390,
+  "height": 9246,
+  "scale": 2
+ },
+ {
+  "id": "07-mazo-partidas",
+  "title": "Mazo (Kwia) · Partidas",
+  "path": "/mazos/1?tab=partidas",
+  "size": "movil",
+  "width": 390,
+  "height": 2363,
+  "scale": 2
+ },
+ {
+  "id": "08-mazo-edhrec",
+  "title": "Mazo (Kwia) · EDHREC",
+  "path": "/mazos/1?tab=edhrec",
+  "size": "movil",
+  "width": 390,
+  "height": 5523,
+  "scale": 2
+ },
+ {
+  "id": "08b-mazo-edhrec-ficha",
+  "title": "Mazo (Kwia) · EDHREC ficha",
+  "path": "/mazos/1?tab=edhrec",
+  "size": "movil",
+  "width": 390,
+  "height": 5523,
+  "scale": 2
+ },
+ {
+  "id": "09-mazo-cartas",
+  "title": "Mazo (Kwia) · Cartas",
+  "path": "/mazos/1?tab=cartas",
+  "size": "movil",
+  "width": 390,
+  "height": 13924,
+  "scale": 2
+ },
+ {
+  "id": "09b-mazo-carta-grande",
+  "title": "Mazo (Kwia) · Carta en grande",
+  "path": "/mazos/1?tab=cartas",
+  "size": "movil",
+  "width": 390,
+  "height": 13924,
+  "scale": 2
+ },
+ {
+  "id": "10-mazo-bitacora",
+  "title": "Mazo (Kwia) · Bitácora",
+  "path": "/mazos/1?tab=bitacora",
+  "size": "movil",
+  "width": 390,
+  "height": 1310,
+  "scale": 2
+ },
+ {
+  "id": "11-mazo-historial",
+  "title": "Mazo (Kwia) · Historial",
+  "path": "/mazos/1?tab=historial",
+  "size": "movil",
+  "width": 390,
+  "height": 4425,
+  "scale": 2
+ },
+ {
+  "id": "12-mazo-actualizar",
+  "title": "Mazo · Actualizar lista",
+  "path": "/mazos/1/actualizar",
+  "size": "movil",
+  "width": 390,
+  "height": 844,
+  "scale": 2
+ },
+ {
+  "id": "13-sugerencias",
+  "title": "Sugerencias · Kwia",
+  "path": "/sugerencias?mazo=1",
+  "size": "movil",
+  "width": 390,
+  "height": 844,
+  "scale": 2
+ },
+ {
+  "id": "13b-sugerencias-abierta",
+  "title": "Sugerencias · Kwia, detalle abierto",
+  "path": "/sugerencias?mazo=1",
+  "size": "movil",
+  "width": 390,
+  "height": 844,
+  "scale": 2
+ },
+ {
+  "id": "14-sugerencias-plan",
+  "title": "Sugerencias · Ingris (con plan)",
+  "path": "/sugerencias?mazo=9",
+  "size": "movil",
+  "width": 390,
+  "height": 844,
+  "scale": 2
+ },
+ {
+  "id": "15-coleccion",
+  "title": "Colección · libres",
+  "path": "/coleccion",
+  "size": "movil",
+  "width": 390,
+  "height": 5233,
+  "scale": 2
+ },
+ {
+  "id": "13c-sugerencias-ficha",
+  "title": "Sugerencias · ficha de carta",
+  "path": "/sugerencias",
+  "size": "movil",
+  "width": 390,
+  "height": 844,
+  "scale": 2
+ },
+ {
+  "id": "05c-mazo-ficha-mana",
+  "title": "Mazo (Ingris) · ficha desde Avisos",
+  "path": "/mazos/9",
+  "size": "movil",
+  "width": 390,
+  "height": 3899,
+  "scale": 2
+ },
+ {
+  "id": "20-como-funciona",
+  "title": "Cómo funciona",
+  "path": "/como-funciona",
+  "size": "movil",
+  "width": 390,
+  "height": 7449,
+  "scale": 2
+ },
+ {
+  "id": "15c-coleccion-filtro-abierto",
+  "title": "Colección · menú de filtros abierto",
+  "path": "/coleccion",
+  "size": "movil",
+  "width": 390,
+  "height": 5233,
+  "scale": 2
+ },
+ {
+  "id": "15d-coleccion-filtrada",
+  "title": "Colección · filtrada (robo + criatura)",
+  "path": "/coleccion?tab=todas&role=robo&type=criatura",
+  "size": "movil",
+  "width": 390,
+  "height": 5710,
+  "scale": 2
+ },
+ {
+  "id": "15b-coleccion-mazos",
+  "title": "Colección · en mazos",
+  "path": "/coleccion?tab=en_mazos",
+  "size": "movil",
+  "width": 390,
+  "height": 5195,
+  "scale": 2
+ },
+ {
+  "id": "16-compras",
+  "title": "Compras",
+  "path": "/compras",
+  "size": "movil",
+  "width": 390,
+  "height": 13679,
+  "scale": 2
+ },
+ {
+  "id": "17-nuevo-mazo",
+  "title": "Agregar mazo",
+  "path": "/mazos/nuevo",
+  "size": "movil",
+  "width": 390,
+  "height": 844,
+  "scale": 2
+ },
+ {
+  "id": "18-ajustes",
+  "title": "Ajustes",
+  "path": "/ajustes",
+  "size": "movil",
+  "width": 390,
+  "height": 2371,
+  "scale": 2
+ },
+ {
+  "id": "19-editar",
+  "title": "Entrar para editar",
+  "path": "/editar",
+  "size": "movil",
+  "width": 390,
+  "height": 844,
+  "scale": 2
+ },
+ {
+  "id": "01-inicio",
+  "title": "Inicio · Mazos",
+  "path": "/",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 1144,
+  "scale": 1
+ },
+ {
+  "id": "02-inicio-galeria",
+  "title": "Inicio · secundarios en galería",
+  "path": "/",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 1163,
+  "scale": 1
+ },
+ {
+  "id": "03-mazo-analisis",
+  "title": "Mazo (Kwia) · Análisis",
+  "path": "/mazos/1",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 2485,
+  "scale": 1
+ },
+ {
+  "id": "03b-mazo-revision",
+  "title": "Mazo (Lathril) · Revisión de Claude",
+  "path": "/mazos/2",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 3723,
+  "scale": 1
+ },
+ {
+  "id": "04-mazo-funcion-abierta",
+  "title": "Mazo (Kwia) · opciones de una función",
+  "path": "/mazos/1",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 2691,
+  "scale": 1
+ },
+ {
+  "id": "05-mazo-sobran",
+  "title": "Mazo (Ingris, 110) · Análisis",
+  "path": "/mazos/9",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 2363,
+  "scale": 1
+ },
+ {
+  "id": "06-mazo-estrategia",
+  "title": "Mazo (Ingris) · Estrategia",
+  "path": "/mazos/9?tab=estrategia",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 7824,
+  "scale": 1
+ },
+ {
+  "id": "07-mazo-partidas",
+  "title": "Mazo (Kwia) · Partidas",
+  "path": "/mazos/1?tab=partidas",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 1274,
+  "scale": 1
+ },
+ {
+  "id": "08-mazo-edhrec",
+  "title": "Mazo (Kwia) · EDHREC",
+  "path": "/mazos/1?tab=edhrec",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 2939,
+  "scale": 1
+ },
+ {
+  "id": "08b-mazo-edhrec-ficha",
+  "title": "Mazo (Kwia) · EDHREC ficha",
+  "path": "/mazos/1?tab=edhrec",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 2939,
+  "scale": 1
+ },
+ {
+  "id": "09-mazo-cartas",
+  "title": "Mazo (Kwia) · Cartas",
+  "path": "/mazos/1?tab=cartas",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 6938,
+  "scale": 1
+ },
+ {
+  "id": "09b-mazo-carta-grande",
+  "title": "Mazo (Kwia) · Carta en grande",
+  "path": "/mazos/1?tab=cartas",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 6938,
+  "scale": 1
+ },
+ {
+  "id": "10-mazo-bitacora",
+  "title": "Mazo (Kwia) · Bitácora",
+  "path": "/mazos/1?tab=bitacora",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 900,
+  "scale": 1
+ },
+ {
+  "id": "11-mazo-historial",
+  "title": "Mazo (Kwia) · Historial",
+  "path": "/mazos/1?tab=historial",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 3415,
+  "scale": 1
+ },
+ {
+  "id": "12-mazo-actualizar",
+  "title": "Mazo · Actualizar lista",
+  "path": "/mazos/1/actualizar",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 900,
+  "scale": 1
+ },
+ {
+  "id": "13-sugerencias",
+  "title": "Sugerencias · Kwia",
+  "path": "/sugerencias?mazo=1",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 900,
+  "scale": 1
+ },
+ {
+  "id": "13b-sugerencias-abierta",
+  "title": "Sugerencias · Kwia, detalle abierto",
+  "path": "/sugerencias?mazo=1",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 900,
+  "scale": 1
+ },
+ {
+  "id": "14-sugerencias-plan",
+  "title": "Sugerencias · Ingris (con plan)",
+  "path": "/sugerencias?mazo=9",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 900,
+  "scale": 1
+ },
+ {
+  "id": "15-coleccion",
+  "title": "Colección · libres",
+  "path": "/coleccion",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 4103,
+  "scale": 1
+ },
+ {
+  "id": "13c-sugerencias-ficha",
+  "title": "Sugerencias · ficha de carta",
+  "path": "/sugerencias",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 900,
+  "scale": 1
+ },
+ {
+  "id": "05c-mazo-ficha-mana",
+  "title": "Mazo (Ingris) · ficha desde Avisos",
+  "path": "/mazos/9",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 2363,
+  "scale": 1
+ },
+ {
+  "id": "20-como-funciona",
+  "title": "Cómo funciona",
+  "path": "/como-funciona",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 3971,
+  "scale": 1
+ },
+ {
+  "id": "15c-coleccion-filtro-abierto",
+  "title": "Colección · menú de filtros abierto",
+  "path": "/coleccion",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 4103,
+  "scale": 1
+ },
+ {
+  "id": "15d-coleccion-filtrada",
+  "title": "Colección · filtrada (robo + criatura)",
+  "path": "/coleccion?tab=todas&role=robo&type=criatura",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 4171,
+  "scale": 1
+ },
+ {
+  "id": "15b-coleccion-mazos",
+  "title": "Colección · en mazos",
+  "path": "/coleccion?tab=en_mazos",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 4115,
+  "scale": 1
+ },
+ {
+  "id": "16-compras",
+  "title": "Compras",
+  "path": "/compras",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 9736,
+  "scale": 1
+ },
+ {
+  "id": "17-nuevo-mazo",
+  "title": "Agregar mazo",
+  "path": "/mazos/nuevo",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 900,
+  "scale": 1
+ },
+ {
+  "id": "18-ajustes",
+  "title": "Ajustes",
+  "path": "/ajustes",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 2234,
+  "scale": 1
+ },
+ {
+  "id": "19-editar",
+  "title": "Entrar para editar",
+  "path": "/editar",
+  "size": "escritorio",
+  "width": 1440,
+  "height": 900,
+  "scale": 1
+ }
+]
