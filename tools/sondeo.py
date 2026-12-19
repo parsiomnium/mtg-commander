@@ -1,9 +1,11 @@
-"""Sondeo: scry.cl formularios."""
-import re, urllib.request
+"""Sondeo: scry.cl endpoints."""
+import re, urllib.request, urllib.parse, json
 H={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36","Accept-Language":"es-CL"}
-h=urllib.request.urlopen(urllib.request.Request("https://scry.cl/",headers=H),timeout=30).read().decode("utf-8","replace")
-for m in re.finditer(r'<form[\s\S]{0,600}?>', h): print("FORM", " ".join(m.group(0).split())[:400])
-for m in re.finditer(r'<input[\s\S]{0,400}?>', h):
-    t=" ".join(m.group(0).split())
-    if 'type="text"' in t or 'type="search"' in t or 'search' in t.lower() and 'radio' not in t and 'checkbox' not in t: print("IN", t[:300])
-for m in re.findall(r'(?:fetch|action|href)\s*[=(]\s*["\'`]([^"\'`]*(?:search|buscar|card|carta)[^"\'`]*)', h)[:30]: print("U", m)
+def g(u):
+    try:
+        r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=30); return r.status, r.geturl(), r.read().decode("utf-8","replace")
+    except Exception as e: return str(e),u,""
+_,_,h=g("https://scry.cl/")
+print("PATHS", sorted(set(re.findall(r'["\'`](/(?:api|card|carta|cards|autocomplete|suggest|s|c)[/?][^"\'`\s]{0,60})', h)))[:40])
+for s in re.findall(r'<script[^>]*src="([^"]+)"', h): print("JS", s)
+i=h.find('homeSearchTermTab'); print("BLOCK", " ".join(h[i:i+3000].split())[:2500])
