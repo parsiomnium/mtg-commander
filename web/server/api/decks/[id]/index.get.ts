@@ -26,7 +26,8 @@ export default defineEventHandler(async (event) => {
     all<{ card_name: string, reason: string | null }>(event, 'SELECT card_name, reason FROM deck_keeps WHERE deck_id = ?', id),
   ])
   const insights = Object.fromEntries(insightRows.map(r => [r.kind, parseJSON<any>(r.data, null)]))
-  const roleAvgs = parseJSON<Record<string, number>>(edh?.role_avgs, {})
+  const rawRoleAvgs = parseJSON<Record<string, number>>(edh?.role_avgs, {})
+  let roleAvgs = rawRoleAvgs
   const inDeck = new Set(cards.map(c => c.card?.name ?? c.name))
   const edhCards = slug ? await all<any>(event, `
     SELECT e.card_name, e.inclusion, e.synergy, e.num_decks, e.potential_decks, p.usd, p.source
@@ -51,8 +52,36 @@ export default defineEventHandler(async (event) => {
   const nonBasic = mainCards.filter(c => !BASIC_LANDS.has(c.name))
   // Perfil de estrategia (motores del comandante): ajusta rangos, funciones y tierras recomendadas
   const profile = readProfile(deck.profile, cards.filter(c => c.section === 'commander').map(c => (c.card as any)?.oracle_text))
-  const ranges = roleRanges(roleAvgs,
-    themeList.map(t => parseJSON<Record<string, number> | null>(t.role_avgs, null)).filter((x): x is Record<string, number> => !!x))
+  // Comandante de precon: EDHREC incluye mazos que son el precon casi igual; se saca esa parte del promedio
+  let themeAvgs = themeList.map(t => parseJSON<Record<string, number> | null>(t.role_avgs, null)).filter((x): x is Record<string, number> => !!x)
+  let preconAdj: any = null
+  {
+    const cmd = commanders[0] ?? ''
+    const pl = deck.precon
+      ? await first<any>(event, 'SELECT p.file_name, p.cards, i.name FROM precon_lists p LEFT JOIN precon_index i ON i.file_name = p.file_name WHERE p.file_name = ?', deck.precon)
+      : cmd ? await first<any>(event, `SELECT p.file_name, p.cards, i.name FROM precon_lists p LEFT JOIN precon_index i ON i.file_name = p.file_name
+          WHERE p.commanders LIKE ? ORDER BY i.release_date DESC LIMIT 1`, `%${JSON.stringify(cmd.split(' // ')[0]).slice(1, -1)}%`) : null
+    if (pl && Object.keys(rawRoleAvgs).length) {
+      const pc = parseJSON<Record<string, number>>(pl.cards, {})
+      const names = Object.keys(pc)
+      const info: any[] = []
+      for (let i = 0; i < names.length; i += 90) {
+        const part = names.slice(i, i + 90)
+        info.push(...await all<any>(event, `SELECT name, is_land, COALESCE(roles_override, roles) AS roles FROM cards WHERE name IN (${part.map(() => '?').join(',')})`, ...part))
+      }
+      const incl = new Map(edhCards.map(e => [e.card_name, e.inclusion]))
+      const nonland = info.filter(c => !c.is_land)
+      const share = preconShare(nonland.map(c => incl.get(c.name) ?? 0))
+      if (share) {
+        const counts: Record<string, number> = {}
+        for (const c of info) for (const r of parseJSON<string[]>(c.roles, [])) counts[r] = (counts[r] ?? 0) + (pc[c.name] ?? 1)
+        roleAvgs = preconCorrect(rawRoleAvgs, share, counts)
+        themeAvgs = themeAvgs.map(t => preconCorrect(t, share, counts))
+        preconAdj = { name: pl.name ?? pl.file_name, share: Math.round(share * 100), counts, raw: rawRoleAvgs }
+      }
+    }
+  }
+  const ranges = roleRanges(roleAvgs, themeAvgs)
   if (profile.draw.on && ranges.robo) ranges.robo = { ...ranges.robo, lo: Math.max(0, ranges.robo.lo - profile.draw.robo_less) }
   // Elección propia por función: «no lo juego» (mínimo 0) o un mínimo propio
   for (const [k, c] of Object.entries(profile.roles ?? {})) {
@@ -143,6 +172,7 @@ export default defineEventHandler(async (event) => {
       colors: computeColors(cards, deck.color_identity),
       roles,
       manaBase,
+      preconAdj,
     },
     manaPlan: mana,
     profile,

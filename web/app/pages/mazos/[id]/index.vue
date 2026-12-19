@@ -464,6 +464,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <span><i class="lg-typ" /> <span class="code">Lo típico</span></span>
             <span><i class="lg-low" /> <span class="code">Bajo el rango</span></span>
           </div>
+          <p v-if="(data.analysis as any).preconAdj" class="note small" style="margin: 6px 0 0">Corregido por precon: ~{{ (data.analysis as any).preconAdj.share }} % de los mazos de EDHREC con este comandante son el precon «{{ (data.analysis as any).preconAdj.name }}» casi igual. Esa parte se saca del rango y de lo típico, para no comparar el mazo con copias del precon.</p>
           <div class="scroll fdesk"><table class="ftable">
             <thead><tr><th class="w-i" /><th>Tarea</th><th>En el mazo</th><th>Comparado con lo normal</th><th>Rango · típico</th><th>Veredicto</th></tr></thead>
             <tbody>
@@ -473,7 +474,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
                 <td class="nowrap"><b>{{ r.label }}</b><span class="small muted fwhat">{{ roleSub(r) }}</span><span v-if="r.choice" class="small fwhat" :style="{ color: colors.accent }">{{ r.choice.mode === 'none' ? 'elección: no se juega' : `elección: mínimo ${r.choice.n}` }}</span><span v-if="lackedIn(r.key)?.n" class="small fwhat" style="color: var(--wn)">faltó en {{ lackedIn(r.key)!.n }} de {{ lackedIn(r.key)!.of }} partidas</span><span v-if="r.engine" class="small fwhat" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por el motor` : r.engine.label }}</span></td>
                 <td class="num fnum">{{ r.have }}<span class="muted">/{{ r.avg ?? '—' }}</span></td>
                 <td class="fbarcell"><RoleBar :r="r" :max="maxRole" :color="verdict(r).short ? 'var(--wn)' : 'var(--d-accent)'" /></td>
-                <td class="num small rng"><template v-if="r.rangeSources >= 2"><span class="muted">{{ r.lo }}–{{ r.hi }}</span> · {{ r.avg ?? '—' }}</template><template v-else>{{ r.avg ?? '—' }}</template></td>
+                <td class="num small rng"><template v-if="r.rangeSources >= 2"><span class="muted">{{ r.lo }}–{{ r.hi }}</span> · {{ r.avg ?? '—' }}</template><template v-else>{{ r.avg ?? '—' }}</template><span v-if="(data.analysis as any).preconAdj" class="small muted fwhat">precon {{ (data.analysis as any).preconAdj.counts[r.key] ?? 0 }} · sin corregir {{ (data.analysis as any).preconAdj.raw[r.key] ?? '—' }}</span></td>
                 <td class="code nowrap" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }} <span class="chev">{{ openRole === r.key ? '▾' : '›' }}</span></td>
               </tr>
               <tr v-if="openRole === r.key && !isMobile" class="fopen">

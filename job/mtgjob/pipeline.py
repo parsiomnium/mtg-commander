@@ -558,6 +558,7 @@ class Pipeline:
             removed.setdefault(r["deck_id"], {})[r["card_name"]] = r["at"] or ""
         # Precons por comandante: EDHREC infla sus cartas (casi todos los mazos de ese comandante son el precon)
         precon_by_cmd: dict[str, set[str]] = {}
+        precon_first: dict[str, dict] = {}  # una lista con cantidades por comandante (para corregir promedios)
         for r in self.db.query("SELECT commanders, cards FROM precon_lists"):
             try:
                 cmds, pc = json.loads(r["commanders"] or "[]"), json.loads(r["cards"] or "{}")
@@ -565,6 +566,7 @@ class Pipeline:
                 continue
             for c in cmds:
                 precon_by_cmd.setdefault(c.split(" // ")[0].lower(), set()).update(pc)
+                precon_first.setdefault(c.split(" // ")[0].lower(), pc)
         mechs: dict[int, set[str]] = {}
         for r in self.db.query("SELECT deck_id, mechanic FROM deck_mechanics"):
             mechs.setdefault(r["deck_id"], set()).add(r["mechanic"])
@@ -578,7 +580,18 @@ class Pipeline:
                       for t in sorted(deck_themes.get(d["id"], []))]
             # Rango de cada función: del menor al mayor entre el promedio general y el de cada estrategia (como la web)
             general = meta.get(slug, {}).get("role_avgs", {})
-            sources = [general] + theme_avgs.get(slug, [])
+            t_avgs = theme_avgs.get(slug, [])
+            # Comandante de precon: sacar del promedio la parte de mazos que son el precon casi igual
+            pc = precon_first.get(d["commander_list"][0].split(" // ")[0].lower())
+            if pc:
+                from . import precon_adjust
+                nonland = [n for n in pc if cards.get(n) and not cards[n].get("is_land")]
+                sh = precon_adjust.share(nonland, {n: (edhrec.get(slug, {}).get(n) or {}).get("inclusion", 0) for n in nonland})
+                if sh:
+                    pcnt = {k: sum(q for n, q in pc.items() if k in analysis.card_roles(cards.get(n))) for k in ROLE_TAGS}
+                    general = precon_adjust.adjust(general, sh, pcnt)
+                    t_avgs = [precon_adjust.adjust(t, sh, pcnt) for t in t_avgs]
+            sources = [general] + t_avgs
             ranges = {}
             for r in ROLE_TAGS:
                 vals = [o[r] for o in sources if isinstance(o.get(r), (int, float))]
