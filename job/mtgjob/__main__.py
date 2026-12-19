@@ -60,6 +60,10 @@ def main(argv=None) -> int:
     mp.add_argument("--sale", default="", help="una carta por línea")
     mp.add_argument("--nota", default="Cambio pedido por chat")
     mp.add_argument("--reemplazar", action="store_true", help="la lista de --entra pasa a ser el mazo completo")
+    pn = sub.add_parser("precon-nuevo", help="crea un mazo en un perfil desde un precon oficial (MTGJSON)")
+    pn.add_argument("--usuario", required=True)
+    pn.add_argument("--buscar", required=True, help="parte del nombre del precon")
+    pn.add_argument("--archivo", default="", help="fileName de MTGJSON, si hay varios que calzan")
     sub.add_parser("pendiente", help="¿alguien pidió un análisis desde la web después del último job? (si/no)")
     t = sub.add_parser("tokens", help="lista de fichas por mazo, para Moxfield (solo lee la base)")
     t.add_argument("--out", default="tokens")
@@ -79,6 +83,10 @@ def main(argv=None) -> int:
     if args.cmd == "compras":
         from .compras import set_status
         print("\n".join(set_status(Pipeline(db), args.usuario, args.estado, args.cartas.splitlines())))
+        return 0
+    if args.cmd == "precon-nuevo":
+        from .precon_nuevo import precon_nuevo
+        print("\n".join(precon_nuevo(Pipeline(db), args.usuario, args.buscar, args.archivo or None)))
         return 0
     if args.cmd == "mazo":
         from .mazo_editar import edit_deck
