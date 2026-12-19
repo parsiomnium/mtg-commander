@@ -1,0 +1,8 @@
+{"extends": "mazo-2-20261219b.json",
+ "set_area": {"Shamanic Revelation": "robo", "Glissa Sunslayer": "robo", "Swiftfoot Boots": "proteccion", "Roamer's Routine": "ramp", "Imperious Perfect": "ramp", "Skemfar Shadowsage": "robo"},
+ "items": [
+  {"kind": "cambio", "in": "Fabled Passage", "out": "Exotic Orchard", "src": "libre", "area": "mana", "short": "busca Bosque o Pantano; entra girada al inicio", "reason": "Fabled Passage siempre da verde o negro. Exotic Orchard depende de lo que tengan los rivales y a veces no da ninguno de los dos colores. El costo: entra girada en los primeros turnos."},
+  {"kind": "nota", "area": "mana", "short": "Verde: la meta alta la pide Llanowar Tribe (GGG en turno 3)", "reason": "28 fuentes verdes alcanzan para casi todo el mazo; lo que sube la meta a 33 es Llanowar Tribe y Elvish Archdruid (GG). No vale la pena sacar Pantanos: Negro quedaría corto."},
+  {"kind": "nota", "area": "tierras", "short": "35 tierras bastan: hay 12 elfos que dan maná", "reason": "La fórmula de Karsten pide 36–38 sin contar criaturas de maná. Con Llanowar Elves, Elvish Mystic, Priest of Titania, Archdruid y compañía, 35 tierras es lo normal en Lathril. Sumar una tierra le quita espacio a un elfo."},
+  {"kind": "nota", "in": "Sylvan Offering", "area": "ramp", "short": "crea elfos, pero regala criaturas a un rival", "reason": "Aporta X elfos que ayudan a juntar los 10 de Lathril y los multiplica Second Harvest; el costo es que un rival se lleva X elfos y una X/X. Si en la mesa no ha jugado en contra, se puede dejar (Deshacer en el punto de arriba)."}
+ ]}
