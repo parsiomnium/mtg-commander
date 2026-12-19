@@ -30,7 +30,9 @@ def precon_nuevo(pipe, user: str, query: str, file: str | None = None) -> list[s
         q = query.lower()
         found = [d for d in res.get("data", []) if d.get("type") == "Commander Deck" and d.get("fileName") and q in d["name"].lower()]
         if not found:
-            raise SystemExit(f"No hay precon que se llame «{query}»")
+            otros = [d for d in res.get("data", []) if d.get("fileName") and q in d["name"].lower()]
+            raise SystemExit(f"No hay precon Commander que se llame «{query}». Otros mazos con ese nombre:\n" + "\n".join(
+                f"  {d['fileName']}  ({d['name']}, {d.get('type')}, {d.get('releaseDate')})" for d in otros))
         if len(found) > 1:
             raise SystemExit("Hay varios precons, indica el archivo:\n" + "\n".join(f"  {d['fileName']}  ({d['name']}, {d.get('releaseDate')})" for d in found))
         file = found[0]["fileName"]
