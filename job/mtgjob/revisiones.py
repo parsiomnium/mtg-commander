@@ -24,6 +24,9 @@ KINDS = {"cambio", "sale", "entra", "nota"}
 
 def import_dir(pipe, folder: str | Path) -> int:
     db, say = pipe.db, pipe.say
+    # Una revisión que quedó sin puntos (falló a medias) se vuelve a cargar
+    for r in db.query("SELECT id FROM reviews r WHERE NOT EXISTS (SELECT 1 FROM review_items i WHERE i.review_id = r.id)"):
+        db.execute("DELETE FROM reviews WHERE id = ?", [r["id"]])
     done = {r["source_key"] for r in db.query("SELECT source_key FROM reviews")}
     n = 0
     for f in sorted(Path(folder).glob("*.json")):
