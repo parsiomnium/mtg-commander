@@ -1,0 +1,59 @@
+{
+ "extends": "mazo-6-20261219.json",
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Cultivate",
+   "out": "Explorer's Scope",
+   "src": "libre",
+   "area": "ramp",
+   "short": "dos tierras; Scope depende de atacar",
+   "reason": "Ramp bajo (11; normal 16–20). Cultivate es la más jugada con Aloy (52 %). Explorer's Scope solo da tierras si la criatura equipada ataca y revela una tierra."
+  },
+  {
+   "kind": "cambio",
+   "in": "Mind Stone",
+   "out": "Coretapper",
+   "src": "libre",
+   "area": "ramp",
+   "short": "piedra de 2 que roba al final",
+   "reason": "Otra fuente de maná barata y un artefacto más para Etherium Sculptor y Foundry Inspector. Coretapper es de nicho."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "Sin barridas: está bien",
+   "reason": "El mazo gana con artefactos grandes; una barrida rara vez lo ayuda."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores bajo (5) pero suficiente",
+   "reason": "Farseek y los artefactos que buscan (Spider-Bot, Dauntless Scrapbot) alcanzan."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Azul 72 % a tiempo, apenas bajo la meta",
+   "reason": "Lo pide Counterspell (UU en turno 2). Con 12 Islas y las tierras de artefacto está bien."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "36 tierras con muchos artefactos baratos: bien",
+   "reason": "El sugerido es 39–41 sin contar los descuentos de Etherium Sculptor, Foundry Inspector y las rocas."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección en rango: 3 (normal 2–4)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos en rango: 2 (normal 2–2)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  }
+ ]
+}

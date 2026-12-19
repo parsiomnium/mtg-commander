@@ -1,0 +1,62 @@
+{
+ "extends": "mazo-4-20261219.json",
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Cultivate",
+   "out": "Mister Fantastic, Reed Richards",
+   "src": "libre",
+   "area": "ramp",
+   "short": "dos tierras por 3 manás; Mister Fantastic no muele",
+   "reason": "Ramp bajo (12; normal 15–18). Cultivate pone una tierra y deja otra en la mano. Mister Fantastic es robo que sobra (13; normal 3–5) y no tiene relación con el cementerio."
+  },
+  {
+   "kind": "cambio",
+   "in": "Beast Within",
+   "out": "Sign in Blood",
+   "src": "libre",
+   "area": "removal",
+   "short": "quita cualquier permanente; sobra robo",
+   "reason": "Removal bajo (4; normal 5–7). Beast Within responde a cualquier cosa. Sign in Blood es robo, que en este mazo sobra."
+  },
+  {
+   "kind": "cambio",
+   "in": "Fabled Passage",
+   "out": "Temple of Deceit",
+   "src": "libre",
+   "area": "mana",
+   "short": "busca Bosque, Isla o Pantano",
+   "reason": "Verde (63 %) y Azul (66 %) llegan tarde a tiempo. Fabled Passage busca el color que falte; Temple of Deceit solo da azul o negro y siempre entra girada."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores bajo (4) pero con los mejores",
+   "reason": "Demonic Tutor, Diabolic Intent y Fauna Shaman bastan; además el mazo muele mucho y recupera."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección 1: bien",
+   "reason": "Gleaming Overseer protege a los zombis; no hace falta más."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "35 tierras: bien (sugerido 35–37)",
+   "reason": "Con el ramp que entra, 35 es suficiente."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo alto (13) a propósito: alimenta el cementerio",
+   "reason": "Robar y descartar llena el cementerio que usan Sidisi y Scarab God. Mister Fantastic y Sign in Blood salen arriba; el resto se queda."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos en rango: 1 (normal 1–1)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "extends": "mazo-10-20261219.json",
+ "items": [
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Los tres colores sobre 81 % a tiempo",
+   "reason": "Base de maná muy buena."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "39 tierras: justo lo sugerido",
+   "reason": "En un mazo de landfall más tierras es mejor."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp en rango: 17 (normal 17–23)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "Removal en rango: 7 (normal 7–8)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "Barridas en rango: 2 (normal 2–2)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección en rango: 1 (normal 1–2)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores en rango: 11 (normal 8–12)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos en rango: 0 (normal 0–1)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  }
+ ]
+}

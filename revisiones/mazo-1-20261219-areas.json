@@ -1,0 +1,47 @@
+{
+ "extends": "mazo-1-20261219.json",
+ "items": [
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp alto a propósito (21; normal 12–16)",
+   "reason": "Kwia quiere mucho maná para bajar criaturas gigantes y los lotus lo multiplican. Lo que sobra es ramp de tierra lento: Shared Roots y Through the Forest Gate ya salen en los cambios."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección alta a propósito (8; normal 3–7)",
+   "reason": "Kwia es el motor del mazo; varias son FIJAS (Collective Resistance, Flawless Maneuver, Privileged Position, Shalai). Está bien así."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Verde 41 % a tiempo solo por Hexhaven Invigorator (GGGG)",
+   "reason": "El número bajo lo causa una sola carta que pide cuatro símbolos verdes en turno 4. El resto del mazo llega a tiempo; Blanco 78 %. Si molesta, Hexhaven es la carta a revisar."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "34 tierras + 6 criaturas de maná: bien",
+   "reason": "El sugerido es 34–36 sin contar Birds, Elvish Mystic, Llanowar, Fyndhorn y compañía."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "Barridas en rango: 0 (normal 0–2)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores en rango: 8 (normal 6–12)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos: no se juega (normal 0)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  }
+ ]
+}

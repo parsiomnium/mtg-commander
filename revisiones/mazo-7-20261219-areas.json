@@ -1,0 +1,56 @@
+{
+ "extends": "mazo-7-20261219.json",
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Path to Exile",
+   "out": "Amazing Acrobatics",
+   "src": "libre",
+   "area": "ramp",
+   "short": "removal de 1 que cuenta como ramp",
+   "reason": "Ramp bajo (9; normal 12). Path exilia una criatura y además le sirve al mazo como removal. Amazing Acrobatics es un contrahechizo de nicho."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo bajo (14; normal 17–19)",
+   "reason": "Reconnaissance Mission (arriba) suma uno. West Coast Expansion y Tome of Legends están libres, pero están marcadas «no me gusta»."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Sin tutores: está bien",
+   "reason": "El mazo es de héroes; Kindred Discovery y Herald's Horn hacen el trabajo de encontrar cartas."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Los tres colores sobre 84 % a tiempo",
+   "reason": "El maná está muy bien."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "38 tierras (sugerido 37–39)",
+   "reason": "Con los dos cambios de tierras de arriba queda en 36 y 9 rocas: alcanza."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "Barridas en rango: 3 (normal 2–4)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección en rango: 8 (normal 4–8)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos en rango: 2 (normal 1–3)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  }
+ ]
+}

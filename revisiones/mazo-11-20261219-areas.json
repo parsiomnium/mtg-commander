@@ -1,0 +1,53 @@
+{
+ "extends": "mazo-11-20261219.json",
+ "items": [
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Sin tutores: está bien",
+   "reason": "Mazo de dragones con mucho robo y ramp; no depende de una carta."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Rojo 84 % a tiempo",
+   "reason": "Mono rojo: sin problemas de color."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "38 tierras (sugerido 40–42)",
+   "reason": "Con 9 rocas y los orbes de dragón, 38 alcanza."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp en rango: 18 (normal 18–32)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo en rango: 9 (normal 7–9)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "Removal en rango: 18 (normal 16–21)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección en rango: 1 (normal 1–1)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos: no se juega (normal 0)",
+   "reason": "Revisado: no hace falta cambiar nada en esta función."
+  }
+ ]
+}
