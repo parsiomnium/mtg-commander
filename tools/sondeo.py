@@ -6,7 +6,8 @@ def g(u):
 txt=lambda s: re.sub(r"\s+"," ",H_.unescape(re.sub(r"<[^>]+>"," ",s))).strip()
 for q in ["Moon Girl and Devil Dinosaur","The Fourth Doctor"]:
     u,h=g("https://scry.cl/autocomplete?q="+urllib.parse.quote(q))
-    links=re.findall(r'href="([^"]+)"[^>]*>([\s\S]*?)</a>', h)
+    print("RAW", " ".join(h.split())[:1500])
+    links=re.findall(r"(?:href|hx-get|data-href|data-url)=\"([^\"]+)\"[^>]*>([\s\S]*?)</(?:a|div|li)>", h)
     print("AC", q, [(l, txt(t)[:60]) for l,t in links][:6])
     for l,t in links[:2]:
         u2,p=g(urllib.parse.urljoin("https://scry.cl/",l))
