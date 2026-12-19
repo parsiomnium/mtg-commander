@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
          LEFT JOIN cards c ON c.oracle_id = COALESCE(dc.oracle_id, cn.oracle_id)
          JOIN prices p ON p.card_name = COALESCE(c.name, dc.name)
        WHERE dc.version_id = d.current_version_id) AS usd,
-      (SELECT COUNT(*) FROM suggestions s WHERE s.deck_id = d.id AND s.status = 'nueva') AS suggestions,
+      (SELECT COUNT(*) FROM review_items i WHERE i.review_id = (SELECT MAX(r.id) FROM reviews r WHERE r.deck_id = d.id) AND i.status = 'pendiente' AND i.kind != 'nota') AS suggestions,
       (SELECT COALESCE(dc.oracle_id, c.oracle_id, cn.oracle_id) FROM deck_cards dc
          LEFT JOIN cards c ON c.name = dc.name LEFT JOIN card_names cn ON cn.name = dc.name
        WHERE dc.version_id = d.current_version_id AND dc.section = 'commander' LIMIT 1) AS commander_oid

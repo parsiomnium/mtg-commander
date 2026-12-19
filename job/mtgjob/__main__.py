@@ -47,6 +47,8 @@ def main(argv=None) -> int:
     s = sub.add_parser("seed", help="carga mazos desde archivos de texto")
     s.add_argument("files", nargs="+")
     s.add_argument("--principal", nargs="*", default=[], help="slugs de mazos de nivel Principal")
+    rv = sub.add_parser("revisiones", help="carga las revisiones de Claude de revisiones/*.json")
+    rv.add_argument("folder", nargs="?", default=str(Path(__file__).resolve().parents[2] / "revisiones"))
     lp = sub.add_parser("lotes", help="crea los lotes pendientes de lotes/*.json (carga de colección desde fotos)")
     lp.add_argument("folder", nargs="?", default=str(Path(__file__).resolve().parents[2] / "lotes"))
     cp = sub.add_parser("compras", help="cambia el estado de cartas de la lista de compras (una por línea)")
@@ -72,6 +74,12 @@ def main(argv=None) -> int:
     if args.cmd == "seed":
         for r in seed(db, args.files, args.principal):
             print(r)
+        return 0
+    if args.cmd == "revisiones":
+        from .revisiones import import_dir as rv_import
+        pipe = Pipeline(db)
+        rv_import(pipe, args.folder)
+        print("\n".join(pipe.messages) or "Sin revisiones nuevas")
         return 0
     if args.cmd == "lotes":
         from .lotes import import_dir

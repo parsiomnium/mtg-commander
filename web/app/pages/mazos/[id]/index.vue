@@ -454,6 +454,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Análisis -->
     <template v-if="tab === 'analisis'">
+      <ClaudeReview :deck-id="Number(id)" :can-edit="canEdit" @changed="refresh()" />
 
       <div class="grid three">
         <section class="card wide">
@@ -583,48 +584,10 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
       <section id="avisos" class="card avisos">
         <h2>Avisos</h2>
-        <details v-if="data.cuts && !size.ok" class="aviso">
-          <summary><span class="code" style="color: var(--wn)">{{ size.text }}</span><span class="code lnk">Ver cuáles sacar ▸</span></summary>
-          <div class="stack" style="padding-top: 8px">
-            <p class="small muted">La lista se respeta tal cual; esto es solo información. Son las que menos pierde el mazo al sacarlas: cuenta EDHREC (sin dato = neutro, no 0), la estrategia del mazo, si activan al comandante y cómo quedan las funciones. Las que marcaste «la elegí a propósito» nunca aparecen.</p>
-            <p v-if="data.cuts.tied" class="note warn">{{ data.cuts.tied }} cartas empatan{{ data.cuts.no_edhrec_data ? ' sin datos en EDHREC para este comandante' : '' }}: los datos no permiten elegir entre ellas, así que eliges tú {{ data.cuts.tie_slots }}{{ data.cuts.recommended ? ` (además de las ${data.cuts.recommended} con menos encaje)` : '' }}.</p>
-            <div class="cards-grid">
-              <CardTile v-for="c in data.cuts.candidates" :key="c.name" :name="c.name" :oracle-id="c.oracleId" :type="c.type" :dim="!c.recommended && !c.tied" :list="data.cuts.candidates">
-                <span v-if="c.recommended" class="chip warn">Menor encaje</span>
-                <span v-else-if="c.tied" class="chip">Empatada · decisión manual</span>
-                <PctBar :value="c.inclusion" label="Inclusión en EDHREC" />
-                <SynergyChip :value="c.synergy" />
-                <span v-if="c.why?.length" class="small">{{ c.why.join(' · ') }}</span>
-                <span v-for="x in c.surplus" :key="x.role" class="small" style="color: var(--gd)">{{ ROLE_LABEL[x.role] }}: {{ x.have }} en el mazo, lo normal {{ x.avg }}</span>
-                <span v-for="x in c.needed" :key="x.role" class="small" style="color: var(--wn)">{{ ROLE_LABEL[x.role] }}: {{ x.have }} en el mazo, lo normal {{ x.avg }}</span>
-              </CardTile>
-            </div>
-          </div>
-        </details>
-        <p v-else class="aviso code" :style="{ color: size.ok ? colors.accent : 'var(--wn)' }">{{ size.text }}{{ size.ok ? ' ✓' : '' }}</p>
+        <p class="aviso code" :style="{ color: size.ok ? colors.accent : 'var(--wn)' }">{{ size.text }}{{ size.ok ? ' ✓' : '' }}</p>
         <p v-for="t in chosenThemes.filter((x: any) => !x.ready)" :key="t.theme" class="aviso code muted">Estrategia {{ t.name }}: sus datos llegan con la próxima actualización diaria</p>
         <p v-if="!data.edhrec" class="aviso code muted">EDHREC aún sin datos para este comandante</p>
-        <div v-if="data.manaPlan" id="avisos-mana" class="mplan">
-          <div class="mleg code muted"><span style="color: var(--gd)">● Enderezada</span><span style="color: var(--gd)">◐ Condición fácil</span><span style="color: #C98A00">◐ Condición difícil</span><span style="color: var(--wn)">○ Siempre girada</span><span>Toca una carta para ver su ficha</span></div>
-          <div v-for="g in data.manaPlan.groups" :key="g.kind" class="mgroup">
-            <div class="between mghead"><span class="code" :style="{ color: g.kind === 'gasto' ? colors.accent : 'var(--wn)' }">{{ g.title }} <InfoTip :label="g.title">{{ g.info }}</InfoTip></span><span class="code muted hide-sm">Entra ⇄ Sale</span></div>
-            <p v-if="g.empty" class="small muted">{{ g.empty }}</p>
-            <div v-for="k in g.sinks ?? []" :key="k.name" class="mrow sinkrow">
-              <CardLink :name="k.name" :card="k" :list="g.sinks"><span class="mcard"><img v-if="k.oracleId" :src="`/img/small/${k.oracleId}`" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" /><b>{{ k.name }}</b></span></CardLink>
-              <span class="small muted">{{ (k.type ?? '').split('—')[0] }} · {{ Math.round(k.inclusion) }} % con este comandante</span>
-              <span class="code msrc" :style="{ color: k.free ? 'var(--gd)' : 'var(--mu)' }">{{ k.free ? 'Libre' : 'No está en la colección' }}</span>
-            </div>
-            <div v-for="(s, i) in g.swaps" :key="g.kind + i" class="mrow" :class="{ dim: s.in.tier === 4 }">
-              <button type="button" class="mcard" :aria-label="`Ver ${s.in.name}`" @click="openMana(s.in)"><img v-if="cardImg(s.in)" :src="cardImg(s.in)!" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" /><b>{{ s.in.name }}</b></button>
-              <span class="muted marrow" aria-hidden="true">⇄</span>
-              <button type="button" class="mcard" :aria-label="`Ver ${s.out.name}`" @click="openMana(s.out)"><img v-if="cardImg(s.out)" :src="cardImg(s.out)!" alt="" loading="lazy" width="34" height="47"><span v-else class="ph" /><span><b>{{ s.out.name }}</b><span v-if="s.out.note" class="small muted mnote">{{ s.out.note }}</span></span></button>
-              <span class="code mtier" :style="{ color: tierColor(s.in.tier) }" :title="s.in.why">{{ tierDot(s.in.tier) }} {{ s.in.tierLabel }}</span>
-              <span class="mgain"><span v-for="c in s.gains" :key="c" class="code">{{ c === 'T' ? 'Tierra' : '' }}<i v-if="c !== 'T'" :style="{ background: PIP[c] }" />+1</span></span>
-              <span class="code msrc" :style="{ color: s.in.src === 'compra' ? 'var(--mu)' : 'var(--gd)' }">{{ s.in.src === 'compra' ? fmtClp(s.in.clp) : s.in.src === 'basica' ? 'Básica' : 'Libre' }}</span>
-              <button v-if="canEdit" type="button" class="btn small mapply" :disabled="!!busySwap" @click="applySwap(s)">{{ s.in.src === 'compra' ? 'Comprar' : 'Aplicar' }}</button>
-            </div>
-          </div>
-        </div>
+        <p v-if="!size.ok" class="small muted">Qué sacar o meter lo recomienda Claude en la revisión de arriba, no una fórmula.</p>
       </section>
       <CardByName v-model:index="manaModalIdx" :list="manaModalList" />
 

@@ -28,7 +28,7 @@ const sorted = computed(() => [...rest.value].sort((a: any, b: any) => {
   const vb = sortKey.value === 'priority' ? pr(b) : b[sortKey.value] ?? -1
   return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * sortDir.value
 }))
-const COLS = [['priority', 'Prio.'], ['name', 'Mazo'], ['total', 'Cartas'], ['bracket', 'Bracket'], ['clp', 'Valor'], ['suggestions', 'Sug.']] as const
+const COLS = [['priority', 'Prio.'], ['name', 'Mazo'], ['total', 'Cartas'], ['bracket', 'Bracket'], ['clp', 'Valor'], ['suggestions', 'Claude']] as const
 // Ordenar prioridad de los secundarios (solo en el perfil propio)
 const canOrder = computed(() => !!me.value?.admin && (!me.value?.viewing || me.value.viewing.id === me.value.user?.id))
 const ordering = ref(false), order = ref<any[]>([]), orderErr = ref(''), saving = ref(false)
@@ -89,7 +89,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
               </tbody>
             </table>
             <div class="hfoot">
-              <span class="code" style="color: var(--ac)">{{ d.suggestions }} sugerencias →</span>
+              <span class="code" style="color: var(--ac)">{{ d.suggestions ? `Claude: ${d.suggestions} por responder →` : 'Ver mazo →' }}</span>
               <span class="barcode" aria-hidden="true" />
             </div>
           </div>

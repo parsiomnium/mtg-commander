@@ -1,0 +1,53 @@
+"""Revisiones de Claude: carga en la web los archivos revisiones/*.json.
+
+Claude revisa un mazo (con tools/contexto.py) y deja un archivo:
+
+    {"deck": 2, "summary": "Texto corto del estado del mazo",
+     "questions": ["¿Te gusta X?"],
+     "items": [{"kind": "cambio", "in": "Carta A", "out": "Carta B", "src": "libre", "reason": "por qué"},
+               {"kind": "sale", "out": "Carta C", "reason": "..."},
+               {"kind": "entra", "in": "Carta D", "src": "compra", "reason": "..."},
+               {"kind": "nota", "reason": "algo que no es un cambio"}]}
+
+Cada archivo se carga una sola vez. Marca como atendidos los pedidos de revisión pendientes del mazo.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+KINDS = {"cambio", "sale", "entra", "nota"}
+
+
+def import_dir(pipe, folder: str | Path) -> int:
+    db, say = pipe.db, pipe.say
+    done = {r["source_key"] for r in db.query("SELECT source_key FROM reviews")}
+    n = 0
+    for f in sorted(Path(folder).glob("*.json")):
+        if f.name in done:
+            continue
+        data = json.loads(f.read_text(encoding="utf-8"))
+        deck = db.query("SELECT id, name, current_version_id FROM decks WHERE id = ?", [int(data["deck"])])
+        if not deck:
+            say(f"{f.name}: no existe el mazo {data['deck']}")
+            continue
+        d = deck[0]
+        in_deck = {r["name"] for r in db.query("SELECT name FROM deck_cards WHERE version_id = ?", [d["current_version_id"]])}
+        items = [i for i in data.get("items", []) if i.get("kind") in KINDS]
+        for i in items:
+            if i.get("out") and i["out"] not in in_deck:
+                say(f"{f.name}: «{i['out']}» no está en {d['name']}")
+        names = {i["in"] for i in items if i.get("in")}
+        if names:
+            pipe.fetch_missing(names)
+        ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        rid = db.query("INSERT INTO reviews (deck_id, source_key, summary, questions, version_id, created_at) VALUES (?,?,?,?,?,?) RETURNING id",
+                       [d["id"], f.name, data.get("summary", ""), json.dumps(data.get("questions", []), ensure_ascii=False), d["current_version_id"], ts])[0]["id"]
+        for pos, i in enumerate(items, 1):
+            db.execute("INSERT INTO review_items (review_id, pos, kind, card_in, card_out, src, reason) VALUES (?,?,?,?,?,?,?)",
+                       [rid, pos, i["kind"], i.get("in"), i.get("out"), i.get("src"), i.get("reason", "")])
+        db.execute("UPDATE review_requests SET done_at = ? WHERE deck_id = ? AND done_at IS NULL", [ts, d["id"]])
+        say(f"Revisión cargada: {d['name']} · {len(items)} puntos")
+        n += 1
+    return n
