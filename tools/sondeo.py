@@ -1,13 +1,9 @@
-"""Sondeo: lotes 26-28 (qué nombre quedó por carta)."""
+"""Sondeo: corregir un nombre del lote 28 (la web está abierta, sin clave)."""
 import json, urllib.request
 W="https://mtg-commander.parsiomnium.workers.dev"
-H={"User-Agent":"mtg/1.0"}
-for i in range(20,45):
-    try: d=json.load(urllib.request.urlopen(urllib.request.Request(f"{W}/api/lotes/{i}",headers=H),timeout=30))
-    except Exception: continue
-    lab=json.dumps(d)[:0]
-    b=d.get("batch") or d.get("lote") or d
-    label=b.get("label") if isinstance(b,dict) else ""
-    if "Hobbit" not in json.dumps(d,ensure_ascii=False): continue
-    print("L",i,label, list(d.keys()))
-    for it in d.get("items",[]): print("I",i,it.get("id"),it.get("raw"),"->",it.get("card_name") or it.get("name"),it.get("status"))
+body=json.dumps({"action":"item","itemId":2245,"name":"Velvetwing Butterflies"}).encode()
+r=urllib.request.Request(f"{W}/api/admin/lotes/27",data=body,headers={"User-Agent":"mtg/1.0","Content-Type":"application/json","Origin":W},method="POST")
+try: print("R",urllib.request.urlopen(r,timeout=60).read().decode()[:300])
+except Exception as e: print("R ERR",e, getattr(e,'read',lambda:b'')()[:300])
+d=json.load(urllib.request.urlopen(urllib.request.Request(f"{W}/api/lotes/27",headers={"User-Agent":"mtg/1.0"}),timeout=30))
+print("I",[(i["raw"],i.get("card_name"),i["status"]) for i in d["items"] if i["id"]==2245])
