@@ -17,9 +17,25 @@ export default defineEventHandler(async (event) => {
     return { ok: true }
   }
   if (b.action === 'deshacer') {
-    if (it.status !== 'rechazada') throw createError({ statusCode: 400, statusMessage: 'Solo se puede deshacer un «No»' })
+    if (it.status === 'pendiente') throw createError({ statusCode: 400, statusMessage: 'No hay nada que deshacer' })
+    let reminder: string | undefined
+    if (it.status === 'aplicada') {
+      // Vuelve la lista a como estaba: entra lo que salió y sale lo que entró (queda como copia libre)
+      const back = it.card_out && it.kind !== 'entra' ? it.card_out as string : null
+      const gone = it.card_in && it.kind !== 'sale' ? it.card_in as string : null
+      const deck = await first<any>(event, 'SELECT name FROM decks WHERE id = ?', it.deck_id)
+      await editDeckCards(event, me.id, it.deck_id, { add: back ? [back] : [], remove: gone ? [gone] : [] },
+        `Deshecho: ${[back && `vuelve ${back}`, gone && `sale ${gone}`].filter(Boolean).join(', ')}`,
+        { ...(back ? { [back]: 'Se deshizo el cambio de la revisión' } : {}), ...(gone ? { [gone]: 'Se deshizo el cambio de la revisión' } : {}) })
+      await requestAnalysis(event)
+      reminder = `${deck?.name}: ${[back && `volvió ${back}`, gone && `salió ${gone} (queda libre)`].filter(Boolean).join(', ')}. Haz lo mismo con las cartas físicas.`
+    }
+    if (it.status === 'en_compras' && it.card_in) {
+      await run(event, "DELETE FROM wishlist WHERE user_id = ? AND card_name = ? AND status = 'pendiente'", COL, it.card_in)
+      reminder = `${it.card_in} salió de Compras.`
+    }
     await run(event, "UPDATE review_items SET status = 'pendiente', answered_at = ? WHERE id = ?", now, itemId)
-    return { ok: true }
+    return { ok: true, reminder, changed: it.status === 'aplicada' }
   }
   if (b.action !== 'aplicar' || it.status !== 'pendiente') throw createError({ statusCode: 400, statusMessage: 'Ese punto ya está respondido' })
   const deck = await first<any>(event, 'SELECT name FROM decks WHERE id = ?', it.deck_id)

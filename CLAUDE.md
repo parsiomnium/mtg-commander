@@ -174,6 +174,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Flujo de Claude: 1) `contexto.yml` con mazo=pendientes (pedidos y novedades) o mazo=<id> (lista con texto y EDHREC, historial, partidas, bitácora, revisiones y rechazos previos, colección libre, muy jugadas). 2) Escribir `revisiones/mazo-<id>-<AAAAMMDD>.json` ({deck, summary, questions, items:[{kind,in,out,src,short,reason}], replaces opcional + git rm del archivo reemplazado) y hacer push: `revisiones.yml` la carga y cierra los pedidos.
 - Reglas al revisar: entender qué hace cada carta con el comandante y la estrategia (no sacar por % de EDHREC), respetar FIJAS, «no lo juego», rechazos previos y cartas que no le gustan; priorizar colección libre; textos en tono neutro, sin «tú».
 - Tarea programada «Revisiones de mazos (Manálisis)» (16:47 y 22:47 Santiago): atiende los pedidos del botón; los domingos también revisa mazos con novedades (máx. 3).
+- Puntos aplicados, en Compras o con «No» tienen «Deshacer» (aplicada: revierte la lista; en Compras: la saca de Compras). Cada fila muestra «Por qué ▾». El «short» debe ser balanceado: lo que aporta y lo que cuesta (pedido de Jaz: Sylvan Offering también crea elfos).
 
 ## Dos perfiles, sin clave (19-12-2026)
 - Solo Jaz (id 1) y Kshu (id 2). **Sin contraseña ni sesión**: cualquiera con la URL mira y edita los dos perfiles (elegido por Jaz: «completamente abierto»). Se quitaron login, invitaciones, `/editar`, `/invitacion` y el tope de 5.

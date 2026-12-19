@@ -37,7 +37,7 @@ async function call(fn: () => Promise<any>, id: number | null, changed = false) 
   } catch (e: any) { err.value = e?.message || 'No se pudo guardar' }
   busy.value = null
 }
-const act = (i: any, action: string, text?: string) => call(() => adminCall(`/api/admin/reviews/${i.id}`, { body: { action, text } }), i.id, action === 'aplicar')
+const act = (i: any, action: string, text?: string) => call(() => adminCall(`/api/admin/reviews/${i.id}`, { body: { action, text } }), i.id, action === 'aplicar' || (action === 'deshacer' && i.status === 'aplicada'))
 const answer = (idx: number, value: string) => call(() => adminCall('/api/admin/reviews/answer', { body: { reviewId: rv.value.id, idx, value: rv.value.answers[idx] === value ? null : value } }), null)
 const applyFree = () => call(() => adminCall('/api/admin/reviews/apply-free', { body: { reviewId: rv.value.id } }), null, true)
 async function request() {
@@ -71,19 +71,22 @@ async function request() {
             <button type="button" class="rtext" :aria-expanded="open === i.id" @click="open = open === i.id ? null : i.id">
               <b :style="{ color: i.kind === 'sale' ? 'var(--rd)' : 'var(--ink)' }">{{ i.kind === 'sale' ? '− ' : i.kind === 'entra' ? '+ ' : '' }}{{ main(i).name }}</b>
               <span class="small muted">{{ sub(i) }}</span>
+              <span class="code small why">{{ open === i.id ? 'Ocultar ▴' : 'Por qué ▾' }}</span>
             </button>
             <span class="rbtn">
               <template v-if="i.status === 'pendiente' && canEdit">
                 <button type="button" class="ib ok" :disabled="busy === i.id" :aria-label="i.src === 'compra' ? `Comprar ${main(i).name}` : 'Aplicar'" :title="i.src === 'compra' ? 'A Compras' : 'Aplicar'" @click="act(i, 'aplicar')">{{ i.src === 'compra' ? '🛒' : '✓' }}</button>
                 <button type="button" class="ib" :disabled="busy === i.id" aria-label="No" title="No" @click="noFor = noFor === i.id ? null : i.id">✕</button>
               </template>
-              <span v-else-if="i.status !== 'pendiente'" class="code small" :style="{ color: i.status === 'rechazada' ? 'var(--wn)' : 'var(--gd)' }">{{ DONE[i.status] }}</span>
+              <template v-else-if="i.status !== 'pendiente'">
+                <span class="code small" :style="{ color: i.status === 'rechazada' ? 'var(--wn)' : 'var(--gd)' }">{{ DONE[i.status] }}</span>
+                <button v-if="canEdit" type="button" class="btn link small undo" :disabled="busy === i.id" @click="act(i, 'deshacer')">Deshacer</button>
+              </template>
             </span>
           </div>
           <div v-if="open === i.id" class="rmore small">
             <p>{{ i.reason }}</p>
             <p v-if="i.answer" class="muted">Respuesta: {{ i.answer }}</p>
-            <button v-if="i.status === 'rechazada' && canEdit" type="button" class="btn link small" @click="act(i, 'deshacer')">Deshacer el «No»</button>
           </div>
           <div v-if="noFor === i.id" class="rform">
             <input v-model="noText" type="text" placeholder="Motivo (opcional)" maxlength="300">
@@ -127,7 +130,9 @@ async function request() {
 .rgroup { display: flex; flex-direction: column; }
 .glabel { padding: 6px 0 2px; font-size: 11px; }
 .rrow { border-top: 1px solid var(--ln); padding: 8px 0; }
-.rrow.done { opacity: .55; }
+.rrow.done .rline > :not(.rbtn) { opacity: .55; }
+.why { color: var(--ac); font-size: 11px; }
+.undo { opacity: 1; }
 .rline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .thumbs { display: flex; align-items: center; gap: 4px; }
 .th { all: unset; cursor: zoom-in; display: block; }
