@@ -49,7 +49,7 @@ def pendientes():
 
 def mazo(did: int):
     d = q("SELECT * FROM decks WHERE id = ?", [did])[0]
-    uid = d["user_id"]
+    uid = 1  # colección compartida (COL = 1): inventario, compras y «no me gusta» son de la persona 1
     cmds = J(d["commanders"], [])
     slug = slugify(cmds[0]) if cmds else ""
     rows = q("SELECT name, quantity FROM deck_cards WHERE version_id = ?", [d["current_version_id"]])
@@ -102,7 +102,7 @@ def mazo(did: int):
     free = {r["card_name"]: r["free_qty"] for r in q("SELECT card_name, free_qty FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0", [uid])}
     fi = cardinfo(free)
     other = defaultdict(list)
-    for r in q("SELECT d.id, d.name, dc.name AS card FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id WHERE d.user_id = ? AND d.id != ?", [uid, did]):
+    for r in q("SELECT d.id, d.name, dc.name AS card FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id WHERE d.id != ?", [did]):
         other[r["card"]].append(r["name"].split(",")[0])
     print("== Colección libre que cabe en la identidad (nombre · libre · coste · tipo · funciones · EDHREC con este comandante)")
     cand = [(n, c) for n, c in fi.items() if set(c["color_identity"] or "") <= ident and n not in names and n not in BASIC_LANDS]
