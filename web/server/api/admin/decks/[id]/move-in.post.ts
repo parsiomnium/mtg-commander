@@ -4,7 +4,7 @@ export default defineEventHandler(async (event) => {
   const me = await requireAdmin(event)
   const id = Number(getRouterParam(event, 'id'))
   await requireDeckOwner(event, id)
-  const b = await readBody<{ card: string, fromDeckId?: number | null, out?: string | null }>(event)
+  const b = await readBody<{ card: string, fromDeckId?: number | null, out?: string | null, reason?: string }>(event)
   const card = String(b?.card ?? '').trim()
   if (!card) throw createError({ statusCode: 400, statusMessage: 'Falta la carta' })
   const target = await first<any>(event, 'SELECT name FROM decks WHERE id = ?', id)
@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     done.push(`${donor?.name}: sale ${card} (queda un espacio libre)`)
   }
   await editDeckCards(event, me.id, id, { add: [card], remove: out ? [out] : [] },
-    `Entra ${card}${out ? `, sale ${out}` : ''}`, { [card]: 'Por mecánica clave', ...(out ? { [out]: `Sale para que entre ${card}` } : {}) })
+    `Entra ${card}${out ? `, sale ${out}` : ''}`, { [card]: String(b?.reason ?? '').slice(0, 120) || 'Por mecánica clave', ...(out ? { [out]: `Sale para que entre ${card}` } : {}) })
   done.push(`${target?.name}: entra ${card}${out ? `, sale ${out} (queda como copia libre)` : ''}`)
   await requestAnalysis(event)
   return { ok: true, done }

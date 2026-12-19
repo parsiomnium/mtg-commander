@@ -1,5 +1,6 @@
-// Opciones para una función del mazo (?role=robo): cartas de EDHREC con esa función que no están en el mazo,
-// con sus datos generales y de las estrategias elegidas, si ya la tienes y su precio. Solo datos: decide ella.
+// Opciones para una función del mazo (?role=robo), en dos listas: `collection` = cartas propias (libres o en otros mazos)
+// con esa función y los colores del mazo, estén o no en EDHREC; `options` = de EDHREC que no se tienen (para comprar).
+// Con sus datos generales y de las estrategias elegidas y su precio. Solo datos: decide ella.
 const ROLE_KEYS = ['ramp', 'robo', 'removal', 'wipes', 'proteccion', 'tutores', 'counters']
 
 export default defineEventHandler(async (event) => {
@@ -13,7 +14,7 @@ export default defineEventHandler(async (event) => {
   const identity = new Set<string>((deck.color_identity ?? '').split(''))
 
   const CARD = `c.name, c.oracle_id, c.color_identity, c.roles, c.roles_override, c.legal_commander, c.type_line, c.oracle_text, p.usd`
-  const [chosenRows, general, themeRows, decksRows, inventory, prefs, history, fx, mineRows] = await Promise.all([
+  const [chosenRows, general, themeRows, decksRows, inventory, prefs, history, fx, mineRows, ownedRows] = await Promise.all([
     all<any>(event, `SELECT dt.theme, COALESCE(t.name, dt.theme) AS name FROM deck_themes dt
       LEFT JOIN edhrec_themes t ON t.slug = ? AND t.theme = dt.theme WHERE dt.deck_id = ? ORDER BY dt.theme`, slug, id),
     all<any>(event, `SELECT e.card_name, e.inclusion, e.synergy, ${CARD} FROM edhrec_cards e
@@ -30,6 +31,9 @@ export default defineEventHandler(async (event) => {
       JOIN deck_cards dc ON dc.version_id = d.current_version_id AND dc.section = 'main'
       JOIN cards c ON c.name = dc.name LEFT JOIN prices p ON p.card_name = c.name
       LEFT JOIN edhrec_cards e ON e.slug = ? AND e.card_name = c.name WHERE d.id = ?`, slug, id),
+    all<any>(event, `SELECT ${CARD} FROM cards c LEFT JOIN prices p ON p.card_name = c.name
+      WHERE c.name IN (SELECT card_name FROM inventory WHERE user_id = ? AND known = 1 AND free_qty > 0
+        UNION SELECT dc.name FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id WHERE d.user_id = ? AND d.id <> ?)`, deck.user_id, deck.user_id, id),
   ])
   const themes = chosenRows.map(t => ({ theme: t.theme, name: t.name }))
   const hasRole = (c: any) => {
@@ -52,12 +56,14 @@ export default defineEventHandler(async (event) => {
     const out = history.find(h => h.card_name === name && h.direction === 'out')
     return { decks, free, removedFrom: out ? out.deck.split(',')[0] : null }
   }
+  const deckIds = new Map(decksRows.map(r => [r.name.split(',')[0], r.id]))
   const row = (c: any, gen: any) => ({
     name: c.name, oracleId: c.oracle_id, type: c.type_line, text: c.oracle_text,
     inclusion: gen?.inclusion ?? null, synergy: gen?.synergy ?? null,
     themes: Object.fromEntries(themes.map(t => [t.theme, themeStats.get(c.name)?.[t.theme]?.inclusion ?? null])),
     clp: clp(c.usd), ...where(c.name),
   })
+  const owns = (name: string) => { const w = where(name); return w.free > 0 || w.decks.length > 0 }
 
   const seen = new Set<string>()
   const options: any[] = []
@@ -65,12 +71,20 @@ export default defineEventHandler(async (event) => {
   for (const c of [...general, ...themeRows]) {
     if (seen.has(c.name)) continue
     seen.add(c.name)
-    if (inDeck.has(c.name) || disliked.has(c.name) || commanders.includes(c.name) || !hasRole(c) || !legal(c)) continue
+    if (inDeck.has(c.name) || disliked.has(c.name) || commanders.includes(c.name) || !hasRole(c) || !legal(c) || owns(c.name)) continue
     options.push(row(c, genByName.get(c.name)))
   }
+  const isLand = (c: any) => /\bLand\b/.test(c.type_line ?? '')
+  const collection = ownedRows
+    .filter(c => !inDeck.has(c.name) && !disliked.has(c.name) && !commanders.includes(c.name) && hasRole(c) && legal(c) && !isLand(c))
+    .map((c) => {
+      const r = row(c, genByName.get(c.name))
+      return { ...r, deckIds: r.decks.map((d: string) => deckIds.get(d)).filter(Boolean) }
+    })
+    .sort((a, b) => (b.free > 0 ? 1 : 0) - (a.free > 0 ? 1 : 0) || (b.inclusion ?? -1) - (a.inclusion ?? -1) || a.name.localeCompare(b.name))
   const best = (o: any) => Math.max(o.inclusion ?? 0, ...Object.values<number | null>(o.themes).map(v => v ?? 0))
   options.sort((a, b) => best(b) - best(a))
 
   const mine = mineRows.filter(hasRole).map(c => row(c, c)).sort((a, b) => (a.inclusion ?? 0) - (b.inclusion ?? 0))
-  return { role, themes, options: options.slice(0, 30), mine }
+  return { role, themes, options: options.slice(0, 30), collection, mine }
 })
