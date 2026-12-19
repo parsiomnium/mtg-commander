@@ -479,7 +479,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
  <td colspan="6"><div v-if="canEdit" class="rchoice small"><b class="code">Elección del mazo</b>
                   <span class="seg"><button type="button" :class="{ on: !r.choice }" @click="saveChoice(r.key, null)">Rango normal</button><button type="button" :class="{ on: r.choice?.mode === 'none' }" @click="saveChoice(r.key, { mode: 'none' })">No lo juego</button><button type="button" :class="{ on: r.choice?.mode === 'min' }" @click="saveChoice(r.key, { mode: 'min', n: r.choice?.n ?? Math.max(0, (r.lo ?? 1) - 1) })">Mínimo propio</button></span>
                   <label v-if="r.choice?.mode === 'min'">mínimo <input type="number" min="0" max="30" :value="r.choice.n" style="width: 60px" @change="saveChoice(r.key, { mode: 'min', n: Number(($event.target as HTMLInputElement).value) })"></label></div>
-                  <RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" /></td>
+                  <ClaudeReview :deck-id="Number(id)" :can-edit="canEdit" :area="r.key" :area-label="r.label" @changed="refresh()" />
+                  <details class="webopts"><summary class="code small muted">Todas las cartas con esta función · datos de la web</summary>
+                  <RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" /></details></td>
               </tr>
               </template>
             </tbody>
@@ -541,6 +543,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             </div>
             <p v-if="data.analysis.manaBase.engine" class="small" :style="{ color: colors.accent, margin: '4px 0 0' }">Ajustado por el motor del mazo: −{{ data.analysis.manaBase.engine.lands_less }} tierras · <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace>cambiar</NuxtLink></p>
           </div>
+          <div class="mb">
+            <ClaudeReview :deck-id="Number(id)" :can-edit="canEdit" area="mana" area-label="Base de maná" @changed="refresh()" />
+          </div>
         </section>
         <section class="card">
           <h2>Probabilidades</h2>
@@ -597,7 +602,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
  <div v-if="canEdit" class="rchoice small"><b class="code">Elección del mazo</b>
           <span class="seg"><button type="button" :class="{ on: !roleChoice(openRole) }" @click="saveChoice(openRole, null)">Rango normal</button><button type="button" :class="{ on: roleChoice(openRole)?.mode === 'none' }" @click="saveChoice(openRole, { mode: 'none' })">No lo juego</button><button type="button" :class="{ on: roleChoice(openRole)?.mode === 'min' }" @click="saveChoice(openRole, { mode: 'min', n: roleChoice(openRole)?.n ?? 0 })">Mínimo propio</button></span>
           <label v-if="roleChoice(openRole)?.mode === 'min'">mínimo <input type="number" min="0" max="30" :value="roleChoice(openRole).n" style="width: 60px" @change="saveChoice(openRole!, { mode: 'min', n: Number(($event.target as HTMLInputElement).value) })"></label></div>
-        <RoleOptions :deck-id="id" :role="openRole" :label="ROLE_LABEL[openRole] ?? openRole" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" />
+        <ClaudeReview :deck-id="Number(id)" :can-edit="canEdit" :area="openRole" :area-label="ROLE_LABEL[openRole] ?? openRole" @changed="refresh()" />
+        <details class="webopts"><summary class="code small muted">Todas las cartas con esta función · datos de la web</summary>
+        <RoleOptions :deck-id="id" :role="openRole" :label="ROLE_LABEL[openRole] ?? openRole" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" /></details>
       </div>
     </div>
 
@@ -947,6 +954,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 </template>
 
 <style scoped>
+.webopts > summary { cursor: pointer; padding: 8px 0; }
 .tri { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 44px; align-items: start; max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3.4vw, 44px); }
 .side { position: sticky; top: 62px; max-height: calc(100vh - 62px); overflow: auto; padding: 22px 0 28px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
 .back { color: var(--ink); }

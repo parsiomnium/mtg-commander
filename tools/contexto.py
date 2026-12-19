@@ -90,7 +90,7 @@ def mazo(did: int):
     for rv in q("SELECT id, summary, questions, answers, created_at FROM reviews WHERE deck_id = ? ORDER BY id DESC LIMIT 5", [did]):
         print(f"R {rv['id']} {rv['created_at'][:10]}: {rv['summary']} · preguntas {rv['questions']} · respuestas {rv['answers']}")
         for i in q("SELECT * FROM review_items WHERE review_id = ? ORDER BY pos", [rv["id"]]):
-            print(f"  I {i['kind']} entra={i['card_in']} sale={i['card_out']} · {i['status']} · respuesta: {i['answer'] or ''}")
+            print(f"  I [{i.get('area') or '-'}] {i['kind']} entra={i['card_in']} sale={i['card_out']} · {i['status']} · respuesta: {i['answer'] or ''}")
     print("== Rechazos de siempre (no volver a proponer sin un motivo nuevo)")
     for i in q("SELECT i.card_in, i.card_out, i.answer FROM review_items i JOIN reviews r ON r.id = i.review_id WHERE r.deck_id = ? AND i.status = 'rechazada'", [did]):
         print(f"X entra={i['card_in']} sale={i['card_out']} · {i['answer'] or ''}")

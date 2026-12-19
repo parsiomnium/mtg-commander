@@ -1,16 +1,16 @@
 <script setup lang="ts">
 // Revisión de Claude dentro de Avisos: filas cortas (salen, cambios, entran), «se quedan», preguntas con opciones.
 // Tocar una fila abre el motivo completo. ✓ aplica, ✕ dice que no (motivo opcional). Claude lee todo en la próxima revisión.
-const props = defineProps<{ deckId: number, canEdit: boolean, total: number }>()
+const props = defineProps<{ deckId: number, canEdit: boolean, total?: number, area?: string, areaLabel?: string }>()
 const emit = defineEmits<{ changed: [] }>()
-const { data, refresh } = await useFetch<any>(() => `/api/decks/${props.deckId}/review`, { server: false, lazy: true })
+const { data, refresh } = await useFetch<any>(() => `/api/decks/${props.deckId}/review`, { key: `review-${props.deckId}`, server: false, lazy: true })
 const cardView = useCardView()
 const busy = ref<number | null>(null), msg = ref(''), err = ref('')
 const open = ref<number | null>(null), noFor = ref<number | null>(null), noText = ref('')
 const reqOpen = ref(false), reqNote = ref(''), reqBusy = ref(false)
 
 const rv = computed(() => data.value?.latest)
-const items = computed<any[]>(() => rv.value?.items ?? [])
+const items = computed<any[]>(() => (rv.value?.items ?? []).filter((i: any) => !props.area || i.area === props.area || (props.area === 'mana' && i.area === 'tierras')))
 const groups = computed(() => [
   { key: 'sale', label: 'Salen', rows: items.value.filter(i => i.kind === 'sale') },
   { key: 'cambio', label: 'Cambios', rows: items.value.filter(i => i.kind === 'cambio') },
@@ -19,7 +19,7 @@ const groups = computed(() => [
 const stays = computed(() => items.value.filter(i => i.kind === 'nota'))
 const pending = computed(() => items.value.filter(i => i.status === 'pendiente' && i.kind !== 'nota'))
 const freePending = computed(() => pending.value.filter(i => i.kind === 'sale' || !i.src || i.src === 'libre' || i.src === 'basica'))
-const after = computed(() => props.total + pending.value.filter(i => i.kind === 'entra').length - pending.value.filter(i => i.kind === 'sale').length)
+const after = computed(() => (props.total ?? 100) + pending.value.filter(i => i.kind === 'entra').length - pending.value.filter(i => i.kind === 'sale').length)
 const list = computed(() => items.value.flatMap(i => [i.cardIn && { name: i.cardIn, oracleId: i.inOracle }, i.cardOut && { name: i.cardOut, oracleId: i.outOracle }]).filter(Boolean))
 const show = (name: string, oracleId: string | null) => cardView.open({ name, oracleId }, list.value)
 const main = (i: any) => i.kind === 'sale' ? { name: i.cardOut, oracle: i.outOracle } : { name: i.cardIn, oracle: i.inOracle }
@@ -48,7 +48,48 @@ async function request() {
 </script>
 
 <template>
-  <div class="crev">
+  <div v-if="area" class="crev carea">
+    <span class="code small alabel">Recomendación de Claude</span>
+    <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
+    <p v-if="err" class="note err" role="alert">{{ err }}</p>
+    <template v-if="rv && items.length">
+      <div v-for="g in groups" :key="g.key" class="rgroup">
+        <div v-for="i in g.rows" :key="i.id" class="rrow" :class="{ done: i.status !== 'pendiente' }">
+          <div class="rline">
+            <span class="thumbs">
+              <button v-if="i.kind === 'cambio'" type="button" class="th" :aria-label="`Ver ${i.cardOut}`" @click="show(i.cardOut, i.outOracle)"><img v-if="i.outOracle" :src="`/img/small/${i.outOracle}`" alt="" width="34" height="47" loading="lazy"><span v-else class="ph" /></button>
+              <span v-if="i.kind === 'cambio'" class="muted arr" aria-hidden="true">→</span>
+              <button type="button" class="th" :aria-label="`Ver ${main(i).name}`" @click="show(main(i).name, main(i).oracle)"><img v-if="main(i).oracle" :src="`/img/small/${main(i).oracle}`" alt="" width="34" height="47" loading="lazy"><span v-else class="ph" /></button>
+            </span>
+            <button type="button" class="rtext" @click="open = open === i.id ? null : i.id">
+              <b :style="{ color: i.kind === 'sale' ? 'var(--rd)' : 'var(--ink)' }">{{ i.kind === 'sale' ? '− ' : i.kind === 'entra' ? '+ ' : '' }}{{ main(i).name }}</b>
+              <span class="small muted">{{ sub(i) }}</span>
+              <span class="code small why">{{ open === i.id ? 'Ocultar ▴' : 'Por qué ▾' }}</span>
+            </button>
+            <span class="rbtn">
+              <template v-if="i.status === 'pendiente' && canEdit">
+                <button type="button" class="ib ok" :disabled="busy === i.id" :aria-label="i.src === 'compra' ? `Comprar ${main(i).name}` : 'Aplicar'" @click="act(i, 'aplicar')">{{ i.src === 'compra' ? '🛒' : '✓' }}</button>
+                <button type="button" class="ib" :disabled="busy === i.id" aria-label="No" @click="noFor = noFor === i.id ? null : i.id">✕</button>
+              </template>
+              <template v-else-if="i.status !== 'pendiente'">
+                <span class="code small" :style="{ color: i.status === 'rechazada' ? 'var(--wn)' : 'var(--gd)' }">{{ DONE[i.status] }}</span>
+                <button v-if="canEdit" type="button" class="btn link small undo" :disabled="busy === i.id" @click="act(i, 'deshacer')">Deshacer</button>
+              </template>
+            </span>
+          </div>
+          <div v-if="open === i.id" class="rmore small"><p>{{ i.reason }}</p></div>
+          <div v-if="noFor === i.id" class="rform">
+            <input v-model="noText" type="text" placeholder="Motivo (opcional)" maxlength="300">
+            <button type="button" class="btn small" :disabled="busy === i.id" @click="act(i, 'no', noText)">Guardar</button>
+          </div>
+        </div>
+      </div>
+      <p v-for="i in stays" :key="i.id" class="small stay"><b>{{ i.cardIn || 'Nota' }}</b><span class="muted"> · {{ i.short || i.reason }}</span></p>
+    </template>
+    <p v-else-if="data" class="small muted">{{ data.pending ? 'Revisión pedida · Claude la publica en las próximas horas.' : 'Claude aún no revisa esto.' }}</p>
+    <button v-if="canEdit && data && !data.pending && !items.length" type="button" class="btn small" :disabled="reqBusy" @click="reqNote = `Revisar ${areaLabel ?? area}`; request()">Pedir a Claude</button>
+  </div>
+  <div v-else class="crev">
     <p v-if="rv && pending.length" class="code small after">Con la propuesta: {{ after }} cartas</p>
     <div class="between rhead"><span class="code muted">Revisión de Claude{{ rv ? ` · ${fmtDate(rv.createdAt)}` : '' }}</span><span v-if="pending.length" class="code muted">{{ pending.length }} por responder</span></div>
     <p v-if="data?.pending" class="small muted">Revisión pedida · Claude la publica en las próximas horas.</p>
@@ -124,6 +165,8 @@ async function request() {
 
 <style scoped>
 .crev { display: flex; flex-direction: column; gap: 10px; }
+.carea { gap: 4px; padding: 8px 0 12px; }
+.alabel { color: var(--ac); }
 .after { color: var(--gd); margin-top: -6px; }
 .rhead { border-top: 1px solid var(--ln); padding-top: 12px; }
 .rsum { font-size: 15px; margin: 0; }

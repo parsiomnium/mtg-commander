@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     answers: parseJSON<Record<string, string>>(r.answers, {}),
     outdated: r.version_id !== deck.current_version_id,
     items: items.filter(i => i.review_id === r.id).map(i => ({
-      id: i.id, kind: i.kind, cardIn: i.card_in, cardOut: i.card_out, src: i.src, short: i.short, reason: i.reason, status: i.status, answer: i.answer,
+      id: i.id, kind: i.kind, cardIn: i.card_in, cardOut: i.card_out, src: i.src, area: i.area, short: i.short, reason: i.reason, status: i.status, answer: i.answer,
       inOracle: i.in_oracle, outOracle: i.out_oracle, inType: i.in_type, outType: i.out_type,
       clp: i.card_in && usd.get(i.card_in) != null && fx ? Math.round(usd.get(i.card_in) * fx.clp_per_usd) : null,
     })),

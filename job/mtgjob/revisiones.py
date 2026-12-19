@@ -11,6 +11,11 @@ Claude revisa un mazo (con tools/contexto.py) y deja un archivo:
                {"kind": "entra", "in": "Carta D", "src": "compra", "reason": "..."},
                {"kind": "nota", "reason": "algo que no es un cambio"}]}
 
+Cada punto puede llevar "area": ramp | robo | removal | wipes | proteccion | tutores | counters | mana | tierras
+(qué arregla; la web lo muestra también en Funciones y en Base de maná).
+Ampliar una revisión ya publicada sin perder lo respondido: {"extends": "mazo-2-….json", "set_area": {"Carta": "robo"},
+"items": [...]} agrega puntos y pone áreas a los existentes (por carta que entra o sale).
+
 Cada archivo se carga una sola vez. Marca como atendidos los pedidos de revisión pendientes del mazo.
 """
 from __future__ import annotations
@@ -27,12 +32,33 @@ def import_dir(pipe, folder: str | Path) -> int:
     # Una revisión que quedó sin puntos (falló a medias) se vuelve a cargar
     for r in db.query("SELECT id FROM reviews r WHERE NOT EXISTS (SELECT 1 FROM review_items i WHERE i.review_id = r.id)"):
         db.execute("DELETE FROM reviews WHERE id = ?", [r["id"]])
-    done = {r["source_key"] for r in db.query("SELECT source_key FROM reviews")}
+    done = {r["source_key"] for r in db.query("SELECT source_key FROM reviews")} | {r["source_key"] for r in db.query("SELECT source_key FROM review_files")}
     n = 0
     for f in sorted(Path(folder).glob("*.json")):
         if f.name in done:
             continue
         data = json.loads(f.read_text(encoding="utf-8"))
+        if data.get("extends"):
+            base = db.query("SELECT id, deck_id FROM reviews WHERE source_key = ?", [data["extends"]])
+            if not base:
+                say(f"{f.name}: no existe la revisión {data['extends']}")
+                continue
+            rid = base[0]["id"]
+            for card, area in (data.get("set_area") or {}).items():
+                db.execute("UPDATE review_items SET area = ? WHERE review_id = ? AND (card_in = ? OR card_out = ?)", [area, rid, card, card])
+            start = db.query("SELECT COALESCE(MAX(pos), 0) AS p FROM review_items WHERE review_id = ?", [rid])[0]["p"]
+            items = [i for i in data.get("items", []) if i.get("kind") in KINDS]
+            if items:
+                pipe.fetch_missing({i["in"] for i in items if i.get("in")})
+            for pos, i in enumerate(items, start + 1):
+                db.execute("INSERT INTO review_items (review_id, pos, kind, card_in, card_out, src, short, reason, area) VALUES (?,?,?,?,?,?,?,?,?)",
+                           [rid, pos, i["kind"], i.get("in"), i.get("out"), i.get("src"), i.get("short"), i.get("reason", ""), i.get("area")])
+            if data.get("summary"):
+                db.execute("UPDATE reviews SET summary = ? WHERE id = ?", [data["summary"], rid])
+            db.execute("INSERT INTO review_files (source_key, created_at) VALUES (?, ?)", [f.name, datetime.now(timezone.utc).isoformat(timespec="seconds")])
+            say(f"Revisión ampliada: {data['extends']} · {len(items)} puntos nuevos")
+            n += 1
+            continue
         deck = db.query("SELECT id, name, current_version_id FROM decks WHERE id = ?", [int(data["deck"])])
         if not deck:
             say(f"{f.name}: no existe el mazo {data['deck']}")
@@ -54,8 +80,8 @@ def import_dir(pipe, folder: str | Path) -> int:
         rid = db.query("INSERT INTO reviews (deck_id, source_key, summary, questions, version_id, created_at) VALUES (?,?,?,?,?,?) RETURNING id",
                        [d["id"], f.name, data.get("summary", ""), json.dumps(qs, ensure_ascii=False), d["current_version_id"], ts])[0]["id"]
         for pos, i in enumerate(items, 1):
-            db.execute("INSERT INTO review_items (review_id, pos, kind, card_in, card_out, src, short, reason) VALUES (?,?,?,?,?,?,?,?)",
-                       [rid, pos, i["kind"], i.get("in"), i.get("out"), i.get("src"), i.get("short"), i.get("reason", "")])
+            db.execute("INSERT INTO review_items (review_id, pos, kind, card_in, card_out, src, short, reason, area) VALUES (?,?,?,?,?,?,?,?,?)",
+                       [rid, pos, i["kind"], i.get("in"), i.get("out"), i.get("src"), i.get("short"), i.get("reason", ""), i.get("area")])
         db.execute("UPDATE review_requests SET done_at = ? WHERE deck_id = ? AND done_at IS NULL", [ts, d["id"]])
         say(f"Revisión cargada: {d['name']} · {len(items)} puntos")
         n += 1
