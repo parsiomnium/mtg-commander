@@ -8,6 +8,11 @@ export interface DeckProfile {
   mana: { on: boolean, label: string, ramp_equiv: number, lands_less: number }
   draw: { on: boolean, label: string, robo_less: number }
   few_lands: boolean
+  /** Meta de «a tiempo» para la base de maná (0,65–0,9) y mulligans que se hacen buscando el color */
+  mana_target: number
+  mulligans: number
+  /** Elección propia por función: no se juega, o mínimo propio */
+  roles: Record<string, { mode: 'none' | 'min', n?: number }>
 }
 
 const MANA_RX = /create[^.]*\b(lotus|treasure|gold|powerstone)\b[^.]*token|whenever[^.]*,\s*add\s/i
@@ -27,6 +32,7 @@ export function detectProfile(commanderTexts: (string | null | undefined)[]): De
       ramp_equiv: once ? 4 : 6, lands_less: once ? 3 : 4 },
     draw: { on: draw, label: draw ? 'El comandante roba solo' : '', robo_less: 2 },
     few_lands: false,
+    mana_target: 0.75, mulligans: 2, roles: {},
     detected,
   }
 }
@@ -39,6 +45,7 @@ export function readProfile(stored: string | null | undefined, commanderTexts: (
     mana: { ...det.mana, ...(saved.mana ?? {}) },
     draw: { ...det.draw, ...(saved.draw ?? {}) },
     few_lands: !!saved.few_lands,
+    mana_target: saved.mana_target ?? 0.75, mulligans: saved.mulligans ?? 2, roles: saved.roles ?? {},
     detected: det.detected, saved: true,
   }
 }

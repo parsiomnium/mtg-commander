@@ -82,7 +82,7 @@ test('rangos, robo/ramp separados y base de maná', () => {
   const ramp = roles.find(r => r.key === 'ramp')!
   assert.deepEqual([ramp.split!.a, ramp.split!.b, ramp.lo, ramp.hi], [1, 1, 10, 14])
   assert.equal(roles.find(r => r.key === 'robo')!.split!.a, 1) // encantamiento = motor
-  const mb = computeManaBase(cards, 'WG')
+  const mb = computeManaBase(cards, 'WG', { target: 0.9, mulligans: 0 })
   assert.equal(mb.lands, 30)
   const w = mb.colors.find(c => c.color === 'W')!
   assert.equal(w.sources, 10)
@@ -90,4 +90,8 @@ test('rangos, robo/ramp separados y base de maná', () => {
   assert.ok(Math.abs(w.onTime! - probAtLeast(33, 10, 10, 2)) < 1e-9)
   // «need» = mínimo de fuentes para el 90 %
   assert.ok(probAtLeast(33, w.need, 10, 2) >= 0.9 && probAtLeast(33, w.need - 1, 10, 2) < 0.9)
+  // Con mulligans la probabilidad sube y la meta de 75 % pide menos fuentes
+  const mb2 = computeManaBase(cards, 'WG')
+  const w2 = mb2.colors.find((c: any) => c.color === w.color)
+  assert.ok(w2.onTime > w.onTime && w2.need <= w.need)
 })

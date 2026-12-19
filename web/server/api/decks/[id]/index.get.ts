@@ -54,12 +54,17 @@ export default defineEventHandler(async (event) => {
   const ranges = roleRanges(roleAvgs,
     themeList.map(t => parseJSON<Record<string, number> | null>(t.role_avgs, null)).filter((x): x is Record<string, number> => !!x))
   if (profile.draw.on && ranges.robo) ranges.robo = { ...ranges.robo, lo: Math.max(0, ranges.robo.lo - profile.draw.robo_less) }
+  // Elección propia por función: «no lo juego» (mínimo 0) o un mínimo propio
+  for (const [k, c] of Object.entries(profile.roles ?? {})) {
+    const r = ranges[k] ?? { lo: 0, hi: 0, sources: 2 }
+    ranges[k] = c.mode === 'none' ? { ...r, lo: 0, sources: Math.max(2, r.sources) } : { ...r, lo: c.n ?? r.lo, hi: Math.max(r.hi, c.n ?? 0), sources: Math.max(2, r.sources) }
+  }
   const roles = computeRoles(mainCards, roleAvgs, ranges).map((r) => {
     if (r.key === 'ramp' && profile.mana.on) return { ...r, have: r.have + profile.mana.ramp_equiv, engine: { label: profile.mana.label, n: profile.mana.ramp_equiv } }
     if (r.key === 'robo' && profile.draw.on) return { ...r, engine: { label: `${profile.draw.label}: mínimo −${profile.draw.robo_less}`, n: 0 } }
     return r
-  })
-  const manaBase: any = computeManaBase(cards, deck.color_identity)
+  }).map(r => ({ ...r, choice: profile.roles?.[r.key] ?? null }))
+  const manaBase: any = computeManaBase(cards, deck.color_identity, { target: profile.mana_target, mulligans: profile.mulligans })
   manaBase.formulaLands = manaBase.suggestedLands
   if (profile.mana.on) manaBase.suggestedLands -= profile.mana.lands_less
   manaBase.engine = profile.mana.on ? { label: profile.mana.label, lands_less: profile.mana.lands_less } : null
@@ -147,12 +152,15 @@ export default defineEventHandler(async (event) => {
       counted: saltRows.length,
     },
     games: (() => {
-      const list = games.map(g => ({ ...g, cards: parseJSON<string[]>(g.cards, []) }))
+      const list = games.map(g => ({ ...g, cards: parseJSON<string[]>(g.cards, []), lacked: parseJSON<string[]>(g.lacked, []) }))
+      const lacked: Record<string, number> = {}
+      for (const g of list) for (const k of g.lacked) lacked[k] = (lacked[k] ?? 0) + 1
+      const withFeedback = list.filter(g => g.feedback).length
       const won = list.filter(g => g.place === 1)
       const turns = won.map(g => g.turn).filter((t): t is number => !!t)
       const avgPlayers = list.length ? list.reduce((a, g) => a + g.players, 0) / list.length : 0
       return {
-        list, played: list.length, won: won.length,
+        list, played: list.length, won: won.length, lacked, withFeedback,
         winRate: list.length ? Math.round(won.length / list.length * 100) : null,
         expected: avgPlayers ? Math.round(100 / avgPlayers) : null,
         avgWinTurn: turns.length ? Math.round(turns.reduce((a, b) => a + b, 0) / turns.length * 10) / 10 : null,

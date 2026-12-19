@@ -1,5 +1,5 @@
 // Análisis inmediato de un mazo con los datos de cartas ya guardados en D1.
-import { probAtLeast } from './hypergeo.ts'
+import { probAtLeast, probWithMulligans } from './hypergeo.ts'
 
 export interface CardData {
   name: string
@@ -131,10 +131,12 @@ export function roleRanges(general: Record<string, number>, themes: Record<strin
  * Base de maná. Fuentes = tierras (y básicas) que dan el color + fuentes que no son tierra de coste ≤2.
  * Para cada color: probabilidad exacta de tener a tiempo los símbolos de la carta más difícil de lanzar en su turno
  * (T = su coste; se ven 7 + T cartas porque en mesa multijugador se roba desde el turno 1) y cuántas fuentes harían
- * falta para el 90 %. Sin contar mulligan ni el ramp que busca tierras.
+ * falta para la meta del mazo (`target`, 75 % por defecto), contando `mulligans` mulligans si la mano no trae el color.
+ * Sin contar el ramp que busca tierras.
  * Tierras sugeridas: fórmula de Frank Karsten para 99 cartas (31,42 + 3,13 × coste medio − 0,28 × ramp/robo baratos).
  */
-export function computeManaBase(cards: DeckCard[], identity: string) {
+export function computeManaBase(cards: DeckCard[], identity: string, opts: { target?: number, mulligans?: number } = {}) {
+  const target = opts.target ?? 0.75, mulls = opts.mulligans ?? 2
   const colors = WUBRG.filter(c => identity.includes(c))
   const lib = Math.max(1, cards.filter(c => c.section !== 'commander').reduce((a, c) => a + c.quantity, 0))
   const sources: Record<string, number> = {}
@@ -159,7 +161,7 @@ export function computeManaBase(cards: DeckCard[], identity: string) {
     if ((c.card.cmc ?? 0) <= 2) for (const col of colors) if ((c.card.produced_mana ?? '').includes(col)) rocks[col] = (rocks[col] ?? 0) + c.quantity
   }
   const needFor = (pipCount: number, turn: number) => {
-    for (let s = pipCount; s <= lib; s++) if (probAtLeast(lib, s, 7 + turn, pipCount) >= 0.9) return s
+    for (let s = pipCount; s <= lib; s++) if (probWithMulligans(lib, s, 7 + turn, pipCount, mulls) >= target) return s
     return lib
   }
   const perColor = colors.map((col) => {
@@ -173,7 +175,7 @@ export function computeManaBase(cards: DeckCard[], identity: string) {
       const p = Math.ceil(pips(front)[col] ?? 0)
       if (!p) continue
       const t = Math.min(7, Math.max(1, p, Math.round(c.card.cmc ?? 1)))
-      const prob = probAtLeast(lib, have, 7 + t, p)
+      const prob = probWithMulligans(lib, have, 7 + t, p, mulls)
       if (!worst || prob < worst.p) worst = { card: (c.card.name ?? c.name).split(' // ')[0]!, pips: p, turn: t, p: prob }
     }
     return {
@@ -186,5 +188,5 @@ export function computeManaBase(cards: DeckCard[], identity: string) {
   })
   const avgMv = nonland ? mvSum / nonland : 0
   const suggested = 31.42 + 3.13 * avgMv - 0.28 * cheap
-  return { colors: perColor, lands, avgMv: Math.round(avgMv * 100) / 100, cheap, suggestedLands: Math.round(suggested), library: lib }
+  return { target, mulligans: mulls, colors: perColor, lands, avgMv: Math.round(avgMv * 100) / 100, cheap, suggestedLands: Math.round(suggested), library: lib }
 }

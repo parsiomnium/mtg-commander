@@ -129,8 +129,14 @@ function openMana(c: any) {
 }
 // Perfil de estrategia (Estrategia → «Cómo funciona tu mazo»)
 const prof = ref<any>({ mana: { on: false, ramp_equiv: 4, lands_less: 3 }, draw: { on: false, robo_less: 2 }, few_lands: false })
-watch(() => (data.value as any)?.profile, (p) => { if (p) prof.value = JSON.parse(JSON.stringify({ mana: p.mana, draw: p.draw, few_lands: p.few_lands })) }, { immediate: true })
+watch(() => (data.value as any)?.profile, (p) => { if (p) prof.value = JSON.parse(JSON.stringify({ mana: p.mana, draw: p.draw, few_lands: p.few_lands, mana_target: p.mana_target, mulligans: p.mulligans, roles: p.roles ?? {} })) }, { immediate: true })
 const savingProf = ref(false), profMsg = ref('')
+const roleChoice = (k: string | null) => (data.value as any)?.analysis.roles.find((r: any) => r.key === k)?.choice ?? null
+async function saveChoice(k: string, c: { mode: 'none' | 'min', n?: number } | null) {
+  const roles = { ...((data.value as any)?.profile?.roles ?? {}) }
+  if (c) roles[k] = c; else delete roles[k]
+  await act(() => adminCall(`/api/admin/decks/${id.value}/profile`, { body: { merge: true, roles } }), 'Elección guardada')
+}
 async function saveProfile() {
   savingProf.value = true; profMsg.value = ''
   try {
@@ -212,6 +218,7 @@ async function stepBasic(name: string, d: 1 | -1) {
 const heroBg = computed(() => data.value?.deck.commanderOid ? `url(/img/art_crop/${data.value.deck.commanderOid}), ${colors.value.art}` : colors.value.art)
 const ROLE_WHAT: Record<string, string> = { ramp: 'acelerar el maná', robo: 'robar más cartas', removal: 'sacar una amenaza', wipes: 'limpiar la mesa', proteccion: 'proteger lo propio', tutores: 'buscar una carta', counters: 'anular un hechizo' }
 function verdict(r: any) {
+  if (r.choice?.mode === 'none') return { text: r.have ? `${r.have} · no lo juega` : 'No lo juega', short: false, none: true }
   // Con rango (mazo promedio general + estrategias de EDHREC): bajo el mínimo = te faltan; sobre el máximo = sobran.
   if (r.rangeSources >= 2 && r.hi > 0) {
     if (r.have < r.lo) return { text: `Faltan ${r.lo - r.have}`, short: true, none: false }
@@ -234,6 +241,7 @@ const landMax = computed(() => Math.max(45, (data.value?.analysis.manaBase.sugge
 function mbVerdict(c: any) {
   const have = c.sources + c.rocks
   if (!c.need || have >= c.need) return { text: 'OK', color: colors.value.accent }
+  if (c.onTime != null && c.onTime >= (data.value as any)?.analysis.manaBase.target) return { text: 'OK', color: colors.value.accent }
   if (c.need - have <= 6) return { text: `Faltan ${c.need - have} fuentes`, color: 'var(--wn)' }
   return { text: `${(c.card ?? '').split(',')[0]} se atrasa`, color: 'var(--ink)' }
 }
@@ -268,12 +276,24 @@ function addPick() {
 }
 
 // Partidas
-const gameForm = reactive({ playedOn: new Date().toISOString().slice(0, 10), players: 4, place: null as number | null, turn: null as number | null, how: '', note: '', cards: '' })
+const gameForm = reactive({ playedOn: new Date().toISOString().slice(0, 10), players: 4, place: null as number | null, turn: null as number | null, how: '', note: '', cards: '', lacked: [] as string[], feedback: false })
+const LACK = [['color', 'Me faltó un color'], ['tierras', 'Faltaron tierras'], ['sobraron_tierras', 'Sobraron tierras'], ['ramp', 'Faltó ramp'], ['robo', 'Faltó robo'],
+  ['removal', 'Faltó removal'], ['wipes', 'Faltó barremesas'], ['proteccion', 'Faltó protección'], ['criaturas', 'Faltaron criaturas'], ['ganar', 'Faltó cómo cerrar']] as const
+const LACK_LABEL: Record<string, string> = Object.fromEntries(LACK)
+function toggleLack(k: string) { const i = gameForm.lacked.indexOf(k); if (i >= 0) gameForm.lacked.splice(i, 1); else gameForm.lacked.push(k); gameForm.feedback = true }
+// Funciones: cuántas veces faltó en las partidas anotadas
+const LACK_ROLE: Record<string, string> = { ramp: 'ramp', robo: 'robo', removal: 'removal', wipes: 'wipes', proteccion: 'proteccion' }
+function lackedIn(roleKey: string) {
+  const g = (data.value as any)?.games
+  if (!g?.withFeedback) return null
+  const k = Object.entries(LACK_ROLE).find(([, v]) => v === roleKey)?.[0]
+  return k ? { n: g.lacked?.[k] ?? 0, of: g.withFeedback } : null
+}
 const saveGame = () => {
   if (!canEdit.value) return askEdit()
   return act(async () => {
     await adminCall('/api/admin/games', { body: { deckId: Number(id.value), ...gameForm, cards: gameForm.cards.split(/[,\n]/).map(x => x.trim()).filter(Boolean) } })
-    Object.assign(gameForm, { place: null, turn: null, how: '', note: '', cards: '' })
+    Object.assign(gameForm, { place: null, turn: null, how: '', note: '', cards: '', lacked: [], feedback: false })
   }, 'Partida anotada.')
 }
 const delGame = (gid: number) => act(() => adminCall(`/api/admin/games/${gid}`, { method: 'DELETE' }), 'Partida borrada.')
@@ -443,14 +463,17 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
               <template v-for="r in data.analysis.roles" :key="r.key">
               <tr class="frow" :class="{ open: openRole === r.key }" tabindex="0" role="button" :aria-expanded="openRole === r.key" @click="toggleRole(r.key)" @keydown.enter.prevent="toggleRole(r.key)" @keydown.space.prevent="toggleRole(r.key)">
                 <td><PixelIcon :name="r.key" /></td>
-                <td class="nowrap"><b>{{ r.label }}</b><span class="small muted fwhat">{{ roleSub(r) }}</span><span v-if="r.engine" class="small fwhat" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por el motor` : r.engine.label }}</span></td>
+                <td class="nowrap"><b>{{ r.label }}</b><span class="small muted fwhat">{{ roleSub(r) }}</span><span v-if="r.choice" class="small fwhat" :style="{ color: colors.accent }">{{ r.choice.mode === 'none' ? 'elección: no se juega' : `elección: mínimo ${r.choice.n}` }}</span><span v-if="lackedIn(r.key)?.n" class="small fwhat" style="color: var(--wn)">faltó en {{ lackedIn(r.key)!.n }} de {{ lackedIn(r.key)!.of }} partidas</span><span v-if="r.engine" class="small fwhat" :style="{ color: colors.accent }">{{ r.engine.n ? `incluye +${r.engine.n} por el motor` : r.engine.label }}</span></td>
                 <td class="num fnum">{{ r.have }}<span class="muted">/{{ r.avg ?? '—' }}</span></td>
                 <td class="fbarcell"><RoleBar :r="r" :max="maxRole" :color="verdict(r).short ? 'var(--wn)' : 'var(--d-accent)'" /></td>
                 <td class="num small rng"><template v-if="r.rangeSources >= 2"><span class="muted">{{ r.lo }}–{{ r.hi }}</span> · {{ r.avg ?? '—' }}</template><template v-else>{{ r.avg ?? '—' }}</template></td>
                 <td class="code nowrap" :style="{ color: verdict(r).short ? 'var(--wn)' : verdict(r).none ? 'var(--mu)' : colors.accent }">{{ verdict(r).text }} <span class="chev">{{ openRole === r.key ? '▾' : '›' }}</span></td>
               </tr>
               <tr v-if="openRole === r.key && !isMobile" class="fopen">
-                <td colspan="6"><RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" /></td>
+ <td colspan="6"><div v-if="canEdit" class="rchoice small"><b class="code">Elección del mazo</b>
+                  <span class="seg"><button type="button" :class="{ on: !r.choice }" @click="saveChoice(r.key, null)">Rango normal</button><button type="button" :class="{ on: r.choice?.mode === 'none' }" @click="saveChoice(r.key, { mode: 'none' })">No lo juego</button><button type="button" :class="{ on: r.choice?.mode === 'min' }" @click="saveChoice(r.key, { mode: 'min', n: r.choice?.n ?? Math.max(0, (r.lo ?? 1) - 1) })">Mínimo propio</button></span>
+                  <label v-if="r.choice?.mode === 'min'">mínimo <input type="number" min="0" max="30" :value="r.choice.n" style="width: 60px" @change="saveChoice(r.key, { mode: 'min', n: Number(($event.target as HTMLInputElement).value) })"></label></div>
+                  <RoleOptions :deck-id="id" :role="r.key" :label="r.label" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" /></td>
               </tr>
               </template>
             </tbody>
@@ -483,10 +506,12 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           </div>
         </section>
         <section class="card">
-          <div class="between" style="align-items: center"><h2>Base de maná</h2><InfoTip label="Cómo se calcula la base de maná">«A tiempo» es la probabilidad exacta de tener los símbolos de esa carta en su turno (su coste), sin mulligan ni ramp que busca tierras. La raya marca las fuentes necesarias para lograrlo el 90 % de las veces. Fuentes = tierras que dan el color + cartas de coste 2 o menos que lo producen. Tierras sugeridas: fórmula de Frank Karsten para 99 cartas.</InfoTip></div>
+          <div class="between" style="align-items: center"><h2>Base de maná</h2><InfoTip label="Cómo se calcula la base de maná">«A tiempo» es la probabilidad exacta de tener los símbolos de esa carta en su turno (su coste), haciendo mulligan (hasta {{ data.analysis.manaBase.mulligans }}) si la mano inicial no trae el color; no cuenta el ramp que busca tierras. La raya marca las fuentes necesarias para lograrlo el {{ Math.round(data.analysis.manaBase.target * 100) }} % de las veces (meta del mazo, se cambia en Estrategia). Fuentes = tierras que dan el color + cartas de coste 2 o menos que lo producen. Tierras sugeridas: fórmula de Frank Karsten para 99 cartas.</InfoTip></div>
           <div class="legend">
             <span><i class="lg-ink" /> <span class="code">En el mazo</span></span>
-            <span><i class="lg-typ" /> <span class="code">Para el 90 %</span></span>
+            <span><i class="lg-typ" /> <span class="code">Meta {{ Math.round(data.analysis.manaBase.target * 100) }} %</span></span>
+            <span class="code muted small">con hasta {{ data.analysis.manaBase.mulligans }} mulligan{{ data.analysis.manaBase.mulligans === 1 ? '' : 's' }} · <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace>cambiar</NuxtLink></span>
+            <span v-if="data.games.withFeedback" class="code small" :style="{ color: data.games.lacked.color ? 'var(--wn)' : colors.accent }">partidas: faltó color en {{ data.games.lacked.color ?? 0 }} de {{ data.games.withFeedback }}</span>
           </div>
           <div v-for="c in data.analysis.manaBase.colors" :key="c.color" class="mb">
             <div class="between mbhead">
@@ -496,8 +521,8 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
             <span class="bar mbg"><s v-if="after(c.color) > c.sources + c.rocks" class="aft" :style="{ width: Math.min(100, after(c.color) / mbMax * 100) + '%' }" /><i :style="{ width: Math.min(100, (c.sources + c.rocks) / mbMax * 100) + '%', background: mbVerdict(c).color }" /><em v-if="c.need" :style="{ left: `calc(${Math.min(100, c.need / mbMax * 100)}% - 1px)` }" /></span>
             <div class="between mbfoot">
               <span class="tag" :style="{ color: mbVerdict(c).color }">{{ mbVerdict(c).text }}<a v-if="after(c.color) > c.sources + c.rocks" href="#avisos-mana" class="mlink"> · ver cambios ↓</a></span>
-              <span v-if="c.card" class="small muted row" style="gap: 6px">a tiempo <b class="num" :style="{ color: c.onTime >= 0.9 ? colors.accent : c.onTime < 0.6 ? 'var(--wn)' : 'var(--ink)' }">{{ pct(c.onTime) }}</b>
-                <InfoTip :label="`Detalle de ${MANA[c.color]}`"><b>{{ c.card }}</b>: {{ c.pips }} símbolo{{ c.pips > 1 ? 's' : '' }} en turno {{ c.turn }}. Con {{ c.sources }} tierras{{ c.rocks ? ` y ${c.rocks} fuentes baratas` : '' }} sale a tiempo el {{ pct(c.onTime) }} de las veces; para el 90 % harían falta {{ c.need }} fuentes.</InfoTip>
+              <span v-if="c.card" class="small muted row" style="gap: 6px">a tiempo <b class="num" :style="{ color: c.onTime >= data.analysis.manaBase.target ? colors.accent : c.onTime < data.analysis.manaBase.target - 0.15 ? 'var(--wn)' : 'var(--ink)' }">{{ pct(c.onTime) }}</b>
+                <InfoTip :label="`Detalle de ${MANA[c.color]}`"><b>{{ c.card }}</b>: {{ c.pips }} símbolo{{ c.pips > 1 ? 's' : '' }} en turno {{ c.turn }}. Con {{ c.sources }} tierras{{ c.rocks ? ` y ${c.rocks} fuentes baratas` : '' }} sale a tiempo el {{ pct(c.onTime) }} de las veces (con mulligan); para la meta de {{ Math.round(data.analysis.manaBase.target * 100) }} % harían falta {{ c.need }} fuentes.</InfoTip>
               </span>
             </div>
           </div>
@@ -601,6 +626,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     <div v-if="isMobile && openRole" class="sheet-bg" @click="openRole = null">
       <div class="sheet" role="dialog" aria-modal="true" :aria-label="`Opciones de ${ROLE_LABEL[openRole]}`" @click.stop>
         <div class="between sheet-head"><b class="code">{{ ROLE_LABEL[openRole] }} · opciones</b><button type="button" class="btn link code" @click="openRole = null">Cerrar ✕</button></div>
+ <div v-if="canEdit" class="rchoice small"><b class="code">Elección del mazo</b>
+          <span class="seg"><button type="button" :class="{ on: !roleChoice(openRole) }" @click="saveChoice(openRole, null)">Rango normal</button><button type="button" :class="{ on: roleChoice(openRole)?.mode === 'none' }" @click="saveChoice(openRole, { mode: 'none' })">No lo juego</button><button type="button" :class="{ on: roleChoice(openRole)?.mode === 'min' }" @click="saveChoice(openRole, { mode: 'min', n: roleChoice(openRole)?.n ?? 0 })">Mínimo propio</button></span>
+          <label v-if="roleChoice(openRole)?.mode === 'min'">mínimo <input type="number" min="0" max="30" :value="roleChoice(openRole).n" style="width: 60px" @change="saveChoice(openRole!, { mode: 'min', n: Number(($event.target as HTMLInputElement).value) })"></label></div>
         <RoleOptions :deck-id="id" :role="openRole" :label="ROLE_LABEL[openRole] ?? openRole" :commander="data.deck.commanders[0] ?? data.deck.name" :can-edit="canEdit" />
       </div>
     </div>
@@ -627,19 +655,33 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <label class="field">Cartas destacadas<input v-model="gameForm.cards" list="deck-card-names-g" placeholder="Separadas por coma (opcional)"></label>
           <datalist id="deck-card-names-g"><option v-for="c in data.cards" :key="c.name" :value="c.name" /></datalist>
         </div>
+        <div class="field">¿Qué faltó o sobró en esta partida? <span class="small muted">(ayuda a afinar el análisis)</span>
+          <span class="lchips">
+            <button type="button" class="chip" :class="{ on: gameForm.feedback && !gameForm.lacked.length }" @click="gameForm.lacked = []; gameForm.feedback = !gameForm.feedback || !!gameForm.lacked.length">Nada, anduvo bien</button>
+            <button v-for="[k, l] in LACK" :key="k" type="button" class="chip" :class="{ on: gameForm.lacked.includes(k) }" @click="toggleLack(k)">{{ l }}</button>
+          </span>
+        </div>
         <label class="field">Nota (también queda en la bitácora)<textarea v-model="gameForm.note" rows="2" maxlength="1000" style="font-family: var(--font); font-size: 16px; min-height: 70px" /></label>
         <button type="button" class="btn primary" style="align-self: flex-start" @click="saveGame">Guardar partida</button>
+      </section>
+      <section v-if="data.games.withFeedback" class="card">
+        <h2>Qué ha faltado</h2>
+        <p class="small muted">En {{ data.games.withFeedback }} partida{{ data.games.withFeedback > 1 ? 's' : '' }} con respuesta. Se muestra junto a Funciones y Base de maná; no cambia ningún cálculo.</p>
+        <div class="lsum">
+          <span v-for="[k, l] in LACK" :key="k" class="small"><b class="num" :style="{ color: data.games.lacked[k] ? 'var(--wn)' : 'var(--mu)' }">{{ data.games.lacked[k] ?? 0 }}</b> {{ l.toLowerCase() }}</span>
+        </div>
       </section>
       <section class="card">
         <h2>Historial de partidas</h2>
         <p v-if="!data.games.list.length" class="small muted">Sin partidas anotadas todavía.</p>
         <div v-else class="scroll"><table>
-          <thead><tr><th>Fecha</th><th class="r">Jug.</th><th class="r">Lugar</th><th class="r">Turno</th><th class="hide-sm">Cómo</th><th>Nota</th><th /></tr></thead>
+          <thead><tr><th>Fecha</th><th class="r">Jug.</th><th class="r">Lugar</th><th class="r">Turno</th><th class="hide-sm">Cómo</th><th>Faltó</th><th>Nota</th><th /></tr></thead>
           <tbody>
             <tr v-for="g in data.games.list" :key="g.id">
               <td class="num muted">{{ fmtDate(g.played_on) }}</td><td class="num r">{{ g.players }}</td>
               <td class="num r" :style="{ color: g.place === 1 ? colors.accent : undefined }">{{ g.place ? g.place + 'º' : '—' }}</td>
               <td class="num r">{{ g.turn ?? '—' }}</td><td class="small hide-sm">{{ g.how ?? '—' }}</td>
+              <td class="small"><span v-if="g.lacked.length" style="color: var(--wn)">{{ g.lacked.map((k: string) => LACK_LABEL[k] ?? k).join(', ') }}</span><span v-else-if="g.feedback" class="muted">nada</span><span v-else class="muted">—</span></td>
               <td class="small muted">{{ g.note ?? '' }}<template v-if="g.cards.length"> · {{ g.cards.join(', ') }}</template></td>
               <td><button v-if="canEdit" type="button" class="btn link code" @click="delGame(g.id)">Borrar</button></td>
             </tr>
@@ -660,6 +702,11 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <label class="prow"><input v-model="prof.draw.on" type="checkbox" :disabled="!canEdit"><span><b>Motor de robo</b><span class="small muted">{{ data.profile.draw.label || 'El comandante roba cartas por sí solo' }}</span></span></label>
           <div v-if="prof.draw.on" class="pnums small"><label>Baja el mínimo de Robo en <input v-model.number="prof.draw.robo_less" type="number" min="0" max="8" :disabled="!canEdit"></label></div>
           <label class="prow"><input v-model="prof.few_lands" type="checkbox" :disabled="!canEdit"><span><b>Pocas tierras a propósito</b><span class="small muted">Nunca avisar que faltan tierras en este mazo</span></span></label>
+          <div class="prow"><span><b>Base de maná</b><span class="small muted">Meta de «a tiempo» y mulligans que se hacen buscando una buena mano</span></span></div>
+          <div class="pnums small">
+            <label>Meta <select v-model.number="prof.mana_target" :disabled="!canEdit"><option v-for="t in [0.65, 0.7, 0.75, 0.8, 0.9]" :key="t" :value="t">{{ Math.round(t * 100) }} %</option></select></label>
+            <label>Mulligans <select v-model.number="prof.mulligans" :disabled="!canEdit"><option v-for="n in [0, 1, 2, 3]" :key="n" :value="n">{{ n === 0 ? 'ninguno' : `hasta ${n}` }}</option></select></label>
+          </div>
         </div>
         <div v-if="canEdit" class="row" style="gap: 10px; margin-top: 12px"><button type="button" class="btn primary small" :disabled="savingProf" @click="saveProfile">{{ savingProf ? 'Guardando…' : 'Guardar' }}</button><span v-if="profMsg" class="small muted">{{ profMsg }}</span></div>
       </section>
@@ -1129,4 +1176,9 @@ details[open] .lnk { visibility: hidden; }
 .hthumb { padding: 0; border: 0; background: none; cursor: pointer; display: block; }
 .hthumb img { width: 36px; height: 50px; object-fit: cover; border-radius: 2px; display: block; }
 .hnoimg { display: block; width: 36px; height: 50px; background: var(--ln); border-radius: 2px; }
+.lchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lchips .chip { cursor: pointer; border: 1px solid var(--ln); background: none; padding: 5px 9px; font: inherit; font-size: 13px; }
+.lchips .chip.on { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.lsum { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.rchoice { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 0 4px 12px; }
 </style>

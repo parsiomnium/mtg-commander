@@ -591,6 +591,7 @@ class Pipeline:
             prof = deck_profile.read(d.get("profile"), [(cards.get(c) or {}).get("oracle_text") for c in d["commander_list"]])
             if prof["draw"]["on"] and "robo" in ranges:
                 ranges["robo"] = {**ranges["robo"], "lo": max(0, ranges["robo"]["lo"] - prof["draw"]["robo_less"])}
+            deck_profile.apply_roles(ranges, prof)
             plan = plan_mod.read(d.get("plan"))
             tribe: set[str] = set()
             for c in d["commander_list"]:
