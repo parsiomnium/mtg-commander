@@ -1,0 +1,9 @@
+{"deck": 8,
+ "summary": "Mazo de ángeles bien armado; faltan 3 cartas (97).",
+ "questions": [],
+ "items": [
+  {"kind": "entra", "in": "Vanguard Seraph", "src": "libre", "short": "ángel de 4 que crece con la vida y busca cartas", "reason": "Ángel volador que aprovecha la vida que gana el mazo (Speaker of the Heavens, Seraph Sanctuary, Angel of Vitality). Suma al recuento de Giada."},
+  {"kind": "entra", "in": "Shattered Angel", "src": "libre", "short": "ángel que gana vida cuando los rivales juegan tierras", "reason": "Otro ángel volador de 5 que da vida casi todos los turnos. El costo: no hace nada más al entrar."},
+  {"kind": "entra", "in": "The Wind Crystal", "src": "libre", "area": "ramp", "short": "abarata todo y duplica la vida ganada", "reason": "Todos los hechizos del mazo son blancos: cada uno cuesta 1 menos. Además duplica la vida que se gana."},
+  {"kind": "cambio", "in": "Endless Atlas", "out": "Secret Rendezvous", "src": "libre", "area": "robo", "short": "robo cada turno; Secret Rendezvous le da 3 cartas a un rival", "reason": "Endless Atlas roba cada turno con 3 tierras iguales (fácil con 32 Plains). Secret Rendezvous roba 3 pero también le da 3 a un rival."}
+ ]}

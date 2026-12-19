@@ -1,0 +1,7 @@
+{"deck": 12,
+ "summary": "Muy bien armado para bracket 2; solo cambia dos cartas flojas por otras libres que se juegan más.",
+ "questions": [],
+ "items": [
+  {"kind": "cambio", "in": "Hardened Academic", "out": "Secret Rendezvous", "src": "libre", "area": "robo", "short": "descarta para activar el cementerio; Rendezvous ayuda a un rival", "reason": "Hardened Academic (42 %) descarta cartas a voluntad, lo que alimenta Currency Converter y el cementerio de Quintorius. Secret Rendezvous roba 3 pero también da 3 a un rival."},
+  {"kind": "cambio", "in": "Pursue the Past", "out": "Wave of Reckoning", "src": "libre", "area": "robo", "short": "roba y descarta por 2; Wave es de nicho", "reason": "Pursue the Past filtra y llena el cementerio, el motor del mazo. Wave of Reckoning es un barrido raro que depende de las fuerzas en mesa."}
+ ]}

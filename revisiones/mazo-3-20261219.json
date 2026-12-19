@@ -1,0 +1,15 @@
+{"deck": 3,
+ "summary": "Sobran 9 cartas (109) y tiene un combo de 2 cartas que lo deja en bracket 4; se proponen 9 salidas.",
+ "questions": [],
+ "items": [
+  {"kind": "sale", "out": "Niv-Mizzet, Ghost Counsel", "area": "robo", "short": "con Queza es combo infinito: sube a bracket 4", "reason": "Niv-Mizzet y Queza juntos drenan sin fin, y eso lo deja en bracket 4 cuando la meta es 3 (y no se quieren combos). Niv además cuesta 6. Queza se queda porque drena con cada robo y no hace combo sola."},
+  {"kind": "sale", "out": "Annul", "area": "counters", "short": "solo contra artefactos y encantamientos; sobran contrahechizos", "reason": "Ya están Counterspell, Negate, Refute, Swan Song y Spider-Sense. Annul es el más limitado; muchas veces no tiene objetivo."},
+  {"kind": "sale", "out": "Samut, Tyrant of Naktamun", "short": "da «segundo partido» que el mazo casi no aprovecha", "reason": "Sus hechizos no se pueden responder, pero el mazo gana por drenaje lento, no con un hechizo clave. Es una criatura de 2 que no gana vida ni drena."},
+  {"kind": "sale", "out": "Mindcrank", "short": "muele cartas; el mazo gana drenando, no moliendo", "reason": "Muele cuando los rivales pierden vida, pero con 40 vidas casi nunca vacía una biblioteca. Es otro plan a medias."},
+  {"kind": "sale", "out": "Urianger Augurelt", "short": "pide jugar cartas desde el exilio; casi no pasa aquí", "reason": "Su habilidad de vida solo se activa jugando desde el exilio y el mazo casi no lo hace. Ocupa un espacio que no empuja el drenaje."},
+  {"kind": "sale", "out": "Ancient Den", "area": "tierras", "short": "solo da blanco y muere con removal de artefactos", "reason": "Con 38 tierras y 8 rocas de maná sobra maná. Es la tierra que menos aporta en tres colores."},
+  {"kind": "sale", "out": "Scavenger Grounds", "area": "tierras", "short": "incolora; su efecto rara vez importa", "reason": "Da maná incoloro en un mazo de tres colores con costos exigentes ({W}{U}{B}). Su habilidad de exiliar cementerios es útil solo contra mazos puntuales."},
+  {"kind": "sale", "out": "Arcane Sanctum", "area": "tierras", "short": "siempre entra girada", "reason": "Da los tres colores, pero siempre girada. Con tantas duales y Command Tower, es la más lenta."},
+  {"kind": "sale", "out": "Exotic Orchard", "area": "tierras", "short": "depende de las tierras de los rivales", "reason": "En 3 colores suele funcionar, pero es la menos confiable del grupo; con 34 tierras y 8 rocas el maná sigue sobrado."},
+  {"kind": "nota", "in": "Queza, Augur of Agonies", "area": "robo", "short": "se queda: drena con cada robo", "reason": "Sin Niv-Mizzet no hace combo y es uno de los mejores motores de drenaje del mazo."}
+ ]}

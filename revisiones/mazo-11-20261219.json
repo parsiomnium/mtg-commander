@@ -1,0 +1,7 @@
+{"deck": 11,
+ "summary": "Mazo de dragones sólido y casi todo muy jugado; solo 2 ajustes menores.",
+ "questions": [],
+ "items": [
+  {"kind": "cambio", "in": "Desert Were-Worm", "out": "Goddric, Cloaked Reveler", "src": "libre", "short": "otro dragón grande; Goddric casi no se juega (9 %)", "reason": "Desert Were-Worm es Dragón y suma a Dragon Tempest, Scourge of Valkas y Utvara Hellkite. Goddric solo es Dragón a veces y aparece en 9 % de estos mazos."},
+  {"kind": "cambio", "in": "Earthquake", "out": "Hit the Mother Lode", "src": "libre", "area": "wipes", "short": "limpia criaturas sin volar; los dragones quedan", "reason": "Earthquake daña solo a criaturas sin vuelo: casi nunca toca a los dragones propios. Hit the Mother Lode cuesta 7 y su resultado es al azar."}
+ ]}

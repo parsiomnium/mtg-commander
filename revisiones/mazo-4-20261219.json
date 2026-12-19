@@ -1,0 +1,16 @@
+{"deck": 4,
+ "summary": "Sobran 10 cartas (110); salen las que no muelen, no hacen zombis o atacan al propio cementerio.",
+ "questions": [],
+ "items": [
+  {"kind": "sale", "out": "Abhorrent Oculus", "short": "exilia 6 cartas del propio cementerio: va contra Sidisi", "reason": "Para lanzarla hay que exiliar seis cartas del cementerio, justo el recurso que Sidisi y Scarab God usan. Es buena en otros mazos, no en este."},
+  {"kind": "sale", "out": "Mindcrank", "short": "muele a los rivales; el plan es moler el propio mazo", "reason": "Sidisi gana valor moliendo su biblioteca. Moler rivales es otro plan que necesitaría muchas más piezas."},
+  {"kind": "sale", "out": "Millstone", "short": "muele 2 por 2 manás: lento", "reason": "Muele de a dos cartas por turno con maná que conviene usar en criaturas. Las cartas que muelen al entrar (Undead Butler, Eerie Soultender, Moldgraf Millipede) hacen lo mismo y dejan un cuerpo."},
+  {"kind": "sale", "out": "Tricorder", "short": "equipo que no empuja zombis ni molienda", "reason": "Un +1/+1 y un efecto chico; no ayuda a moler ni a recuperar criaturas."},
+  {"kind": "sale", "out": "Bender's Waterskin", "area": "ramp", "short": "piedra de 3; hay ramp suficiente", "reason": "Sol Ring, Signet, Talismán, Arcane Signet, Growth Spiral, Icetill Explorer y criaturas de maná cubren el ramp. Es la piedra más lenta."},
+  {"kind": "sale", "out": "Platypus-Bear", "short": "defensor que no ataca ni muele mucho", "reason": "Muele al entrar, pero es un defensor que no se suma al ataque de zombis. Hay criaturas que muelen y además pegan."},
+  {"kind": "sale", "out": "Tree of Perdition", "short": "defensor sin relación con el plan", "reason": "Intercambia vida con un rival: efecto curioso pero ajeno a la molienda y a los zombis."},
+  {"kind": "sale", "out": "Necrotic Hex", "area": "wipes", "short": "7 manás y también sacrifica lo propio", "reason": "Cada jugador sacrifica seis criaturas, incluida la mesa de zombis. Liliana, Death's Majesty y Fleshbag Marauder ya hacen el trabajo de limpiar con menos costo."},
+  {"kind": "sale", "out": "Crucible of Worlds", "short": "jugar tierras del cementerio: efecto chico aquí", "reason": "Ayuda a no perder tierras molidas, pero el mazo tiene 34 tierras y ramp de sobra; rara vez cambia una partida."},
+  {"kind": "sale", "out": "Venomized Cat", "short": "criatura sin sinergia con zombis", "reason": "Toque mortal y un efecto al entrar; no es zombi ni muele mucho. Es de las criaturas más intercambiables del mazo."},
+  {"kind": "cambio", "in": "Skull Prophet", "out": "Temporal Conqueror", "src": "libre", "area": "ramp", "short": "da maná y muele 2 cada turno", "reason": "Skull Prophet está en 54 % de los mazos de Sidisi: cada turno elige entre maná o moler 2, las dos cosas que el mazo quiere. Temporal Conqueror no tiene relación con el cementerio."}
+ ]}
