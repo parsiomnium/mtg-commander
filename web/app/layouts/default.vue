@@ -10,7 +10,7 @@ const links = [
 ]
 const active = (to: string) => (to === '/' ? route.path === '/' || route.path.startsWith('/mazos') : route.path.startsWith(to))
 // Valor de la colección: lo que está en mazos + las copias libres
-const total = computed(() => (decks.value?.decks ?? []).reduce((a: number, d: any) => a + (d.clp ?? 0), 0) + ((decks.value as any)?.freeClp ?? 0))
+const total = computed(() => (decks.value as any)?.totalClp ?? (decks.value?.decks ?? []).reduce((a: number, d: any) => a + (d.clp ?? 0), 0) + ((decks.value as any)?.freeClp ?? 0))
 </script>
 
 <template>

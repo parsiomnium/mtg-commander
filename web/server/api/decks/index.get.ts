@@ -20,7 +20,14 @@ export default defineEventHandler(async (event) => {
   // Valor de las copias libres (para el total de la colección en la barra de arriba)
   const free = await first<{ usd: number }>(event, `SELECT COALESCE(SUM(i.free_qty * p.usd), 0) AS usd FROM inventory i
     JOIN prices p ON p.card_name = i.card_name WHERE i.user_id = ? AND i.known = 1 AND i.free_qty > 0`, COL)
+  // Valor de todas las cartas en mazos, de ambos perfiles: la colección es una sola
+  const inAll = await first<{ usd: number }>(event, `SELECT COALESCE(SUM(p.usd * dc.quantity), 0) AS usd FROM decks d
+    JOIN deck_cards dc ON dc.version_id = d.current_version_id
+    LEFT JOIN card_names cn ON cn.name = dc.name
+    LEFT JOIN cards c ON c.oracle_id = COALESCE(dc.oracle_id, cn.oracle_id)
+    JOIN prices p ON p.card_name = COALESCE(c.name, dc.name)`)
   return {
+    totalClp: fx ? Math.round(((free?.usd ?? 0) + (inAll?.usd ?? 0)) * fx.clp_per_usd) : null,
     fx, freeClp: fx ? Math.round((free?.usd ?? 0) * fx.clp_per_usd) : null,
     decks: decks.map(d => {
       const criteria = parseJSON<any>(d.bracket_criteria, null)
