@@ -16,7 +16,8 @@ const groups = computed(() => [
   { key: 'cambio', label: 'Cambios', rows: items.value.filter(i => i.kind === 'cambio') },
   { key: 'entra', label: 'Entran', rows: items.value.filter(i => i.kind === 'entra') },
 ].filter(g => g.rows.length))
-const stays = computed(() => items.value.filter(i => i.kind === 'nota'))
+// En la vista general, «Se quedan» = notas con carta; las notas de área sin carta se ven en Funciones / Base de maná
+const stays = computed(() => items.value.filter(i => i.kind === 'nota' && (props.area || i.cardIn)))
 const pending = computed(() => items.value.filter(i => i.status === 'pendiente' && i.kind !== 'nota'))
 const freePending = computed(() => pending.value.filter(i => i.kind === 'sale' || !i.src || i.src === 'libre' || i.src === 'basica'))
 const after = computed(() => (props.total ?? 100) + pending.value.filter(i => i.kind === 'entra').length - pending.value.filter(i => i.kind === 'sale').length)
@@ -84,7 +85,7 @@ async function request() {
           </div>
         </div>
       </div>
-      <p v-for="i in stays" :key="i.id" class="small stay"><b>{{ i.cardIn || 'Nota' }}</b><span class="muted"> · {{ i.short || i.reason }}</span></p>
+      <p v-for="i in stays" :key="i.id" class="small stay"><b v-if="i.cardIn">{{ i.cardIn }} · </b><span>{{ i.short }}</span><span v-if="i.reason && i.reason !== i.short" class="muted"> — {{ i.reason }}</span></p>
     </template>
     <p v-else-if="data" class="small muted">{{ data.pending ? 'Revisión pedida · Claude la publica en las próximas horas.' : 'Claude aún no revisa esto.' }}</p>
     <button v-if="canEdit && data && !data.pending && !items.length" type="button" class="btn small" :disabled="reqBusy" @click="reqNote = `Revisar ${areaLabel ?? area}`; request()">Pedir a Claude</button>
