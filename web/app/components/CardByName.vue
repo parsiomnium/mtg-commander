@@ -53,6 +53,15 @@ async function confirm() {
     cache.set(card.value.name, await $fetch('/api/cards/info', { query: { name: card.value.name } }))
   } catch (e: any) { err.value = e.message } finally { busy.value = false }
 }
+const WISH_LABEL: Record<string, string> = { pendiente: 'En compras', comprada: 'Comprada', en_camino: 'En camino', llego: 'Llegó' }
+const wishBusy = ref(false)
+async function toCompras() {
+  wishBusy.value = true; err.value = ''
+  try {
+    await adminCall('/api/admin/wishlist', { body: { card: card.value.name, deckId: base.value?.deckId ?? null } })
+    cache.set(card.value.name, { ...(cache.get(card.value.name) ?? {}), wishlist: 'pendiente' })
+  } catch (e: any) { err.value = e.message } finally { wishBusy.value = false }
+}
 </script>
 
 <template>
@@ -66,6 +75,10 @@ async function confirm() {
         <span v-if="!card.free && !card.decks?.length" class="muted">no está en la colección</span>
       </template>
       <span v-else class="muted">cargando…</span>
+    </div>
+    <div v-if="card && loaded && canEdit" class="addto">
+      <span v-if="card.wishlist" class="tag" style="color: var(--gd)">✓ {{ WISH_LABEL[card.wishlist] ?? 'En compras' }}</span>
+      <button v-else type="button" class="btn small" :disabled="wishBusy" @click="toCompras">{{ wishBusy ? 'Agregando…' : '+ Compras' }}</button>
     </div>
     <div v-if="card && loaded && canEdit && !card.isLand && (card.free || card.decks?.length)" class="addto">
       <button v-if="!open" type="button" class="btn small" @click="start">Agregar a un mazo</button>

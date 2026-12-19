@@ -16,7 +16,8 @@ const val = (o: any, k: string) => (k === 'best' ? Math.max(o.inclusion ?? 0, ..
 const rows = computed(() => [...data.value.options].sort((a, b) => (val(a, sortKey.value) - val(b, sortKey.value)) * sortDir.value))
 const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' : ' ↓') : '')
 const short = computed(() => props.commander.split(',')[0])
-const open = ref<string | null>(null)
+const { open: openView } = useCardView()
+const view = (o: any) => openView({ ...o, deckId: Number(props.deckId) }, rows.value.map((r: any) => ({ ...r, deckId: Number(props.deckId) })))
 const err = ref('')
 async function dislike(name: string) {
   if (!props.canEdit) return me.value?.user ? undefined : navigateTo({ path: '/editar', query: { volver: route.fullPath } })
@@ -53,23 +54,14 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
           <tbody>
             <template v-for="o in rows" :key="o.name">
               <tr :class="{ dimrow: synergyLevel(o.synergy) <= 1 }">
-                <td><button v-if="o.oracleId" type="button" class="thumb" :aria-label="`Ver ${o.name}`" @click="open = open === o.name ? null : o.name"><img :src="`/img/small/${o.oracleId}`" alt="" loading="lazy" width="36" height="50"></button></td>
-                <td><button type="button" class="cname" @click="open = open === o.name ? null : o.name">{{ o.name }}</button></td>
+                <td><button v-if="o.oracleId" type="button" class="thumb" :aria-label="`Ver ${o.name}`" @click="view(o)"><img :src="`/img/small/${o.oracleId}`" alt="" loading="lazy" width="36" height="50"></button></td>
+                <td><button type="button" class="cname" @click="view(o)">{{ o.name }}</button></td>
                 <td class="num r">{{ o.inclusion == null ? '—' : fmtPct(o.inclusion) }}</td>
                 <td v-for="t in data.themes" :key="t.theme" class="num r">{{ o.themes[t.theme] == null ? '—' : fmtPct(o.themes[t.theme]) }}</td>
                 <td class="r hide-sm"><SynergyChip :value="o.synergy" /></td>
                 <td class="small"><span v-if="owned(o)" style="color: var(--gd)">{{ owned(o) }}</span><span v-else-if="o.removedFrom" class="muted">la sacaste de {{ o.removedFrom }}</span><span v-else class="muted">—</span></td>
                 <td class="num r">{{ fmtClp(o.clp) }}</td>
                 <td><button v-if="canEdit || !me?.user" type="button" class="x code" title="No me gusta: no volver a mostrarla en ningún mazo" @click="dislike(o.name)">✕</button></td>
-              </tr>
-              <tr v-if="open === o.name" class="detail">
-                <td />
-                <td :colspan="6 + data.themes.length">
-                  <div class="drow">
-                    <img v-if="o.oracleId" :src="`/img/normal/${o.oracleId}`" :alt="o.name" loading="lazy" width="200" height="279">
-                    <div class="stack" style="gap: 6px"><b>{{ o.name }}</b><span class="small muted">{{ o.type }}</span><p class="small" style="white-space: pre-wrap">{{ o.text }}</p></div>
-                  </div>
-                </td>
               </tr>
             </template>
           </tbody>
@@ -84,7 +76,7 @@ const owned = (o: any) => [o.free ? `${o.free} libre` : '', ...o.decks.map((d: s
             <thead><tr><th>Carta</th><th class="r">{{ short }} %</th><th v-for="t in data.themes" :key="t.theme" class="r">{{ t.name }} %</th><th class="r">Sinergia</th></tr></thead>
             <tbody>
               <tr v-for="o in data.mine" :key="o.name">
-                <td>{{ o.name }}</td>
+                <td><button type="button" class="cname" @click="openView(o, data.mine)">{{ o.name }}</button></td>
                 <td class="num r">{{ o.inclusion == null ? '—' : fmtPct(o.inclusion) }}</td>
                 <td v-for="t in data.themes" :key="t.theme" class="num r">{{ o.themes[t.theme] == null ? '—' : fmtPct(o.themes[t.theme]) }}</td>
                 <td class="r"><SynergyChip :value="o.synergy" /></td>

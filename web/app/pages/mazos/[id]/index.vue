@@ -147,6 +147,7 @@ const applySwap = (s: any) => act(async () => {
     msg.value = r.reminder
   } finally { busySwap.value = '' }
 }, '')
+const cardView = useCardView()
 const modalList = ref<any[]>([]), modalIdx = ref(-1), modalSolo = ref<any>(null)
 const galleryFlat = computed(() => groups.value.filter(g => g.key !== 'Basic').flatMap(g => g.cards))
 function openCard(c: any, list: any[]) {
@@ -594,88 +595,6 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       </section>
       <CardByName v-model:index="manaModalIdx" :list="manaModalList" />
 
-      <section v-if="data.bracketPlan" class="card">
-        <div class="between" style="align-items: center">
-          <h2>Llevarlo a bracket</h2>
-          <span class="row" style="gap: 14px">
-            <span class="seg" role="radiogroup" aria-label="Bracket objetivo">
-              <button v-for="b in ['2', '3', '4']" :key="b" type="button" role="radio" :aria-checked="target === b" :class="{ on: target === b }" :title="bracketName(Number(b))" @click="target = b; planTab = ''">B{{ b }}</button>
-            </span>
-            <InfoTip label="Qué es este plan">Qué sacar o agregar para cumplir los criterios oficiales del bracket elegido, sin importar la sinergia. Lo que se puede agregar sale de las cartas más jugadas con este comandante en EDHREC; nunca incluye piezas de combo.</InfoTip>
-          </span>
-        </div>
-        <div v-if="plan" class="row" style="gap: 8px">
-          <span v-if="!removeLists.length && target !== '4'" class="tag" :style="{ color: colors.accent }">✓ Ya cumple B{{ target }}</span>
-          <span v-if="plan.gc_slots != null && target !== '2'" class="tag">Game Changers {{ data.bracketPlan.current.game_changers }} / {{ GC_LIMIT[target] ?? '∞' }}</span>
-          <span class="tag" :style="{ color: removeLists.length ? 'var(--wn)' : undefined }">Sacar: {{ removeLists.length ? removeLists.reduce((n: number, [, l]: any) => n + l.length, 0) : 'nada' }}</span>
-        </div>
-        <nav v-if="planTabs.length" class="ptabs ptabs-sm" aria-label="Listas del plan">
-          <a v-for="t in planTabs" :key="t.key" href="#" :class="{ on: t.key === activePlanTab?.key }" :style="t.remove ? { color: 'var(--wn)' } : undefined" @click.prevent="planTab = t.key">{{ t.label }} · {{ t.list.length }}</a>
-        </nav>
-        <div v-if="activePlanTab" class="scroll"><table class="ptable">
-          <thead><tr><th class="w-img" /><th>Carta</th><th v-if="!activePlanTab.remove" class="hide-sm">Se juega con {{ (data.deck.commanders[0] ?? '').split(',')[0] }}</th><th v-if="!activePlanTab.remove">Sinergia</th><th v-if="!activePlanTab.remove" class="r">Precio</th><th /></tr></thead>
-          <tbody>
-            <template v-for="c in activePlanTab.list" :key="c.name">
-              <tr :class="{ dimrow: !activePlanTab.remove && synergyLevel(c.synergy) <= 1 }">
-                <td><img v-if="c.oracleId" :src="`/img/small/${c.oracleId}`" alt="" width="30" height="42" loading="lazy" class="pthumb"></td>
-                <td><b>{{ c.name }}</b><span v-if="where(c)" class="small fwhat" style="color: var(--gd)">{{ where(c) }}</span></td>
-                <td v-if="!activePlanTab.remove" class="hide-sm"><PctBar :value="c.inclusion" label="Inclusión en EDHREC" /></td>
-                <td v-if="!activePlanTab.remove"><SynergyChip :value="c.synergy" /></td>
-                <td v-if="!activePlanTab.remove" class="num r">{{ fmtClp(c.clp) }}</td>
-                <td class="r"><button type="button" class="btn link code" @click="planOpen = planOpen === c.name ? null : c.name">{{ planOpen === c.name ? 'Cerrar' : 'Ver ›' }}</button></td>
-              </tr>
-              <tr v-if="planOpen === c.name" class="detail"><td /><td :colspan="activePlanTab.remove ? 2 : 5">
-                <div class="drow"><img v-if="c.oracleId" :src="`/img/normal/${c.oracleId}`" :alt="c.name" width="180" height="251" loading="lazy"><div class="stack" style="gap: 6px"><b>{{ c.name }}</b><span class="small muted">{{ c.type }}</span><p class="small" style="white-space: pre-wrap">{{ c.text }}</p></div></div>
-              </td></tr>
-            </template>
-          </tbody>
-        </table></div>
-        <div v-if="activePlanTab && !activePlanTab.remove" class="legend small">
-          <span><SynergyChip :value="12" /> <i class="muted">+10 o más</i></span>
-          <span><SynergyChip :value="5" /> <i class="muted">+3 a +9</i></span>
-          <span><SynergyChip :value="0" /> <i class="muted">+2 o menos, se ve atenuada</i></span>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Combos (Commander Spellbook)</h2>
-        <p class="small muted">Informativo: los combos que ya están en el mazo y los que quedan a una carta. Las sugerencias no empujan a completarlos. Toca uno para ver cómo funciona.</p>
-        <p v-if="!data.combos.length" class="small muted">Sin combos registrados.</p>
-        <template v-for="g in comboGroups" :key="g.kind">
-          <p v-if="g.items.length" class="code muted cgroup">{{ g.label }} · {{ g.items.length }}</p>
-          <details v-for="c in g.shown" :key="c.id" class="combo">
-            <summary>
-              <span class="chip" :class="c.kind === 'casi' ? 'warn' : 'ac'">{{ c.kind === 'casi' ? `Falta ${c.missing.join(', ')}` : 'Ya en el mazo' }}</span>
-              <b class="ccards">{{ c.cards.join(' + ') }}</b>
-              <span class="small cres">Resultado: {{ produceEs(c.produces) }}</span>
-              <span class="code lnk">Cómo funciona ▸</span>
-            </summary>
-            <div class="cbody">
-              <div>
-                <p class="code muted">Piezas y dónde deben estar</p>
-                <ul class="clist">
-                  <li v-for="u in c.uses" :key="u.name"><b :style="{ color: c.missing.includes(u.name) ? 'var(--wn)' : undefined }">{{ u.name }}</b> <span class="small muted">· {{ zonesEs(u.zones) }}{{ c.missing.includes(u.name) ? ' · falta' : '' }}</span></li>
-                  <li v-for="r in c.requires" :key="r"><b>{{ r }}</b> <span class="small muted">· pieza genérica</span></li>
-                </ul>
-              </div>
-              <div v-if="c.prereq.length || c.manaNeeded">
-                <p class="code muted">Antes de empezar</p>
-                <ul class="clist">
-                  <li v-if="c.manaNeeded" class="small">Maná necesario: <span class="cmana">{{ c.manaNeeded }}</span></li>
-                  <li v-for="p in c.prereq" :key="p" class="small">{{ p }}</li>
-                </ul>
-              </div>
-              <div v-if="c.steps.length">
-                <p class="code muted">Pasos</p>
-                <ol class="csteps"><li v-for="(st, i) in c.steps" :key="i" class="small">{{ st }}</li></ol>
-              </div>
-              <p v-else class="small muted">Commander Spellbook no publica los pasos de este combo; se descargan con la próxima actualización diaria.</p>
-              <p class="small muted">Texto en inglés, tal como lo publica Commander Spellbook. <a :href="`https://commanderspellbook.com/combo/${c.id}/`" target="_blank" rel="noopener">Ver el combo completo ↗</a></p>
-            </div>
-          </details>
-          <button v-if="g.items.length > g.shown.length" type="button" class="btn link code" style="align-self: flex-start" @click="showAllCombos[g.kind] = true">Ver los {{ g.items.length - g.shown.length }} restantes ▸</button>
-        </template>
-      </section>
     </template>
 
     <!-- Celular: opciones de una función en un panel desde abajo -->
@@ -976,8 +895,15 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       <article v-for="v in data.history" :key="v.id" class="card" style="background: var(--chg)">
         <div class="between small muted"><span>Versión {{ v.id }}{{ v.note ? ` · ${v.note}` : '' }}</span><span>{{ fmtDate(v.created_at) }}</span></div>
         <p v-if="!v.changes.length" class="small muted">Lista inicial.</p>
-        <div v-for="ch in v.changes" :key="ch.id" class="between">
-          <span><b :style="{ color: ch.direction === 'in' ? 'var(--gd)' : 'var(--rd)' }">{{ ch.direction === 'in' ? '+' : '−' }}{{ ch.quantity }}</b> {{ ch.card_name }}</span>
+        <div v-for="ch in v.changes" :key="ch.id" class="between hrow">
+          <span class="row" style="gap: 10px; align-items: center">
+            <button type="button" class="hthumb" :aria-label="`Ver ${ch.card_name} en grande`" @click="cardView.open({ name: ch.card_name, oracleId: ch.oracle_id }, v.changes.map((x: any) => ({ name: x.card_name, oracleId: x.oracle_id })))">
+              <img v-if="ch.oracle_id" :src="`/img/small/${ch.oracle_id}`" alt="" width="36" height="50" loading="lazy">
+              <span v-else class="hnoimg" />
+            </button>
+            <b :style="{ color: ch.direction === 'in' ? 'var(--gd)' : 'var(--rd)' }">{{ ch.direction === 'in' ? '+' : '−' }}{{ ch.quantity }}</b>
+            <button type="button" class="nameb" @click="cardView.open({ name: ch.card_name, oracleId: ch.oracle_id }, v.changes.map((x: any) => ({ name: x.card_name, oracleId: x.oracle_id })))">{{ ch.card_name }}</button>
+          </span>
           <span class="small muted">{{ ch.reason || 'sin motivo' }}</span>
         </div>
       </article>
@@ -1199,4 +1125,8 @@ details[open] .lnk { visibility: hidden; }
 .nameb:focus-visible { outline: 2px solid var(--ac); }
 .gcl { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .gcl .tag { font-size: 10px; }
+.hrow { padding: 4px 0; }
+.hthumb { padding: 0; border: 0; background: none; cursor: pointer; display: block; }
+.hthumb img { width: 36px; height: 50px; object-fit: cover; border-radius: 2px; display: block; }
+.hnoimg { display: block; width: 36px; height: 50px; background: var(--ln); border-radius: 2px; }
 </style>

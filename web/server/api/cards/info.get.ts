@@ -12,7 +12,9 @@ export default defineEventHandler(async (event) => {
   const free = await first<{ q: number }>(event, 'SELECT COALESCE(SUM(free_qty), 0) AS q FROM inventory WHERE user_id = ? AND card_name IN (?, ?)', uid, cname, name)
   const decks = await all<any>(event, `SELECT d.id, d.name, SUM(dc.quantity) AS q FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id
     WHERE d.user_id = ? AND dc.name IN (?, ?) GROUP BY d.id ORDER BY d.name`, uid, cname, name)
+  const wish = await first<{ status: string }>(event, 'SELECT status FROM wishlist WHERE user_id = ? AND card_name IN (?, ?) LIMIT 1', uid, cname, name)
   return {
+    wishlist: wish?.status ?? null,
     name: cname, oracleId: c?.oracle_id ?? null, manaCost: c?.mana_cost ?? null, type: c?.type_line ?? null, text: c?.oracle_text ?? null,
     gameChanger: !!c?.game_changer, identity: c?.color_identity ?? '', isLand: !!c?.is_land, roles: parseJSON<string[]>(c?.roles, []),
     clp: c?.usd != null && fx ? Math.round(c.usd * fx.clp_per_usd) : null,
