@@ -154,6 +154,13 @@ const applySwap = (s: any) => act(async () => {
   } finally { busySwap.value = '' }
 }, '')
 const cardView = useCardView()
+// Presupuesto: budget = todas las cartas bajo US$10 (precio CK, impresión no foil más barata)
+const BUDGET_USD = 10
+const budget = computed(() => {
+  const cards = ((data.value as any)?.cards ?? []).filter((c: any) => !/^Basic Land/.test(c.type ?? '') && !['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Wastes'].includes(c.name))
+  const over = cards.filter((c: any) => (c.usd ?? 0) > BUDGET_USD).sort((a: any, b: any) => b.usd - a.usd)
+  return { over, overUsd: over.reduce((a: number, c: any) => a + c.usd * (c.quantity ?? 1), 0), missing: cards.filter((c: any) => c.usd == null).length }
+})
 const modalList = ref<any[]>([]), modalIdx = ref(-1), modalSolo = ref<any>(null)
 const galleryFlat = computed(() => groups.value.filter(g => g.key !== 'Basic').flatMap(g => g.cards))
 function openCard(c: any, list: any[]) {
@@ -791,6 +798,25 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Cartas -->
     <section v-else-if="tab === 'cartas'" class="stack">
+      <section class="card">
+        <div class="between" style="align-items: baseline; flex-wrap: wrap; gap: 8px">
+          <h2>Presupuesto</h2>
+          <span class="tag" :style="{ color: budget.over.length ? 'var(--wn)' : colors.accent }">{{ budget.over.length ? `No es budget · ${budget.over.length} carta${budget.over.length > 1 ? 's' : ''} sobre US$10` : '✓ Budget: todas bajo US$10' }}</span>
+        </div>
+        <p class="small muted">Precio de la impresión no foil más barata en Card Kingdom (NM, con stock si hay). {{ budget.missing ? `${budget.missing} sin precio.` : '' }}</p>
+        <div v-if="budget.over.length" class="scroll"><table>
+          <thead><tr><th class="w-img" /><th>Carta</th><th class="r">US$</th><th class="r">CLP</th></tr></thead>
+          <tbody>
+            <tr v-for="c in budget.over" :key="c.name">
+              <td><button v-if="c.oracleId" type="button" class="hthumb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(c, budget.over)"><img :src="`/img/small/${c.oracleId}`" alt="" width="30" height="42" loading="lazy"></button></td>
+              <td><button type="button" class="nameb" @click="openCard(c, budget.over)">{{ c.name }}</button> <span v-if="c.section === 'commander'" class="chip ac">Comandante</span></td>
+              <td class="num r">{{ c.usd.toFixed(2) }}</td>
+              <td class="num r">{{ fmtClp(c.clp) }}</td>
+            </tr>
+          </tbody>
+          <tfoot><tr><td /><td class="small muted">Total de estas cartas</td><td class="num r"><b>{{ budget.overUsd.toFixed(2) }}</b></td><td /></tr></tfoot>
+        </table></div>
+      </section>
       <div v-if="data.precon || canEdit" class="card stack precon">
         <div class="between" style="align-items: baseline">
           <h2>Precon</h2>
