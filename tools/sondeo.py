@@ -1,14 +1,13 @@
-"""Sondeo: nombres en español de El Hobbit en Scryfall."""
-import json, urllib.request, urllib.parse
-H={"User-Agent":"mtg/1.0","Accept":"application/json"}
-names=json.load(open("lotes/lote-028.json"))["items"]
-for it in names:
-    n=it["raw"]
-    u="https://api.scryfall.com/cards/search?include_multilingual=true&q="+urllib.parse.quote(f'lang:es name:"{n}"')
-    try:
-        d=json.load(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=30)); print("OK",n,"->",d["data"][0]["name"])
-    except Exception as e:
-        u="https://api.scryfall.com/cards/search?include_multilingual=true&q="+urllib.parse.quote(f'lang:es set:hob name:"{n.split()[0]}"')
-        try:
-            d=json.load(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=30)); print("NO",n,"| parecidas:",[(c.get("printed_name"),c["name"]) for c in d["data"][:6]])
-        except Exception as e2: print("NO",n,e2)
+"""Sondeo: lotes 26-28 (qué nombre quedó por carta)."""
+import json, urllib.request
+W="https://mtg-commander.parsiomnium.workers.dev"
+H={"User-Agent":"mtg/1.0"}
+for i in range(20,45):
+    try: d=json.load(urllib.request.urlopen(urllib.request.Request(f"{W}/api/lotes/{i}",headers=H),timeout=30))
+    except Exception: continue
+    lab=json.dumps(d)[:0]
+    b=d.get("batch") or d.get("lote") or d
+    label=b.get("label") if isinstance(b,dict) else ""
+    if "Hobbit" not in json.dumps(d,ensure_ascii=False): continue
+    print("L",i,label, list(d.keys()))
+    for it in d.get("items",[]): print("I",i,it.get("id"),it.get("raw"),"->",it.get("card_name") or it.get("name"),it.get("status"))
