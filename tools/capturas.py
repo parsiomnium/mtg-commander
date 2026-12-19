@@ -12,6 +12,7 @@ PAGES = [
     ("01-inicio", "Inicio · Mazos", "/", None),
     ("02-inicio-galeria", "Inicio · secundarios en galería", "/", "Galería"),
     ("03-mazo-analisis", "Mazo (Kwia) · Análisis", "/mazos/1", None),
+    ("03b-mazo-revision", "Mazo (Lathril) · Revisión de Claude", "/mazos/2", None),
     ("04-mazo-funcion-abierta", "Mazo (Kwia) · opciones de una función", "/mazos/1", "fila:Robo"),
     ("05-mazo-sobran", "Mazo (Ingris, 110) · Análisis", "/mazos/9", None),
     ("06-mazo-estrategia", "Mazo (Ingris) · Estrategia", "/mazos/9?tab=estrategia", None),
