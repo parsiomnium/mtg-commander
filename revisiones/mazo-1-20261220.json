@@ -1,0 +1,16 @@
+{"deck": 1,
+ "summary": "Bien encaminado tras Haliya y Cultivate; sigue faltando removal barato.",
+ "questions": [],
+ "items": [
+  {"kind": "cambio", "in": "Path to Exile", "out": "Way of the Mentor", "src": "libre", "area": "removal", "short": "removal de 1 maná, pero el rival busca una tierra", "reason": "Solo Swords to Plowshares es removal barato. Path exilia cualquier criatura por {W}; el costo es que el rival gana una tierra. Way of the Mentor potencia una ficha de Jace que el mazo casi no aprovecha."},
+  {"kind": "cambio", "in": "Beast Within", "out": "Through the Forest Gate", "src": "libre", "area": "removal", "short": "quita cualquier permanente, pero deja una 3/3 al rival", "reason": "Beast Within responde a artefactos, encantamientos o planeswalkers por 3 manás; a cambio el rival recibe una 3/3. Through the Forest Gate da muchas tierras y 8 vidas, pero a 8 manás llega cuando los lotus ya sobran."},
+  {"kind": "nota", "in": "Felidar Sovereign", "short": "gana con 40 vidas; cuesta 6 y debe sobrevivir una vuelta", "reason": "Entró por Crashing Drawbridge. En un mazo que gana vida con cada criatura llegar a 40 es realista, y con vínculo vital y vigilancia ataca sin quedar expuesta. Se pierde la prisa que daba Drawbridge a las criaturas grandes."},
+  {"kind": "nota", "in": "Ajani's Welcome", "area": "robo", "short": "vida por cada criatura: activa a Kwia, pero no roba", "reason": "Cada criatura que entra da vida y, con Kwia, un lotus por turno. Empuja el plan aunque EDHREC la juegue poco."},
+  {"kind": "nota", "area": "ramp", "short": "Ramp alto a propósito (18; EDHREC promedia 15)", "reason": "Kwia quiere mucho maná para bajar criaturas gigantes e hidras con X. Through the Forest Gate es el ramp que sobra (punto de arriba)."},
+  {"kind": "nota", "area": "proteccion", "short": "Protección alta a propósito (8)", "reason": "Kwia es el motor; varias son FIJAS (Collective Resistance, Flawless Maneuver, Privileged Position, Shalai). Está bien así."},
+  {"kind": "nota", "area": "mana", "short": "Verde bajo solo por Hexhaven Invigorator (GGGG)", "reason": "Una sola carta pide cuatro símbolos verdes temprano y baja el número. El resto llega a tiempo. Si molesta, Hexhaven es la carta a revisar."},
+  {"kind": "nota", "area": "tierras", "short": "34 tierras + 7 criaturas de maná: bien", "reason": "Birds, Elvish Mystic, Llanowar, Fyndhorn, Greenhouse Propagator, Whisperer y Prosperous Innkeeper cubren lo que faltaría de tierras."},
+  {"kind": "nota", "area": "wipes", "short": "Sin barridas: el mazo juega en la mesa", "reason": "Revisado: no hace falta cambiar nada en esta función."},
+  {"kind": "nota", "area": "tutores", "short": "Tutores en rango: 8", "reason": "Revisado: no hace falta cambiar nada en esta función."},
+  {"kind": "nota", "area": "counters", "short": "Contrahechizos: no se juega", "reason": "Revisado: no hace falta cambiar nada en esta función."}
+ ]}
