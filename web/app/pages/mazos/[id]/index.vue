@@ -173,6 +173,8 @@ function editRoles(c: any) { editing.value = c.name; draftRoles.value = [...c.ro
 const saveRoles = (name: string, roles: string[] | null) =>
   act(async () => { await adminCall('/api/admin/roles', { method: 'PUT', body: { card: name, roles } }); editing.value = null }, 'Funciones corregidas')
 
+const deckSize = computed(() => (data.value?.deck as any)?.size ?? 100)
+const isStd = computed(() => (data.value?.deck as any)?.format === 'standard')
 const official = computed(() => data.value?.bracket?.computed ?? null)
 const playsAs = computed(() => data.value?.deck.bracketOverride ?? null)
 const target = ref<string>('')
@@ -340,8 +342,9 @@ const toggleRole = (k: string) => { openRole.value = openRole.value === k ? null
 
 // Tamaño del mazo: siempre una línea en Avisos, con las cartas para sacar desplegables
 const size = computed(() => {
-  const t = data.value?.deck.total ?? 100
-  return t === 100 ? { text: '100 cartas', ok: true } : t > 100 ? { text: `${t} cartas · sobran ${t - 100}`, ok: false } : { text: `${t} cartas · faltan ${100 - t}`, ok: false }
+  const n = (data.value?.deck as any)?.size ?? 100
+  const t = data.value?.deck.total ?? n
+  return t === n ? { text: `${n} cartas`, ok: true } : t > n ? { text: `${t} cartas · sobran ${t - n}`, ok: false } : { text: `${t} cartas · faltan ${n - t}`, ok: false }
 })
 
 // Estrategia
@@ -385,8 +388,9 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
       </NuxtLink>
       <table class="spec">
         <tbody>
-          <tr><td class="code muted">Cartas</td><td class="num big" :style="{ color: data.deck.total !== 100 ? 'var(--wn)' : undefined }">{{ data.deck.total }}</td></tr>
-          <tr><td class="code muted">Bracket oficial</td><td class="num big">B{{ official ?? '—' }}</td></tr>
+          <tr><td class="code muted">Cartas</td><td class="num big" :style="{ color: data.deck.total !== deckSize ? 'var(--wn)' : undefined }">{{ data.deck.total }}</td></tr>
+          <tr v-if="!isStd"><td class="code muted">Bracket oficial</td><td class="num big">B{{ official ?? '—' }}</td></tr>
+          <tr v-else><td class="code muted">Formato</td><td class="num big">Standard</td></tr>
           <tr><td class="code muted">Valor</td><td class="num big">{{ fmtClp(data.deck.clp) }}</td></tr>
           <tr><td class="code muted">Actualizado</td><td class="num">{{ fmtDate(data.deck.updatedAt) }}</td></tr>
         </tbody>
@@ -407,13 +411,15 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </div>
       </div>
       <div class="mstats">
-        <div><span class="code muted">Cartas</span><b class="num" :style="{ color: data.deck.total !== 100 ? 'var(--wn)' : undefined }">{{ data.deck.total }}{{ data.deck.total === 100 ? ' ✓' : '' }}</b></div>
-        <div><span class="code muted">Bracket</span><b class="num">B{{ official ?? '—' }}</b></div>
+        <div><span class="code muted">Cartas</span><b class="num" :style="{ color: data.deck.total !== deckSize ? 'var(--wn)' : undefined }">{{ data.deck.total }}{{ data.deck.total === deckSize ? ' ✓' : '' }}</b></div>
+        <div v-if="!isStd"><span class="code muted">Bracket</span><b class="num">B{{ official ?? '—' }}</b></div>
+        <div v-else><span class="code muted">Formato</span><b class="num">Standard</b></div>
         <div><span class="code muted">Valor</span><b class="num">{{ fmtClp(data.deck.clp) }}</b></div>
         <NuxtLink :to="{ query: { tab: 'estrategia' } }" replace><span class="code muted">Estrategia</span><b class="code" :style="{ color: chosenThemes.length ? colors.accent : 'var(--mu)', fontSize: '12px' }">{{ chosenThemes.length ? chosenThemes.map((t: any) => t.name).join(' + ') : 'Elegir ›' }}</b></NuxtLink>
       </div>
       <AnalyzeButton class="manb" />
     </header>
+    <p v-if="isStd" class="note">Mazo de 60 cartas (Standard): sin comandante. La carta del encabezado es solo la insignia; el análisis de Commander (bracket, rangos y sugerencias) no se aplica.</p>
     <p v-if="readOnly" class="note">Mazo de <b>{{ (data.deck as any).owner?.name }}</b> · solo lectura</p>
     <div v-if="canEdit" class="row">
       <label class="field inline">Rol
@@ -563,7 +569,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           </div>
           <p class="small muted">Probabilidad exacta en {{ library }} cartas. Turno 4 = 11 cartas vistas (7 + 1 por turno; en mesa multijugador se roba desde el turno 1). Sin mulligan.</p>
         </section>
-        <section class="card">
+        <section v-if="!isStd" class="card">
           <h2>Bracket oficial {{ official ?? '—' }}<template v-if="official"> · {{ bracketName(official) }}</template></h2>
           <p class="small muted">Solo cuenta los criterios oficiales; no mide la sinergia ni lo fuerte que rinde el mazo. Reglas al {{ BRACKET_RULES_AT }} · <NuxtLink to="/como-funciona#brackets">Ver reglas de las brackets ›</NuxtLink></p>
           <p v-if="(data.deck as any).targetBracket && official && official > (data.deck as any).targetBracket" class="note warn">Meta del mazo: B{{ (data.deck as any).targetBracket }} · {{ bracketName((data.deck as any).targetBracket) }}. Hoy queda en B{{ official }} por lo que se indica abajo.</p>

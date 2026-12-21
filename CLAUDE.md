@@ -183,3 +183,8 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - **Colección compartida**: constante `COL = 1` (utils/auth.ts). Inventario, compras (`wishlist`), `card_prefs`, `collection_log` y lotes se leen/escriben siempre con `user_id = 1`; los mazos de ambos perfiles cuentan en Colección (en mazos, repetidas), Compras y fichas. Los mazos siguen siendo de cada perfil. En el job: `build_engine` lee inventario y «no me gusta» de la persona 1; `compras.py` fuerza `jaz`; `mazo_editar.py` ajusta inventario de la persona 1.
 - Los comandos del job siguen aceptando `--usuario` para decidir de quién es un mazo nuevo (precon-nuevo).
 - Ingris (19-12): Jaz rechazó cambiar criaturas con infectar por robo/utilidad: en Ingris nunca proponer sacar una criatura con infectar. Pedidos de análisis completos se hacen por el chat (no hay botón). Revisiones pueden quitar puntos pendientes con `remove_items` en un archivo `extends`.
+
+## Formato de mazo (21-12-2026)
+- Migración 0031: `decks.format` = `commander` (por defecto, 100 cartas) o `standard` (60 cartas, sin comandante; p. ej. kits de inicio Final Fantasy ids 15 y 16). La carta insignia se guarda como «comandante» solo para cabeza y arte.
+- Web: tamaño objetivo 60 (`size` en `/api/decks` y `/api/decks/[id]`; «faltan N» y Compras usan ese tamaño), sin Bracket (se muestra «Standard») y nota en la ficha. Job: `load_decks` solo analiza mazos `commander`.
+- Cargar un mazo desde lista: workflow «Cargar mazo desde lista» (`mazo-nuevo.yml`, `python -m mtgjob mazo-nuevo`, listas en `listas/`, primera línea = insignia; queda `standard`).

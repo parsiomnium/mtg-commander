@@ -15,7 +15,8 @@ const split = computed(() => [...data.value.decks].filter((d: any) => d.clp).sor
   .map((d: any) => ({ ...d, color: deckColors(d.identity).hex, pct: total.value ? d.clp / total.value * 100 : 0 })))
 const art = (d: any) => (d.commanderOid ? `url(/img/art_crop/${d.commanderOid}), ${deckColors(d.identity).art}` : deckColors(d.identity).art)
 const short = (n: string) => n.split(',')[0]
-const sizeNote = (d: any) => (d.total === 100 ? '' : d.total < 100 ? `faltan ${100 - d.total}` : `sobran ${d.total - 100}`)
+const sizeNote = (d: any) => { const n = d.size ?? 100; return d.total === n ? '' : d.total < n ? `faltan ${n - d.total}` : `sobran ${d.total - n}` }
+const bk = (d: any) => (d.format === 'standard' ? 'Standard' : `B${d.bracket ?? '—'}`)
 
 // Tabla de secundarios ordenable
 const view = useCookie<'tabla' | 'galeria'>('vista_mazos', { default: () => 'tabla' })
@@ -84,7 +85,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
             <table class="spec">
               <tbody>
                 <tr><td class="code muted">Cartas</td><td class="num">{{ d.total }} <span v-if="sizeNote(d)" style="color: var(--wn)">({{ sizeNote(d) }})</span></td></tr>
-                <tr><td class="code muted">Bracket oficial</td><td class="num">B{{ d.bracket ?? '—' }}</td></tr>
+                <tr><td class="code muted">Bracket oficial</td><td class="num">{{ bk(d) }}</td></tr>
                 <tr><td class="code muted">Valor</td><td class="num">{{ fmtClp(d.clp) }}</td></tr>
               </tbody>
             </table>
@@ -147,7 +148,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
               <td class="num">{{ d.role === 'prioridad' ? 'P' : d.role === 'proyecto' ? 'Proy.' : d.role === 'intocable' ? 'Int.' : d.priority ?? '—' }}</td>
               <td><NuxtLink :to="`/mazos/${d.id}`" class="dlink"><b>{{ short(d.name) }}</b></NuxtLink></td>
               <td class="num">{{ d.total }}<span v-if="sizeNote(d)" style="color: var(--wn)" class="hide-sm"> · {{ sizeNote(d) }}</span></td>
-              <td class="num">B{{ d.bracket ?? '—' }}<span v-if="d.playsAs && d.playsAs !== d.bracket" class="muted"> / B{{ d.playsAs }}</span></td>
+              <td class="num">{{ bk(d) }}<span v-if="d.format !== 'standard' && d.playsAs && d.playsAs !== d.bracket" class="muted"> / B{{ d.playsAs }}</span></td>
               <td class="num r">{{ fmtClp(d.clp) }}</td>
               <td class="num r hide-sm" style="color: var(--ac)">{{ d.suggestions || '—' }}</td>
               <td class="hide-sm"><ManaPips :identity="d.identity" :size="12" /></td>
@@ -160,7 +161,7 @@ const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? ' ↑' 
           <div class="art" :style="{ backgroundImage: art(d) }" />
           <p class="code" :style="{ color: deckColors(d.identity).accent }">{{ d.role === 'prioridad' ? 'Prioridad · ' : d.role === 'proyecto' ? 'Proyecto · ' : d.priority ? `#${d.priority} · ` : '' }}{{ deckCode(d) }}</p>
           <b>{{ short(d.name) }}</b>
-          <span class="num small">{{ d.total }} · B{{ d.bracket ?? '—' }} · {{ fmtClp(d.clp) }}</span>
+          <span class="num small">{{ d.total }} · {{ bk(d) }} · {{ fmtClp(d.clp) }}</span>
         </NuxtLink>
       </div>
     </section>

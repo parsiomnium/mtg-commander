@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
     FROM wishlist w LEFT JOIN decks d ON d.id = w.deck_id LEFT JOIN prices p ON p.card_name = w.card_name LEFT JOIN cards c ON c.name = w.card_name
     WHERE w.user_id = 1 ORDER BY CASE w.status WHEN 'pendiente' THEN 0 WHEN 'comprada' THEN 1 WHEN 'en_camino' THEN 2 ELSE 3 END, p.usd DESC`)
   const building = await all<any>(event, `
-    SELECT d.id, d.name, (SELECT COALESCE(SUM(quantity), 0) FROM deck_cards WHERE version_id = d.current_version_id) AS total
+    SELECT d.id, d.name, d.format, (SELECT COALESCE(SUM(quantity), 0) FROM deck_cards WHERE version_id = d.current_version_id) AS total
     FROM decks d`)
   const clp = (usd: number | null) => (usd && fx ? Math.round(usd * fx.clp_per_usd) : null)
   const list = items.map(i => ({
@@ -26,6 +26,6 @@ export default defineEventHandler(async (event) => {
     counts: Object.fromEntries(['pendiente', 'comprada', 'en_camino', 'llego'].map(k => [k, list.filter(i => i.status === k).length])),
     withoutPrice: list.filter(i => !i.usd).length,
     drops: list.filter(i => i.change != null && i.change <= -10),
-    building: building.filter(b => b.total < 100).map(b => ({ id: b.id, name: b.name, missing: 100 - b.total })),
+    building: building.filter(b => b.total < (b.format === 'standard' ? 60 : 100)).map(b => ({ id: b.id, name: b.name, missing: (b.format === 'standard' ? 60 : 100) - b.total, size: b.format === 'standard' ? 60 : 100 })),
   }
 })

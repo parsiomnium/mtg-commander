@@ -33,6 +33,7 @@ const groups = computed(() => groupItems(shown.value, state.value.orden === 'maz
 const flat = computed(() => groups.value.flatMap(g => g.rows))
 const flatIdx = computed(() => new Map(flat.value.map((r, n) => [r.name, n])))
 const maxClp = computed(() => Math.max(1, ...items.value.map(i => i.clp ?? 0)))
+const sizeOf = computed(() => new Map<number, number>((data.value.building as any[]).map(b => [b.id, b.size ?? 100])))
 const missing = computed(() => new Map<number, number>((data.value.building as any[]).map(b => [b.id, b.missing])))
 const typeOpts = computed(() => Object.keys(TYPE_WORDS).map(k => ({ k, n: items.value.filter(i => typeKeys(i.type).includes(k)).length })).filter(t => t.n))
 const deckOpts = computed(() => [...new Map(items.value.filter(i => i.deckId != null).map(i => [i.deckId, short(i.deck)])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]))))
@@ -119,7 +120,7 @@ async function remove(name: string) {
     <section v-for="g in groups" :key="g.key" class="grp">
       <div v-if="state.orden === 'mazo'" class="gh">
         <NuxtLink v-if="g.deckId" :to="`/mazos/${g.deckId}`" class="gt">{{ g.title }}</NuxtLink><b v-else class="gt">{{ g.title }}</b>
-        <span v-if="g.deckId && missing.has(g.deckId)" class="chip warn">Faltan {{ missing.get(g.deckId) }} para 100</span>
+        <span v-if="g.deckId && missing.has(g.deckId)" class="chip warn">Faltan {{ missing.get(g.deckId) }} para {{ sizeOf.get(g.deckId) ?? 100 }}</span>
         <span class="code gf">{{ g.falta ? `Falta ${fmtClp(g.falta)}` : 'Sin pendientes' }}</span>
       </div>
       <div v-for="i in g.rows" :key="i.name" class="srow" :class="{ done: i.status === 'llego' }">

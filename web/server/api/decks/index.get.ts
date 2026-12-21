@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const uid = (await viewUser(event)).id
   const decks = await all<any>(event, `
-    SELECT d.id, d.slug, d.name, d.commanders, d.color_identity, d.tier, d.featured, d.priority, d.role, d.target_bracket, d.bracket_override, d.updated_at,
+    SELECT d.id, d.slug, d.name, d.format, d.commanders, d.color_identity, d.tier, d.featured, d.priority, d.role, d.target_bracket, d.bracket_override, d.updated_at,
       (SELECT COALESCE(SUM(dc.quantity), 0) FROM deck_cards dc WHERE dc.version_id = d.current_version_id) AS total,
       (SELECT computed FROM bracket b WHERE b.deck_id = d.id) AS bracket,
       (SELECT criteria FROM bracket b WHERE b.deck_id = d.id) AS bracket_criteria,
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
       const gc = criteria?.criteria?.find((c: any) => c.key === 'game_changers')?.count ?? null
       return {
         id: d.id, slug: d.slug, name: d.name, commanders: parseJSON<string[]>(d.commanders, []),
-        identity: d.color_identity, tier: d.tier, featured: !!d.featured, priority: d.priority, role: d.role, targetBracket: d.target_bracket, total: d.total, building: d.total < 100,
+        identity: d.color_identity, tier: d.tier, featured: !!d.featured, priority: d.priority, role: d.role, targetBracket: d.target_bracket, total: d.total, format: d.format, size: d.format === 'standard' ? 60 : 100, building: d.total < (d.format === 'standard' ? 60 : 100),
         bracket: d.bracket ?? null, playsAs: d.bracket_override ?? null,
         gameChangers: gc, usd: Math.round(d.usd * 100) / 100,
         clp: fx ? Math.round(d.usd * fx.clp_per_usd) : null, suggestions: d.suggestions, updatedAt: d.updated_at,

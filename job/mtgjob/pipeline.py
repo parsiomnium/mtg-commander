@@ -107,7 +107,8 @@ class Pipeline:
 
     # --- lectura -------------------------------------------------------------
     def load_decks(self) -> list[dict]:
-        decks = self.db.query("SELECT * FROM decks ORDER BY id")
+        # Los mazos que no son Commander (p. ej. Standard de 60 cartas) no pasan por el análisis de Commander
+        decks = self.db.query("SELECT * FROM decks WHERE COALESCE(format, 'commander') = 'commander' ORDER BY id")
         for d in decks:
             rows = self.db.query("SELECT name, quantity, section FROM deck_cards WHERE version_id = ?",
                                  [d["current_version_id"]]) if d["current_version_id"] else []

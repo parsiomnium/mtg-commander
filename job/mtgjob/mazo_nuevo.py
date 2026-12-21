@@ -36,8 +36,8 @@ def mazo_nuevo(pipe, user: str, nombre: str, archivo: str) -> list[str]:
         return [f"Ya existe un mazo con el slug {slug}: no hice nada"]
     ts = pipe_now()
     ident = "".join(c for c in "WUBRG" if c in (known.get(head) or {}).get("color_identity", ""))
-    db.execute("INSERT INTO decks (user_id, slug, name, commanders, color_identity, tier, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
-               [uid, slug, nombre, json.dumps([head]), ident, "secundario", ts, ts])
+    db.execute("INSERT INTO decks (user_id, slug, name, commanders, color_identity, tier, format, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+               [uid, slug, nombre, json.dumps([head]), ident, "secundario", "standard", ts, ts])
     did = db.query("SELECT id FROM decks WHERE slug = ?", [slug])[0]["id"]
     text = "\n".join(f"{q} {n}" for n, q in main.items()) + "\n\n" + f"1 {head}"
     db.execute("INSERT INTO deck_versions (deck_id, raw_text, note, created_at) VALUES (?,?,?,?)", [did, text, f"Lista inicial: {nombre}", ts])
