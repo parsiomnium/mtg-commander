@@ -203,7 +203,7 @@ const groups = computed(() => {
     const key = c.section === 'commander' ? 'Commander' : BASIC_NAMES.includes(c.name) ? 'Basic' : TYPE_ORDER.find(t => (c.type ?? '').split('—')[0]!.includes(t)) ?? 'Other'
     ;(g[key] ??= []).push(c)
   }
-  return [...TYPE_ORDER, 'Other'].filter(k => g[k]?.length).map(k => ({ key: k, label: TYPE_LABEL[k], cards: g[k]!.sort((a, b) => (a.cmc ?? 0) - (b.cmc ?? 0) || a.name.localeCompare(b.name)), count: g[k]!.reduce((a, c) => a + c.quantity, 0) }))
+  return [...TYPE_ORDER, 'Other'].filter(k => g[k]?.length).map(k => ({ key: k, label: k === 'Commander' && isStd.value ? 'Insignia' : TYPE_LABEL[k], cards: g[k]!.sort((a, b) => (a.cmc ?? 0) - (b.cmc ?? 0) || a.name.localeCompare(b.name)), count: g[k]!.reduce((a, c) => a + c.quantity, 0) }))
 })
 const colors = computed(() => deckColors(data.value?.deck.identity))
 // Tierras básicas: arte completo de la edición del comandante; se suman o restan de a una
@@ -446,7 +446,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         </template>
       </span>
     </div>
-    <p v-if="canEdit" class="small muted" style="margin-top: -4px">{{ ROLE_HELP[(data.deck as any).role] }}<template v-if="(data.deck as any).targetBracket"> Las sugerencias respetan B{{ (data.deck as any).targetBracket }}.</template><template v-if="(data.deck as any).maxUsd"> Solo se sugieren cartas de hasta US${{ (data.deck as any).maxUsd }}.</template></p>
+    <p v-if="canEdit && !isStd" class="small muted" style="margin-top: -4px">{{ ROLE_HELP[(data.deck as any).role] }}<template v-if="(data.deck as any).targetBracket"> Las sugerencias respetan B{{ (data.deck as any).targetBracket }}.</template><template v-if="(data.deck as any).maxUsd"> Solo se sugieren cartas de hasta US${{ (data.deck as any).maxUsd }}.</template></p>
     <p v-if="(data.deck as any).overBudget?.length" class="note err" role="alert">Sobre el tope de US${{ (data.deck as any).maxUsd }}: <template v-for="(c, i) in (data.deck as any).overBudget" :key="c.name"><CardLink :name="c.name">{{ c.name }}</CardLink> (US${{ c.usd?.toFixed(2) }}){{ i < (data.deck as any).overBudget.length - 1 ? ', ' : '' }}</template></p>
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
     <p v-if="err" class="note err" role="alert">{{ err }}</p>
@@ -783,7 +783,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <tbody>
             <tr v-for="c in budget.over" :key="c.name">
               <td><button v-if="c.oracleId" type="button" class="hthumb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(c, budget.over)"><img :src="`/img/small/${c.oracleId}`" alt="" width="30" height="42" loading="lazy"></button></td>
-              <td><button type="button" class="nameb" @click="openCard(c, budget.over)">{{ c.name }}</button> <span v-if="c.section === 'commander'" class="chip ac">Comandante</span></td>
+              <td><button type="button" class="nameb" @click="openCard(c, budget.over)">{{ c.name }}</button> <span v-if="c.section === 'commander'" class="chip ac">{{ isStd ? 'Insignia' : 'Comandante' }}</span></td>
               <td class="num r">{{ c.usd.toFixed(2) }}</td>
               <td class="num r">{{ fmtClp(c.clp) }}</td>
             </tr>
@@ -791,7 +791,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <tfoot><tr><td /><td class="small muted">Total de estas cartas</td><td class="num r"><b>{{ budget.overUsd.toFixed(2) }}</b></td><td /></tr></tfoot>
         </table></div>
       </section>
-      <div v-if="data.precon || canEdit" class="card stack precon">
+      <div v-if="!isStd && (data.precon || canEdit)" class="card stack precon">
         <div class="between" style="align-items: baseline">
           <h2>Precon</h2>
           <button v-if="canEdit && data.precon" type="button" class="btn link small" @click="setPrecon(null)">Quitar</button>
@@ -892,7 +892,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
         <thead><tr><th>Carta</th><th>Tipo</th><th>Funciones</th><th class="r">Inclusión</th><th class="r">Precio</th><th v-if="canEdit"><span class="sr">Sacar</span></th></tr></thead>
         <tbody>
           <tr v-for="c in data.cards" :key="c.section + c.name">
-            <td><button type="button" class="nameb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(c, data.cards)">{{ c.quantity > 1 ? `${c.quantity} × ` : '' }}{{ c.name }}</button> <span v-if="c.section === 'commander'" class="chip ac">Comandante</span> <span v-if="c.gameChanger" class="chip warn">Game Changer</span><span v-if="c.missingData" class="chip warn">Sin datos</span></td>
+            <td><button type="button" class="nameb" :aria-label="`Ver ${c.name} en grande`" @click="openCard(c, data.cards)">{{ c.quantity > 1 ? `${c.quantity} × ` : '' }}{{ c.name }}</button> <span v-if="c.section === 'commander'" class="chip ac">{{ isStd ? 'Insignia' : 'Comandante' }}</span> <span v-if="c.gameChanger" class="chip warn">Game Changer</span><span v-if="c.missingData" class="chip warn">Sin datos</span></td>
             <td class="small muted">{{ c.type }}</td>
             <td>
               <template v-if="editing === c.name">
