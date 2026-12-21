@@ -57,7 +57,7 @@ Lee esto antes de trabajar en el repo. Resume decisiones tomadas con la dueña d
 
 ## Fuentes
 
-Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, sinergia, estrategias, sal, cartas nuevas), Commander Spellbook (combos con pasos), Card Kingdom (precios, impresión no foil más barata), mindicador.cl (dólar).
+Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, sinergia, estrategias, sal, cartas nuevas), Commander Spellbook (combos con pasos), Card Kingdom (precios, impresión más barata con stock, foil o no; NM o EX), mindicador.cl (dólar).
 
 ## Pendiente / ideas
 
@@ -165,7 +165,7 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - 18-12-2026 (pedido de Jaz): se quitaron de Análisis las secciones «Llevarlo a bracket» y «Combos (Commander Spellbook)» (los datos siguen en el API). Historial del mazo con miniatura de cada carta que entra/sale (abre la ficha global). En Funciones (RoleOptions) tocar una carta abre la ficha global (no se despliega). La ficha global (`CardByName`) tiene «+ Compras» / «✓ En compras» (`/api/cards/info` devuelve `wishlist`).
 - Funciones → opciones (18-12-2026): dos pestañas, «En tu colección» (cartas propias libres o en otros mazos con esa función y colores, estén o no en EDHREC; libres primero; botón «Usar acá»/«Mover acá» que elige qué sale, vía `move-in` con `reason`) y «Para comprar» (EDHREC, sin las que se tienen). API `options` devuelve `collection`.
 - Base de maná y partidas (18-12-2026): meta de «a tiempo» por mazo (`profile.mana_target`, 75 % por defecto) y mulligans (`profile.mulligans`, 2): `probWithMulligans` (mulligan si la mano de 7 no trae el color). Funciones: elección propia por función en el perfil (`profile.roles`: `none` = no se juega, `min` = mínimo propio), en la web (rangos) y en el job (`profile.apply_roles`). Partidas: «¿Qué faltó?» (migración 0027 `games.lacked`, `feedback`), resumen en Partidas y «faltó en X de N» junto a Funciones y Base de maná (solo informativo).
-- Cartas → «Presupuesto» (18-12-2026): budget si todas las cartas (sin básicas) valen ≤ US$10 en CK (no foil más barata); si no, lista de las que pasan con US$/CLP.
+- Cartas → «Presupuesto» (18-12-2026): budget si todas las cartas (sin básicas) valen ≤ US$10 en CK (impresión más barata); si no, lista de las que pasan con US$/CLP.
 - Precon en Funciones (18-12-2026): si el comandante tiene precon (`decks.precon` o `precon_lists.commanders`), se estima qué parte de los mazos de EDHREC es el precon (cuartil bajo de la inclusión de sus cartas no tierra) y se saca de los promedios general y de estrategias: (prom − share×precon)/(1−share). Web `utils/preconAdjust.ts` (nota «Corregido por precon» y columna precon/sin corregir) = job `precon_adjust.py` (rangos del motor).
 
 ## Revisión de Claude (19-12-2026)
@@ -188,3 +188,6 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 - Migración 0031: `decks.format` = `commander` (por defecto, 100 cartas) o `standard` (60 cartas, sin comandante; p. ej. kits de inicio Final Fantasy ids 15 y 16). La carta insignia se guarda como «comandante» solo para cabeza y arte.
 - Web: tamaño objetivo 60 (`size` en `/api/decks` y `/api/decks/[id]`; «faltan N» y Compras usan ese tamaño), sin Bracket (se muestra «Standard») y nota en la ficha. Job: `load_decks` solo analiza mazos `commander`.
 - Cargar un mazo desde lista: workflow «Cargar mazo desde lista» (`mazo-nuevo.yml`, `python -m mtgjob mazo-nuevo`, listas en `listas/`, primera línea = insignia; queda `standard`).
+
+## Precios CK (21-12-2026)
+- Regla (pedido de Jaz: precio siempre de Card Kingdom y sin inflar por variantes caras): `sources/prices.py` toma la impresión **más barata con stock entre todas, foil o no**; por impresión usa NM si hay stock, si no EX. Caso Cloud/Sephiroth: la única no foil es Extended Art (US$27,99 / 11,99) y la foil del Starter Kit cuesta ~US$1,6 / 0,8. Cartas que CK no tiene siguen con respaldo de Scryfall (`source = scryfall`).

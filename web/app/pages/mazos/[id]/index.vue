@@ -152,7 +152,7 @@ const applySwap = (s: any) => act(async () => {
   } finally { busySwap.value = '' }
 }, '')
 const cardView = useCardView()
-// Presupuesto: budget = todas las cartas bajo US$10 (precio CK, impresión no foil más barata)
+// Presupuesto: budget = todas las cartas bajo US$10 (precio CK, impresión más barata)
 const BUDGET_USD = 10
 const budget = computed(() => {
   const cards = ((data.value as any)?.cards ?? []).filter((c: any) => !/^Basic Land/.test(c.type ?? '') && !['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Wastes'].includes(c.name))
@@ -777,7 +777,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
           <h2>Presupuesto</h2>
           <span class="tag" :style="{ color: budget.over.length ? 'var(--wn)' : colors.accent }">{{ budget.over.length ? `No es budget · ${budget.over.length} carta${budget.over.length > 1 ? 's' : ''} sobre US$10` : '✓ Budget: todas bajo US$10' }}</span>
         </div>
-        <p class="small muted">Precio de la impresión no foil más barata en Card Kingdom (NM, con stock si hay). {{ budget.missing ? `${budget.missing} sin precio.` : '' }}</p>
+        <p class="small muted">Precio de la impresión más barata en Card Kingdom (foil o no; NM, o EX si no hay NM; con stock si hay). {{ budget.missing ? `${budget.missing} sin precio.` : '' }}</p>
         <div v-if="budget.over.length" class="scroll"><table>
           <thead><tr><th class="w-img" /><th>Carta</th><th class="r">US$</th><th class="r">CLP</th></tr></thead>
           <tbody>

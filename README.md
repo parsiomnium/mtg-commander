@@ -70,7 +70,7 @@ En local, sin Access configurado, la edición está permitida solo en modo desar
 | [Scryfall](https://scryfall.com/docs/api) | Datos de cartas, Game Changers, funciones (`otag:`) | API pública. Etiquetas configurables en `job/mtgjob/config.py` |
 | [EDHREC](https://edhrec.com) | Inclusión, sinergia, mazo promedio por comandante | JSON no documentado oficialmente; si cambia, se mantiene lo último guardado |
 | [Commander Spellbook](https://commanderspellbook.com) | Combos en el mazo y a una carta | API pública |
-| [Card Kingdom](https://www.cardkingdom.com) | Precio de venta, impresión más barata no foil | Pricelist pública; respaldo: precio TCGplayer vía Scryfall |
+| [Card Kingdom](https://www.cardkingdom.com) | Precio de venta, impresión más barata con stock (foil o no) | Pricelist pública; respaldo: precio TCGplayer vía Scryfall |
 | [mindicador.cl](https://mindicador.cl) | Dólar observado (Banco Central de Chile) | Diario, días hábiles |
 
 ## Fases

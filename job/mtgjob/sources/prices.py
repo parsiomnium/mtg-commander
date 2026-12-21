@@ -1,4 +1,4 @@
-"""Precios: Card Kingdom (impresión más barata, no foil) y dólar observado (mindicador.cl)."""
+"""Precios: Card Kingdom (la impresión más barata, foil o no) y dólar observado (mindicador.cl)."""
 from __future__ import annotations
 
 from ..http import request_json
@@ -7,20 +7,35 @@ CK_PRICELIST = "https://api.cardkingdom.com/api/v2/pricelist"
 FX_URL = "https://mindicador.cl/api/dolar"
 
 
+def _num(v) -> float:
+    try:
+        return float(v or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def parse_ck(data: dict) -> dict[str, float]:
-    """Nombre -> precio mínimo de venta en USD (no foil). Prefiere impresiones con stock."""
+    """Nombre -> precio de venta más barato en USD entre TODAS las impresiones (foil o no) con stock.
+
+    Por impresión: NM si hay stock; si no, EX si hay (es lo que realmente se puede comprar). Sin stock en
+    ninguna condición, cuenta el precio NM de lista pero solo si no hay otra impresión con stock.
+    """
     best: dict[str, tuple[int, float]] = {}
     for item in data.get("data", []) or []:
-        if str(item.get("is_foil", "false")).lower() == "true":
-            continue
         name = item.get("name")
-        try:
-            price = float(item.get("price_retail") or 0)
-        except (TypeError, ValueError):
-            continue
+        cv = item.get("condition_values") or {}
+        if cv:
+            if _num(cv.get("nm_qty")) > 0 and _num(cv.get("nm_price")) > 0:
+                rank, price = 0, _num(cv.get("nm_price"))
+            elif _num(cv.get("ex_qty")) > 0 and _num(cv.get("ex_price")) > 0:
+                rank, price = 0, _num(cv.get("ex_price"))
+            else:
+                rank, price = 1, _num(item.get("price_retail"))
+        else:
+            price = _num(item.get("price_retail"))
+            rank = 0 if int(item.get("qty_retail") or 0) > 0 else 1
         if not name or price <= 0:
             continue
-        rank = 0 if int(item.get("qty_retail") or 0) > 0 else 1
         cur = best.get(name)
         if cur is None or (rank, price) < cur:
             best[name] = (rank, price)

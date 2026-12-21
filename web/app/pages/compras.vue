@@ -78,7 +78,7 @@ async function remove(name: string) {
     <ol class="legend small muted" aria-label="Qué significa cada paso">
       <li v-for="([k, l], n) in STATES" :key="k"><span class="code" :style="{ color: STATE_COLOR[k] }">{{ n + 1 }} · {{ l }}</span> {{ STATE_HELP[k] }}</li>
     </ol>
-    <p class="small muted">Card Kingdom, impresión más barata no foil, × dólar observado{{ data.fx ? ` del ${fmtDate(data.fx.date)}` : '' }}. No incluye envío ni impuestos.{{ data.withoutPrice ? ` ${data.withoutPrice} carta(s) sin precio todavía.` : '' }}</p>
+    <p class="small muted">Card Kingdom, impresión más barata con stock (foil o no), × dólar observado{{ data.fx ? ` del ${fmtDate(data.fx.date)}` : '' }}. No incluye envío ni impuestos.{{ data.withoutPrice ? ` ${data.withoutPrice} carta(s) sin precio todavía.` : '' }}</p>
 
     <div class="between tbar">
       <div class="osw" role="group" aria-label="Orden de la lista">

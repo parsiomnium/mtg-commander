@@ -101,9 +101,15 @@ class ParsersTest(unittest.TestCase):
         ck = prices.parse_ck({"data": [
             {"name": "Sol Ring", "is_foil": "false", "price_retail": "1.99", "qty_retail": 5},
             {"name": "Sol Ring", "is_foil": "false", "price_retail": "0.99", "qty_retail": 0},
-            {"name": "Sol Ring", "is_foil": "true", "price_retail": "0.50", "qty_retail": 9},
+            {"name": "Sol Ring", "is_foil": "true", "price_retail": "3.50", "qty_retail": 9},
+            # Cloud: la única no foil es una variante cara; la foil del kit es mucho más barata y se compra en EX
+            {"name": "Cloud", "is_foil": "false", "price_retail": "27.99", "qty_retail": 2,
+             "condition_values": {"nm_price": "27.99", "nm_qty": 2, "ex_price": "23.79", "ex_qty": 0}},
+            {"name": "Cloud", "is_foil": "true", "price_retail": "1.99", "qty_retail": 8,
+             "condition_values": {"nm_price": "1.99", "nm_qty": 0, "ex_price": "1.59", "ex_qty": 8}},
         ]})
         self.assertEqual(ck["Sol Ring"], 1.99)  # prefiere la impresión con stock
+        self.assertEqual(ck["Cloud"], 1.59)  # la más barata con stock, aunque sea foil y en EX
         self.assertEqual(prices.parse_fx({"serie": [{"fecha": "2026-12-05T03:00:00.000Z", "valor": 940.5}]}),
                          ("2026-12-05", 940.5))
 
