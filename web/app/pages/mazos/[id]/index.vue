@@ -422,17 +422,17 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
     <p v-if="isStd" class="note">Mazo de 60 cartas (Standard): sin comandante. La carta del encabezado es solo la insignia; el análisis de Commander (bracket, rangos y sugerencias) no se aplica.</p>
     <p v-if="readOnly" class="note">Mazo de <b>{{ (data.deck as any).owner?.name }}</b> · solo lectura</p>
     <div v-if="canEdit" class="row">
-      <label class="field inline">Rol
+      <label v-if="!isStd" class="field inline">Rol
         <select :value="(data.deck as any).role" @change="patchDeck({ role: ($event.target as HTMLSelectElement).value }, 'Rol actualizado')">
           <option v-for="[k, l] in ROLES" :key="k" :value="k">{{ l }}</option>
         </select>
       </label>
-      <label class="field inline">Bracket meta
+      <label v-if="!isStd" class="field inline">Bracket meta
         <select :value="(data.deck as any).targetBracket ?? ''" @change="patchDeck({ targetBracket: Number(($event.target as HTMLSelectElement).value) || null }, 'Bracket meta actualizado')">
           <option value="">—</option><option v-for="b in BRACKETS" :key="b.n" :value="b.n">B{{ b.n }} · {{ b.name }}</option>
         </select>
       </label>
-      <form class="field inline" @submit.prevent="patchDeck({ maxUsd: Number(maxUsdIn) || null }, maxUsdIn ? `Tope: US$${maxUsdIn} por carta` : 'Sin tope de precio')">
+      <form v-if="!isStd" class="field inline" @submit.prevent="patchDeck({ maxUsd: Number(maxUsdIn) || null }, maxUsdIn ? `Tope: US$${maxUsdIn} por carta` : 'Sin tope de precio')">
         <span>Tope por carta US$</span>
         <input v-model="maxUsdIn" inputmode="decimal" placeholder="sin tope" aria-label="Tope de precio por carta en dólares" style="width: 90px" @blur="Number(maxUsdIn || 0) !== Number((data.deck as any).maxUsd || 0) && patchDeck({ maxUsd: Number(maxUsdIn) || null }, maxUsdIn ? `Tope: US$${maxUsdIn} por carta` : 'Sin tope de precio')">
       </form>
@@ -772,7 +772,7 @@ const where = (c: any) => [...(c.in_decks?.length ? [`en ${c.in_decks.map((d: st
 
     <!-- Cartas -->
     <section v-else-if="tab === 'cartas'" class="stack">
-      <section class="card">
+      <section v-if="!isStd" class="card">
         <div class="between" style="align-items: baseline; flex-wrap: wrap; gap: 8px">
           <h2>Presupuesto</h2>
           <span class="tag" :style="{ color: budget.over.length ? 'var(--wn)' : colors.accent }">{{ budget.over.length ? `No es budget · ${budget.over.length} carta${budget.over.length > 1 ? 's' : ''} sobre US$10` : '✓ Budget: todas bajo US$10' }}</span>
