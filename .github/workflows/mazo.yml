@@ -32,6 +32,10 @@ concurrency:
   group: job-mtg
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -60,3 +64,7 @@ jobs:
       - name: Editar mazo
         working-directory: job
         run: python -m mtgjob mazo --mazo "$MAZO" --usuario "$USUARIO" --entra "$ENTRA" --sale "$SALE" --nota "$NOTA" $([ "$REEMPLAZAR" = "true" ] && echo --reemplazar)
+      - name: Correr el análisis ahora (el cron de cada 5 min de GitHub se atrasa)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pedidos.yml -R "${{ github.repository }}"
