@@ -1,7 +1,19 @@
-"""Sondeo: textos de cartas Reality Fracture del mazo de Jace."""
-import json, urllib.request, urllib.parse
-H={"User-Agent":"mtg/1.0","Accept":"application/json"}
-for n in ["Way of the Mentor","Way of the Mind Sculptor","Protege's Awakening","Countersculpt","Fatehold Charm","Overlord of the Mistmoors","Transcendent Dragon","Emrakul, the Exigent Doom","The Lord of the Eagles","Nissa, Leyline Tamer","The Ur-Sphinx","Teferi's Reproach","Plan for All Outcomes"]:
-    c=json.load(urllib.request.urlopen(urllib.request.Request("https://api.scryfall.com/cards/named?exact="+urllib.parse.quote(n),headers=H),timeout=30))
-    t=c.get("oracle_text") or " // ".join(f.get("oracle_text","") for f in c.get("card_faces",[]))
-    print("T",n,"|",c.get("mana_cost"),"|",t.replace("\n"," "))
+"""Sondeo: funciones y base de maná de todos los mazos (para revisión por área)."""
+import json, urllib.request
+W="https://mtg-commander.parsiomnium.workers.dev"
+get=lambda u: json.load(urllib.request.urlopen(urllib.request.Request(W+u,headers={"User-Agent":"mtg/1.0"}),timeout=60))
+ds=[]
+for u in ("jaz","kshu"):
+    try: ds+= [d for d in get(f"/api/decks?u={u}")["decks"] if d["id"] not in [x["id"] for x in ds]]
+    except Exception as e: print("ERR",u,e)
+for d in ds:
+    r=get(f"/api/decks/{d['id']}?u=")
+    a=r["analysis"]; mb=a.get("manaBase") or {}
+    rv=get(f"/api/decks/{d['id']}/review")
+    areas=sorted({i.get("area") for i in (rv.get("latest") or {}).get("items",[]) if i.get("area")})
+    print("D",json.dumps({"id":d["id"],"name":d["name"],"total":r["deck"].get("total"),
+      "roles":[(x["key"],x["have"],x["lo"],x["hi"],x.get("choice")) for x in a["roles"]],
+      "mana":[(c["color"],c["sources"]+c.get("rocks",0),c.get("need"),round(c.get("onTime",0)*100) if c.get("card") else None,c.get("card")) for c in mb.get("colors",[])],
+      "lands":(mb.get("lands"),mb.get("suggestedLands")),
+      "review":(rv.get("latest") or {}).get("id"),"src":None,"areas":areas},ensure_ascii=False))
+    rr=(rv.get("latest") or {})
