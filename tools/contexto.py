@@ -156,10 +156,26 @@ def check(names: list[str]):
         print(f"K {n} · libres {inv.get(n, 0)} · en {', '.join(where.get(n, [])) or '-'}")
 
 
+def precons_for(ident: str):
+    """Precons cuyas cartas sirven a una identidad: cuántas caben, cuántos equipos/auras."""
+    ok = set(ident.upper())
+    for p in q("SELECT p.file_name, p.cards, p.commanders, i.name, i.release_date FROM precon_lists p LEFT JOIN precon_index i ON i.file_name = p.file_name"):
+        cards = J(p["cards"], {})
+        names = [n for n in cards if n not in BASIC_LANDS]
+        info = cardinfo(names)
+        fit = [n for n in names if n in info and set(info[n]["color_identity"] or "") <= ok]
+        if len(fit) < 35:
+            continue
+        eq = [n for n in fit if "Equipment" in (info[n]["type_line"] or "") or "Aura" in (info[n]["type_line"] or "")]
+        print(f"PC {len(fit)} caben · {len(eq)} equipos/auras · {p['name']} ({p['release_date']}) · {p['commanders']} · {', '.join(eq[:12])}")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(line_buffering=True)
     arg = sys.argv[1] if len(sys.argv) > 1 else "pendientes"
-    if arg.startswith("check:"):
+    if arg.startswith("precons:"):
+        precons_for(arg[8:])
+    elif arg.startswith("check:"):
         check([x.strip() for x in arg[6:].split("|") if x.strip()])
     elif arg.startswith("pool:"):
         pool(arg[5:])
