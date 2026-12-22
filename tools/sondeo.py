@@ -1,19 +1,15 @@
-"""Sondeo: funciones y base de maná de todos los mazos (para revisión por área)."""
-import json, urllib.request
-W="https://mtg-commander.parsiomnium.workers.dev"
-get=lambda u: json.load(urllib.request.urlopen(urllib.request.Request(W+u,headers={"User-Agent":"mtg/1.0"}),timeout=60))
-ds=[]
-for u in ("jaz","kshu"):
-    try: ds+= [d for d in get(f"/api/decks?u={u}")["decks"] if d["id"] not in [x["id"] for x in ds]]
-    except Exception as e: print("ERR",u,e)
-for d in ds:
-    r=get(f"/api/decks/{d['id']}?u=")
-    a=r["analysis"]; mb=a.get("manaBase") or {}
-    rv=get(f"/api/decks/{d['id']}/review")
-    areas=sorted({i.get("area") for i in (rv.get("latest") or {}).get("items",[]) if i.get("area")})
-    print("D",json.dumps({"id":d["id"],"name":d["name"],"total":r["deck"].get("total"),
-      "roles":[(x["key"],x["have"],x["lo"],x["hi"],x.get("choice")) for x in a["roles"]],
-      "mana":[(c["color"],c["sources"]+c.get("rocks",0),c.get("need"),round(c.get("onTime",0)*100) if c.get("card") else None,c.get("card")) for c in mb.get("colors",[])],
-      "lands":(mb.get("lands"),mb.get("suggestedLands")),
-      "review":(rv.get("latest") or {}).get("id"),"src":None,"areas":areas},ensure_ascii=False))
-    rr=(rv.get("latest") or {})
+"""Sondeo: Jace, Multiverse Architect (Scryfall + EDHREC)."""
+import json, urllib.request, urllib.parse
+H={"User-Agent":"mtg/1.0","Accept":"application/json"}
+g=lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=40))
+c=g("https://api.scryfall.com/cards/named?exact="+urllib.parse.quote("Jace, Multiverse Architect"))
+print("J",c["mana_cost"],c["type_line"],c["color_identity"],c["set_name"],"|",c.get("oracle_text","").replace("\n"," "))
+try:
+    e=g("https://json.edhrec.com/pages/commanders/jace-multiverse-architect.json")
+    print("N",e.get("container",{}).get("json_dict",{}).get("card",{}).get("num_decks") or e.get("num_decks_avg"))
+    for cl in e["container"]["json_dict"]["cardlists"]:
+        print("H",cl.get("header"))
+        for cv in cl["cardviews"][:40]:
+            print("E",cl.get("tag"),"|",cv["name"],"|",round(100*cv.get("inclusion",0)/max(cv.get("potential_decks",1),1)),"|",round(100*cv.get("synergy",0)))
+    for t in (e.get("panels",{}).get("taglinks") or [])[:15]: print("T",t.get("value"),t.get("count"))
+except Exception as x: print("EERR",x)
