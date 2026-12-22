@@ -146,10 +146,22 @@ def pool(ident: str):
             print(f"F {free[n]} · {n} · {c.get('mana_cost') or ''} · {c['type_line']} · {','.join(J(c['roles'], []))} · {(c.get('oracle_text') or '').replace(chr(10), ' ')[:150]}")
 
 
+def check(names: list[str]):
+    """Para cada carta: copias libres y en qué mazos está."""
+    inv = {r["card_name"]: r["free_qty"] for r in q("SELECT card_name, free_qty FROM inventory WHERE user_id = 1 AND known = 1")}
+    where = defaultdict(list)
+    for r in q("SELECT d.name, dc.name AS card, dc.quantity FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id"):
+        where[r["card"]].append(f"{r['name'].split(',')[0]}×{r['quantity']}")
+    for n in names:
+        print(f"K {n} · libres {inv.get(n, 0)} · en {', '.join(where.get(n, [])) or '-'}")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(line_buffering=True)
     arg = sys.argv[1] if len(sys.argv) > 1 else "pendientes"
-    if arg.startswith("pool:"):
+    if arg.startswith("check:"):
+        check([x.strip() for x in arg[6:].split("|") if x.strip()])
+    elif arg.startswith("pool:"):
         pool(arg[5:])
     elif arg.startswith("precon:"):
         precon(arg[7:])
