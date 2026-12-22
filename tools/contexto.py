@@ -136,10 +136,22 @@ def precon(qry: str):
             print(f"P {qn} · {n} · {'básica' if basic else ''} · libres {i['free_qty'] if i else 0} · en {', '.join(where.get(n, [])) or '-'} · {c.get('type_line','')} · {','.join(J(c.get('roles'), []))}")
 
 
+def pool(ident: str):
+    """Cartas libres dentro de una identidad de color (para armar un mazo nuevo)."""
+    free = {r["card_name"]: r["free_qty"] for r in q("SELECT card_name, free_qty FROM inventory WHERE user_id = 1 AND known = 1 AND free_qty > 0")}
+    fi = cardinfo(free)
+    ok = set(ident.upper())
+    for n, c in sorted(fi.items(), key=lambda x: (x[1].get("is_land", 0), x[1].get("cmc") or 0, x[0])):
+        if set(c["color_identity"] or "") <= ok and n not in BASIC_LANDS:
+            print(f"F {free[n]} · {n} · {c.get('mana_cost') or ''} · {c['type_line']} · {','.join(J(c['roles'], []))} · {(c.get('oracle_text') or '').replace(chr(10), ' ')[:150]}")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(line_buffering=True)
     arg = sys.argv[1] if len(sys.argv) > 1 else "pendientes"
-    if arg.startswith("precon:"):
+    if arg.startswith("pool:"):
+        pool(arg[5:])
+    elif arg.startswith("precon:"):
         precon(arg[7:])
     else:
         pendientes() if arg == "pendientes" else mazo(int(arg))
