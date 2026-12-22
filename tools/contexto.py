@@ -119,7 +119,27 @@ def mazo(did: int):
         print(f"E {n} · {round(e['inclusion'])}%/{round(e['synergy'])} · {where} · US$ {pr.get(n)}")
 
 
+def precon(qry: str):
+    """Cuánto de un precon se puede rearmar con la colección (libres y en mazos)."""
+    pls = q("SELECT p.file_name, p.cards, p.commanders, i.name, i.release_date FROM precon_lists p LEFT JOIN precon_index i ON i.file_name = p.file_name WHERE p.commanders LIKE ? OR i.name LIKE ?", [f"%{qry}%", f"%{qry}%"])
+    inv = {r["card_name"]: r for r in q("SELECT card_name, qty, free_qty FROM inventory WHERE user_id = 1 AND known = 1")}
+    where = defaultdict(list)
+    for r in q("SELECT d.name, dc.name AS card, dc.quantity FROM decks d JOIN deck_cards dc ON dc.version_id = d.current_version_id"):
+        where[r["card"]].append(r["name"].split(",")[0])
+    for p in pls:
+        cards = J(p["cards"], {})
+        print(f"== PRECON {p['name']} ({p['release_date']}) · comandantes {p['commanders']} · {sum(cards.values())} cartas")
+        info = cardinfo(cards)
+        for n, qn in sorted(cards.items()):
+            c = info.get(n, {}); i = inv.get(n)
+            basic = n in BASIC_LANDS
+            print(f"P {qn} · {n} · {'básica' if basic else ''} · libres {i['free_qty'] if i else 0} · total {i['qty'] if i else 0} · en {', '.join(where.get(n, [])) or '-'} · {c.get('type_line','')} · {','.join(J(c.get('roles'), []))}")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(line_buffering=True)
     arg = sys.argv[1] if len(sys.argv) > 1 else "pendientes"
-    pendientes() if arg == "pendientes" else mazo(int(arg))
+    if arg.startswith("precon:"):
+        precon(arg[7:])
+    else:
+        pendientes() if arg == "pendientes" else mazo(int(arg))
