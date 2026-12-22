@@ -1,0 +1,15 @@
+{"extends": "mazo-17-20261222.json",
+ "remove_items": [{}],
+ "summary": "Mejor versión con cartas libres: fichas de Jace desde el turno 2 para el −3 y casi solo bombas entre las criaturas.",
+ "items": [
+  {"kind": "nota", "area": "mana", "short": "Los 4 colores a tiempo (76–89 %)", "reason": "Sin cartas de tres símbolos de un color; Blanco 76 %, Azul 77 %, Negro 83 %, Rojo 89 %."},
+  {"kind": "nota", "area": "tierras", "short": "38 tierras + 8 rocas: alcanza", "reason": "El sugerido es 40–42 sin contar Sol Ring, Signets, Talismanes y Chromatic Lantern."},
+  {"kind": "nota", "area": "robo", "short": "16 + Jace roba 2 cada turno", "reason": "El +1 de Jace y Way of the Mind Sculptor son el motor de robo; el número de la lista queda apenas bajo el rango sin problema."},
+  {"kind": "nota", "area": "removal", "short": "20 + 7 barridas: bien", "reason": "No Admittance reemplazó a Radiant Strike: más barata y además crea o carga una ficha de Jace."},
+  {"kind": "nota", "area": "proteccion", "short": "Sin protección a propósito", "reason": "Las cartas chicas de protección son criaturas y harían fallar el −3 de Jace (revela hasta la primera criatura). Jace se defiende con fichas, el cobro de 2 a quien lo ataque y las barridas."},
+  {"kind": "nota", "area": "ramp", "short": "12 en rango (9–13)", "reason": "Sol Ring, Arcane Signet, Chromatic Lantern, 3 Talismanes, 2 Signets y Fellwar Stone."},
+  {"kind": "nota", "area": "wipes", "short": "7 en rango; ojo con Sunfall", "reason": "Sunfall exilia también las fichas propias; mejor lanzarla antes de bajar fichas."},
+  {"kind": "nota", "area": "tutores", "short": "6 en rango: buscatierras y Path", "reason": "El −3 de Jace hace de tutor de bombas."},
+  {"kind": "nota", "area": "counters", "short": "3 en rango (3–8)", "reason": "Counterspell, Countersculpt y Fatehold Charm."},
+  {"kind": "nota", "in": "Theorist's Proxy", "short": "turno 2: crea una ficha de Jace para el −3", "reason": "Es la única criatura chica del mazo, a propósito: con destello crea una ficha de Jace con 3 de lealtad, lista para que Jace la exilie al bajar."}
+ ]}
