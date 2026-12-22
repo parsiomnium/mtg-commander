@@ -1,7 +1,8 @@
-"""Sondeo: crear el mazo de Jace (lista armada por Claude con cartas libres) vía la web."""
+"""Sondeo: verificar mazo 17 y pedir análisis."""
 import json, urllib.request
 W="https://mtg-commander.parsiomnium.workers.dev"
-body=json.dumps({"text":open("tools/jace.txt").read(),"note":"Lista armada por Claude con cartas libres (22-12-2026)"}).encode()
-r=urllib.request.Request(f"{W}/api/admin/decks/save",data=body,headers={"User-Agent":"mtg/1.0","Content-Type":"application/json","Origin":W},method="POST")
-try: print("R",urllib.request.urlopen(r,timeout=90).read().decode()[:800])
-except Exception as e: print("R ERR",e,getattr(e,'read',lambda:b'')()[:500])
+r=json.load(urllib.request.urlopen(urllib.request.Request(f"{W}/api/decks/17",headers={"User-Agent":"mtg/1.0"}),timeout=60))
+print("R", r["deck"]["name"], r["deck"].get("total"), r["deck"].get("color_identity"))
+q=urllib.request.Request(f"{W}/api/admin/analyze",data=b"{}",headers={"User-Agent":"mtg/1.0","Content-Type":"application/json","Origin":W},method="POST")
+try: print("R", urllib.request.urlopen(q,timeout=60).read().decode()[:200])
+except Exception as e: print("R ERR", e)
