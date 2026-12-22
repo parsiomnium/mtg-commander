@@ -1,0 +1,97 @@
+Commander
+1 Jace, Multiverse Architect
+
+Deck
+1 Way of the Pyromancer
+1 Way of the Necromancer
+1 Way of the Cryomancer
+1 Way of the Deathbringer
+1 Way of the Warlord
+1 Way of the Mind Sculptor
+1 Protege's Awakening
+1 Fatehold Charm
+1 Countersculpt
+1 Fatehold Chronologist
+1 Secure the Wastes
+1 Skrelv's Hive
+1 Dreadhorde Invasion
+1 Martial Coup
+1 White Sun's Twilight
+1 Shark Typhoon
+1 Elspeth, Sun's Champion
+1 Krenko's Command
+1 Grave Titan
+1 Torrential Gearhulk
+1 Transcendent Dragon
+1 Tamiyo, Upriser Crowned
+1 Venser, Fervent Forger
+1 Kiora of Fire and Ashes
+1 Overlord of the Mistmoors
+1 Ob Nixilis, the Ascended
+1 Nissa, Leyline Tamer
+1 Velomachus Lorehold
+1 Akroma, Angel of Fury
+1 Avacyn, Angel of Horror
+1 Reya Dawnbringer
+1 The Ur-Sphinx
+1 Carnifex Demon
+1 Ajani Unrelenting
+1 Liliana, Death Wielder
+1 Chandra, Chill of Compliance
+1 Mass Polymorph
+1 Sol Ring
+1 Arcane Signet
+1 Chromatic Lantern
+1 Talisman of Creativity
+1 Talisman of Hierarchy
+1 Talisman of Progress
+1 Azorius Signet
+1 Izzet Signet
+1 Fellwar Stone
+1 Swords to Plowshares
+1 Path to Exile
+1 Despark
+1 Terminate
+1 Infernal Grasp
+1 Chaos Warp
+1 Vraska's Final Mercy
+1 Sunfall
+1 Austere Command
+1 Damn
+1 Fact or Fiction
+1 Whirlwind of Thought
+1 Tezzeret's Gambit
+1 Plan for All Outcomes
+1 Brainsurge
+1 Counterspell
+1 Teferi's Reproach
+1 Steam Vents
+1 Sulfur Falls
+1 Glacial Fortress
+1 Isolated Chapel
+1 Prairie Stream
+1 Turbulent Shore
+1 Radiant Summit
+1 Clifftop Retreat
+1 Dragonskull Summit
+1 Sunlit Marsh
+1 Murky Sewer
+1 Adarkar Wastes
+1 Battlefield Forge
+1 Caves of Koilos
+1 Shivan Reef
+1 Mystic Gate
+1 Fetid Heath
+1 Rugged Prairie
+1 Cascade Bluffs
+1 Arcane Sanctum
+1 Mystic Monastery
+1 Path of Ancestry
+1 Bleachbone Verge
+1 Room of Refuge
+1 Fabled Passage
+1 Evolving Wilds
+3 Island
+3 Plains
+2 Swamp
+2 Mountain
