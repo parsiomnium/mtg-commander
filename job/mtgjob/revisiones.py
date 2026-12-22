@@ -58,6 +58,8 @@ def import_dir(pipe, folder: str | Path) -> int:
                            [rid, pos, i["kind"], i.get("in"), i.get("out"), i.get("src"), i.get("short"), i.get("reason", ""), i.get("area")])
             if data.get("summary"):
                 db.execute("UPDATE reviews SET summary = ? WHERE id = ?", [data["summary"], rid])
+            # la ampliación revisa el mazo como está ahora: deja de mostrarse «el mazo cambió después»
+            db.execute("UPDATE reviews SET version_id = (SELECT current_version_id FROM decks WHERE id = ?) WHERE id = ?", [base[0]["deck_id"], rid])
             db.execute("INSERT INTO review_files (source_key, created_at) VALUES (?, ?)", [f.name, datetime.now(timezone.utc).isoformat(timespec="seconds")])
             say(f"Revisión ampliada: {data['extends']} · {len(items)} puntos nuevos")
             n += 1
