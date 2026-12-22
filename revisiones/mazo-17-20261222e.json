@@ -1,0 +1,7 @@
+{"extends": "mazo-17-20261222d.json", "items": [
+  {"kind": "nota", "area": "ramp", "short": "12 en rango (9–13)", "reason": "Sol Ring, Arcane Signet, Chromatic Lantern, 3 Talismanes, 2 Signets y Fellwar Stone."},
+  {"kind": "nota", "area": "tutores", "short": "En rango: el −3 de Jace hace de tutor", "reason": "Buscatierras y Path; no hacen falta más."},
+  {"kind": "nota", "area": "counters", "short": "3 en rango (3–8)", "reason": "Counterspell, Countersculpt y Fatehold Charm."},
+  {"kind": "nota", "area": "removal", "short": "20 + Proteus Staff + 7 barridas: bien", "reason": "Proteus Staff también saca la mejor criatura de un rival cuando hace falta."},
+  {"kind": "nota", "area": "robo", "short": "16 + Jace roba 2 cada turno", "reason": "El +1 de Jace y Way of the Mind Sculptor son el motor de robo."}
+ ]}
