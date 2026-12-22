@@ -1,0 +1,20 @@
+{"deck": 17, "replaces": "mazo-17-20261222d.json",
+ "summary": "Buen plan de fichas → bombas; el negro llega tarde (59 %) y quedan 3 cartas que no empujan el −3.",
+ "questions": [],
+ "items": [
+  {"kind": "cambio", "in": "Swamp", "out": "Mountain", "src": "basica", "area": "mana", "short": "Negro 59 % → más fuentes; Rojo sobra (20, pide 15)", "reason": "Avacyn (BBB), Damn, Grave Titan, Jhoira y Liliana piden doble o triple negro. Rojo tiene fuentes de sobra; cambiar una Montaña por un Pantano sube el negro sin dejar corto el rojo."},
+  {"kind": "cambio", "in": "Kher Keep", "out": "Mountain", "src": "libre", "area": "mana", "short": "una ficha 0/1 cada turno para el −3; da incoloro", "reason": "62 % de los mazos de Jace. Asegura combustible para el −3 todos los turnos. El costo: maná incoloro; sale la segunda Montaña que sobra."},
+  {"kind": "cambio", "in": "Proteus Staff", "out": "Unsummon", "src": "libre", "area": "removal", "short": "segundo −3 sobre una ficha, o saca la mejor criatura rival", "reason": "68 % de los mazos de Jace. Unsummon solo devuelve una criatura a la mano por un turno."},
+  {"kind": "cambio", "in": "Synthetic Destiny", "out": "Teferi's Reproach", "src": "libre", "short": "todas las fichas → bombas de una vez", "reason": "Con 3–4 fichas revela 3–4 criaturas grandes. Teferi's Reproach saca de la partida a un rival por un turno y casi no protege a Jace."},
+  {"kind": "cambio", "in": "Grand Crescendo", "out": "Chandra, Chill of Compliance", "src": "mazo:8", "area": "wipes", "short": "fichas + indestructible para barrer sin perder la mesa", "reason": "68 % de los mazos de Jace. Chandra es la bomba más chica que puede salir del −3. Viene de Giada (donante), que queda con 99."},
+  {"kind": "cambio", "in": "Exotic Orchard", "out": "Rugged Prairie", "src": "mazo:6", "area": "mana", "short": "da el color que falte", "reason": "87 % de los mazos de Jace. Rugged Prairie solo filtra rojo y blanco. Viene de Aloy (donante)."},
+  {"kind": "nota", "in": "Jhoira, Weatherlight Corsair", "short": "se queda: los Way son legendarios y roban con ella", "reason": "Cada Way of the… es historic: con Jhoira en mesa, cada uno roba una carta."},
+  {"kind": "nota", "in": "Avacyn, Angel of Horror", "short": "se queda: con más Pantanos el BBB llega a tiempo", "reason": "Cuesta 8; con los cambios de maná de arriba el negro pasa a llegar bien para ese turno."},
+  {"kind": "nota", "area": "removal", "short": "18 (normal 21–26) + Proteus Staff + 6 barridas", "reason": "Con Proteus Staff y las barridas alcanza; si se queda corto, No Admittance y Path ya están, y Chaos Warp está libre."},
+  {"kind": "nota", "area": "robo", "short": "16 + Jace roba 2 cada turno + Jhoira", "reason": "El +1 de Jace, Way of the Mind Sculptor y Jhoira cubren el robo."},
+  {"kind": "nota", "area": "tierras", "short": "39 tierras + 8 rocas: bien", "reason": "Con Command Tower y Skycloud Expanse el maná quedó mejor."},
+  {"kind": "nota", "area": "ramp", "short": "13 en rango", "reason": "Rocas y Talismanes de los 4 colores."},
+  {"kind": "nota", "area": "proteccion", "short": "Sin protección: fichas y cobro de 2", "reason": "Grand Crescendo (arriba) protege la mesa en el turno de una barrida."},
+  {"kind": "nota", "area": "tutores", "short": "En rango", "reason": "El −3 de Jace hace de tutor."},
+  {"kind": "nota", "area": "counters", "short": "3 en rango", "reason": "Counterspell, Countersculpt y Fatehold Charm."}
+ ]}
