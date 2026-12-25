@@ -1,6 +1,6 @@
 {
  "deck": 4,
- "summary": "Tiene 110 cartas: sobran 10. Salen las que no muelen, no hacen zombis o atacan al propio cementerio, y entran 4 cartas libres que sí lo hacen.",
+ "summary": "Tiene 110 cartas: sobran 10. Salen las que no muelen ni hacen zombis o que trabajan contra el propio cementerio. Crucible, Temporal Conqueror, Mister Fantastic y Necrotic Hex se quedan.",
  "questions": [],
  "items": [
   {
@@ -54,42 +54,24 @@
   },
   {
    "kind": "sale",
-   "out": "Necrotic Hex",
-   "area": "wipes",
-   "short": "7 manás y también sacrifica lo propio",
-   "reason": "Liliana, Death's Majesty cumple mejor."
-  },
-  {
-   "kind": "sale",
-   "out": "Crucible of Worlds",
-   "area": "-",
-   "short": "jugar tierras del cementerio",
-   "reason": "Efecto chico aquí."
-  },
-  {
-   "kind": "sale",
    "out": "Venomized Cat",
    "area": "-",
    "short": "criatura sin sinergia con zombis",
    "reason": "Muele 2 y poco más."
   },
   {
-   "kind": "cambio",
-   "in": "Skull Prophet",
-   "out": "Temporal Conqueror",
-   "src": "libre",
-   "area": "ramp",
-   "short": "da maná y muele 2 cada turno",
-   "reason": "Juega en 54 % de los mazos de Sidisi."
+   "kind": "sale",
+   "out": "Wight of Precinct Six",
+   "area": "-",
+   "short": "crece con el cementerio rival, no con el propio",
+   "reason": "El mazo llena su propio cementerio; esta criatura cuenta solo las criaturas en los cementerios de los rivales."
   },
   {
-   "kind": "cambio",
-   "in": "Cultivate",
-   "out": "Mister Fantastic, Reed Richards",
-   "src": "libre",
-   "area": "ramp",
-   "short": "2 tierras por 3 manás",
-   "reason": "Ramp 12 vs 18 de promedio. Mister Fantastic pide fichas que el mazo no hace tanto."
+   "kind": "sale",
+   "out": "Consider",
+   "area": "robo",
+   "short": "robo de 1 carta; el que menos aporta",
+   "reason": "Vigila 1 y roba 1. El mazo ya tiene 11 cartas de robo (EDHREC promedia 4)."
   },
   {
    "kind": "cambio",
@@ -112,15 +94,37 @@
   {
    "kind": "nota",
    "area": "-",
-   "short": "nueva: calza con molienda",
-   "reason": "Muele 3 al prepararla y crece con 7 cartas en el cementerio.",
-   "in": "Theorix Metamage"
+   "in": "Crucible of Worlds",
+   "short": "se queda: con la molienda, cada tierra molida se puede volver a jugar",
+   "reason": "Sidisi y las demás cartas que muelen mandan muchas tierras al cementerio; Crucible las convierte en ramp y en cartas extra. Además activa a Kheru Goldkeeper (tesoro cuando una carta sale del cementerio)."
   },
   {
    "kind": "nota",
-   "area": "ramp",
-   "short": "12 → 14 con Skull Prophet y Cultivate",
-   "reason": "EDHREC promedia 18, pero Sidisi baja barato."
+   "area": "-",
+   "in": "Temporal Conqueror",
+   "short": "se queda: muele 3 y recupera una tierra",
+   "reason": "Encaja con la molienda y con Crucible."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "in": "Mister Fantastic, Reed Richards",
+   "short": "se queda: roba con las fichas de zombi de Sidisi",
+   "reason": "Sidisi crea zombis cada vez que muele criaturas; cada vez que entran fichas, roba."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "in": "Necrotic Hex",
+   "short": "se queda: barrida que te deja seis zombis",
+   "reason": "Todos sacrifican seis criaturas, pero solo tú creas seis zombis 2/2. En este mazo es casi de un solo lado."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "in": "Theorix Metamage",
+   "short": "nueva: calza con molienda",
+   "reason": "Muele 3 al prepararla y crece con 7 cartas en el cementerio."
   },
   {
    "kind": "nota",
@@ -133,12 +137,6 @@
    "area": "removal",
    "short": "4 → 5",
    "reason": "Fleshbag Marauder y Liliana también quitan criaturas."
-  },
-  {
-   "kind": "nota",
-   "area": "wipes",
-   "short": "2 → 1 al salir Necrotic Hex",
-   "reason": "Liliana, Death's Majesty basta."
   },
   {
    "kind": "nota",
@@ -169,10 +167,21 @@
    "area": "tierras",
    "short": "35 tierras: bien",
    "reason": "Con molienda y criaturas de maná, 35 alcanza."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp: 12 → 11 (EDHREC 18)",
+   "reason": "Sale Bender's Waterskin. Crucible y Temporal Conqueror aceleran con las tierras molidas. Si falta maná, Skull Prophet y Cultivate están libres."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "2 barridas: Liliana y Necrotic Hex",
+   "reason": "Las dos dejan zombis propios en mesa."
   }
  ],
  "replaces": [
-  "mazo-4-20261219-areas.json",
-  "mazo-4-20261219.json"
+  "mazo-4-20261225.json"
  ]
 }
