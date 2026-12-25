@@ -1,7 +1,7 @@
 """Crea un mazo nuevo en un perfil desde una lista de texto (p. ej. un kit de inicio de 60 cartas).
 
-La primera línea es la carta insignia: queda como «comandante» para que la web y el análisis la traten
-como cabeza del mazo (no es Commander de verdad; el mazo queda con su tamaño real). No toca el inventario.
+La primera línea es la carta insignia / comandante. Con 100 cartas el mazo queda como Commander; con menos,
+como Standard (kit de 60, la insignia no es comandante de verdad). No toca el inventario.
 """
 from __future__ import annotations
 
@@ -32,12 +32,15 @@ def mazo_nuevo(pipe, user: str, nombre: str, archivo: str) -> list[str]:
     pipe.fetch_missing({n for n in [*main, head] if n not in BASICS})
     known = pipe.card_rows()
     slug = ("" if uid == 1 else f"u{uid}-") + slugify(head)
+    # 100 cartas (99 + insignia) = Commander con comandante de verdad; si no, kit de 60 (Standard)
+    fmt = "commander" if sum(main.values()) + 1 >= 100 else "standard"
     if db.query("SELECT 1 FROM decks WHERE slug = ?", [slug]):
-        return [f"Ya existe un mazo con el slug {slug}: no hice nada"]
+        db.execute("UPDATE decks SET format = ? WHERE slug = ?", [fmt, slug])
+        return [f"Ya existe un mazo con el slug {slug}: solo dejé su formato en {fmt}"]
     ts = pipe_now()
     ident = "".join(c for c in "WUBRG" if c in (known.get(head) or {}).get("color_identity", ""))
     db.execute("INSERT INTO decks (user_id, slug, name, commanders, color_identity, tier, format, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
-               [uid, slug, nombre, json.dumps([head]), ident, "secundario", "standard", ts, ts])
+               [uid, slug, nombre, json.dumps([head]), ident, "secundario", fmt, ts, ts])
     did = db.query("SELECT id FROM decks WHERE slug = ?", [slug])[0]["id"]
     text = "\n".join(f"{q} {n}" for n, q in main.items()) + "\n\n" + f"1 {head}"
     db.execute("INSERT INTO deck_versions (deck_id, raw_text, note, created_at) VALUES (?,?,?,?)", [did, text, f"Lista inicial: {nombre}", ts])
