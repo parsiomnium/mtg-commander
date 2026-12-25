@@ -46,6 +46,7 @@ def import_dir(pipe, folder: str | Path) -> int:
                     i["status"], i["note"] = "duda", (i.get("note") + " · " if i.get("note") else "") + f"No encontré «{i['raw']}» en {lang}: escribe el nombre en inglés"
         names = {i["name"] for i in items if i.get("name")} | {o for i in items for o in i.get("options") or []}
         pipe.fetch_missing(names - BASIC_LANDS)
+        pipe.price_names(names)
         known = set(pipe.card_rows()) | {r["name"] for r in db.query("SELECT name FROM card_names")} | BASIC_LANDS
         ts = pipe_now()
         row = db.query("INSERT INTO import_batches (user_id, label, source_key, photos, note, created_at) VALUES (?,?,?,?,?,?) RETURNING id",

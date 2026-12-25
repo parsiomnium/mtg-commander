@@ -84,11 +84,14 @@ def normalize(raw: dict) -> dict:
 
 
 def _price(raw: dict):
-    p = (raw.get("prices") or {}).get("usd")
-    try:
-        return float(p) if p else None
-    except ValueError:
-        return None
+    pr = raw.get("prices") or {}
+    for k in ("usd", "usd_foil", "usd_etched"):  # respaldo: carta que solo existe foil también tiene precio
+        try:
+            if pr.get(k):
+                return float(pr[k])
+        except ValueError:
+            continue
+    return None
 
 
 def tag_members(tag: str) -> set[str]:

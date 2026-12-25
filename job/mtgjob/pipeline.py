@@ -457,11 +457,38 @@ class Pipeline:
             if wanted:
                 self.say(f"Estrategias {slug}: {len(wanted)} actualizadas")
 
+    def price_names(self, names: set[str]) -> None:
+        """Precio Card Kingdom (y respaldo Scryfall) de unas cartas, sin esperar al job diario."""
+        try:
+            ck = self.src.ck_prices()
+        except Exception as e:  # noqa: BLE001
+            self.say(f"Card Kingdom no respondió ({e})")
+            ck = {}
+        ts = now()
+        rows = [(n, ck.get(n) or ck.get(n.split(" // ")[0]), "cardkingdom", ts) for n in sorted(names)
+                if ck.get(n) or ck.get(n.split(" // ")[0])]
+        if rows:
+            self.db.upsert("prices", ["card_name", "usd", "source", "updated_at"], rows, conflict="card_name")
+        self.fill_missing_prices(set(names))
+
+    def fill_missing_prices(self, names: set[str] | None = None) -> None:
+        """Toda carta debe tener precio: las que Card Kingdom no tiene toman el de Scryfall (normal, foil o etched)."""
+        have = {r["card_name"] for r in self.db.query("SELECT card_name FROM prices")}
+        pool = names if names is not None else {r["name"] for r in self.db.query("SELECT name FROM cards")}
+        todo = sorted(n for n in pool - BASIC_LANDS if n not in have)[:300]
+        if not todo:
+            return
+        cards, missing = self.src.fetch_cards(todo)
+        self.store_cards(cards)
+        sin = [n for n in todo if n not in {c["name"] for c in cards if c.get("usd")}]
+        self.say(f"Precio de respaldo (Scryfall): {len(todo) - len(sin)} cartas" + (f"; sin precio: {', '.join(sin[:20])}" if sin else ""))
+
     def sync_prices(self) -> None:
         names = {r["card_name"] for r in self.db.query("SELECT DISTINCT card_name FROM edhrec_cards")}
         names |= {r["card_name"] for r in self.db.query(
             "SELECT DISTINCT card_name FROM edhrec_theme_cards WHERE inclusion >= ?", [MIN_THEME_INCLUSION])}
         names |= {r["name"] for r in self.db.query("SELECT name FROM cards")}
+        names |= BASIC_LANDS
         try:
             ck = self.src.ck_prices()
         except Exception as e:  # noqa: BLE001 - el resto del job sigue
@@ -475,6 +502,7 @@ class Pipeline:
                 rows.append((n, price, "cardkingdom", ts))
         n = self.write_diff("prices", ["card_name"], ["usd", "source", "updated_at"], rows, close=self.close_stats, delete=False)
         self.say(f"Precios Card Kingdom: {len(rows)} cartas ({n} cambiaron)")
+        self.fill_missing_prices()
         try:
             fx = self.src.fx()
         except Exception as e:  # noqa: BLE001 - se mantiene el último dólar guardado

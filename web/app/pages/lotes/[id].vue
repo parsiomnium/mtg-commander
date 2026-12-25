@@ -16,9 +16,11 @@ const counts = computed(() => ({
 const filter = ref<'revisar' | 'todas' | 'quitadas'>('revisar')
 const shown = computed(() => {
   const items = data.value?.items ?? []
-  if (filter.value === 'quitadas') return items.filter((i: any) => i.removed)
-  if (filter.value === 'revisar') return items.filter((i: any) => !i.removed && i.status !== 'ok')
-  return items.filter((i: any) => !i.removed)
+  const list = filter.value === 'quitadas' ? items.filter((i: any) => i.removed)
+    : filter.value === 'revisar' ? items.filter((i: any) => !i.removed && i.status !== 'ok')
+      : items.filter((i: any) => !i.removed)
+  // siempre de la más cara a la más barata (sin precio al final)
+  return [...list].sort((a: any, b: any) => (b.clp ?? -1) - (a.clp ?? -1) || a.pos - b.pos)
 })
 watchEffect(() => { if (data.value && filter.value === 'revisar' && counts.value.duda + counts.value.no === 0) filter.value = 'todas' })
 const editable = computed(() => data.value?.canEdit && data.value.batch.status === 'pendiente')
