@@ -1,0 +1,140 @@
+{
+ "deck": 1,
+ "summary": "Mazo sólido (7,5/10 para bracket 3): gana vida en todos los turnos, genera lotus y remata con criaturas grandes. Le falta removal barato y una barrida de un solo lado; 5 cambios con cartas libres. Way of the Mentor y Return to the Light Realms se quedan.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Scavenging Ooze",
+   "out": "Garruk's Uprising",
+   "src": "libre",
+   "area": "-",
+   "short": "gana vida cuando quieras, incluso en turnos rivales: un lotus más por ronda",
+   "reason": "Kwia da un lotus por turno de cada jugador, no solo en el propio. Ooze gana vida a velocidad instantánea exiliando criaturas de cualquier cementerio, así que asegura el lotus en los turnos rivales y además es la única respuesta a cementerios del mazo. Garruk's Uprising (10 %) da arrollar, pero Overwhelming Stampede y las hidras ya lo tienen."
+  },
+  {
+   "kind": "cambio",
+   "in": "Path to Exile",
+   "out": "Enlightened Tutor",
+   "src": "libre",
+   "area": "removal",
+   "short": "removal de 1 maná",
+   "reason": "Solo Swords to Plowshares es removal barato e incondicional. Enlightened Tutor pone la carta arriba del mazo (se pierde un robo) y el mazo ya tiene 8 tutores."
+  },
+  {
+   "kind": "cambio",
+   "in": "Beast Within",
+   "out": "Through the Forest Gate",
+   "src": "libre",
+   "area": "removal",
+   "short": "quita cualquier permanente",
+   "reason": "Responde a artefactos, encantamientos y planeswalkers. Through the Forest Gate es ramp de 8 manás: cuando se puede pagar, el maná ya sobra."
+  },
+  {
+   "kind": "cambio",
+   "in": "Ob Nixilis, the Ascended",
+   "out": "Rampant Growth",
+   "src": "libre",
+   "area": "wipes",
+   "short": "barrida que solo mata criaturas rivales giradas",
+   "reason": "Con Authority of the Consuls las criaturas rivales entran giradas, y las que atacaron también quedan giradas. Además es un ángel volador que gana vida. El ramp sobra: 18 con 6 elfos de maná y lotus cada turno."
+  },
+  {
+   "kind": "cambio",
+   "in": "Enlightened Confidant",
+   "out": "Harmonize",
+   "src": "libre",
+   "area": "robo",
+   "short": "2 manás con vínculo vital que filtra y roba",
+   "reason": "Juega en 33 % de los mazos de Kwia. Harmonize roba 3 una vez (8 %)."
+  },
+  {
+   "kind": "cambio",
+   "in": "Forest",
+   "out": "Plains",
+   "src": "basica",
+   "area": "mana",
+   "short": "una básica más de verde",
+   "reason": "El mazo pide 65 símbolos verdes contra 37 blancos, y los 6 elfos de turno 1 necesitan Forest. Nature's Lore solo busca Forest; Cultivate puede traer Plains si falta blanco."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "se queda: cada vez que ganas vida, el Jace gana lealtad",
+   "reason": "Con 5 de lealtad y la vida que gana el mazo, el −3 roba una carta casi cada turno. Es un motor de robo, no relleno.",
+   "in": "Way of the Mentor"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "se queda: vuelve todo después de una barrida",
+   "reason": "Con los lotus, 9 manás son alcanzables, y es la carta para recuperarse si una barrida pasa la protección.",
+   "in": "Return to the Light Realms"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "nueva: entra girada y gana 1 vida",
+   "reason": "Asegura el lotus del turno en que se juega. Bien como reemplazo de Q Continuum.",
+   "in": "Risa"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "ganan vida en turnos rivales: lotus extra",
+   "reason": "Authority of the Consuls, Soul Warden, Sunscorch Regent, Solarium Sentry y The Cabbage Merchant disparan a Kwia en los turnos de los rivales. Son el corazón del mazo.",
+   "in": "Solarium Sentry"
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "18 → 16",
+   "reason": "Sigue sobre el promedio (15), con 6 elfos de maná, Sol Ring, Signet y los lotus."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "12 → 11",
+   "reason": "Haliya, Bloombrute, Exemplar of Light, Beast Whisperer, Guardian Project, Elemental Bond y Way of the Mentor."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "7 → 9",
+   "reason": "Path y Beast Within suman respuestas baratas. Hoy casi todo el removal es pelear o caro."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "0 → 1",
+   "reason": "Ob Nixilis no mata criaturas propias."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "9: alta a propósito",
+   "reason": "Collective Resistance, Flawless Maneuver, Privileged Position y Shalai son FIJAS; Heroic Intervention, Tamiyo's Safekeeping, Liliana y Serra's Emissary completan."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "8 → 7",
+   "reason": "Eladamri's Call y los buscatierras."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "No se juegan",
+   "reason": "Verde-blanco."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "34 tierras + elfos de maná: bien",
+   "reason": "Si se quiere bajar a 33, la primera en salir es Reliquary Tower (incolora)."
+  }
+ ],
+ "replaces": [
+  "mazo-1-20261225.json"
+ ]
+}
