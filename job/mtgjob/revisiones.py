@@ -77,9 +77,10 @@ def import_dir(pipe, folder: str | Path) -> int:
         names = {i["in"] for i in items if i.get("in")}
         if names:
             pipe.fetch_missing(names)
-        if data.get("replaces"):
-            db.execute("DELETE FROM review_items WHERE review_id IN (SELECT id FROM reviews WHERE source_key = ?)", [data["replaces"]])
-            db.execute("DELETE FROM reviews WHERE source_key = ?", [data["replaces"]])
+        reps = data.get("replaces") or []
+        for rep in ([reps] if isinstance(reps, str) else reps):
+            db.execute("DELETE FROM review_items WHERE review_id IN (SELECT id FROM reviews WHERE source_key = ?)", [rep])
+            db.execute("DELETE FROM reviews WHERE source_key = ?", [rep])
         qs = [q if isinstance(q, dict) else {"q": q, "options": []} for q in data.get("questions", [])]
         ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
         rid = db.query("INSERT INTO reviews (deck_id, source_key, summary, questions, version_id, created_at) VALUES (?,?,?,?,?,?) RETURNING id",

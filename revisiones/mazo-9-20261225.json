@@ -1,0 +1,134 @@
+{
+ "deck": 9,
+ "summary": "La partida del 19 quedó a 9 venenos en turno 7: le falta velocidad y removal barato. 4 cambios sin tocar criaturas con infectar.",
+ "questions": [
+  {
+   "q": "Las fichas Cadet de Ingris hacen daño normal, no veneno. ¿Qué papel tienen en el plan?",
+   "options": [
+    "Bloquear",
+    "Atacar con Phyresis",
+    "Sacrificar",
+    "No sé"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Plague Stinger",
+   "out": "Cursed Mirror",
+   "src": "compra",
+   "area": "-",
+   "short": "infectar volador de 2",
+   "reason": "Más velocidad temprana. Cursed Mirror es una roca de 3."
+  },
+  {
+   "kind": "cambio",
+   "in": "Terminate",
+   "out": "Exotic Orchard",
+   "src": "libre",
+   "area": "removal",
+   "short": "removal instantáneo de 2",
+   "reason": "Una tierra menos; con 38 sobra."
+  },
+  {
+   "kind": "cambio",
+   "in": "Infernal Grasp",
+   "out": "Lightning Greaves",
+   "src": "libre",
+   "area": "removal",
+   "short": "removal instantáneo por 2 vidas",
+   "reason": "Swiftfoot Boots y Whispersilk ya protegen."
+  },
+  {
+   "kind": "cambio",
+   "in": "Deadly Dispute",
+   "out": "Swamp",
+   "src": "libre",
+   "area": "robo",
+   "short": "roba 2 y deja un Tesoro",
+   "reason": "Sacrifica un Myr o un Clasp ya usado."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "con Ingris, cada atacante con infectar da 2 venenos",
+   "reason": "Clave del plan.",
+   "in": "Tomik, Izzet Sparkmage"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "dos combates extra: tres disparos de Ingris",
+   "reason": "Remate; cuesta 6.",
+   "in": "Full Throttle"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "nuevas: revisar",
+   "reason": "Grave Researcher, My Precious y Astral Cornucopia entraron sin datos. Astral Cornucopia es ramp lento (XXX).",
+   "in": "Astral Cornucopia"
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Regla: criaturas con infectar no salen",
+   "reason": "Robo 5 → 6 con Deadly Dispute; Phyrexian Arena e Infectious Inquiry siguen."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "12 → 14",
+   "reason": "Queda en el promedio de EDHREC."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "Una sola barrida a propósito",
+   "reason": "El mazo ataca; Blasphemous Act es la salida de emergencia."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Botas y Whispersilk se quedan",
+   "reason": "Lightning Greaves sale porque es redundante."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp: 8 → 7",
+   "reason": "Suficiente para una curva de 2.95."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores: 1 (Diabolic Intent, FIJA)",
+   "reason": "Se queda."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos: no se juegan",
+   "reason": "No corresponde."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Negro y rojo llegan a tiempo",
+   "reason": "41 símbolos negros, 12 rojos; 14 Swamp y 9 Mountain."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "38 → 36 tierras",
+   "reason": "Con curva baja y 7 rocas, 36 bastan."
+  }
+ ],
+ "replaces": [
+  "mazo-9-20261219-areas.json",
+  "mazo-9-20261219-infect.json",
+  "mazo-9-20261219.json",
+  "mazo-9-20261220.json"
+ ]
+}

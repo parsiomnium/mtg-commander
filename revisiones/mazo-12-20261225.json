@@ -1,0 +1,90 @@
+{
+ "deck": 12,
+ "summary": "Muy bien armado para bracket 2; 2 cambios por cartas libres que descartan con valor.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Hardened Academic",
+   "out": "Secret Rendezvous",
+   "src": "libre",
+   "area": "robo",
+   "short": "descarta para activar el cementerio",
+   "reason": "Secret Rendezvous le da 3 cartas a un rival."
+  },
+  {
+   "kind": "cambio",
+   "in": "Pursue the Past",
+   "out": "Wave of Reckoning",
+   "src": "libre",
+   "area": "robo",
+   "short": "roba y descarta por 2",
+   "reason": "Wave of Reckoning es de nicho; quedan Ceaseless Conflict y Tragic Arrogance."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "nuevas sin datos en la web",
+   "reason": "Kirol, Lorehold Archivist y Naktamun Lorespinner calzan con el cementerio.",
+   "in": "Lorehold Archivist"
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp: 18 (EDHREC 19)",
+   "reason": "En rango."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "8 → 10",
+   "reason": "Currency Converter y Conspiracy Theorist ya roban al descartar."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "Removal: 11 (EDHREC 12)",
+   "reason": "En rango."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "3 → 2",
+   "reason": "Ceaseless Conflict y Tragic Arrogance bastan."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección: Selfless Spirit",
+   "reason": "Normal."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores: 5",
+   "reason": "Bien."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos: no se juegan",
+   "reason": "No corresponde."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Blanco dominante, bien",
+   "reason": "53 símbolos blancos y 23 rojos con 11 Plains y 6 Mountain."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "37 tierras: bien",
+   "reason": "Curva de 3.1 con rocas."
+  }
+ ],
+ "replaces": [
+  "mazo-12-20261219-areas.json",
+  "mazo-12-20261219.json"
+ ]
+}

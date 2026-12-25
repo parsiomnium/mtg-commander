@@ -1,8 +1,0 @@
-{"deck": 14,
- "summary": "Precon de villanos recién cargado; se cambian las cartas más flojas del precon por otras libres que descartan y roban.",
- "questions": [],
- "items": [
-  {"kind": "cambio", "in": "Archfiend of Ifnir", "out": "Superior Foes of Spider-Man", "src": "libre", "area": "removal", "short": "castiga a los rivales cada vez que se descarta", "reason": "El mazo descarta mucho (Currency Converter, Containment Construct): Archfiend pone contadores −1/−1 a cada criatura rival con cada descarte. Superior Foes aparece en 10 % de los mazos de Doom."},
-  {"kind": "cambio", "in": "Faithless Looting", "out": "Damocles Base, Sword of Kang", "src": "libre", "area": "robo", "short": "robo barato que activa los descartes", "reason": "Por {R} roba 2 y descarta 2, y se puede repetir desde el cementerio. Damocles Base es un vehículo caro y poco jugado (10 %)."},
-  {"kind": "cambio", "in": "Ultimate Green Goblin", "out": "Lady Loki, Agent of Chaos", "src": "libre", "area": "ramp", "short": "villano de 3 que da maná y descarta", "reason": "Villano barato que suma al plan de descarte y da Tesoros. Lady Loki cuesta 6 y se juega en 13 % de los mazos."}
- ]}

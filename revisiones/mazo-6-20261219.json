@@ -1,9 +1,0 @@
-{"deck": 6,
- "summary": "Faltan 4 cartas (96); hay piezas muy jugadas libres en la colección. Comandante: Moon Girl pendiente de compra.",
- "questions": [{"q": "¿Se cambia a Moon Girl como comandante?", "options": ["Sí, ya la compré", "Sí, pero aún no la tengo", "No, sigue Aloy"]}],
- "items": [
-  {"kind": "entra", "in": "Blightsteel Colossus", "src": "libre", "short": "86 % en mazos de Aloy; libre en la colección", "reason": "El mazo tiene formas de ponerla en juego barata (Etherium Sculptor, Foundry Inspector, improvisar) y una amenaza indestructible con infectar termina partidas. El costo: 12 manás si no hay descuentos."},
-  {"kind": "entra", "in": "Uthros Research Craft", "src": "libre", "area": "robo", "short": "artefacto barato que roba", "reason": "Está en 57 % de estos mazos: artefacto de 3 que roba cartas usando criaturas. Suma artefactos para el plan y robo, que es justo."},
-  {"kind": "entra", "in": "Beast Within", "src": "libre", "area": "removal", "short": "quita cualquier permanente; deja una 3/3 al rival", "reason": "El mazo tiene poco removal (Pongify, Meteor Golem, Aetherjacket). Beast Within responde a cualquier cosa por 3."},
-  {"kind": "entra", "in": "Thought Monitor", "src": "libre", "area": "robo", "short": "roba 2 y casi siempre cuesta 1–2 manás", "reason": "Afinidad por artefactos: en este mazo sale muy barata y roba dos cartas al entrar."}
- ]}

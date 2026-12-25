@@ -1,0 +1,125 @@
+{
+ "deck": 8,
+ "summary": "Mazo de ángeles bien armado. Tiene 97 cartas: faltan 3 (entran ángeles libres) y 4 cambios mejoran robo, ramp y barridas.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "entra",
+   "in": "Vanguard Seraph",
+   "src": "libre",
+   "area": "-",
+   "short": "ángel de 4 que crece con la vida y busca cartas",
+   "reason": "Gana vida casi siempre con Bishop of Wings y Dazzling Angel."
+  },
+  {
+   "kind": "entra",
+   "in": "Shattered Angel",
+   "src": "libre",
+   "area": "-",
+   "short": "ángel que gana vida cuando los rivales juegan tierras",
+   "reason": "Activa Lyra y Exemplar of Light cada turno."
+  },
+  {
+   "kind": "entra",
+   "in": "Ob Nixilis, the Ascended",
+   "src": "libre",
+   "area": "wipes",
+   "short": "ángel que destruye las criaturas rivales giradas",
+   "reason": "Barrida de un solo lado que además es ángel volador (Giada lo potencia)."
+  },
+  {
+   "kind": "cambio",
+   "in": "Endless Atlas",
+   "out": "Secret Rendezvous",
+   "src": "libre",
+   "area": "robo",
+   "short": "robo cada turno",
+   "reason": "Secret Rendezvous le da 3 cartas a un rival."
+  },
+  {
+   "kind": "cambio",
+   "in": "Commander's Sphere",
+   "out": "Seraph of the Sword",
+   "src": "libre",
+   "area": "ramp",
+   "short": "roca que da blanco",
+   "reason": "Seraph of the Sword juega 8 %."
+  },
+  {
+   "kind": "cambio",
+   "in": "Kindred Judgment",
+   "out": "Angelic Destiny",
+   "src": "libre",
+   "area": "wipes",
+   "short": "barrida que salva a los ángeles",
+   "reason": "Elige Ángel: mata todo lo demás. Angelic Destiny es un Aura riesgosa."
+  },
+  {
+   "kind": "cambio",
+   "in": "The Wind Crystal",
+   "out": "Defy Death",
+   "src": "libre",
+   "area": "ramp",
+   "short": "abarata todo y duplica la vida ganada",
+   "reason": "Defy Death es lenta. The Wind Crystal además vuela a todo el equipo al final."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "8 → 10",
+   "reason": "Starnheim Aspirant y Giada ya bajan los costos."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "9 → 10",
+   "reason": "Inspiring Overseer, Wojek Investigator y Court of Grace roban."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "Removal en rango: 11",
+   "reason": "Path, Swords, Fateful Absence y Stroke of Midnight."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "3 → 5",
+   "reason": "Kindred Judgment y Ob Nixilis no matan a los ángeles propios."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección: 4",
+   "reason": "Swiftfoot Boots, Valorous Stance, Grand Crescendo, Sephara."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores: 2",
+   "reason": "Normal para tribu."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos: no se juegan",
+   "reason": "Monocolor blanco."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Monoblanco: sin problemas de color",
+   "reason": "32 Plains."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "38 tierras con curva de 3.4: bien",
+   "reason": "Si hace falta espacio, una Plains es lo primero en salir."
+  }
+ ],
+ "replaces": [
+  "mazo-8-20261219-areas.json",
+  "mazo-8-20261219.json"
+ ]
+}

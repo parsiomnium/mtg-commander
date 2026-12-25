@@ -1,0 +1,92 @@
+{
+ "deck": 11,
+ "summary": "Mazo de dragones sólido y casi todo muy jugado; 3 ajustes menores con cartas libres.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Desert Were-Worm",
+   "out": "Goddric, Cloaked Reveler",
+   "src": "libre",
+   "area": "-",
+   "short": "otro dragón grande que crece con las Mountain",
+   "reason": "Con 32 Mountain pega fuerte. Goddric casi no se juega (9 %)."
+  },
+  {
+   "kind": "cambio",
+   "in": "Earthquake",
+   "out": "Hit the Mother Lode",
+   "src": "libre",
+   "area": "wipes",
+   "short": "limpia criaturas sin volar; los dragones quedan",
+   "reason": "Hit the Mother Lode cuesta 7 y es azaroso."
+  },
+  {
+   "kind": "cambio",
+   "in": "Mind Stone",
+   "out": "Fire Diamond",
+   "src": "libre",
+   "area": "robo",
+   "short": "roca de 2 que después roba",
+   "reason": "Fire Diamond entra girado y no roba. Robo 6 vs 9."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp: 17 (EDHREC 19)",
+   "reason": "Con abaratadores de dragones, en rango."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo bajo: 6 → 7",
+   "reason": "Dragon's Hoard y Thundermane Dragon ayudan."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "Removal: 18 (EDHREC 20)",
+   "reason": "Dragon Tempest, Scourge of Valkas y Drakuseth hacen daño al entrar."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "6 barridas",
+   "reason": "Earthquake y Magmaquake no matan voladores."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección: 1 (Swiftfoot Boots)",
+   "reason": "Normal."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Sin tutores",
+   "reason": "Normal en monorrojo."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "Contrahechizos: no se juegan",
+   "reason": "Monorrojo."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Monorrojo: sin problemas de color",
+   "reason": "32 Mountain."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "38 tierras con curva de 3.7: bien",
+   "reason": "Correcto para dragones caros."
+  }
+ ],
+ "replaces": [
+  "mazo-11-20261219-areas.json",
+  "mazo-11-20261219.json"
+ ]
+}

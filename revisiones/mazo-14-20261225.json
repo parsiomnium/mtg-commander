@@ -1,0 +1,128 @@
+{
+ "deck": 14,
+ "summary": "Precon de villanos casi sin cambios: le falta mucho robo (10 vs 26). 7 cambios por cartas libres que descartan, roban y contrarrestan.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Archfiend of Ifnir",
+   "out": "Superior Foes of Spider-Man",
+   "src": "libre",
+   "area": "removal",
+   "short": "castiga a los rivales cada vez que se descarta",
+   "reason": "Superior Foes casi no se juega (10 %)."
+  },
+  {
+   "kind": "cambio",
+   "in": "Faithless Looting",
+   "out": "Damocles Base, Sword of Kang",
+   "src": "libre",
+   "area": "robo",
+   "short": "robo barato que activa los descartes",
+   "reason": "Damocles Base cuesta 5 y se juega 10 %."
+  },
+  {
+   "kind": "cambio",
+   "in": "Thrill of Possibility",
+   "out": "Extract Power",
+   "src": "libre",
+   "area": "robo",
+   "short": "roba 2 descartando por 2",
+   "reason": "Extract Power cuesta 6."
+  },
+  {
+   "kind": "cambio",
+   "in": "Ultimate Green Goblin",
+   "out": "Lady Loki, Agent of Chaos",
+   "src": "libre",
+   "area": "ramp",
+   "short": "villano de 3 que da maná y descarta",
+   "reason": "Lady Loki cuesta 6."
+  },
+  {
+   "kind": "cambio",
+   "in": "Magmakin Artillerist",
+   "out": "Tri-Sentinel, Act of Vengeance",
+   "src": "libre",
+   "area": "robo",
+   "short": "hace daño cada vez que se descarta",
+   "reason": "Tri-Sentinel cuesta 7."
+  },
+  {
+   "kind": "cambio",
+   "in": "Counterspell",
+   "out": "Titania, Proud Pummeler",
+   "src": "libre",
+   "area": "counters",
+   "short": "contrahechizo limpio",
+   "reason": "Titania se juega 16 %."
+  },
+  {
+   "kind": "cambio",
+   "in": "Geier Reach Sanitarium",
+   "out": "Mountain",
+   "src": "libre",
+   "area": "robo",
+   "short": "tierra que roba y descarta",
+   "reason": "Activa descartes sin ocupar un hueco de hechizo."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp: 12 (EDHREC 12)",
+   "reason": "En rango."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo muy bajo: 10 → 14",
+   "reason": "EDHREC promedia 26; Doom roba con los ataques, pero sigue faltando."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "Removal: 14 (EDHREC 11)",
+   "reason": "Bien."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "4 barridas",
+   "reason": "Toxic Deluge, Kindred Dominance, Vandalblast, Blasphemous Act."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección: Swiftfoot Boots",
+   "reason": "Normal."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Sin tutores",
+   "reason": "Normal."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "0 → 1",
+   "reason": "Counterspell."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Negro dominante",
+   "reason": "30 negros, 21 rojos, 18 azules; 6 Swamp, 5 Mountain, 4 Island."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "37 tierras: bien",
+   "reason": "Geier Reach reemplaza una Mountain."
+  }
+ ],
+ "replaces": [
+  "mazo-14-20261219-areas.json",
+  "mazo-14-20261219.json"
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "deck": 6,
+ "summary": "Tiene 96 cartas: faltan 4. Entran 4 artefactos libres muy jugados en Aloy. Sigue abierta la pregunta del comandante.",
+ "questions": [
+  {
+   "q": "¿Se cambia a otro comandante y Aloy pasa a las 99?",
+   "options": [
+    "Sí, Moon Girl",
+    "Sí, otro",
+    "No por ahora"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "kind": "entra",
+   "in": "Uthros Research Craft",
+   "src": "libre",
+   "area": "robo",
+   "short": "artefacto barato que roba",
+   "reason": "Juega en 57 % de los mazos de Aloy y es libre."
+  },
+  {
+   "kind": "entra",
+   "in": "Thought Monitor",
+   "src": "libre",
+   "area": "robo",
+   "short": "roba 2 y casi siempre cuesta 1–2 manás",
+   "reason": "Afinidad por artefactos: con 6 artefactos cuesta {U}."
+  },
+  {
+   "kind": "entra",
+   "in": "Metalwork Colossus",
+   "src": "libre",
+   "area": "-",
+   "short": "11/11 que casi siempre sale gratis",
+   "reason": "Se abarata por cada artefacto que no sea criatura. Juega en 48 %."
+  },
+  {
+   "kind": "entra",
+   "in": "Mind Stone",
+   "src": "libre",
+   "area": "ramp",
+   "short": "roca de 2 que después roba",
+   "reason": "Ramp 11 vs 17 de promedio; además es un artefacto más para la afinidad."
+  },
+  {
+   "kind": "cambio",
+   "in": "Island",
+   "out": "Forest",
+   "src": "basica",
+   "area": "mana",
+   "short": "el mazo pide 27 símbolos azules y 9 verdes",
+   "reason": "Hay 12 y 12 básicas. Con dos Island más por dos Forest el azul llega a tiempo; el verde casi solo lo pide Aloy."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "11 → 12 con Mind Stone",
+   "reason": "Además los abaratadores (Etherium Sculptor, Foundry Inspector) cumplen función de ramp."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "10 → 12",
+   "reason": "Fateful Discovery, Thopter Spy Network y Sai ya roban con artefactos."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "Removal bajo: 4 (EDHREC 7)",
+   "reason": "No hay removal libre en verde-azul disponible. Si hay compra, Beast Within o Reality Shift."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "Sin barridas",
+   "reason": "Normal para Aloy."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección: 3",
+   "reason": "Padeem da antimaleficio a los artefactos; basta."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores: 4",
+   "reason": "Spider-Bot, Dauntless Scrapbot y los buscatierras."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "2 contrahechizos",
+   "reason": "En rango."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "36 tierras con 4 de artefacto: bien",
+   "reason": "Las tierras artefacto alimentan la afinidad."
+  }
+ ],
+ "replaces": [
+  "mazo-6-20261219-areas.json",
+  "mazo-6-20261219.json"
+ ]
+}

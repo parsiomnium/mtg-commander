@@ -1,0 +1,178 @@
+{
+ "deck": 4,
+ "summary": "Tiene 110 cartas: sobran 10. Salen las que no muelen, no hacen zombis o atacan al propio cementerio, y entran 4 cartas libres que sí lo hacen.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "sale",
+   "out": "Abhorrent Oculus",
+   "area": "-",
+   "short": "exilia 6 cartas del propio cementerio",
+   "reason": "Va contra Sidisi, que necesita el cementerio lleno."
+  },
+  {
+   "kind": "sale",
+   "out": "Mindcrank",
+   "area": "-",
+   "short": "muele a los rivales",
+   "reason": "El plan es moler el propio mazo."
+  },
+  {
+   "kind": "sale",
+   "out": "Millstone",
+   "area": "-",
+   "short": "muele 2 por 2 manás: lento",
+   "reason": "Sidisi y los zombis muelen más rápido."
+  },
+  {
+   "kind": "sale",
+   "out": "Tricorder",
+   "area": "-",
+   "short": "equipo que no empuja zombis ni molienda",
+   "reason": "Efecto chico."
+  },
+  {
+   "kind": "sale",
+   "out": "Bender's Waterskin",
+   "area": "ramp",
+   "short": "piedra de 3",
+   "reason": "Skull Prophet y Cultivate dan mejor ramp."
+  },
+  {
+   "kind": "sale",
+   "out": "Platypus-Bear",
+   "area": "-",
+   "short": "defensor que no ataca",
+   "reason": "Muele 2 una vez y queda bloqueando."
+  },
+  {
+   "kind": "sale",
+   "out": "Tree of Perdition",
+   "area": "-",
+   "short": "defensor sin relación con el plan",
+   "reason": "No muele ni hace zombis."
+  },
+  {
+   "kind": "sale",
+   "out": "Necrotic Hex",
+   "area": "wipes",
+   "short": "7 manás y también sacrifica lo propio",
+   "reason": "Liliana, Death's Majesty cumple mejor."
+  },
+  {
+   "kind": "sale",
+   "out": "Crucible of Worlds",
+   "area": "-",
+   "short": "jugar tierras del cementerio",
+   "reason": "Efecto chico aquí."
+  },
+  {
+   "kind": "sale",
+   "out": "Venomized Cat",
+   "area": "-",
+   "short": "criatura sin sinergia con zombis",
+   "reason": "Muele 2 y poco más."
+  },
+  {
+   "kind": "cambio",
+   "in": "Skull Prophet",
+   "out": "Temporal Conqueror",
+   "src": "libre",
+   "area": "ramp",
+   "short": "da maná y muele 2 cada turno",
+   "reason": "Juega en 54 % de los mazos de Sidisi."
+  },
+  {
+   "kind": "cambio",
+   "in": "Cultivate",
+   "out": "Mister Fantastic, Reed Richards",
+   "src": "libre",
+   "area": "ramp",
+   "short": "2 tierras por 3 manás",
+   "reason": "Ramp 12 vs 18 de promedio. Mister Fantastic pide fichas que el mazo no hace tanto."
+  },
+  {
+   "kind": "cambio",
+   "in": "Vraska's Final Mercy",
+   "out": "Brainstorm",
+   "src": "libre",
+   "area": "removal",
+   "short": "destruye una criatura o roba",
+   "reason": "Removal 4 vs 6. Brainstorm devuelve cartas arriba del mazo, lo que choca con moler."
+  },
+  {
+   "kind": "cambio",
+   "in": "Victimize",
+   "out": "Sign in Blood",
+   "src": "libre",
+   "area": "-",
+   "short": "revive dos criaturas por 3 manás",
+   "reason": "Juega en 48 % de los mazos de Sidisi: convierte la molienda en mesa. Sign in Blood solo roba."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "nueva: calza con molienda",
+   "reason": "Muele 3 al prepararla y crece con 7 cartas en el cementerio.",
+   "in": "Theorix Metamage"
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "12 → 14 con Skull Prophet y Cultivate",
+   "reason": "EDHREC promedia 18, pero Sidisi baja barato."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo alto: 11 (EDHREC 4)",
+   "reason": "Se queda: Undead Augur y Corpse Augur roban con zombis."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "4 → 5",
+   "reason": "Fleshbag Marauder y Liliana también quitan criaturas."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "2 → 1 al salir Necrotic Hex",
+   "reason": "Liliana, Death's Majesty basta."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección: 1",
+   "reason": "Normal para este comandante."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores: 3 (EDHREC 9)",
+   "reason": "Demonic Tutor y Diabolic Intent buscan a Scarab God."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "1 Counterspell",
+   "reason": "Bien para el plan."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Negro dominante, bien repartido",
+   "reason": "56 símbolos negros con 8 Swamp; verde 20 con 7 Forest; azul 16 con 3 Island más duales."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "35 tierras: bien",
+   "reason": "Con molienda y criaturas de maná, 35 alcanza."
+  }
+ ],
+ "replaces": [
+  "mazo-4-20261219-areas.json",
+  "mazo-4-20261219.json"
+ ]
+}

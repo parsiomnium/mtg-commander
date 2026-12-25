@@ -1,0 +1,138 @@
+{
+ "deck": 17,
+ "summary": "Buen plan de fichas → bombas. El negro llega tarde y quedan cartas que no empujan el −3; ahora hay Mindseeker Oculus libres del lote 31.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Swamp",
+   "out": "Mountain",
+   "src": "basica",
+   "area": "mana",
+   "short": "más fuentes de negro",
+   "reason": "Avacyn pide BBB, Damn BB, Jhoira BB. Rojo tiene sobra."
+  },
+  {
+   "kind": "cambio",
+   "in": "Theorist's Sanctum",
+   "out": "Island",
+   "src": "libre",
+   "area": "mana",
+   "short": "Island que además beholda a Jace",
+   "reason": "Entra sin girar si muestra a Jace; da azul igual."
+  },
+  {
+   "kind": "cambio",
+   "in": "Kher Keep",
+   "out": "Mountain",
+   "src": "libre",
+   "area": "mana",
+   "short": "una ficha 0/1 cada turno para el −3",
+   "reason": "Da incoloro; con Swamp por Mountain el rojo queda justo."
+  },
+  {
+   "kind": "cambio",
+   "in": "Mindseeker Oculus",
+   "out": "Protege's Awakening",
+   "src": "libre",
+   "area": "robo",
+   "short": "2/1 de 3 manás que potencia Jace 4",
+   "reason": "Protege's Awakening cuesta 4 por 6 de lealtad sin cuerpo. Oculus es más barato y deja una criatura."
+  },
+  {
+   "kind": "cambio",
+   "in": "Proteus Staff",
+   "out": "Unsummon",
+   "src": "libre",
+   "area": "removal",
+   "short": "segundo −3 sobre una ficha, o saca la mejor criatura rival",
+   "reason": "Unsummon es temporal."
+  },
+  {
+   "kind": "cambio",
+   "in": "Synthetic Destiny",
+   "out": "Teferi's Reproach",
+   "src": "libre",
+   "area": "-",
+   "short": "todas las fichas → bombas de una vez",
+   "reason": "Teferi's Reproach es defensivo."
+  },
+  {
+   "kind": "cambio",
+   "in": "Exotic Orchard",
+   "out": "Rugged Prairie",
+   "src": "mazo:6",
+   "area": "mana",
+   "short": "da el color que falte",
+   "reason": "Rugged Prairie solo da rojo/blanco."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "se queda",
+   "reason": "Elegida por la jugadora.",
+   "in": "Chandra, Chill of Compliance"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "se queda: con más Swamp el BBB llega a tiempo",
+   "reason": "",
+   "in": "Avacyn, Angel of Horror"
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "18 (EDHREC 21) + 6 barridas",
+   "reason": "Proteus Staff suma un −3 de más."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "17 + Jace roba 2 cada turno",
+   "reason": "Jhoira y los Way también roban."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp: 13 en rango",
+   "reason": "8 rocas."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "6 barridas",
+   "reason": "Martial Coup, White Sun's Twilight y Elspeth dejan fichas."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Sin protección",
+   "reason": "Fichas y cobro de 2."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores: 2",
+   "reason": "Normal."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "3 en rango",
+   "reason": "Countersculpt, Counterspell, Fatehold Charm."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "39 tierras + 8 rocas: bien",
+   "reason": "Curva de 3.95."
+  }
+ ],
+ "replaces": [
+  "mazo-17-20261222b.json",
+  "mazo-17-20261222c.json",
+  "mazo-17-20261222e.json",
+  "mazo-17-20261222f.json"
+ ]
+}

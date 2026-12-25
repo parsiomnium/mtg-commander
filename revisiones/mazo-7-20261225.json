@@ -1,0 +1,128 @@
+{
+ "deck": 7,
+ "summary": "Buen mazo de héroes. Sobran tierras (40) y hay héroes muy jugados libres; 7 cambios.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Falcon and Redwing",
+   "out": "Kid Loki",
+   "src": "libre",
+   "area": "-",
+   "short": "héroe volador muy jugado (70 %)",
+   "reason": "Kid Loki casi no se juega (11 %)."
+  },
+  {
+   "kind": "cambio",
+   "in": "Firebird, Blazing Ranger",
+   "out": "Resourceful Defense",
+   "src": "libre",
+   "area": "-",
+   "short": "héroe barato que da prisa y valor",
+   "reason": "Resourceful Defense es de nicho."
+  },
+  {
+   "kind": "cambio",
+   "in": "Photon, Mighty Marvel",
+   "out": "Super Intelligence",
+   "src": "libre",
+   "area": "ramp",
+   "short": "héroe volador de 4 en 74 % de los mazos",
+   "reason": "Super Intelligence es un Aura lenta."
+  },
+  {
+   "kind": "cambio",
+   "in": "Methods of the Mighty",
+   "out": "Aetherize",
+   "src": "libre",
+   "area": "removal",
+   "short": "removal flexible de 4 manás",
+   "reason": "Aetherize solo sirve defendiendo."
+  },
+  {
+   "kind": "cambio",
+   "in": "Chaos Warp",
+   "out": "Amazing Acrobatics",
+   "src": "libre",
+   "area": "removal",
+   "short": "quita cualquier permanente",
+   "reason": "Amazing Acrobatics es un contrahechizo condicional; Arcane Denial ya cubre."
+  },
+  {
+   "kind": "cambio",
+   "in": "Reconnaissance Mission",
+   "out": "Battlefield Forge",
+   "src": "libre",
+   "area": "robo",
+   "short": "roba cada vez que un héroe conecta",
+   "reason": "Robo 13 vs 18. Sobran tierras (40)."
+  },
+  {
+   "kind": "cambio",
+   "in": "Rip Apart",
+   "out": "Shivan Reef",
+   "src": "libre",
+   "area": "removal",
+   "short": "removal de 2 manás",
+   "reason": "Otra tierra que sobra."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp: 9 + Director Nick Fury y Herald's Horn abaratan",
+   "reason": "Más Photon. En rango."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "13 → 14 con Reconnaissance Mission",
+   "reason": "Jarvis, Kindred Discovery y Black Widow roban bien."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "9 → 12",
+   "reason": "Con Chaos Warp, Methods y Rip Apart queda sobre el promedio (10)."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "3 barridas: en rango",
+   "reason": "Raise the Palisade deja los héroes en mesa."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Protección alta: 7",
+   "reason": "Normal para un mazo de comandante que crece."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Sin tutores",
+   "reason": "Normal para este comandante."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "2 → 1 al salir Amazing Acrobatics",
+   "reason": "Arcane Denial queda."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Colores bien",
+   "reason": "Blanco 29, azul 27, rojo 12 símbolos; muchas tierras de tribu."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "40 → 38 tierras",
+   "reason": "Con 9 rocas y abaratadores, 38 basta."
+  }
+ ],
+ "replaces": [
+  "mazo-7-20261219-areas.json",
+  "mazo-7-20261219.json"
+ ]
+}

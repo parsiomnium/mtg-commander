@@ -1,0 +1,137 @@
+{
+ "deck": 13,
+ "summary": "Tiene 91 cartas: faltan 9. Entran cartas con X libres que calzan con Zimone, incluidas las que salieron el 12-12 (si fue a propósito, marcar No).",
+ "questions": [],
+ "items": [
+  {
+   "kind": "entra",
+   "in": "Geometer's Arthropod",
+   "src": "libre",
+   "area": "robo",
+   "short": "busca cartas cada vez que se lanza un hechizo con X",
+   "reason": "Juega en 53 % de los mazos de Zimone."
+  },
+  {
+   "kind": "entra",
+   "in": "Benevolent Hydra",
+   "src": "libre",
+   "area": "-",
+   "short": "hidra con X (84 %)",
+   "reason": "Salió el 12-12; sigue libre."
+  },
+  {
+   "kind": "entra",
+   "in": "Stonecoil Serpent",
+   "src": "libre",
+   "area": "-",
+   "short": "criatura con X que se lanza con cualquier maná",
+   "reason": "Salió el 12-12; sigue libre."
+  },
+  {
+   "kind": "entra",
+   "in": "Steelbane Hydra",
+   "src": "libre",
+   "area": "removal",
+   "short": "hidra con X que destruye artefactos o encantamientos",
+   "reason": "Removal con cuerpo."
+  },
+  {
+   "kind": "entra",
+   "in": "Tyvar's Stand",
+   "src": "libre",
+   "area": "proteccion",
+   "short": "protección con X (81 %)",
+   "reason": "Salió el 12-12; sigue libre."
+  },
+  {
+   "kind": "entra",
+   "in": "Hangarback Walker",
+   "src": "libre",
+   "area": "-",
+   "short": "artefacto con X que deja voladores al morir",
+   "reason": "Hay 2 copias libres."
+  },
+  {
+   "kind": "entra",
+   "in": "Broodguard Elite",
+   "src": "libre",
+   "area": "-",
+   "short": "criatura con X que reparte contadores al morir",
+   "reason": "Sinergia con Hardened Scales."
+  },
+  {
+   "kind": "entra",
+   "in": "Syncopate",
+   "src": "libre",
+   "area": "counters",
+   "short": "contrahechizo con X",
+   "reason": "Activa los disparos de X."
+  },
+  {
+   "kind": "entra",
+   "in": "Clash of Wills",
+   "src": "libre",
+   "area": "counters",
+   "short": "otro contrahechizo con X",
+   "reason": "Barato y escala."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "Ramp: 14 (EDHREC 15)",
+   "reason": "En rango."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo: 10 → 11 (EDHREC 18)",
+   "reason": "Zimone, Pull from Tomorrow y Stroke of Genius cubren con X grandes."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "Removal: 11 → 12",
+   "reason": "Bien sobre el promedio."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "3 barridas",
+   "reason": "Más de lo normal para Zimone, pero son flexibles."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "1 → 2 con Tyvar's Stand",
+   "reason": "Silkguard y Tyvar's Stand."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores: 2",
+   "reason": "Normal."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "3 → 5",
+   "reason": "Con X; calzan con el plan."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Verde y azul parejos: bien",
+   "reason": "38 azules y 37 verdes; 7 Island y 6 Forest más duales."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "37 tierras: bien",
+   "reason": "Con Animist's Awakening y Open the Way."
+  }
+ ],
+ "replaces": [
+  "mazo-13-20261219-areas.json",
+  "mazo-13-20261219.json"
+ ]
+}
