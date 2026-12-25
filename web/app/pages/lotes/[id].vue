@@ -65,7 +65,7 @@ const confirmUndo = ref(false)
     <p v-if="msg" class="note ok" role="status">{{ msg }}</p>
 
     <div class="card"><div class="scroll"><table>
-      <thead><tr><th>Estado</th><th>Carta</th><th>Cantidad</th><th class="hide-sm">Ya en la colección</th><th /></tr></thead>
+      <thead><tr><th>Estado</th><th>Carta</th><th>Cantidad</th><th class="r">Precio</th><th class="hide-sm">Ya en la colección</th><th /></tr></thead>
       <tbody>
         <tr v-for="i in shown" :key="i.id">
           <td><span class="chip" :class="STATUS[i.status][1]">{{ STATUS[i.status][0] }}</span><br><span class="small muted">foto {{ i.photo ?? '—' }}</span></td>
@@ -90,6 +90,7 @@ const confirmUndo = ref(false)
             </span>
             <b v-else class="num">{{ i.name ? i.quantity : '—' }}</b>
           </td>
+          <td class="r"><template v-if="i.clp != null"><b>{{ fmtClp(i.clp) }}</b><template v-if="i.quantity > 1"><br><span class="small muted">{{ fmtClp(i.clp * i.quantity) }} en total</span></template></template><template v-else>—</template></td>
           <td class="small muted hide-sm">{{ [i.haveFree ? `${i.haveFree} libre${i.haveFree > 1 ? 's' : ''}` : '', i.decks.length ? 'en ' + i.decks.map((d: string) => d.split(',')[0]).join(', ') : ''].filter(Boolean).join(' · ') || 'nueva' }}</td>
           <td class="r">
             <template v-if="editable">
@@ -103,14 +104,14 @@ const confirmUndo = ref(false)
     <p v-if="!shown.length" class="small muted">Nada en este grupo.</p>
 
     <div v-if="editable" class="apply">
-      <span>Se agregan <b>{{ counts.copies }} copias libres</b> a la colección. Queda en el historial como «{{ data.batch.label }}».</span>
+      <span>Se agregan <b>{{ counts.copies }} copias libres</b> a la colección<template v-if="data.totalClp != null"> (valor {{ fmtClp(data.totalClp) }})</template>. Queda en el historial como «{{ data.batch.label }}».</span>
       <span class="row">
         <button class="btn" type="button" :disabled="busy" @click="discard">Descartar lote</button>
         <button class="btn primary" type="button" :disabled="busy || counts.duda + counts.no > 0" @click="addAll">{{ counts.duda + counts.no > 0 ? `Revisa ${counts.duda + counts.no} primero` : `Agregar ${counts.copies} a la colección` }}</button>
       </span>
     </div>
     <div v-else-if="data.canEdit && data.batch.status === 'agregado'" class="apply">
-      <span class="small muted">Agregado el {{ new Date(data.batch.appliedAt).toLocaleString('es-CL') }}.</span>
+      <span class="small muted">Agregado el {{ new Date(data.batch.appliedAt).toLocaleString('es-CL') }}.<template v-if="data.totalClp != null"> Valor del lote: {{ fmtClp(data.totalClp) }}.</template></span>
       <span v-if="confirmUndo" class="row"><span class="small">¿Restar estas {{ counts.copies }} copias de la colección?</span><button class="btn" type="button" :disabled="busy" @click="undo">Sí, deshacer</button><button class="btn link" type="button" @click="confirmUndo = false">No</button></span>
       <button v-else class="btn" type="button" @click="confirmUndo = true">Deshacer lote</button>
     </div>
