@@ -1,23 +1,12 @@
-"""Sondeo: comandantes rojo/verde entre los lotes 30 y 31."""
-import json, urllib.request, urllib.parse, time
+"""Sondeo: Dal R'El como proyecto y revisar cartas sin resolver."""
+import json, urllib.request
 W="https://mtg-commander.parsiomnium.workers.dev"
-H={"User-Agent":"mtg/1.0","Accept":"application/json"}
-names=set()
-for i in range(28,40):
-    try: d=json.load(urllib.request.urlopen(urllib.request.Request(f"{W}/api/lotes/{i}",headers=H),timeout=30))
-    except Exception: continue
-    lab=d["batch"].get("label","")
-    if "Lote 30" in lab or "Lote 31" in lab:
-        print("L",i,lab,d["batch"].get("status"))
-        for it in d["items"]:
-            n=it.get("card_name") or it.get("name")
-            if n: names.add(n)
-ids=[{"name":n} for n in sorted(names)]
-for k in range(0,len(ids),70):
-    r=urllib.request.Request("https://api.scryfall.com/cards/collection",data=json.dumps({"identifiers":ids[k:k+70]}).encode(),headers={**H,"Content-Type":"application/json"},method="POST")
-    for c in json.load(urllib.request.urlopen(r,timeout=60))["data"]:
-        ci=set(c.get("color_identity",[])); t=c.get("type_line",""); o=c.get("oracle_text") or " // ".join(f.get("oracle_text","") for f in c.get("card_faces",[]))
-        cmd=("Legendary" in t and "Creature" in t) or "can be your commander" in o
-        if cmd and ci and ci<= {"R","G"}:
-            print("T",c["name"],"|",c.get("mana_cost"),"|",t,"|",c.get("power"),"/",c.get("toughness"),"|",o.replace("\n"," / ")[:400])
-    time.sleep(0.2)
+H={"User-Agent":"mtg/1.0","Content-Type":"application/json"}
+r=urllib.request.Request(f"{W}/api/admin/decks/18",data=json.dumps({"role":"proyecto"}).encode(),headers=H,method="PATCH")
+print("P",urllib.request.urlopen(r,timeout=30).read()[:100])
+d=json.load(urllib.request.urlopen(urllib.request.Request(f"{W}/api/decks/18",headers=H),timeout=30))
+dk=d.get("deck",d); print("D",dk.get("name"),dk.get("role"),dk.get("colorIdentity") or dk.get("color_identity"))
+cards=d.get("cards") or []
+print("N",len(cards),sum(c.get("quantity",1) for c in cards))
+for c in cards:
+    if not (c.get("typeLine") or c.get("type_line")): print("X",c.get("name"))
