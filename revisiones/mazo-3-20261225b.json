@@ -1,0 +1,188 @@
+{
+ "deck": 3,
+ "summary": "7/10 → ~8 con los cambios. Gana drenando: cada vida ganada se vuelve daño (Oloro, Sanguine Bond, Vito) y tiene un combo con Niv-Mizzet + Queza (+ Marauding Blight-Priest para matar a todos). Tiene 109 cartas: salen 14 que no drenan ni defienden y entran 5 libres que duplican el drenaje o agregan removal.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "victoria 1: combo Niv-Mizzet + Queza",
+   "reason": "Ganas 1 vida → Niv-Mizzet paga 1 vida y roba 1 → Queza: un rival pierde 1 y tú ganas 1 → se repite. Solo, drena tantas vidas como cartas tengas en el mazo (~50). Con Marauding Blight-Priest en mesa, cada vuelta además le quita 1 a cada rival: eso mata a la mesa. Con Sanguine Bond o Vito, cada vuelta quita 2 al rival elegido. Ojo: parar antes de vaciar el mazo. Diabolic Tutor busca la pieza que falte. Bracket objetivo 4: se queda.",
+   "in": "Niv-Mizzet, Ghost Counsel"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "victoria 2: drenaje constante",
+   "reason": "Oloro (cada vez que ganas vida, pagas 1: robas y cada rival pierde 1), Sanguine Bond y Vito convierten toda la vida ganada en daño. Kambal, Corpse Knight, Ayara, Bastion, Bontu's Monument, Y'shtola, Papalymo y Kingpin suman disparos. Archfiend of Despair duplica lo perdido y Exsanguinate remata.",
+   "in": "Oloro, Ageless Ascetic"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "defensa: que no te ataquen",
+   "reason": "Ghostly Prison, Propaganda, Authority of the Consuls y 4 contrahechizos dan tiempo al drenaje.",
+   "in": "Ghostly Prison"
+  },
+  {
+   "kind": "cambio",
+   "in": "The Wind Crystal",
+   "out": "Thought Vessel",
+   "src": "libre",
+   "area": "-",
+   "short": "duplica toda la vida ganada: duplica el drenaje",
+   "reason": "Con Sanguine Bond o Vito, cada vida ganada vale el doble de daño. Además abarata los hechizos blancos. Thought Vessel es una roca más (hay 10)."
+  },
+  {
+   "kind": "cambio",
+   "in": "Cleric Class",
+   "out": "Annul",
+   "src": "libre",
+   "area": "-",
+   "short": "+1 a cada ganancia de vida; luego roba y crece",
+   "reason": "Cada disparo de vida (Soul's Attendant, Authority, Oloro, Kambal…) gana 1 más, y eso suma 1 de daño con Sanguine Bond y Vito. Annul solo contrarresta artefactos y encantamientos."
+  },
+  {
+   "kind": "cambio",
+   "in": "Pristine Talisman",
+   "out": "Talisman of Dominance",
+   "src": "libre",
+   "area": "ramp",
+   "short": "roca que gana 1 vida al girarla",
+   "reason": "Se puede usar en el turno de cada rival: un disparo de Oloro (robar + drenar) por turno. Talisman of Dominance hace daño en vez de ganar vida."
+  },
+  {
+   "kind": "cambio",
+   "in": "Mortify",
+   "out": "Samut, Tyrant of Naktamun",
+   "src": "libre",
+   "area": "removal",
+   "short": "removal instantáneo de criatura o encantamiento",
+   "reason": "Samut casi no hace nada en esta lista. Spider-Sense se queda."
+  },
+  {
+   "kind": "cambio",
+   "in": "Withering Torment",
+   "out": "Swan Song",
+   "src": "libre",
+   "area": "removal",
+   "short": "removal instantáneo de criatura o encantamiento",
+   "reason": "Swan Song le da un pájaro 2/2 al rival y quedan 4 contrahechizos (Counterspell, Negate, Refute, Spider-Sense)."
+  },
+  {
+   "kind": "sale",
+   "out": "Mindcrank",
+   "area": "-",
+   "short": "muele a los rivales; no suma al drenaje",
+   "reason": "El plan es drenar, no moler."
+  },
+  {
+   "kind": "sale",
+   "out": "Urianger Augurelt",
+   "area": "-",
+   "short": "pide jugar cartas desde el exilio",
+   "reason": "Casi nunca se activa en esta lista."
+  },
+  {
+   "kind": "sale",
+   "out": "Ardbert, Warrior of Darkness",
+   "area": "-",
+   "short": "pone contadores en criaturas legendarias",
+   "reason": "El mazo no gana con criaturas grandes."
+  },
+  {
+   "kind": "sale",
+   "out": "Thanos, Death's Consort",
+   "area": "-",
+   "short": "cuerpo con vínculo vital de 4 manás",
+   "reason": "Hay mejores fuentes de vida que no dependen de atacar."
+  },
+  {
+   "kind": "sale",
+   "out": "Ancient Den",
+   "area": "tierras",
+   "short": "solo da blanco y muere con removal de artefactos",
+   "reason": "Con los cambios quedan 34 tierras + 9 rocas."
+  },
+  {
+   "kind": "sale",
+   "out": "Scavenger Grounds",
+   "area": "tierras",
+   "short": "incolora",
+   "reason": "En 3 colores, una tierra incolora estorba."
+  },
+  {
+   "kind": "sale",
+   "out": "Arcane Sanctum",
+   "area": "tierras",
+   "short": "siempre entra girada",
+   "reason": "Hay mejores tierras."
+  },
+  {
+   "kind": "sale",
+   "out": "Skycloud Expanse",
+   "area": "tierras",
+   "short": "gasta 1 para dar 2: no suma maná",
+   "reason": "Solo arregla colores."
+  },
+  {
+   "kind": "sale",
+   "out": "Graceful Restoration",
+   "area": "-",
+   "short": "revivir criaturas no es el plan",
+   "reason": "Krile y los drenajes son mejores usos del espacio."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "se queda",
+   "reason": "Elegida por la jugadora: da tesoros cuando los rivales roban de más.",
+   "in": "Gleaming Splendor"
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "Sin barridas nuevas",
+   "reason": "No te gustan las barridas: se quedan solo Damn (puede ser removal simple) y Cleansing Nova. El control viene de removal puntual y defensa."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "13 → 15 con Mortify y Withering Torment",
+   "reason": "Más Archon of Cruelty y Fleshbag Marauder."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo alto",
+   "reason": "Oloro roba con cada vida ganada; Queza, Y'shtola, Mangara, Syphon Mind, Cut a Deal y Archon."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "10 rocas → 9 + The Wind Crystal",
+   "reason": "Suficiente con 34 tierras."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "6 → 4",
+   "reason": "Igual al promedio de EDHREC."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "38 → 34 tierras",
+   "reason": "Con 9 rocas y Archaeomancer's Map."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "compras que lo llevan más lejos",
+   "reason": "Exquisite Blood (~US$ 58) + Sanguine Bond o Vito es otro combo infinito con cualquier vida ganada. Baratas: Rhox Faithmender (US$ 3,5, duplica la vida), Well of Lost Dreams (US$ 4, roba con la vida), Drogskol Reaver (US$ 0,5) y Witch of the Moors (US$ 1)."
+  }
+ ],
+ "replaces": [
+  "mazo-3-20261225.json"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "deck": 8,
+ "extends": "mazo-8-20261225.json",
+ "remove_items": [
+  {
+   "in": "The Wind Crystal",
+   "out": "Defy Death"
+  }
+ ],
+ "items": []
+}
