@@ -1,0 +1,135 @@
+{
+ "deck": 10,
+ "summary": "7,5/10. Landfall con muchas tierras de nombres distintos para Spock: bien armado. Tiene 101 cartas: sale Austere Command (no te gusta) y 3 cambios con cartas libres.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "sale",
+   "out": "Austere Command",
+   "area": "wipes",
+   "short": "está en tu lista de cartas que no te gustan",
+   "reason": "El mazo tiene 101 cartas y hay que sacar una. Austere Command está marcada como «no me gusta»; Wrath of God queda como barrida."
+  },
+  {
+   "kind": "cambio",
+   "in": "Loot, Exuberant Explorer",
+   "out": "Tribble Cluster",
+   "src": "libre",
+   "area": "ramp",
+   "short": "una tierra extra por turno: doble landfall",
+   "reason": "Con Exploration y Loot se pueden jugar 3 tierras por turno: más fichas de Scute Swarm, más robo de Tatyova y Tracker, más cargas para la Enterprise. Tribble Cluster no tiene nada de landfall."
+  },
+  {
+   "kind": "cambio",
+   "in": "Swords to Plowshares",
+   "out": "Fleet Captain Christopher Pike",
+   "src": "libre",
+   "area": "removal",
+   "short": "removal de 1 maná",
+   "reason": "Al salir Austere Command el removal baja a 6. Pike (17 %) solo gira o endereza criaturas."
+  },
+  {
+   "kind": "cambio",
+   "in": "Q Continuum",
+   "out": "Temple of the False God",
+   "src": "libre",
+   "area": "tierras",
+   "short": "otra tierra con nombre distinto, y entra enderezada",
+   "reason": "Spock, The Traveler, Uhura, Scotty, Christine Chapel, Clone Master y Arex cuentan tierras con nombres distintos. Temple of the False God da solo incoloro y pide 5 tierras."
+  },
+  {
+   "kind": "cambio",
+   "in": "Breeding Pool",
+   "out": "Temple of Mystery",
+   "src": "compra",
+   "area": "mana",
+   "short": "verde/azul que entra enderezada",
+   "reason": "Hay 13 tierras que siempre entran giradas. Cambiar una templo por una dual rápida ayuda a que landfall arranque antes. Cuesta ~US$ 10."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "clave: cuenta tierras con nombres distintos",
+   "reason": "Su ataque lanza gratis la carta de arriba si su costo es ≤ a la cantidad de tierras con nombre distinto. Las básicas cuentan una sola vez por nombre; por eso el mazo tiene 31 tierras distintas y solo 8 básicas.",
+   "in": "Commander Spock"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "nueva: crece con tierras de nombres distintos",
+   "reason": "Encaja con el plan.",
+   "in": "The Traveler"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "se quedan: parpadean tierras o criaturas",
+   "reason": "Temporal Tribulation y Balance of Terror pueden exiliar y devolver tierras propias, lo que vuelve a disparar landfall. Chief Kyle repite los efectos al entrar de Arex y Spock.",
+   "in": "Temporal Tribulation"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "se queda: juega tierras desde el cementerio y duplica landfall",
+   "reason": "Satyr Wayfinder y los ciclos de tierras alimentan su cementerio.",
+   "in": "Ancient Greenwarden"
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "17 → 18 con Loot (EDHREC 17)",
+   "reason": "Exploration, Lotus Cobra, Farseek, Nature's Lore, Cultivate y rocas."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo alto: 16",
+   "reason": "Tatyova, Tireless Tracker, Guardian Project, Arex, Starfleet Communicator, la Enterprise y 3 tierras con ciclo."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "7 → 7",
+   "reason": "Sale Austere Command y entra Swords. Path, Reality Shift, Beast Within, T'Pring y Balance of Terror completan."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "2 → 1 (Wrath of God)",
+   "reason": "Suficiente para un mazo que gana con la mesa."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Heroic Intervention y U.S.S. Defiant",
+   "reason": "Normal."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Muchos buscatierras: bien",
+   "reason": "Captain Kirk busca la Enterprise."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "No se juegan",
+   "reason": "Hay 2 Counterspell libres si se quieren, pero el mazo no los necesita."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Colores bien; muchas tierras giradas",
+   "reason": "Verde 33, azul 19 y blanco 16 símbolos. 13 tierras entran siempre giradas: es el costo de tener muchos nombres distintos."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "39 tierras: correcto para landfall",
+   "reason": "No bajar básicas: 10 cartas buscan tierras básicas y hay solo 8."
+  }
+ ],
+ "replaces": [
+  "mazo-10-20261225.json"
+ ]
+}
