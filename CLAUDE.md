@@ -193,3 +193,5 @@ Scryfall (cartas, etiquetas de función), EDHREC JSON no oficial (inclusión, si
 ## Precios CK (21-12-2026)
 - Regla (pedido de Jaz: precio siempre de Card Kingdom y sin inflar por variantes caras): `sources/prices.py` toma la impresión **más barata con stock entre todas, foil o no**; por impresión usa NM si hay stock, si no EX. Caso Cloud/Sephiroth: la única no foil es Extended Art (US$27,99 / 11,99) y la foil del Starter Kit cuesta ~US$1,6 / 0,8. Cartas que CK no tiene siguen con respaldo de Scryfall (`source = scryfall`).
 - 22-12-2026: el cron de `pedidos.yml` (cada 5 min) GitHub lo corre con horas de atraso; `mazo.yml` ahora lanza `pedidos.yml` al terminar. Si «Análisis pedido…» queda pegado, correr `gh workflow run pedidos.yml`.
+
+- Antes de proponer sacar una carta, leer su texto completo contra la estrategia del mazo (ej.: en Sidisi, que muele su propio mazo, Crucible of Worlds, Necrotic Hex y Mister Fantastic son sinergia, no relleno). Las cartas sin datos de EDHREC (sets nuevos) también se revisan.
