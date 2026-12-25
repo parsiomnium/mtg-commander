@@ -1,10 +1,13 @@
-"""Sondeo: lote 30, qué quedó por revisar."""
-import json, urllib.request
+"""Sondeo: nombre inglés de Janeway (TRK) y corrige el ítem del lote 30."""
+import json, urllib.request, urllib.parse
 W="https://mtg-commander.parsiomnium.workers.dev"
-for i in range(28,40):
-    try: d=json.load(urllib.request.urlopen(urllib.request.Request(f"{W}/api/lotes/{i}",headers={"User-Agent":"mtg/1.0"}),timeout=30))
-    except Exception: continue
-    if "Lote 30" not in d["batch"].get("label",""): continue
-    print("ID",i)
-    for it in d["items"]:
-        if it["status"]!="ok" or it["raw"] in ("Dime qué ves","Infiltración del Dominio","Replicador","Risa","Orión","Enfermería","Blastoneurona"): print("I",it["id"],it["raw"],"->",it.get("card_name") or it.get("name"),it["status"],it.get("options"))
+H={"User-Agent":"mtg/1.0","Accept":"application/json"}
+q=urllib.parse.quote('lang:es Janeway')
+d=json.load(urllib.request.urlopen(urllib.request.Request(f"https://api.scryfall.com/cards/search?q={q}&include_multilingual=true",headers=H),timeout=30))
+name=None
+for c in d["data"]:
+    print("C",c.get("printed_name"),"=",c["name"],c["set"])
+    if "espejo" in (c.get("printed_name") or "").lower(): name=c["name"]
+if name:
+    r=urllib.request.Request(f"{W}/api/admin/lotes/29",data=json.dumps({"action":"item","itemId":2287,"name":name}).encode(),headers={**H,"Content-Type":"application/json"},method="POST")
+    print("FIX",name,urllib.request.urlopen(r,timeout=30).read()[:200])
