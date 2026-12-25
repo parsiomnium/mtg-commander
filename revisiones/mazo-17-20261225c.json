@@ -1,0 +1,154 @@
+{
+ "deck": 17,
+ "summary": "7/10, y ~8 con los cambios. Plan: muchas fichas baratas + el −3 de Jace para cambiarlas por bombas del mazo. Casi todas sus criaturas son grandes, así que el −3 casi siempre acierta. Faltan formas repetibles de hacerlo (Proteus Staff, Synthetic Destiny, Kher Keep). Retiro Mindseeker Oculus: una criatura chica ensucia los aciertos.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "cambio",
+   "in": "Proteus Staff",
+   "out": "Unsummon",
+   "src": "libre",
+   "area": "removal",
+   "short": "un −3 de Jace repetible cada turno",
+   "reason": "Sobre una ficha propia (Mite, Kobold, Zombi, Cadet), la manda al fondo y saca la próxima criatura del mazo directo a la mesa. Sobre una criatura rival, es removal. Unsummon solo atrasa un turno."
+  },
+  {
+   "kind": "cambio",
+   "in": "Synthetic Destiny",
+   "out": "Teferi's Reproach",
+   "src": "libre",
+   "area": "-",
+   "short": "todas las fichas se vuelven bombas de una vez",
+   "reason": "Exilia tus criaturas y al final del turno saca la misma cantidad de criaturas del mazo. Con Skrelv's Hive, Secure the Wastes o Martial Coup, cada ficha 1/1 se cambia por un ángel, un titán o un dragón. Teferi's Reproach solo detiene a un rival un turno."
+  },
+  {
+   "kind": "cambio",
+   "in": "Kher Keep",
+   "out": "Mountain",
+   "src": "libre",
+   "area": "mana",
+   "short": "fábrica de Kobolds 0/1: carne para el −3",
+   "reason": "Cada Kobold es una ficha que Jace (−3), Proteus Staff o Synthetic Destiny cambian por una criatura grande. Sobran fuentes de rojo."
+  },
+  {
+   "kind": "cambio",
+   "in": "Exotic Orchard",
+   "out": "Skycloud Expanse",
+   "src": "mazo:6",
+   "area": "mana",
+   "short": "da maná de verdad",
+   "reason": "Skycloud Expanse gasta 1 para dar 2: no suma maná, solo arregla colores. Exotic Orchard está en Aloy."
+  },
+  {
+   "kind": "cambio",
+   "in": "Theorix Annex",
+   "out": "Murky Sewer",
+   "src": "compra",
+   "area": "mana",
+   "short": "azul/negro; entra enderezada con planeswalker",
+   "reason": "Murky Sewer casi siempre entra girada al principio (pide que alguien tenga 13 vidas o menos)."
+  },
+  {
+   "kind": "cambio",
+   "in": "Stingerquill Annex",
+   "out": "Clifftop Retreat",
+   "src": "compra",
+   "area": "mana",
+   "short": "negro/rojo; entra enderezada con planeswalker",
+   "reason": "Clifftop Retreat pide Mountain o Plains, y el mazo no tiene Plains básicas y solo 1–2 Mountain."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "clave: el −3 cambia una ficha por la próxima criatura o planeswalker del mazo",
+   "reason": "Exilia una criatura o planeswalker propio (incluidas las fichas de Jace que crean los Way) y pone en mesa lo primero que salga. Por eso el mazo quiere muchas fichas baratas y que casi todas sus criaturas sean grandes: Avacyn, Reya, Grave Titan, Emrakul, Ur-Sphinx, Lord of the Eagles.",
+   "in": "Jace, Multiverse Architect"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "se queda: mejor que Mindseeker Oculus",
+   "reason": "Retiro la propuesta de Mindseeker Oculus. Es una criatura 2/1: si queda en el mazo, el −3 de Jace o Synthetic Destiny pueden sacarla en vez de una bomba. Protege's Awakening potencia más (6) y no ensucia los aciertos.",
+   "in": "Protege's Awakening"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "única criatura chica del mazo",
+   "reason": "Puede salir con el −3 en vez de una bomba. Es barata y potencia 3; si aparece otro potenciador que no sea criatura, es la primera en salir.",
+   "in": "Theorist's Proxy"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "generan carne cada turno para el −3",
+   "reason": "Dreadhorde Invasion, Skrelv's Hive, Secure the Wastes, Martial Coup, White Sun's Twilight, Hexhaven Battalion y Grave Titan crean fichas que Jace cambia por criaturas grandes.",
+   "in": "Skrelv's Hive"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "se queda",
+   "reason": "Elegida por la jugadora.",
+   "in": "Chandra, Chill of Compliance"
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "Robo alto: ~17 + el +1 de Jace",
+   "reason": "Whirlwind of Thought, Way of the Mind Sculptor (roba cada vez que se usa el −3), Tezzeret's Gambit, Shark Typhoon y las fichas de Jace (−3: roba)."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "18 en rango (EDHREC 21)",
+   "reason": "Path, Swords, Infernal Grasp, Terminate, Despark, Damn y los planeswalkers. Proteus Staff reemplaza a Unsummon."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "6 barridas, la mayoría deja fichas",
+   "reason": "Martial Coup y White Sun's Twilight dejan fichas para el −3 después de limpiar. Sunfall deja un Incubator."
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "11 rocas y Way of the Pyromancer: bien",
+   "reason": "Chromatic Lantern arregla los 4 colores."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Sin protección: la protege el impuesto de 2",
+   "reason": "Los rivales pagan 2 por cada combate para atacar a Jace. Counterspell, Countersculpt y Fatehold Charm cubren lo demás."
+  },
+  {
+   "kind": "nota",
+   "area": "tutores",
+   "short": "Tutores: buscatierras",
+   "reason": "Normal."
+  },
+  {
+   "kind": "nota",
+   "area": "counters",
+   "short": "3: Counterspell, Countersculpt, Fatehold Charm",
+   "reason": "En rango."
+  },
+  {
+   "kind": "nota",
+   "area": "mana",
+   "short": "Negro bien después de los ajustes",
+   "reason": "5 Swamp, Theorist's Sanctum, Meticulous Commons y Fatehold Annex ya están. Prairie Stream y Radiant Summit piden 2 básicas y el mazo tiene solo 9: muchas veces entran giradas."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "39 tierras con curva de 4: bien",
+   "reason": "Con 11 rocas, se podría bajar a 38 si hace falta un hueco."
+  }
+ ],
+ "replaces": [
+  "mazo-17-20261225.json",
+  "mazo-17-20261225b.json"
+ ]
+}
