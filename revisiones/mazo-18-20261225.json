@@ -1,0 +1,70 @@
+{
+ "deck": 18,
+ "summary": "Mazo nuevo armado solo con cartas libres. Landfall rojo-verde: Dal R'El da maná con cada tierra y roba sacrificándolas; Perennial Behemoth las devuelve. Punto de partida ~6/10; las compras listadas lo suben rápido.",
+ "questions": [],
+ "items": [
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "plan: tierras → maná y cartas → bombas",
+   "reason": "Cada tierra da R o G; por {3} sacrificas una tierra y robas. Con Perennial Behemoth la vuelves a jugar desde el cementerio (otro disparo de landfall). Remata con Cleveland Booker, Craterclaw Colossus, Surrak and Goreclaw, Absorbing Man and Titania o Full Throttle.",
+   "in": "Dal R'El, Augment Orphan"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "pieza clave: jugar tierras desde el cementerio",
+   "reason": "Junto con el sacrificio de Dal R'El es el motor del mazo. Pothole Mole y Grapple with the Past también recuperan tierras.",
+   "in": "Perennial Behemoth"
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "comandante alternativo en las 99",
+   "reason": "Cada tierra crea un gusano 2/2.",
+   "in": "Cleveland Booker, Empath"
+  },
+  {
+   "kind": "nota",
+   "area": "ramp",
+   "short": "15 hechizos que ponen tierras + Loot y Beorn",
+   "reason": "Cada uno es un disparo extra de landfall."
+  },
+  {
+   "kind": "nota",
+   "area": "robo",
+   "short": "8 + el sacrificio de Dal R'El",
+   "reason": "Harmonize, Rishkar's Expertise, H.E.R.B.I.E., Ripjaw Raptor, Lead the Stampede, Vivien."
+  },
+  {
+   "kind": "nota",
+   "area": "removal",
+   "short": "10",
+   "reason": "Daño (Sear, Lightning Strike, Violent Echoes, Unleash Shell, Rumbling Rockslide), Bite Down, Chaos Warp, Acidic Slime."
+  },
+  {
+   "kind": "nota",
+   "area": "wipes",
+   "short": "Chain Reaction",
+   "reason": "Una sola; el mazo gana con la mesa."
+  },
+  {
+   "kind": "nota",
+   "area": "proteccion",
+   "short": "Defend the Rider y Royal Treatment",
+   "reason": "Poca: Dal R'El es barato de volver a jugar."
+  },
+  {
+   "kind": "nota",
+   "area": "tierras",
+   "short": "37 tierras con 6 que se sacrifican para buscar otra",
+   "reason": "Cada una vuelve a disparar landfall."
+  },
+  {
+   "kind": "nota",
+   "area": "-",
+   "short": "compras que lo mejoran",
+   "reason": "Crucible of Worlds o Ramunap Excavator (otra forma de rejugar tierras), Exploration y Azusa (más tierras por turno), Lotus Cobra, Tireless Tracker y Scute Swarm (landfall barato)."
+  }
+ ]
+}
