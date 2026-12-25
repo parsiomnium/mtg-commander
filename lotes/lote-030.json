@@ -1,0 +1,644 @@
+{
+ "user": "jaz",
+ "label": "Lote 30 · Star Trek y Reality Fracture 25-12",
+ "photos": 12,
+ "note": "106 cartas.",
+ "items": [
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Janeway, espejo roto",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "name": "Craterclaw Colossus",
+   "raw": "Craterclaw Colossus"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "name": "Enlightened Confidant",
+   "raw": "Enlightened Confidant"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Entidad cristalina",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "raw": "Adjunta primaria de la unimatriz",
+   "lang": "es"
+  },
+  {
+   "photo": 1,
+   "quantity": 1,
+   "name": "Bloodline Recollector",
+   "raw": "Bloodline Recollector"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "name": "Face Yourself",
+   "raw": "Face Yourself"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Infiltración del Dominio",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Replicador",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Dathon, con el corazón abierto",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "El bienestar de la mayoría",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Cripta sangrienta",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Sela, paradoja del Tal Shiar",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Sela, paradoja del Tal Shiar",
+   "lang": "es"
+  },
+  {
+   "photo": 2,
+   "quantity": 1,
+   "raw": "Gran Nagus Zek",
+   "lang": "es"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Liliana the Faultless",
+   "raw": "Liliana the Faultless"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Carnivorous Cultivator",
+   "raw": "Carnivorous Cultivator"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Theorist's Sanctum",
+   "raw": "Theorist's Sanctum"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Vraska, the Cutting Glare",
+   "raw": "Vraska, the Cutting Glare"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Pyre Rhymer",
+   "raw": "Pyre Rhymer"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Rockfall Vale",
+   "raw": "Rockfall Vale"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Hungering Puppetbeast",
+   "raw": "Hungering Puppetbeast"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Rise of the Deathbringer",
+   "raw": "Rise of the Deathbringer"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Null Summoner",
+   "raw": "Null Summoner"
+  },
+  {
+   "photo": 3,
+   "quantity": 1,
+   "name": "Liliana the Repentant",
+   "raw": "Liliana the Repentant"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "name": "Flourishing Grapple",
+   "raw": "Flourishing Grapple"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "name": "Geist of Saint Thalia",
+   "raw": "Geist of Saint Thalia"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Holograma Janeway",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Holograma Janeway",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "name": "Teyo, Lightshield Expert",
+   "raw": "Teyo, Lightshield Expert"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Veterana de las batallitas",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "name": "Teyo, Diamondblade Mage",
+   "raw": "Teyo, Diamondblade Mage"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Zefram Cochrane, as de la curvatura",
+   "lang": "es"
+  },
+  {
+   "photo": 4,
+   "quantity": 1,
+   "raw": "Zefram Cochrane, as de la curvatura",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Jake Sisko, corresponsal de guerra",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Blastoneurona",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Dime qué ves",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Veterana de las batallitas",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Enterprise NX-01",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Enfermería",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Misión de conquista",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Coprocesador de la mente colmena",
+   "lang": "es"
+  },
+  {
+   "photo": 5,
+   "quantity": 1,
+   "raw": "Misión de apoyo",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Data, una nueva vida",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "name": "Tomik, Izzet Sparkmage",
+   "raw": "Tomik, Izzet Sparkmage"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "A 70 000 años luz de casa",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Érica Ortegas, piloto intrépida",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "La época de Amok",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Hay café en esa nebulosa",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Desangradora de D'Ghor",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "raw": "Khan, déspota designado",
+   "lang": "es"
+  },
+  {
+   "photo": 6,
+   "quantity": 1,
+   "name": "Way of the Mind Sculptor",
+   "raw": "Way of the Mind Sculptor"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Way of the Paradox",
+   "raw": "Way of the Paradox"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Yargle, Goliath of Otaria",
+   "raw": "Yargle, Goliath of Otaria"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Way of the Necromancer",
+   "raw": "Way of the Necromancer"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Yoshimaru, Beloved Companion",
+   "raw": "Yoshimaru, Beloved Companion"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Essence Burn",
+   "raw": "Essence Burn"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Yoshimaru, Scrappy Stray",
+   "raw": "Yoshimaru, Scrappy Stray"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Plan for All Outcomes",
+   "raw": "Plan for All Outcomes"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Archive Arbiter",
+   "raw": "Archive Arbiter"
+  },
+  {
+   "photo": 7,
+   "quantity": 1,
+   "name": "Loot, the Anomaly",
+   "raw": "Loot, the Anomaly"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Loot, the Nexus",
+   "raw": "Loot, the Nexus"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Edgar, Moonlit Sovereign",
+   "raw": "Edgar, Moonlit Sovereign"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Way of the Deathbringer",
+   "raw": "Way of the Deathbringer"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Pia, Aether Ascetic",
+   "raw": "Pia, Aether Ascetic"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Way of the Healer",
+   "raw": "Way of the Healer"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Kiora of Fire and Ashes",
+   "raw": "Kiora of Fire and Ashes"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Archive Arbiter",
+   "raw": "Archive Arbiter"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Pia, Determined Rebuilder",
+   "raw": "Pia, Determined Rebuilder"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Restore with Empathy",
+   "raw": "Restore with Empathy"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Way of the Wildspeaker",
+   "raw": "Way of the Wildspeaker"
+  },
+  {
+   "photo": 8,
+   "quantity": 1,
+   "name": "Plan for All Outcomes",
+   "raw": "Plan for All Outcomes"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "L'Rell, visionaria fiera",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Cleveland Booker, empático",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "name": "Paradox Shaper",
+   "raw": "Paradox Shaper"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Worf, guerrero con honor",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Vash, arqueóloga por libre",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "name": "Konstrari Charm",
+   "raw": "Konstrari Charm"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Dal R'El, huérfano intensificado",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "raw": "Spock, siempre su amigo",
+   "lang": "es"
+  },
+  {
+   "photo": 9,
+   "quantity": 1,
+   "name": "Kiora of Salt and Sand",
+   "raw": "Kiora of Salt and Sand"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Mind Meanderer",
+   "raw": "Mind Meanderer"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Mind Meanderer",
+   "raw": "Mind Meanderer"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Edgar, Ancient Bloodlord",
+   "raw": "Edgar, Ancient Bloodlord"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Desperate Futurescribe",
+   "raw": "Desperate Futurescribe"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Twisted Fates",
+   "raw": "Twisted Fates"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Vigorbloom Vanguard",
+   "raw": "Vigorbloom Vanguard"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Rescue Girl, First Responder",
+   "raw": "Rescue Girl, First Responder"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Massacre Girl, Most Wanted",
+   "raw": "Massacre Girl, Most Wanted"
+  },
+  {
+   "photo": 10,
+   "quantity": 1,
+   "name": "Way of the Mind Sculptor",
+   "raw": "Way of the Mind Sculptor"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "name": "Stingerquill Charm",
+   "raw": "Stingerquill Charm"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "name": "Heartwood Crafter",
+   "raw": "Heartwood Crafter"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "name": "Primal Witchstalker",
+   "raw": "Primal Witchstalker"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "name": "Prudent Fateseer",
+   "raw": "Prudent Fateseer"
+  },
+  {
+   "photo": 11,
+   "quantity": 1,
+   "name": "Paradox Shaper",
+   "raw": "Paradox Shaper"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Qo'noS",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Orión",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Territorio inexplorado",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "name": "Meticulous Commons",
+   "raw": "Meticulous Commons"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Anomalía gaseosa",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "raw": "Risa",
+   "lang": "es"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "name": "Transformative Commons",
+   "raw": "Transformative Commons"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "name": "Hexhaven Dueling Arena",
+   "raw": "Hexhaven Dueling Arena"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "name": "Vigorbloom Annex",
+   "raw": "Vigorbloom Annex"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "name": "Fatehold Annex",
+   "raw": "Fatehold Annex"
+  },
+  {
+   "photo": 12,
+   "quantity": 1,
+   "name": "Room of Refuge",
+   "raw": "Room of Refuge"
+  }
+ ]
+}
