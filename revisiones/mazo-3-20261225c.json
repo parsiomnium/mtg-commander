@@ -1,21 +1,14 @@
 {
  "deck": 3,
- "summary": "7/10 → ~8 con los cambios. Gana drenando: cada vida ganada se vuelve daño (Oloro, Sanguine Bond, Vito) y tiene un combo con Niv-Mizzet + Queza (+ Marauding Blight-Priest para matar a todos). Tiene 109 cartas: salen 14 que no drenan ni defienden y entran 5 libres que duplican el drenaje o agregan removal.",
+ "summary": "7/10 → ~8 con los cambios, en bracket 3. Gana drenando: cada vida ganada se vuelve robo y daño (Oloro, Queza, Sanguine Bond, Vito). Sale Niv-Mizzet para no tener el combo infinito con Queza. Tiene 109 cartas: salen 14 y entran 5 libres.",
  "questions": [],
  "items": [
   {
    "kind": "nota",
    "area": "-",
-   "short": "victoria 1: combo Niv-Mizzet + Queza",
-   "reason": "Ganas 1 vida → Niv-Mizzet paga 1 vida y roba 1 → Queza: un rival pierde 1 y tú ganas 1 → se repite. Solo, drena tantas vidas como cartas tengas en el mazo (~50). Con Marauding Blight-Priest en mesa, cada vuelta además le quita 1 a cada rival: eso mata a la mesa. Con Sanguine Bond o Vito, cada vuelta quita 2 al rival elegido. Ojo: parar antes de vaciar el mazo. Diabolic Tutor busca la pieza que falte. Bracket objetivo 4: se queda.",
-   "in": "Niv-Mizzet, Ghost Counsel"
-  },
-  {
-   "kind": "nota",
-   "area": "-",
-   "short": "victoria 2: drenaje constante",
-   "reason": "Oloro (cada vez que ganas vida, pagas 1: robas y cada rival pierde 1), Sanguine Bond y Vito convierten toda la vida ganada en daño. Kambal, Corpse Knight, Ayara, Bastion, Bontu's Monument, Y'shtola, Papalymo y Kingpin suman disparos. Archfiend of Despair duplica lo perdido y Exsanguinate remata.",
-   "in": "Oloro, Ageless Ascetic"
+   "in": "Oloro, Ageless Ascetic",
+   "short": "victoria: drenaje constante, sin combo",
+   "reason": "Oloro (cada vida ganada + 1 maná: robas y cada rival pierde 1), Queza (cada carta robada drena 1), Sanguine Bond y Vito convierten la vida en daño. Kambal, Corpse Knight, Ayara, Bastion, Bontu's Monument, Y'shtola, Papalymo y Kingpin suman. The Wind Crystal duplica todo. Remates: Exsanguinate y Archfiend of Despair."
   },
   {
    "kind": "nota",
@@ -32,6 +25,13 @@
    "area": "-",
    "short": "duplica toda la vida ganada: duplica el drenaje",
    "reason": "Con Sanguine Bond o Vito, cada vida ganada vale el doble de daño. Además abarata los hechizos blancos. Thought Vessel es una roca más (hay 10)."
+  },
+  {
+   "kind": "sale",
+   "out": "Niv-Mizzet, Ghost Counsel",
+   "area": "robo",
+   "short": "es la pieza del combo infinito con Queza",
+   "reason": "Bracket objetivo 3: sin combos infinitos. Queza se queda porque sola es un buen motor (cada carta robada drena 1). Niv-Mizzet era lo que cerraba el ciclo."
   },
   {
    "kind": "cambio",
@@ -126,13 +126,6 @@
    "reason": "Solo arregla colores."
   },
   {
-   "kind": "sale",
-   "out": "Graceful Restoration",
-   "area": "-",
-   "short": "revivir criaturas no es el plan",
-   "reason": "Krile y los drenajes son mejores usos del espacio."
-  },
-  {
    "kind": "nota",
    "area": "-",
    "short": "se queda",
@@ -178,11 +171,11 @@
   {
    "kind": "nota",
    "area": "-",
-   "short": "compras que lo llevan más lejos",
-   "reason": "Exquisite Blood (~US$ 58) + Sanguine Bond o Vito es otro combo infinito con cualquier vida ganada. Baratas: Rhox Faithmender (US$ 3,5, duplica la vida), Well of Lost Dreams (US$ 4, roba con la vida), Drogskol Reaver (US$ 0,5) y Witch of the Moors (US$ 1)."
+   "short": "compras baratas (sin combos)",
+   "reason": "Rhox Faithmender (US$ 3,5, duplica la vida), Well of Lost Dreams (US$ 4, roba con la vida), Drogskol Reaver (US$ 0,5), Witch of the Moors (US$ 1). Se evita Exquisite Blood: con Sanguine Bond o Vito es combo infinito."
   }
  ],
  "replaces": [
-  "mazo-3-20261225.json"
+  "mazo-3-20261225b.json"
  ]
 }
